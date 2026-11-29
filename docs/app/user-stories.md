@@ -176,6 +176,7 @@ Acceptance:
 - It works the same with AI off.
 - Above the breakpoint, I can drag the edge between a list and the item it opens, between Tell's people and the message, and the assistant panel's edge, to widen either side. A list stays 240 to 600 wide with its item never narrower than 480, and the assistant panel 280 to 600 with the page keeping 720.
 - Each screen keeps the width I dragged after a restart. A double-click on the edge, or Enter on it, puts the width back. The edge works from the keyboard and is read aloud with its width.
+- I can collapse the sidebar to a rail of icons, with the button at the start of the status bar, Ctrl+B, or F9, and expand it again. Each icon names its place on hover, and the sidebar stays as I left it the next time the app opens.
 
 ### APP-37. Hand a list from one plugin to another
 

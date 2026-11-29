@@ -133,6 +133,32 @@ a {
   height: var(--space-4);
 }
 
+/* Collapsed to a rail of icons (D-DS-181): the app icon, then each place's
+   icon in a square, its name on hover. The selection is the sidebar's own. */
+.shell.rail {
+  align-items: center;
+  width: var(--shell-rail-width);
+  padding-inline: var(--space-1);
+}
+
+.shell.rail .shell-name,
+.shell.rail .label,
+.shell.rail .shell-empty {
+  display: none;
+}
+
+.shell.rail .shell-brand {
+  margin-inline: 0;
+}
+
+.shell.rail .shell-link {
+  justify-content: center;
+  width: var(--shell-rail-item);
+  height: var(--shell-rail-item);
+  box-sizing: border-box;
+  padding: 0;
+}
+
 .shell-spacer {
   flex: 1;
 }
@@ -155,6 +181,20 @@ a {
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   white-space: nowrap;
+}
+
+/* Beside the rail, the status bar starts at the rail's edge (D-DS-181). */
+.statusbar.beside-rail {
+  left: var(--shell-rail-width);
+}
+
+/* The sidebar's button, a plain small Button first in the status bar, in the
+   corner the sidebar leaves (D-DS-181). */
+.statusbar .statusbar-sidebar {
+  flex: none;
+  /* A plain button sits at the start of a column; here it is centred, as the bar's icons are. */
+  align-self: center;
+  margin-left: calc(var(--space-2) - var(--space-4));
 }
 
 /* Beside the assistant panel, the status bar runs under the page only. */

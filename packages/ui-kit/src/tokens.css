@@ -58,6 +58,9 @@
   --page-padding-start: 40px;
   --page-padding-end: 32px;
   --shell-width: 220px;
+  /* The sidebar collapsed to its rail of icons, and each place's square in it (D-DS-181). */
+  --shell-rail-width: 48px;
+  --shell-rail-item: 40px;
   --dialog-width: 540px;
   /* A list beside its item, and the assistant panel, until one is dragged (D-DS-041). */
   --pane-list-width: 340px;

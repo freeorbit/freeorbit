@@ -3101,6 +3101,32 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* Collapsed to a rail of icons (D-DS-181): the app icon, then each place's
+   icon in a square, its name on hover. The selection is the sidebar's own. */
+.fo-Shell-rail {
+  align-items: center;
+  width: var(--shell-rail-width);
+  padding-inline: var(--space-1);
+}
+
+.fo-Shell-rail .fo-Shell-name,
+.fo-Shell-rail .fo-Shell-sectionName,
+.fo-Shell-rail .fo-Shell-empty {
+  display: none;
+}
+
+.fo-Shell-rail .fo-Shell-brand {
+  margin-inline: 0;
+}
+
+.fo-Shell-rail .fo-Shell-link {
+  justify-content: center;
+  width: var(--shell-rail-item);
+  height: var(--shell-rail-item);
+  box-sizing: border-box;
+  padding: 0;
+}
+
 /* Section names as in Dolphin: grey, normal case. */
 .fo-Shell-sectionName {
   margin: 0 var(--space-2) var(--space-1);
@@ -3240,6 +3266,14 @@
   overflow: auto;
   box-sizing: border-box;
   padding: 0 var(--page-padding-end) var(--space-5) var(--page-padding-start);
+}
+
+/* The sidebar's button, first in the status bar (D-DS-181); the bar's padding
+   gives way so it sits in the corner the sidebar leaves. */
+.fo-Shell-sidebarToggle {
+  display: flex;
+  align-items: center;
+  margin-left: calc(var(--space-2) - var(--space-4));
 }
 
 /* Running jobs along the bottom of the window, as Dolphin shows progress. */

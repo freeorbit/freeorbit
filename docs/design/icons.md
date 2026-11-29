@@ -10,7 +10,7 @@ The list below is the ui-kit's map, in `packages/ui-kit/src/content/Icon/Icon.ts
 - **The frames draw the same glyphs**, from `shared/icons.css`, which `tools/design/icons.mjs` writes.
 - **Colors.** A status takes its status color; a row's mark takes the color of what it means, in [the Breeze look](looks/breeze.md#colors-of-the-row-icons). Every other icon takes its text's color.
 - **Held by a check.** `node tools/design/icon-set.mjs`, in `pnpm check`, fails a concept or glyph the map and this list disagree on, a glyph two concepts share, a frame drawing a glyph no concept names, and a page importing Lucide (D-DS-160). `icons.css` is built from the map and the kept list, so it cannot drift.
-- **Counted 2026-11-26.** 75 concepts, each its own glyph, and 8 kept for later. The Freeorbit look draws 8 of them its own way, [below](#the-freeorbit-looks-own-glyphs).
+- **Counted 2026-11-26.** 77 concepts, each its own glyph, and 8 kept for later. The Freeorbit look draws 8 of them its own way, [below](#the-freeorbit-looks-own-glyphs).
 
 ## The set
 
@@ -55,11 +55,13 @@ On buttons and links, beside their word.
 | Concept | Lucide | Means | Color |
 | --- | --- | --- | --- |
 | `add` | `plus` | Add | its text |
+| `collapse` | `panel-left-close` | Collapse the sidebar to its rail, from the status bar (D-DS-182) | its text |
 | `clear` | `x` | Clear, close | its text |
 | `copy` | `copy` | Copy | its text |
 | `delete` | `trash-2` | Delete | its text |
 | `download` | `download` | Download | its text |
 | `edit` | `pencil` | Edit | its text |
+| `expand` | `panel-left-open` | Expand the sidebar from its rail, from the status bar (D-DS-182) | its text |
 | `expanded` | `chevron-down` | Open group | its text |
 | `export` | `file-down` | Export to a file | its text |
 | `external` | `external-link` | Opens outside the app | its text |

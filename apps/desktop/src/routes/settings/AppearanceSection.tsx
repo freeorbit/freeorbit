@@ -23,11 +23,11 @@ const LOOKS: { id: LookName; label: string; detail: string; picture: string }[] 
   { id: "breeze", label: "Breeze", detail: "In the style of KDE Plasma.", picture: breezePicture },
 ];
 
-/** The APP-26 rows: each choice, its label, and its options in order. Scheme
- *  shows only on Breeze, since Freeorbit has one scheme (D-DS-165). */
 /** Which of the section's groups a row of choices sits in (D-DS-177). */
 type LookGroup = "colour" | "text";
 
+/** The APP-26 rows: each choice, its label, and its options in order. Scheme
+ *  shows only on Breeze, since Freeorbit has one scheme (D-DS-165). */
 const LOOK_ROWS: {
   key: Exclude<keyof Look, "name" | "motion">;
   group: LookGroup;

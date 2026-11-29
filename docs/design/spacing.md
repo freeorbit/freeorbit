@@ -91,6 +91,7 @@ Comfortable is the default density, and Compact is the user's choice in Settings
 | The status bar | `--statusbar-height` | 30px | The same |
 | A window button, and where they sit (D-DS-173) | `--window-button-size`, `--window-buttons-top`, `--window-buttons-inset` | 24px (Freeorbit 28px), 6px down, 8px in | The same |
 | The sidebar | `--shell-width` | 220px | 184px |
+| The sidebar collapsed to its rail, and each place's square in it (D-DS-181) | `--shell-rail-width`, `--shell-rail-item` | 48px, 40px | The same |
 | The page's left padding | `--page-padding-start` | 40px | 24px |
 | The page's right padding | `--page-padding-end` | 32px | 16px |
 | A dialog | `--dialog-width` | 540px | The window, less `--space-6` each side |

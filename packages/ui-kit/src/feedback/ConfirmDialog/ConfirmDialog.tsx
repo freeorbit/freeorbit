@@ -13,7 +13,6 @@ export const DialogInPlace = createContext(false);
  * accent action with `tone="primary"` when nothing is deleted. Escape and a
  * click outside call `onDismiss`, or Cancel when it is not given.
  */
-
 export function ConfirmDialog({
   title,
   children,

@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   commands,
@@ -11,7 +11,7 @@ import {
   JOBS,
   type JobSnapshot,
 } from "@freeorbit/plugin-client";
-import { ASSISTANT_LIMITS, ErrorLine, Icon, linkClass, PaneHandle, Progress, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
+import { ASSISTANT_LIMITS, Button, ErrorLine, Icon, linkClass, PaneHandle, Progress, Tooltip, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -20,6 +20,7 @@ import { AppLogo } from "./AppLogo.tsx";
 import { AssistantPanel } from "./assistant/AssistantPanel.tsx";
 import { HandoverDialog } from "./HandoverDialog.tsx";
 import styles from "./Shell.module.css";
+import { useSidebarCollapsed } from "./useSidebar.ts";
 import { settingsLink } from "../routes/settings/sections.ts";
 
 // The owner of jobs that are the app's, not a plugin's.
@@ -42,18 +43,19 @@ export function Shell() {
   const pluginId = /^\/plugins\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const open = state.assistantOn && panelOpen;
   const page = useRef<HTMLDivElement>(null);
+  const [collapsed, toggleSidebar] = useSidebarCollapsed();
   useEffect(() => onOpenAssistant(() => setPanelOpen(true)), []);
 
   return (
     <div className={styles.shell}>
-      <Sidebar />
+      <Sidebar collapsed={collapsed} />
       {/* A page's header keeps clear of the button while the panel is closed (UI-017). */}
       <div ref={page} className={state.assistantOn && !open ? `${styles.page} ${styles.clearToggle}` : styles.page}>
         <main className={styles.content}>
           <JourneyPlace />
           <Outlet />
         </main>
-        <StatusBar />
+        <StatusBar sidebar={<SidebarToggle collapsed={collapsed} onToggle={toggleSidebar} />} />
       </div>
       {open && <AssistantSide page={page} pluginId={pluginId} />}
       {state.assistantOn && <AssistantToggle open={open} onToggle={() => setPanelOpen(!open)} />}
@@ -165,8 +167,29 @@ function JourneyPlace() {
   return <ErrorLine text={error} />;
 }
 
-/** The status bar: the first running job, its progress, and a link to its part, or "Nothing running". */
-function StatusBar() {
+/**
+ * Collapses the sidebar to its rail and expands it again (D-DS-181), from the
+ * status bar's start, in the corner beside the sidebar either way, as an IDE's
+ * panel toggles are.
+ */
+function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const label = collapsed ? "Expand the sidebar" : "Collapse the sidebar";
+  return (
+    <span className={styles.sidebarToggle}>
+      <Tooltip text={label} describes={false}>
+        <Button variant="plain" size="small" aria-label={label} aria-expanded={!collapsed} aria-controls={SIDEBAR_ID} onClick={onToggle}>
+          <Icon name={collapsed ? "expand" : "collapse"} />
+        </Button>
+      </Tooltip>
+    </span>
+  );
+}
+
+/**
+ * The status bar: the sidebar's button, then the first running job, its
+ * progress, and a link to its part, or "Nothing running".
+ */
+function StatusBar({ sidebar }: { sidebar: ReactNode }) {
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
 
   const { setState } = useAppState();
@@ -187,6 +210,7 @@ function StatusBar() {
 
   return (
     <footer className={styles.statusBar} aria-label="Activity">
+      {sidebar}
       {!job ? (
         <>
           <Icon name="activity" />
@@ -243,17 +267,19 @@ function sameJobs(prev: JobSnapshot[], next: JobSnapshot[]): boolean {
   return JSON.stringify(prev) === JSON.stringify(next);
 }
 
-/** The left sidebar, as Dolphin's Places panel: plugins, then Catalog, with Settings at the bottom. */
-function Sidebar() {
+const SIDEBAR_ID = "app-sidebar";
+
+/** The left sidebar, as Dolphin's Places panel: plugins, then Catalog, with Settings at the bottom. It collapses to a rail of icons (D-DS-181). */
+function Sidebar({ collapsed }: { collapsed: boolean }) {
   const { plugins } = useAppState();
   const installed = plugins.filter((plugin) => plugin.installed);
   const enabled = installed.filter((plugin) => plugin.enabled);
 
   return (
-    <nav className={styles.sidebar} aria-label="Freeorbit">
+    <nav id={SIDEBAR_ID} className={collapsed ? `${styles.sidebar} ${styles.rail}` : styles.sidebar} aria-label="Freeorbit">
       <div className={styles.brand} data-tauri-drag-region="deep">
         <AppLogo size={22} />
-        Freeorbit
+        <span className={styles.name}>Freeorbit</span>
       </div>
 
       <div className={styles.sectionName}>Plugins</div>
@@ -261,29 +287,45 @@ function Sidebar() {
         <p className={styles.empty}>{installed.length === 0 ? "None installed yet" : "None turned on"}</p>
       ) : (
         enabled.map((plugin) => (
-          <Link
-            key={plugin.manifest.id}
-            to="/plugins/$pluginId"
-            params={{ pluginId: plugin.manifest.id }}
-            {...linkProps}
-          >
-            {findPlugin(plugin.manifest.id)?.icon ?? <Icon name="catalog" size="large" />}
-            {plugin.manifest.name}
-          </Link>
+          <Place key={plugin.manifest.id} name={plugin.manifest.name} collapsed={collapsed}>
+            <Link
+              to="/plugins/$pluginId"
+              params={{ pluginId: plugin.manifest.id }}
+              aria-label={collapsed ? plugin.manifest.name : undefined}
+              {...linkProps}
+            >
+              {findPlugin(plugin.manifest.id)?.icon ?? <Icon name="catalog" size="large" />}
+              <span className={styles.name}>{plugin.manifest.name}</span>
+            </Link>
+          </Place>
         ))
       )}
 
       <div className={styles.gap} />
-      <Link to="/catalog" {...linkProps}>
-        <Icon name="catalog" size="large" />
-        Catalog
-      </Link>
+      <Place name="Catalog" collapsed={collapsed}>
+        <Link to="/catalog" aria-label={collapsed ? "Catalog" : undefined} {...linkProps}>
+          <Icon name="catalog" size="large" />
+          <span className={styles.name}>Catalog</span>
+        </Link>
+      </Place>
 
       <div className={styles.spacer} />
-      <Link to="/settings" {...linkProps}>
-        <Icon name="settings" size="large" />
-        Settings
-      </Link>
+      <Place name="Settings" collapsed={collapsed}>
+        <Link to="/settings" aria-label={collapsed ? "Settings" : undefined} {...linkProps}>
+          <Icon name="settings" size="large" />
+          <span className={styles.name}>Settings</span>
+        </Link>
+      </Place>
     </nav>
+  );
+}
+
+/** A place in the sidebar; in the rail its name shows on hover and focus, as an icon-only control's does. */
+function Place({ name, collapsed, children }: { name: string; collapsed: boolean; children: ReactElement<{ "aria-describedby"?: string }> }) {
+  if (!collapsed) return children;
+  return (
+    <Tooltip text={name} describes={false}>
+      {children}
+    </Tooltip>
   );
 }

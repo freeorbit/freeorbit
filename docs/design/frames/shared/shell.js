@@ -3,6 +3,8 @@
 //   data-plugins  installed (default, Uplink only) | both (Uplink and Downlink) | none | off
 //   data-ai-on    present when the assistant is on, so the assistant button shows.
 //                 It is filled while the frame has an .ai-panel open.
+//   data-sidebar  collapsed for the rail of icons (D-DS-181); otherwise the full
+//                 sidebar. Its button is first in the status bar either way.
 //   data-title-bar  system for the system's frame; otherwise the window's own
 //                 buttons are drawn in its top right corner, as the app draws
 //                 them (D-DS-173), on every frame, data-shell="none" too.
@@ -22,9 +24,11 @@
   const plugins = body.dataset.plugins || "installed";
   const jobs = body.dataset.jobs ? JSON.parse(body.dataset.jobs) : [];
 
-  // Places panel rows, with Lucide icons from icons.css.
+  const rail = body.dataset.sidebar === "collapsed";
+
+  // Places panel rows, with Lucide icons from icons.css; larger in the rail.
   const link = (id, icon, text) =>
-    `<a class="shell-link${nav === id ? " active" : ""}"><span class="i md i-${icon}"></span>${text}</a>`;
+    `<a class="shell-link${nav === id ? " active" : ""}"><span class="i ${rail ? "lg" : "md"} i-${icon}"></span><span class="shell-name">${text}</span></a>`;
 
   let pluginList;
   if (plugins === "none") pluginList = `<p class="shell-empty">None installed yet</p>`;
@@ -45,9 +49,9 @@
   }
 
   const shell = document.createElement("aside");
-  shell.className = "shell";
+  shell.className = rail ? "shell rail" : "shell";
   shell.innerHTML = `
-    <div class="shell-brand"><span class="shell-logo"></span>Freeorbit</div>
+    <div class="shell-brand"><span class="shell-logo"></span><span class="shell-name">Freeorbit</span></div>
     <div class="label">Plugins</div>
     ${pluginList}
     <div class="shell-gap"></div>
@@ -65,8 +69,8 @@
   }
 
   const bar = document.createElement("footer");
-  bar.className = "statusbar";
-  bar.innerHTML = status;
+  bar.className = rail ? "statusbar beside-rail" : "statusbar";
+  bar.innerHTML = `<span class="statusbar-sidebar fo-Button-button fo-Button-plain fo-Button-small"><span class="i i-${rail ? "panel-left-open" : "panel-left-close"}"></span></span>${status}`;
   body.append(bar);
   // The window's own Minimize, Maximize, and Close, each look's drawing, as
   // the ui-kit's WindowGlyph draws them, with the Icon piece's swap (MOD-367).
