@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-186 | 2026-11-29 | The setup's title-bar row uses Settings' own note, and the privacy screen's button reads Continue, since the setup comes next. | Ken, ch69-drift page, 2026-11-29: one wording for one setting, and a button that stays true. | active |
 | D-DS-185 | 2026-11-29 | The first-run setup's frames: the step in words above each title, no Skip setup on the last step, and a wider look step so its cards sit side by side. | Ken, setup-frames page, 2026-11-29: no new piece to keep in step, one way out at the end, both looks seen at once. | active |
 | D-DS-184 | 2026-11-29 | The status bar's running icon turns while a job runs, as a busy button's mark does, through the Icon piece's turning option; Reduce motion stops it. | Ken, 2026-11-29: between a slow copy's updates nothing on screen moved, so a user, or a video, would think the app had stopped. | active |
 | D-DS-183 | 2026-11-29 | Five frame drifts follow the app: Settings' header band, Check the copy's grey words, Downlink overview help lines, gallery field widths, a search field's clear button. | Ken, 2026-11-29, screen-drift page: the app is current; the 18 frames are redrawn in a later chunk. | active |

@@ -52,6 +52,7 @@ pub const LAST_BACKUP: Setting = Setting::state("last_backup_at");
 pub const RESTORED_FROM: Setting = Setting::state("restored_backup_made_at");
 pub const LAST_UPDATE_CHECK: Setting = Setting::state("last_update_check_at");
 pub const DOWNLOADING_MODEL: Setting = Setting::state("downloading_model_id");
+pub const SETUP_STEP: Setting = Setting::state("setup_step");
 
 /// Make the single rows, so every read finds them. Run when the file opens.
 pub(crate) fn ensure_rows(conn: &Connection) -> Result<(), CoreError> {
@@ -247,6 +248,44 @@ pub enum LaunchWhenPaused {
     Catalog,
 }
 
+/// Where the first-run setup is (APP-46, D-APP-145).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum SetupStep {
+    /// Freeorbit or Breeze, light or dark, and the accent.
+    Look,
+    /// Text size, density, Reduce motion, and the title bar.
+    Comfort,
+    /// Check for updates when the app opens.
+    Updates,
+    /// The note that the assistant is off.
+    Assistant,
+    /// Finished or skipped, or an install from before the setup.
+    Done,
+}
+
+/// The stored word for a setup step.
+pub fn setup_step_name(step: SetupStep) -> &'static str {
+    match step {
+        SetupStep::Look => "look",
+        SetupStep::Comfort => "comfort",
+        SetupStep::Updates => "updates",
+        SetupStep::Assistant => "assistant",
+        SetupStep::Done => "done",
+    }
+}
+
+fn setup_step(conn: &Connection) -> Result<Option<SetupStep>, CoreError> {
+    Ok(match get(conn, SETUP_STEP)?.as_deref() {
+        Some("look") => Some(SetupStep::Look),
+        Some("comfort") => Some(SetupStep::Comfort),
+        Some("updates") => Some(SetupStep::Updates),
+        Some("assistant") => Some(SetupStep::Assistant),
+        Some("done") => Some(SetupStep::Done),
+        _ => None,
+    })
+}
+
 /// What the shell needs on launch to pick the first screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -263,6 +302,8 @@ pub struct AppState {
     pub look: crate::app::look::Look,
     /// Ask on a fresh install (APP-11.6).
     pub launch_when_paused: LaunchWhenPaused,
+    /// Null on a fresh install until the setup's first Next (APP-46).
+    pub setup_step: Option<SetupStep>,
 }
 
 /// The stored word for an appearance.
@@ -325,6 +366,7 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
         accent: accent(conn)?,
         look: crate::app::look::read(conn)?,
         launch_when_paused: launch_when_paused(conn)?,
+        setup_step: setup_step(conn)?,
     })
 }
 

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
     LaunchWhenPaused, Look, LookName, MemorySecrets, Motion, PermissionError, Scheme, SecretStore,
-    TestFolderSecrets, TextSize, TitleBar,
+    SetupStep, TestFolderSecrets, TextSize, TitleBar,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
@@ -186,8 +186,64 @@ fn a_fresh_install_has_everything_off() {
                 title_bar: TitleBar::Own,
             },
             launch_when_paused: LaunchWhenPaused::Ask,
+            setup_step: None,
         }
     );
+}
+
+#[test]
+fn the_setup_keeps_its_step_across_a_quit_and_ends_done() {
+    // APP-46.12: quitting during the setup reopens it at the step left.
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.accept_privacy().unwrap();
+    assert_eq!(
+        core.set_setup_step(SetupStep::Updates).unwrap().setup_step,
+        Some(SetupStep::Updates)
+    );
+    drop(core);
+    let core = open(dir.path());
+    assert_eq!(
+        core.app_state().unwrap().setup_step,
+        Some(SetupStep::Updates)
+    );
+    assert_eq!(
+        core.set_setup_step(SetupStep::Done).unwrap().setup_step,
+        Some(SetupStep::Done)
+    );
+    assert!(
+        !core.app_state().unwrap().assistant_on,
+        "the setup leaves AI off"
+    );
+}
+
+/// Take an install back to schema 6, before the setup's column, so the next
+/// open runs migration 0007 on it as an update would.
+fn back_to_schema_6(dir: &std::path::Path) {
+    let db = rusqlite::Connection::open(storage::paths::app_db_path(dir)).unwrap();
+    db.execute_batch("ALTER TABLE app_state DROP COLUMN setup_step; PRAGMA user_version = 6;")
+        .unwrap();
+}
+
+#[test]
+fn an_install_from_before_the_setup_is_marked_done() {
+    // APP-46.1 (D-APP-145): an updated install never sees the setup.
+    let dir = tempfile::tempdir().unwrap();
+    open(dir.path()).accept_privacy().unwrap();
+    back_to_schema_6(dir.path());
+    assert_eq!(
+        open(dir.path()).app_state().unwrap().setup_step,
+        Some(SetupStep::Done)
+    );
+}
+
+#[test]
+fn a_fresh_install_from_before_the_setup_still_gets_it() {
+    // APP-46.1: one that never passed the promise sees the setup after it.
+    let dir = tempfile::tempdir().unwrap();
+    drop(open(dir.path()));
+    back_to_schema_6(dir.path());
+    assert_eq!(open(dir.path()).app_state().unwrap().setup_step, None);
 }
 
 #[test]

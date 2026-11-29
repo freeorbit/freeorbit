@@ -34,7 +34,7 @@ Contents: [Catalog](#catalog) (12) · [First-run setup](#first-run-setup) (6) ·
 </table>
 
 1. **app-privacy** (APP-01, APP-02, APP-21). First run, one full screen, no shell.
-   - Four promises, then "Continue to the catalog"
+   - Four promises, then "Continue" to the setup (APP-46)
    - A "Restore from a backup" link
    - The same promise opens again from Settings; no model prompt
 2. **app-launch** (APP-21). Launch while the app's state loads, with no shell.
@@ -102,8 +102,8 @@ Contents: [Catalog](#catalog) (12) · [First-run setup](#first-run-setup) (6) ·
 14. **app-setup-look-breeze** (APP-46, APP-39). Step 1 with Breeze picked.
    - The page is already drawn in Breeze
    - So the choice shows as it is made
-15. **app-setup-comfort** (APP-46, APP-26). Step 2: Text size, Density, Reduce motion, and the title bar.
-   - The system title bar shows from the next launch
+15. **app-setup-comfort** (APP-46, APP-26). Step 2: Text size, Density, Reduce motion, and the title bar, with Settings' own note.
+   - Switched on, it says it shows from the next launch
    - Next, Back, Skip setup
 16. **app-setup-updates** (APP-46, APP-20, APP-01). Step 3: Check when the app opens, off.
    - What a check sends, in plain words

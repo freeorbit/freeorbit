@@ -130,6 +130,8 @@ mod released_migrations {
         "4224a8245f04bc7d",
         // Chunk CH-61: look_title_bar (D-DS-173).
         "b902ccea695ce5a7",
+        // Chunk CH-69: setup_step, existing installs done (D-APP-145).
+        "2ad92a1c9ab7db98",
     ];
 
     #[test]

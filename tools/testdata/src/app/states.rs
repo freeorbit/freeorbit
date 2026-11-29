@@ -103,7 +103,7 @@ pub fn all() -> Vec<Scenario> {
 
 /// `app-small`, on `core`.
 pub(crate) fn small(core: &Core) -> Result<(), CoreError> {
-    core.accept_privacy()?;
+    crate::scenarios::fresh(core)?;
     core.install(UPLINK, &[])?;
     seed_uplink(core)?;
     seed_downlink(core)
@@ -155,7 +155,7 @@ fn paused_off(core: &Core) -> Result<(), CoreError> {
 /// Uplink is installed through the version before its last network line, so
 /// the app on this folder sees that line as new and keeps Uplink off.
 fn paused_waiting(core: &Core) -> Result<(), CoreError> {
-    core.accept_privacy()?;
+    crate::scenarios::fresh(core)?;
     let plugins: Vec<Arc<dyn Plugin>> = vec![
         crate::uplink::shared_states::older_uplink()?,
         Arc::new(freeorbit_downlink::Downlink::new()),

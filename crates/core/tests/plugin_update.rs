@@ -110,6 +110,8 @@ fn a_plugin_that_is_not_installed_shows_no_new_lines() {
 #[test]
 fn the_update_check_is_off_until_the_user_allows_it() {
     // APP-01.4: with every default left, nothing calls out until the user turns it on.
+    // APP-46.4, APP-46.11: the setup's Updates step shows this same setting,
+    // off on a fresh install, so going through the setup on defaults calls nothing.
     let dir = tempfile::tempdir().unwrap();
     let core = open_with(dir.path(), BASE);
     assert!(!core.update_check_allowed().unwrap());

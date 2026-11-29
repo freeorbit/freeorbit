@@ -136,7 +136,7 @@ impl freeorbit_plugin_api::Plugin for OlderUplink {
 
 /// Installed through the older version, so this one shows its new line in the catalog (APP-05).
 fn update_asks_more(core: &Core) -> Result<(), CoreError> {
-    core.accept_privacy()?;
+    freeorbit_testdata_base::fresh(core)?;
     let then = Core::open(
         core.data_dir(),
         vec![older_uplink()?],

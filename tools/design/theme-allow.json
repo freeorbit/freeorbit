@@ -2,6 +2,7 @@
   "_rules": "Raw look values allowed by tools/design/theme-audit.mjs --check. A key in `values` is \"<file> <selector> <property>\", and its value says why. `sizes` counts the raw sizes in each area's page styles, and in the frames' frame.css as `frames`: the count may fall, and rises only with a decision. `tokens` names a token read before it is defined, with why and the chunk that fixes it.",
   "values": {
     "apps/desktop/src/routes/first-run/FirstRun.module.css .body margin": "Places the privacy screen in the window: layout.",
+    "apps/desktop/src/routes/first-run/FirstRun.module.css .wide max-width": "The setup's look step, wide enough for both look cards side by side (D-DS-185): layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .contactNeeded margin": "Lines up with the form label column: layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .form > .muted margin": "Lines up with the form label column: layout.",
     "plugins/downlink/ui/src/pages/requests/letter/Letter.module.css .offer margin-left": "Lines up with the form label column: layout.",
@@ -12,7 +13,7 @@
     "packages/ui-kit/src/controls/Choice/Choice.module.css .box::after height": "The tick's own shape inside the box."
   },
   "sizes": {
-    "app": 16,
+    "app": 17,
     "downlink": 21,
     "uplink": 39,
     "frames": 10

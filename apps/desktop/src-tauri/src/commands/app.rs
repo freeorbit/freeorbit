@@ -7,7 +7,7 @@ use freeorbit_core::ai::local::models::ModelStatus;
 use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
     HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, LaunchWhenPaused,
-    Look, PausedJourney, PluginSummary,
+    Look, PausedJourney, PluginSummary, SetupStep,
 };
 use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -51,6 +51,13 @@ pub async fn accept_privacy(app: AppHandle) -> Result<AppState, CommandError> {
         Ok(core.app_state()?)
     })
     .await
+}
+
+/// Save where the first-run setup is (APP-46).
+#[tauri::command]
+#[specta::specta]
+pub async fn set_setup_step(app: AppHandle, step: SetupStep) -> Result<AppState, CommandError> {
+    blocking(app, move |core| Ok(core.set_setup_step(step)?)).await
 }
 
 /// The data folder, how much of it is used, and the last backup (APP-18, APP-21).

@@ -571,6 +571,16 @@
   margin-top: var(--space-6);
 }
 
+/* The setup's look step, wide enough for both look cards side by side (D-DS-185). */
+.app-FirstRun-wide {
+  max-width: 720px;
+}
+
+/* Skip setup sits at the end of the actions row. */
+.app-FirstRun-skip {
+  margin-left: auto;
+}
+
 .app-FirstRun-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -594,6 +604,10 @@
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-6);
+}/* The setup's look step, wide enough for both look cards side by side (D-DS-185). */.app-FirstRun-wide {
+  max-width: 720px;
+}/* Skip setup sits at the end of the actions row. */.app-FirstRun-skip {
+  margin-left: auto;
 }.app-FirstRun-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

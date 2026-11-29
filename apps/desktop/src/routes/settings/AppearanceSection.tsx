@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { appWindow, commands, unwrap, type Accent, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
+import { appWindow, commands, unwrap, type Accent, type AppState, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
 import { Button, FormRow, GroupBox, OptionCard, Segmented, Switch } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
@@ -87,10 +87,32 @@ const LOOK_ROWS: {
   },
 ];
 
+// The rows below are shared with the first-run setup (APP-46), so a choice
+// there is the same setting as here.
+
+/** Save a theme and accent, or one look choice, through a page's one `save` (MOD-386). */
+export function useLookSave(save: (action: () => Promise<AppState>) => Promise<unknown>) {
+  const { state } = useAppState();
+  return {
+    choose: (appearance: Appearance, accent: Accent) => void save(() => unwrap(commands.setAppearance(appearance, accent))),
+    setLook: (key: keyof Look, value: string) => void save(() => unwrap(commands.setLook({ ...state.look, [key]: value } as Look))),
+  };
+}
+
 /** The Look row: a card for each built-in look, with its picture (APP-39). */
-function LookPicker({ look, busy, onPick }: { look: LookName; busy: boolean; onPick: (value: string) => void }) {
+export function LookPicker({
+  look,
+  busy,
+  onPick,
+  note = "How every piece is drawn. Nothing on a screen moves.",
+}: {
+  look: LookName;
+  busy: boolean;
+  onPick: (value: string) => void;
+  note?: string;
+}) {
   return (
-    <FormRow label="Look" note="How every piece is drawn. Nothing on a screen moves.">
+    <FormRow label="Look" note={note}>
       <div className={styles.looks} role="radiogroup" aria-label="Look">
         {LOOKS.map((item) => (
           <OptionCard
@@ -111,8 +133,79 @@ function LookPicker({ look, busy, onPick }: { look: LookName; busy: boolean; onP
   );
 }
 
+/** Light or Dark (APP-22). */
+export function ThemeRow({ busy, onChoose }: { busy: boolean; onChoose: (appearance: Appearance, accent: Accent) => void }) {
+  const { state } = useAppState();
+  return (
+    <FormRow label="Theme" note="The app and every plugin use it.">
+      <Segmented
+        label="Theme"
+        options={[
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
+        ]}
+        value={state.appearance}
+        disabled={busy}
+        onChange={(value) => onChoose(value as Appearance, state.accent)}
+      />
+    </FormRow>
+  );
+}
+
+/** One accent from the built-in set, named beside the swatches (APP-22). */
+export function AccentRow({ busy, onChoose }: { busy: boolean; onChoose: (appearance: Appearance, accent: Accent) => void }) {
+  const { state } = useAppState();
+  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
+  return (
+    <FormRow label="Accent" note="The main button and the selected item.">
+      <div className={styles.swatches} role="radiogroup" aria-label="Accent">
+        {ACCENTS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="radio"
+            aria-checked={state.accent === item.id}
+            aria-label={item.label}
+            className={styles.swatch}
+            disabled={busy}
+            onClick={() => onChoose(state.appearance, item.id)}
+          >
+            <span className={styles.dot} data-swatch={item.id} />
+          </button>
+        ))}
+        <span className={styles.accentName}>{accentName}</span>
+      </div>
+    </FormRow>
+  );
+}
+
+/** One APP-26 choice, such as density or text size, as a segmented row. */
+export function LookChoiceRow({
+  choice,
+  busy,
+  onChange,
+}: {
+  choice: "density" | "textSize";
+  busy: boolean;
+  onChange: (key: keyof Look, value: string) => void;
+}) {
+  const { state } = useAppState();
+  const item = LOOK_ROWS.find((row) => row.key === choice)!;
+  return (
+    <FormRow label={item.label} note={item.note}>
+      <Segmented
+        label={item.label}
+        options={item.options}
+        value={state.look[item.key]}
+        disabled={busy}
+        onChange={(value) => onChange(item.key, value)}
+      />
+    </FormRow>
+  );
+}
+
 /** The Reduce motion row: on while motion is reduced, by the user or the system they follow. */
-function MotionRow({
+export function MotionRow({
   motion,
   reduced,
   busy,
@@ -135,9 +228,19 @@ function MotionRow({
 /**
  * Use the system title bar (APP-39.14). The window keeps the frame it opened
  * with, so a change waits for the next launch, and Restart now applies it
- * (D-DS-176).
+ * (D-DS-176). The setup offers the restart once it is finished instead (APP-46).
  */
-function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"]; busy: boolean; onChange: (on: boolean) => void }) {
+export function TitleBarRow({
+  titleBar,
+  busy,
+  onChange,
+  restart = true,
+}: {
+  titleBar: Look["titleBar"];
+  busy: boolean;
+  onChange: (on: boolean) => void;
+  restart?: boolean;
+}) {
   const [framed, setFramed] = useState<boolean | null>(null);
   useEffect(() => {
     appWindow
@@ -149,7 +252,7 @@ function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"];
   return (
     <FormRow label="Use the system title bar" note={note}>
       <Switch label="Use the system title bar" checked={titleBar === "system"} disabled={busy} showState onChange={onChange} />
-      {waiting && (
+      {waiting && restart && (
         <Button size="small" disabled={busy} onClick={() => void commands.restartApp()}>
           Restart now
         </Button>
@@ -164,12 +267,7 @@ function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"];
 export function AppearanceSection({ busy, save }: SaveGroupProps) {
   const { state, reducedMotion: reduced } = useAppState();
 
-  const choose = (appearance: Appearance, accent: Accent) =>
-    void save(() => unwrap(commands.setAppearance(appearance, accent)));
-  const setLook = (key: keyof Look, value: string) =>
-    void save(() => unwrap(commands.setLook({ ...state.look, [key]: value } as Look)));
-
-  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
+  const { choose, setLook } = useLookSave(save);
 
   const row = (item: (typeof LOOK_ROWS)[number]) =>
     item.key === "scheme" && !hasSchemes(state.look.name) ? (
@@ -193,37 +291,8 @@ export function AppearanceSection({ busy, save }: SaveGroupProps) {
     <>
       <GroupBox title="Look and colour" icon="palette">
         <LookPicker look={state.look.name} busy={busy} onPick={(value) => setLook("name", value)} />
-        <FormRow label="Theme" note="The app and every plugin use it.">
-          <Segmented
-            label="Theme"
-            options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-            value={state.appearance}
-            disabled={busy}
-            onChange={(value) => choose(value as Appearance, state.accent)}
-          />
-        </FormRow>
-        <FormRow label="Accent" note="The main button and the selected item.">
-          <div className={styles.swatches} role="radiogroup" aria-label="Accent">
-            {ACCENTS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={state.accent === item.id}
-                aria-label={item.label}
-                className={styles.swatch}
-                disabled={busy}
-                onClick={() => choose(state.appearance, item.id)}
-              >
-                <span className={styles.dot} data-swatch={item.id} />
-              </button>
-            ))}
-            <span className={styles.accentName}>{accentName}</span>
-          </div>
-        </FormRow>
+        <ThemeRow busy={busy} onChoose={choose} />
+        <AccentRow busy={busy} onChoose={choose} />
         {LOOK_ROWS.filter((item) => item.group === "colour").map(row)}
       </GroupBox>
       <GroupBox title="Text and layout">{LOOK_ROWS.filter((item) => item.group === "text").map(row)}</GroupBox>
