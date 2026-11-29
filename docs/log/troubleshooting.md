@@ -935,3 +935,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `pnpm media:capture` ran for ten minutes and wrote no file. `wf app start` never returned, the hidden display showed the window's own buttons on an empty page, and `coredumpctl` listed `WebKitWebProcess` SIGABRTs, the known close abort.
 - **Cause.** The capture set `WEBKIT_DISABLE_DMABUF_RENDERER=1`. With WebKitGTK 2.54.3 on Xvfb that renderer setting leaves the page unloaded every time, before and after a restart; without it the app starts in two seconds.
 - **Fix.** The capture leaves the DMA-BUF renderer on and keeps `LIBGL_ALWAYS_SOFTWARE=1`. Check with `wf app start` on an Xvfb display, with and without the variable.
+
+### freeorbit.org serves no /.well-known/security.txt after a publish
+
+2026-11-29. Fixed after CH-55.
+
+- **Symptom.** After CH-55 merged, the live site served `robots.txt` and `sitemap.xml`, but `/.well-known/security.txt` was a 404. The site build had it in `site/dist/.well-known/`.
+- **Cause.** `site.yml` hands the build to its deploy job with `actions/upload-artifact`, which leaves out hidden files and folders unless `include-hidden-files` is set, so `.well-known` never reached the site repo.
+- **Fix.** The upload step sets `include-hidden-files: true`.
