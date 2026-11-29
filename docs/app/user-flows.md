@@ -4,21 +4,24 @@ Flows for the shell. Story IDs point at [user-stories.md](user-stories.md). The 
 
 ## First run
 
-Covers APP-01 and APP-02.
+Covers APP-01, APP-02, and APP-46.
 
 ```mermaid
 flowchart TD
   launch[Launch app] --> first{First launch?}
   first -->|yes| promise[Show privacy promise]
   first -->|no| resume{Journey in progress?}
-  promise --> catalog[Open plugin catalog]
+  promise -->|Restore from a backup| restore[Restore, keeping its settings]
+  restore --> catalog
+  promise -->|Continue| setup[Setup: Look, Comfort, Updates, the assistant]
+  setup -->|Finish or Skip setup| catalog[Open plugin catalog]
   resume -->|yes| offer[Offer to resume]
   resume -->|no| catalog
   offer -->|resume| workspace[Open plugin workspace]
   offer -->|not now| catalog
 ```
 
-No model prompt appears on this path.
+No model prompt appears on this path. A launch after quitting during the setup opens the setup at the step left. Run setup again, under General, opens the same steps with the current choices.
 
 ## Install a plugin
 
