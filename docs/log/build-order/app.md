@@ -42,10 +42,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-62
 
-- Settings' one long page becomes sections, as KDE's System Settings: a list on the left, one short page beside it, each with its own address (D-DS-177).
-- Appearance keeps every row in view, under small headings: Text and layout, and Window and motion.
-- Below the breakpoint the list becomes a row of section buttons above the page, as the Catalog's list does.
-- About holds the licence and links now, and Support at CH-52; Advanced folds into it until it has settings.
+- Done 2026-11-29: Settings in six sections (D-DS-177, APP-45), the deep review of CH-58 to CH-62 with its ten fixes, and the deep screen run; 104 screens held under Q-149 for a screen-fix chunk.
 
 ### CH-50
 

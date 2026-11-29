@@ -99,6 +99,7 @@ A tick box, a radio, a card that is one pick of a group, and joined buttons.
 - **Mixed.** A tick box that heads a list is mixed when some of its rows are ticked: the accent fill with a dash, 8px wide and `--border-width-strong` thick, in `--color-on-accent`. A click on it ticks every row. It is the `mixed` prop (D-DS-068).
 - **With no words**, a tick box or radio sits in a row whose own label holds it.
 - **Refused.** A tick box or radio with `aria-invalid` draws the refused border.
+- **Joined ends.** The first and last joined buttons round their outer corners with the frame's, less its line, so a selection's inside line is never cut (D-DS-178).
 - **A look sets** `--check-border`, `--check-radius`, `--check-fill`, `--check-size`, `--check-dash`, `--radio-size`, `--radio-border`, `--radio-radius`, the card's `--card-border`, `--card-radius`, `--card-padding`, `--card-fill`, `--card-picked-line`, and `--card-picked-fill`, and `--segmented-border`, `--segmented-radius`, and `--segmented-fill`.
 - **Keyboard.** The browser's own: Space ticks, and the arrow keys move through a radio group.
 

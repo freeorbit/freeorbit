@@ -9,74 +9,31 @@
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-    <p class="fo-PageHeader-barLead">Change any of this at any time. Your moves are not reset.</p>
-  </header>
-
-  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-shield-check"></span>Privacy</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Privacy promise:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Read again</button></div><div class="fo-FormRow-note">What Freeorbit does with your data.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-history"></span>Opening the app</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">When a move is paused:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Ask me</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Resume</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Go to the catalog</button></span></div><div class="fo-FormRow-note">Your moves are kept either way.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Data folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span class="app-Settings-path"><span class="i i-folder"></span>~/Freeorbit</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Change</button></div></div><div class="fo-FormRow-note">38 MB used.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-database-backup"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div><div class="fo-FormRow-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-refresh-cw"></span>Updates</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Version:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="small">0.1.0</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check now</button></div><div class="fo-FormRow-note">Checked today.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Update:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="small">Version 0.2.0 is ready</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small"><span class="i i-download"></span>Install</button></div><div class="fo-FormRow-note">Fixes contact import for Fastmail. Your progress and settings are kept.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Check at launch:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" role="switch" aria-checked="false" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span class="small secondary">Off</span></div><div class="fo-FormRow-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-palette"></span>Appearance</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Theme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Light</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Dark</button></span></div><div class="fo-FormRow-note">The app and every plugin use it.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Accent:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-swatches" role="radiogroup" aria-label="Accent"><button type="button" role="radio" aria-checked="true" aria-label="Blue" class="app-Settings-swatch"><span class="app-Settings-dot" data-swatch="blue"></span></button><button type="button" role="radio" aria-checked="false" aria-label="Sage" class="app-Settings-swatch"><span class="app-Settings-dot" data-swatch="sage"></span></button><button type="button" role="radio" aria-checked="false" aria-label="Violet" class="app-Settings-swatch"><span class="app-Settings-dot" data-swatch="violet"></span></button><button type="button" role="radio" aria-checked="false" aria-label="Amber" class="app-Settings-swatch"><span class="app-Settings-dot" data-swatch="amber"></span></button><span class="app-Settings-accentName">Blue</span></div></div><div class="fo-FormRow-note">The main button and the selected item.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Scheme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Breeze</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Sage</button></span></div><div class="fo-FormRow-note">The greys behind everything. Sage tints them green.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Density:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Comfortable</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Compact</button></span></div><div class="fo-FormRow-note">Compact fits more rows on a screen.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Font:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Noto Sans</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">System font</button></span></div><div class="fo-FormRow-note">Noto Sans comes with the app. The system font is your desktop's.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Text size:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Small</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Normal</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Large</button></span></div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Corners:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Square</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Breeze</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Round</button></span></div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Reset to defaults</button></div><div class="fo-FormRow-note">Puts every appearance choice back, theme and accent too.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Assistant</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" role="switch" aria-checked="false" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span class="small secondary">Off</span></div><div class="fo-FormRow-note">Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with.</div></div></div>
-        <div class="fo-FormRow-row fo-FormRow-off"><span class="fo-FormRow-label">Where it runs:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>On this computer</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-FormRow-note">A cloud model is a separate choice.</div></div></div>
-        <div class="fo-FormRow-row fo-FormRow-off"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>None downloaded</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-FormRow-note">Picked when you turn the assistant on.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-wrench"></span>Advanced</h2></div>
-      <div>
-        <p class="small muted">No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options where they belong, marked Advanced.</p>
-      </div>
-    </section>
-  </div>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Updates</span></span></nav>
+<h1 class="fo-PageHeader-title">Updates</h1>
+<p class="fo-PageHeader-barLead">This version, and new ones.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-refresh-cw md"></span>Updates</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Version:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>0.1.0-rc.6</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check now</button></div>
+</div>
+<div class="fo-FormRow-note">Checked today.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Update:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>Version 9.0.0 is ready</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small"><span class="i i-download"></span>Install</button></div>
+</div>
+<div class="fo-FormRow-note">Faster scans, and a clearer Move step. Test notes from the stand-in feed.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Check at launch:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Switch-withState"><button type="button" role="switch" aria-checked="false" aria-label="Check at launch" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span>Off</span></span></div>
+<div class="fo-FormRow-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

@@ -69,11 +69,11 @@
   bar.innerHTML = status;
   body.append(bar);
   // The window's own Minimize, Maximize, and Close, each look's drawing, as
-  // apps/desktop/src/shell/WindowButtons.tsx draws them.
+  // the ui-kit's WindowGlyph draws them, with the Icon piece's swap (MOD-367).
   function windowButtons() {
     document.documentElement.dataset.titleBar = "own";
     const svg = (set, stroke, shape) =>
-      `<svg class="fo-WindowButtons-glyph fo-WindowButtons-${set}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`;
+      `<svg class="fo-Icon-icon fo-Icon-small fo-Icon-${set}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`;
     const pair = (own, standard) => svg("own", 1.75, own) + svg("standard", 1.5, standard);
     const button = (name, glyphs, extra = "") =>
       `<span class="fo-WindowButtons-button${extra}" aria-label="${name}">${glyphs}</span>`;

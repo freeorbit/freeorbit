@@ -371,7 +371,7 @@ function LastRun({
         act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)));
         onReview();
       }}
-      onSettings={() => (window.location.hash = "#/settings")}
+      onSettings={() => (window.location.hash = "#/settings/assistant")}
       onBack={() => act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)))}
     />
   );

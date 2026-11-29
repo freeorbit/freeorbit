@@ -335,7 +335,7 @@ As a power user, I want to connect tool servers I run myself, so that the assist
 
 Acceptance:
 
-- The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up a server.
+- The setting is in Settings, under Assistant, Advanced. Nothing is connected until I add one. The app does not install, start, or set up a server.
 - I can connect more than one server. Each shows its address, whether it answers, and how many tools it has. A server on another computer says that what is sent goes there.
 - I give only the address. I do not pick a tool or write what is sent here.
 - A model cannot call a tool or choose what it reads. A plugin's fixed steps make every call. Risk: high (outside input)
@@ -395,8 +395,21 @@ As a power user, I want the app's technical settings in one place of their own, 
 
 Acceptance:
 
-- Settings has an Advanced section. It holds the app's own advanced settings, and says so when there are none yet.
+- Settings, under About, has an Advanced group. It holds the app's own advanced settings, and says so when there are none yet.
 - There is no app-wide advanced toggle. Each plugin decides how it shows its own advanced options. A plugin shows them where they belong, marked with an Advanced tag, so the everyday user can pass them by.
+- The step finishes with AI off.
+
+### APP-45. Find a setting
+
+As an everyday user, I want Settings in a few named sections, so that I find a setting without scrolling a long page.
+
+Acceptance:
+
+- Settings has a list of sections on its left: General, Appearance, Assistant, Data, Updates, and About. It opens on General.
+- Each section is one short page beside the list, and has its own address, so a link from elsewhere opens it: the resume offer opens General, and a model download or "Turn the assistant on" opens Assistant.
+- Picking a section changes nothing else; every setting applies as before.
+- About shows the licence, freeorbit.org, the source code, and where to report a problem; each opens in my browser.
+- Below the breakpoint, the sections sit above the page.
 - The step finishes with AI off.
 
 ### APP-22. Appearance

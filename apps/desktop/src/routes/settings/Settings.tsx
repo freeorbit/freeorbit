@@ -1,9 +1,10 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import {
   commands,
   errorText,
+  openWebAddress,
   pickFolder,
   unwrap,
   useAction,
@@ -11,7 +12,7 @@ import {
   type AppState,
   type DataFolder,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, PageHeader } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, SelectableRow } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
 import { AppearanceGroup } from "./AppearanceGroup.tsx";
@@ -19,20 +20,110 @@ import { LaunchGroup } from "./LaunchGroup.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
 import { BackupDialog, MoveFolderDialog, RestoreDialog } from "../../parts/DataDialogs.tsx";
+import type { SaveGroupProps } from "./saveGroup.ts";
+import { SECTIONS, sectionOf, settingsLink, type SectionId } from "./sections.ts";
 import styles from "./Settings.module.css";
 import { StorageGroup } from "./StorageGroup.tsx";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
 
-// app-settings and app-settings-custom. APP-18 moves the folder and APP-21 is
-// backup and restore, shown in StorageGroup. APP-19 is the Advanced section,
-// which holds the tool server (APP-32) while the assistant is on. Read again
-// reopens APP-01. APP-22 and APP-26 are AppearanceGroup, APP-20 is UpdatesGroup,
-// and APP-12 and APP-17 are AssistantGroup. APP-11.6 is LaunchGroup.
+// app-settings and its sections (D-DS-177): a list of sections on the left,
+// and one section's groups beside it, each section at #/settings/<id>.
+// General holds Read again (APP-01) and Opening the app (APP-11.6); Appearance
+// is APP-22, APP-26, and APP-39; Assistant is APP-12 and APP-17, with the tool
+// server (APP-32) under Advanced while it is on; Data is APP-18 and APP-21;
+// Updates is APP-20; About holds the licence, the links, and APP-19's note.
 export function Settings() {
-  const { state, setState } = useAppState();
+  const { section: id } = useParams({ from: "/shell/settings/$section" });
+  const section = sectionOf(id);
   const navigate = useNavigate();
+
+  return (
+    <div>
+      <PageHeader path={[{ label: "Settings" }, { label: section.label }]} title={section.label} lead={section.lead} />
+      <div className={styles.sections}>
+        <div role="listbox" aria-label="Settings" className={styles.sectionList}>
+          {SECTIONS.map((item) => (
+            <SelectableRow
+              key={item.id}
+              title={item.label}
+              leading={<Icon name={item.icon} size="medium" />}
+              selected={item.id === section.id}
+              onSelect={() => void navigate(settingsLink(item.id))}
+            />
+          ))}
+        </div>
+        <div className={styles.form}>
+          <SectionPage id={section.id} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SectionPage({ id }: { id: SectionId }): ReactNode {
+  switch (id) {
+    case "general":
+      return <GeneralSection />;
+    case "appearance":
+      return <SaveSection>{(props) => <AppearanceGroup {...props} />}</SaveSection>;
+    case "assistant":
+      return <AssistantSection />;
+    case "data":
+      return <DataSection />;
+    case "updates":
+      return <UpdatesGroup />;
+    case "about":
+      return <AboutSection />;
+  }
+}
+
+/** One change at a time; the new state applies to the whole app at once. */
+function SaveSection({ children }: { children: (props: SaveGroupProps) => ReactNode }) {
+  const { setState } = useAppState();
+  const { busy, error, run } = useAction();
+  const save = (action: () => Promise<AppState>) => run(async () => setState(await action()));
+  return (
+    <>
+      {children({ busy, save })}
+      <ErrorLine text={error} />
+    </>
+  );
+}
+
+function GeneralSection() {
+  const navigate = useNavigate();
+  return (
+    <>
+      <GroupBox title="Privacy" icon="privacy">
+        <FormRow label="Privacy promise" note="What Freeorbit does with your data.">
+          <Button size="small" onClick={() => void navigate({ to: "/first-run" })}>
+            Read again
+          </Button>
+        </FormRow>
+      </GroupBox>
+      <SaveSection>{(props) => <LaunchGroup {...props} />}</SaveSection>
+    </>
+  );
+}
+
+function AssistantSection() {
+  const { state } = useAppState();
+  return (
+    <>
+      <AssistantGroup />
+      {state.assistantOn && (
+        <GroupBox title="Advanced" icon="tools">
+          <ToolServerRows />
+        </GroupBox>
+      )}
+    </>
+  );
+}
+
+// APP-18 moves the folder and APP-21 is backup and restore.
+function DataSection() {
   const [folder, setFolder] = useState<DataFolder | null>(null);
-  const { busy, error, setError, run } = useAction();
+  const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"backup" | "restore" | null>(null);
   const [moveTo, setMoveTo] = useState<{ path: string; target: MoveTarget } | null>(null);
   const [folderError, setFolderError] = useState<string | null>(null);
@@ -41,7 +132,7 @@ export function Settings() {
     unwrap(commands.dataFolder())
       .then(setFolder)
       .catch((err: unknown) => setError(errorText(err)));
-  }, [setError]);
+  }, []);
 
   useEffect(loadFolder, [loadFolder]);
 
@@ -55,50 +146,15 @@ export function Settings() {
       .catch((err: unknown) => setFolderError(errorText(err)));
   }
 
-  // One change at a time. The new state applies to the whole app at once.
-  const save = (action: () => Promise<AppState>) => run(async () => setState(await action()));
-
   return (
-    <div>
-      <PageHeader
-        path={[{ label: "Settings" }]}
-        title="Settings"
-        lead="Change any of this at any time. Your moves are not reset."
+    <>
+      <StorageGroup
+        folder={folder}
+        folderError={folderError}
+        onChange={() => void chooseFolder()}
+        onBackup={() => setDialog("backup")}
+        onRestore={() => setDialog("restore")}
       />
-      <div className={styles.form}>
-        <GroupBox title="Privacy" icon="privacy">
-          <FormRow label="Privacy promise" note="What Freeorbit does with your data.">
-            <Button size="small" onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
-          </FormRow>
-        </GroupBox>
-
-        <LaunchGroup busy={busy} save={save} />
-
-        <StorageGroup
-          folder={folder}
-          folderError={folderError}
-          onChange={() => void chooseFolder()}
-          onBackup={() => setDialog("backup")}
-          onRestore={() => setDialog("restore")}
-        />
-
-        <UpdatesGroup />
-
-        <AppearanceGroup busy={busy} save={save} />
-
-        <AssistantGroup />
-
-        <GroupBox title="Advanced" icon="tools">
-          {state.assistantOn ? (
-            <ToolServerRows />
-          ) : (
-            <p className={styles.empty}>
-              No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced
-              options where they belong, marked Advanced.
-            </p>
-          )}
-        </GroupBox>
-      </div>
       <ErrorLine text={error} />
       {dialog === "backup" && (
         <BackupDialog
@@ -119,6 +175,44 @@ export function Settings() {
           onCancel={() => setMoveTo(null)}
         />
       )}
-    </div>
+    </>
+  );
+}
+
+const REPO = "https://github.com/freeorbit/freeorbit";
+
+/** Freeorbit itself: its licence and where to find out more. Support joins it at CH-52 (D-APP-104). */
+function AboutSection() {
+  const link = (label: string, address: string) => (
+    <Button size="small" onClick={() => void openWebAddress(address)}>
+      {label}
+      <Icon name="external" />
+    </Button>
+  );
+  return (
+    <>
+      <GroupBox title="Freeorbit" icon="info">
+        <FormRow label="Licence" note="Free software: you may use, study, share, and change it.">
+          <div className={styles.buttons}>
+            <span className={styles.plainValue}>GNU GPL 3.0 or later</span>
+            {link("Read it", `${REPO}/blob/main/COPYING.md`)}
+          </div>
+        </FormRow>
+        <FormRow label="Find out more" note="Each opens in your browser.">
+          <div className={styles.buttons}>
+            {link("freeorbit.org", "https://freeorbit.org")}
+            {link("Source code", REPO)}
+            {link("Report a problem", `${REPO}/issues/new/choose`)}
+          </div>
+        </FormRow>
+      </GroupBox>
+      {/* APP-19: the app's own advanced settings, none yet. */}
+      <GroupBox title="Advanced" icon="tools">
+        <p className={styles.empty}>
+          No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options
+          where they belong, marked Advanced.
+        </p>
+      </GroupBox>
+    </>
   );
 }

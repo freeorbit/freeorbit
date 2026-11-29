@@ -18,11 +18,11 @@ const GAPS: Record<ToolGap, { title: string; note: string } | null> = {
   none: null,
   notConnected: {
     title: "No tool connected",
-    note: "This comes from what the model already knows, so it may be out of date. You can connect a tool server in Settings, under Advanced.",
+    note: "This comes from what the model already knows, so it may be out of date. You can connect a tool server in Settings, under Assistant, Advanced.",
   },
   notAnswering: {
     title: "Tool server not answering",
-    note: "This comes from what the model already knows, so it may be out of date. You can check your tool servers in Settings, under Advanced.",
+    note: "This comes from what the model already knows, so it may be out of date. You can check your tool servers in Settings, under Assistant, Advanced.",
   },
   notAllowed: {
     title: "No tool used",

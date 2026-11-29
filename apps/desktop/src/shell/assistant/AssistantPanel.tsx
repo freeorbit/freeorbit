@@ -199,7 +199,7 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
           </p>
           {tip}
           {downloading && <p className={styles.note}>Downloading. You can follow it in the status bar.</p>}
-          <p className={styles.note}>Or connect Ollama in Settings.</p>
+          <p className={styles.note}>Or connect Ollama in Settings, under Assistant.</p>
         </>
       ) : (
         <>

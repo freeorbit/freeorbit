@@ -82,8 +82,8 @@
    "decision": "D-DS-166"
   },
   "Box: a row open": {
-   "picture": "ec5ce8ba0e5e5594",
-   "decision": "D-DS-166"
+   "picture": "57cd3809112e2f2a",
+   "decision": "D-DS-178"
   },
   "Box: framed rows": {
    "picture": "62f23043ad845429",
@@ -94,8 +94,8 @@
    "decision": "D-DS-171"
   },
   "Box: framed rows, a head and a foot strip": {
-   "picture": "cb46a179ad8d01cb",
-   "decision": "D-DS-166"
+   "picture": "74984830514a5606",
+   "decision": "D-DS-178"
   },
   "Box: inset well": {
    "picture": "ea6e7b5fc294f870",
@@ -130,8 +130,8 @@
    "decision": "D-DS-166"
   },
   "Box: windowed rows, a heading and a foot strip": {
-   "picture": "def3191647d08b93",
-   "decision": "D-DS-166"
+   "picture": "896f36413de9a781",
+   "decision": "D-DS-178"
   },
   "Button: a row of choices, one pressed": {
    "picture": "915df4034f9f448a",
@@ -378,28 +378,28 @@
    "decision": "D-DS-166"
   },
   "Choice: joined buttons": {
-   "picture": "54a6ef5779dddc93",
-   "decision": "D-DS-166"
+   "picture": "d6f52805b3a44102",
+   "decision": "D-DS-178"
   },
   "Choice: joined buttons, disabled": {
-   "picture": "a5e3fd73441a7469",
-   "decision": "D-DS-166"
+   "picture": "404ea4c9a305d546",
+   "decision": "D-DS-178"
   },
   "Choice: joined buttons, focus": {
-   "picture": "e7985a263d365e3a",
-   "decision": "D-DS-166"
+   "picture": "c04e8e76aa7aa8f1",
+   "decision": "D-DS-178"
   },
   "Choice: joined buttons, hover": {
-   "picture": "8ad4d95fc74deb76",
-   "decision": "D-DS-166"
+   "picture": "f7615770f9cd1385",
+   "decision": "D-DS-178"
   },
   "Choice: joined buttons, none picked": {
    "picture": "7fb3c15242deacb6",
    "decision": "D-DS-166"
   },
   "Choice: joined buttons, pressed": {
-   "picture": "5e4117b6f4d75150",
-   "decision": "D-DS-166"
+   "picture": "4442a1f97f4dbf38",
+   "decision": "D-DS-178"
   },
   "Choice: option card": {
    "picture": "bf0135896cd365ef",
@@ -854,8 +854,8 @@
    "decision": "D-DS-166"
   },
   "ListGroup: head and foot strips, a tick on each head": {
-   "picture": "ca4df7203feeca28",
-   "decision": "D-DS-171"
+   "picture": "1401776fe729488b",
+   "decision": "D-DS-178"
   },
   "ListGroup: head, focus": {
    "picture": "6072870812d79bba",
@@ -866,8 +866,8 @@
    "decision": "D-DS-166"
   },
   "ListGroup: nothing to list, a placeholder in the frame": {
-   "picture": "e9803927c823d2ea",
-   "decision": "D-DS-166"
+   "picture": "23473511f019c7a5",
+   "decision": "D-DS-178"
   },
   "ListGroup: open, with its rows": {
    "picture": "45b3618d04dd05f8",

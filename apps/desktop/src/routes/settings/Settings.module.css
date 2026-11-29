@@ -1,11 +1,42 @@
-/* One centered column of group boxes, as KDE System Settings. */
+/* The sections on the left and one section's groups beside them, as KDE's
+   System Settings (D-DS-177). */
+.sections {
+  display: grid;
+  grid-template-columns: var(--settings-list-width, 200px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.sectionList {
+  /* The sections are places, not rows arriving: they do not fade in. */
+  --row-appear: none;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* One section's group boxes, in one column. */
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
   max-width: 760px;
-  margin: 0 auto;
+}
+
+/* Below the breakpoint the sections sit above the page, three to a row. */
+@media (max-width: 1100px) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectionList {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .buttons {

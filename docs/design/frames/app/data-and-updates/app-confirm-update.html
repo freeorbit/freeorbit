@@ -9,15 +9,42 @@
 </head>
 <body data-nav="settings" data-jobs='[["Reading your Takeout", "62%", 62]]'>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-  </header>
-  <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
-    <div class="ghost" style="height: 96px"></div>
-    <div class="ghost" style="height: 140px"></div>
-    <div class="ghost" style="height: 240px"></div>
-  </div>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Updates</span></span></nav>
+<h1 class="fo-PageHeader-title">Updates</h1>
+<p class="fo-PageHeader-barLead">This version, and new ones.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-refresh-cw md"></span>Updates</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Version:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>0.1.0-rc.6</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check now</button></div>
+</div>
+<div class="fo-FormRow-note">Checked today.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Update:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>Version 9.0.0 is ready</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small"><span class="i i-download"></span>Install</button></div>
+</div>
+<div class="fo-FormRow-note">Faster scans, and a clearer Move step. Test notes from the stand-in feed.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Check at launch:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Switch-withState"><button type="button" role="switch" aria-checked="false" aria-label="Check at launch" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span>Off</span></span></div>
+<div class="fo-FormRow-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div>
+</div>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Install version 9.0.0?</h2>
+</div>
+<p class="app-DialogText-lead app-Catalog-dialogLead">Your progress and settings are kept.</p>
+<p class="app-DialogText-plainLabel app-Catalog-keptLabel">What happens</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>The update is checked against our signature.</li>
+<li>The app restarts.</li>
+<li>A plugin that asks for something new stays off until you accept it.</li>
+</ul>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Not now</button><button type="button" class="fo-Button-button fo-Button-primary">Install</button></div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
 </main>
 
 <div class="fo-ConfirmDialog-overlay">

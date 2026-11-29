@@ -9,17 +9,14 @@
 </head>
 <body data-nav="settings" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-    <p class="fo-PageHeader-barLead">Change any of this at any time. Your moves are not reset.</p>
-  </header>
-
-  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
-    <section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Assistant</h2>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Assistant</span></span></nav>
+<h1 class="fo-PageHeader-title">Assistant</h1>
+<p class="fo-PageHeader-barLead">An optional helper. Everything works without it.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Assistant</h2>
 </div>
-<div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><button type="button" role="switch" aria-checked="true" aria-label="Assistant" class="fo-Switch-switch fo-Switch-on"><span class="fo-Switch-knob"></span></button><span>On</span></div>
-</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Switch-withState"><button type="button" role="switch" aria-checked="true" aria-label="Assistant" class="fo-Switch-switch fo-Switch-on"><span class="fo-Switch-knob"></span></button><span>On</span></span></div>
 <div class="fo-FormRow-note">Plugins work the same without it. Your progress is not reset.</div>
 </div>
 </div>
@@ -39,8 +36,7 @@
 </div>
 </div>
 </section>
-
-    <section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Claude (Anthropic)</h2>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Claude (Anthropic)</h2>
 <span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
 <div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Claude API key" autocomplete="off" type="password" value=""><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small" disabled="">Connect</button></div>
 </div>
@@ -57,8 +53,7 @@
 </div>
 </div>
 </section>
-
-    <section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-server"></span>Cloud service</h2>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-server md"></span>Cloud service</h2>
 <span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
 <div class="fo-FormRow-row"><span class="fo-FormRow-label">Service address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="Service address" placeholder="https://api.example.com" spellcheck="false" type="text" value=""></div>
 <div class="fo-FormRow-note">An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.</div>
@@ -74,7 +69,18 @@
 </div>
 </div>
 </section>
-  </div>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-wrench md"></span>Advanced</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Tool servers:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-servers"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Tool server address" placeholder="http://127.0.0.1:8931/mcp" type="text" value=""><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled="">Connect</button></div>
+</div>
+</div>
+<div class="fo-FormRow-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

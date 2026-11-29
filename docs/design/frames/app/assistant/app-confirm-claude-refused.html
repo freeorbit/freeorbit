@@ -9,18 +9,92 @@
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-  </header>
-  <div class="cols" style="margin-top: 60px; gap: var(--space-5)">
-    <div class="vstack" style="gap: var(--space-5)">
-      <div class="ghost" style="height: 50px"></div>
-      <div class="ghost" style="height: 110px"></div>
-      <div class="ghost" style="height: 80px"></div>
-    </div>
-    <div class="ghost" style="height: 250px"></div>
-  </div>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Assistant</span></span></nav>
+<h1 class="fo-PageHeader-title">Assistant</h1>
+<p class="fo-PageHeader-barLead">An optional helper. Everything works without it.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Assistant</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Switch-withState"><button type="button" role="switch" aria-checked="true" aria-label="Assistant" class="fo-Switch-switch fo-Switch-on"><span class="fo-Switch-knob"></span></button><span>On</span></span></div>
+<div class="fo-FormRow-note">Plugins work the same without it. Your progress is not reset.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Where it runs:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="app-Settings-plainValue">On this computer</span></div>
+<div class="fo-FormRow-note">Nothing leaves this computer.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div>
+<button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check again</button><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></div>
+</div>
+<div class="fo-FormRow-note">Downloaded, and answering on this computer. Every plugin uses this one unless you pick another. Remove frees 66 KB.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Ollama address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Ollama address" spellcheck="false" type="text" value="http://127.0.0.1:11434"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></div>
+</div>
+<div class="fo-FormRow-note">Change this if Ollama runs on another computer.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Claude (Anthropic)</h2>
+<span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Claude API key" autocomplete="off" type="password" value="APPCANARY-wrong-0004"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Connect</button></div>
+</div>
+<div class="fo-FormRow-note">From your Claude console. A Claude subscription is not an API key. Connect asks you first, then sends one short test message.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Web tools:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="app-Settings-plainValue">Search the web and read pages, at Anthropic</span></div>
+<div class="fo-FormRow-note">Only a plugin's own buttons use them, never chat. Claude picks the searches and pages.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Spent here:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span class="app-ClaudeGroup-current">November $0.12</span><span class="app-ClaudeGroup-earlier">October $0.10</span></div>
+</div>
+<div class="fo-FormRow-note">Kept after the key was removed. $0.03 of November is an estimate, for a reply that was cut off. Your Claude console holds the true bill.</div>
+</div>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Connect Claude?</h2>
+</div>
+<p>What you ask, and anything a button adds, leaves this computer and goes to Anthropic. Claude's web search and page reading run there too, and Claude picks the searches and pages.</p>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="API key" autocomplete="off" type="password" value="APPCANARY-wrong-0004"><p role="alert" class="fo-ErrorLine-line">Claude refused the key: “authentication_error: invalid x-api-key …”. Nothing was saved.</p>
+</div>
+<div class="fo-FormRow-note">From your Claude console. A Claude subscription is not an API key. Kept in your system keychain, and never shown again.</div>
+</div>
+</div>
+<div class="fo-Box-inset app-ClaudeGroup-note"><p>Connecting sends one short test message, nothing you asked.</p>
+<p>Using Claude costs money on your Claude account. Your local models stay as they are.</p>
+</div>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Not now</button><button type="button" class="fo-Button-button fo-Button-primary">Try again</button></div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-server md"></span>Cloud service</h2>
+<span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Service address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="Service address" placeholder="https://api.example.com" spellcheck="false" type="text" value=""></div>
+<div class="fo-FormRow-note">An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="Cloud model" spellcheck="false" type="text" value=""></div>
+<div class="fo-FormRow-note">The model name your service gives you.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="API key" autocomplete="off" type="password" value=""><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small" disabled="">Connect</button></div>
+</div>
+<div class="fo-FormRow-note">Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-wrench md"></span>Advanced</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Tool servers:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-servers"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Tool server address" placeholder="http://127.0.0.1:8931/mcp" type="text" value=""><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled="">Connect</button></div>
+</div>
+</div>
+<div class="fo-FormRow-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
 </main>
 
 <div class="fo-ConfirmDialog-overlay">

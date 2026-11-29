@@ -91,7 +91,7 @@ Each field that is personal or secret, from the [threat model](../../app/threat-
 | `contact.name`, `contact_email.email` | Other people's names and addresses | Plain. Not in the checklist export or the hand-over |
 | `tell_pick.email`, `tell_result.email`, `tell_result.name` | Other people's addresses and names | Plain. Sent only as the user's own message |
 | `tell_message.subject`, `tell_message.body` | The user's own words, with both addresses | Plain. Sent only on the GM-20 confirmation |
-| `service`, `service_scan`, `service_domain` | The services someone uses: their bank, their care | Plain. The hand-over sends only names and domains (GM-33) |
+| `service`, `service_scan`, `service_domain`, and `suggest_run_service`'s `shown_name` and `shown_domains` (a JSON list) | The services someone uses: their bank, their care | Plain. The hand-over sends only names and domains (GM-33). The run's copy is emptied when the run finishes or the next starts |
 | `service_address.address` | Service addresses that wrote to the user | Plain. Never in the export (GM-27) |
 | `service_scan.unsubscribe_url` | A link that can carry the user's own token | Plain. Never exported or handed over (GM-16) |
 | `takeout_domain`, `takeout_folder_set.folder_names`, `gmail_imap_message` | Who wrote, label names, and Message-IDs | Plain, until the archive is forgotten |

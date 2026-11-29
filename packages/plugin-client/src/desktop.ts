@@ -122,9 +122,27 @@ export const appWindow = {
   menu: () => commands.windowMenu(),
   watch(onChange: (state: { maximized: boolean; focused: boolean }) => void): () => void {
     const window = getCurrentWindow();
-    const read = async () => onChange({ maximized: await window.isMaximized(), focused: await window.isFocused() });
-    void read();
-    const stops = [window.onResized(() => void read()), window.onFocusChanged(() => void read())];
-    return () => stops.forEach((stop) => void stop.then((unlisten) => unlisten()));
+    let state = { maximized: false, focused: true };
+    // Told only when something changed (PERF-095).
+    const set = (next: typeof state) => {
+      if (next.maximized === state.maximized && next.focused === state.focused) return;
+      state = next;
+      onChange(next);
+    };
+    void Promise.all([window.isMaximized(), window.isFocused()]).then(([maximized, focused]) => set({ maximized, focused }));
+    // A drag-resize sends many events: maximized is read at most once a frame.
+    let frame = 0;
+    const resized = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        void window.isMaximized().then((maximized) => set({ ...state, maximized }));
+      });
+    };
+    const stops = [window.onResized(resized), window.onFocusChanged(({ payload }) => set({ ...state, focused: payload }))];
+    return () => {
+      cancelAnimationFrame(frame);
+      stops.forEach((stop) => void stop.then((unlisten) => unlisten()));
+    };
   },
 };

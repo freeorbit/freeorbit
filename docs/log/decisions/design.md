@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-178 | 2026-11-29 | The end buttons of joined buttons, and the first and last rows of framed rows, round their outer corners with the frame, so a selection's inside line is never cut. | Ken, ch62-settings page, 2026-11-29: the selected end of Theme was cut at the round corner, and so in a few other places. | active |
 | D-DS-177 | 2026-11-29 | Settings becomes a list of sections on its left, each its own page: General, Appearance, Assistant, Data, Updates, About. | Ken, 2026-11-29: the one page grew too long to scroll; sections as KDE's System Settings, short pages, room to grow. | active |
 | D-DS-176 | 2026-11-29 | Use the system title bar applies when the app opens again; its row offers Restart now, the app's own restart. | Ken, CH-61 start, 2026-11-29: Wayland cannot switch a window's frame while it is open. | active |
 | D-DS-175 | 2026-11-29 | Freeorbit draws its Assistant star in the star yellow, the one icon not in its text's colour; Breeze keeps Lucide's sparkles in the text's colour. | Ken, ch59-drawings page, 2026-11-29: the look's single highlight finds the assistant at a glance. | active |

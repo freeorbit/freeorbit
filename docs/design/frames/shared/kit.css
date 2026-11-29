@@ -888,6 +888,19 @@
   background: transparent;
 }
 
+/* The first and last rows round their outer corners with the frame's, less
+   its line, so a selected row's inside line and fill follow the corner and are
+   not cut (D-DS-178). Doubled, to outrank a row's own corners. */
+.fo-Box-rows.fo-Box-rows > :first-child {
+  border-start-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-start-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
+.fo-Box-rows.fo-Box-rows > :last-child {
+  border-end-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-end-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
 /* Doubled, so the line between rows outranks a row's own border, such as the
    flat SelectableRow's none (the bug 39g2 found). */
 .fo-Box-rows.fo-Box-rows > * + * {
@@ -2596,6 +2609,18 @@
   background: var(--color-tint-strong);
 }
 
+/* The end buttons round their outer corners with the frame's, less its line,
+   so a selection's inside line follows the corner and is not cut (D-DS-178). */
+.fo-Choice-segItem:first-child {
+  border-start-start-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+  border-end-start-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+}
+
+.fo-Choice-segItem:last-child {
+  border-start-end-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+  border-end-end-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+}
+
 /* The shared selection, its line drawn inside so the buttons stay joined. */
 .fo-Choice-segItem[aria-pressed="true"] {
   box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
@@ -3128,10 +3153,10 @@
 }
 
 /* The window's own buttons take the corner (D-DS-173), beside the header's
-   path row, so the toggle moves left of them, lined up with them. The page
-   keeps its gap for the toggle, as before. */
-:root[data-title-bar="own"] {
-  --title-bar-room: calc(3 * var(--window-button-size) + 2 * var(--space-1) + var(--window-buttons-inset) + var(--space-3));
+   path row, so the toggle moves left of them by --title-bar-room, lined up
+   with them, and the header keeps clear of both. */
+:root[data-title-bar="own"] .fo-Shell-clearToggle {
+  --header-end-gap: calc(var(--toggle-size) + var(--space-2) + var(--title-bar-room));
 }
 
 :root[data-title-bar="own"] .fo-Shell-toggle {
@@ -3256,7 +3281,8 @@
     width: 100px;
   }
 }
-/* The window's own buttons, fixed in its top right corner (D-DS-173). */
+/* The window's own buttons, fixed in its top right corner (D-DS-173). Their
+   count, size, and gap make --title-bar-room in tokens.css: change it with them. */
 .fo-WindowButtons-buttons {
   position: fixed;
   top: var(--window-buttons-top);
@@ -3301,20 +3327,6 @@
 .fo-WindowButtons-close:is(:active, [data-show~="pressed"]) {
   background: var(--window-close-fill, var(--color-danger));
   color: var(--window-close-text, var(--color-on-accent));
-}
-
-.fo-WindowButtons-glyph {
-  width: var(--icon-size-small);
-  height: var(--icon-size-small);
-}
-
-/* Each look's own drawing (D-DS-173): Freeorbit's, or Breeze's after KDE's. */
-.fo-WindowButtons-own {
-  display: var(--icon-own, none);
-}
-
-.fo-WindowButtons-standard {
-  display: var(--icon-standard, inline);
 }
 /* The assistant panel, beside the page. Below the breakpoint it sits over the
    page, so the page keeps its width. */

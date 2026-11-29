@@ -37,6 +37,19 @@
   background: transparent;
 }
 
+/* The first and last rows round their outer corners with the frame's, less
+   its line, so a selected row's inside line and fill follow the corner and are
+   not cut (D-DS-178). Doubled, to outrank a row's own corners. */
+.rows.rows > :first-child {
+  border-start-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-start-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
+.rows.rows > :last-child {
+  border-end-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-end-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
 /* Doubled, so the line between rows outranks a row's own border, such as the
    flat SelectableRow's none (the bug 39g2 found). */
 .rows.rows > * + * {

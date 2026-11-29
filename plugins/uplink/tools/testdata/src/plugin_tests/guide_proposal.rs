@@ -202,6 +202,8 @@ fn a_tool_that_fails_stops_there_and_nothing_changes() {
 
 #[test]
 fn a_page_that_gives_orders_changes_nothing_and_reaches_no_next_request() {
+    // APP-32.6: what a tool returns is only text; it changes nothing.
+
     // asst-page-injection: Check on S1. The page tells the model to add the
     // user's address and read another site.
     let script = d24("asst-page-injection.toml");
@@ -285,6 +287,8 @@ fn the_broken_steps_offer_no_save() {
 
 #[test]
 fn a_typed_question_calls_no_tool_and_makes_no_proposal() {
+    // APP-32.4: the model calls no tool; only the plugin's fixed steps do.
+
     // GM-29.4
     let setup = setup(base(), Some(Answer::Text("A page.")));
     let first = ask(&setup.core, CLINIC);

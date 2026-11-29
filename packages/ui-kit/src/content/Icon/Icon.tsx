@@ -80,7 +80,7 @@ import {
 import { createElement, type ReactNode } from "react";
 
 import { Tooltip } from "../Tooltip/Tooltip.tsx";
-import { FREEORBIT_GLYPHS, type GlyphShape } from "./freeorbitGlyphs.ts";
+import { FREEORBIT_GLYPHS, WINDOW_GLYPHS, type GlyphShape, type WindowGlyphName } from "./freeorbitGlyphs.ts";
 import styles from "./Icon.module.css";
 
 /**
@@ -207,7 +207,7 @@ export function Icon({
   const glyph = own ? (
     <>
       {lucide}
-      <OwnGlyph shapes={own} size={SIZES[size]} className={`${className} ${styles.own}${name === "assistant" && !tone ? ` ${styles.star}` : ""}`} />
+      <DrawnGlyph shapes={own} size={SIZES[size]} className={`${className} ${styles.own}${name === "assistant" && !tone ? ` ${styles.star}` : ""}`} />
     </>
   ) : (
     lucide
@@ -233,8 +233,23 @@ function shapes(list: readonly GlyphShape[]): ReactNode[] {
   });
 }
 
-/** A look's own glyph, drawn as Lucide draws: 24px grid, round ends, the current color. Capture skips it (data-own-glyph). */
-function OwnGlyph({ shapes: list, size, className }: { shapes: readonly GlyphShape[]; size: number; className: string }) {
+/**
+ * One of the window's own buttons' glyphs (D-DS-173), drawn both ways with the
+ * same swap as a concept's own glyph: the look's `--icon-own` and
+ * `--icon-standard` show Freeorbit's or Breeze's. Small, in the current color.
+ */
+export function WindowGlyph({ name }: { name: WindowGlyphName }) {
+  const className = `${styles.icon} ${styles.small}`;
+  return (
+    <>
+      <DrawnGlyph shapes={WINDOW_GLYPHS[name].standard} size={SIZES.small} className={`${className} ${styles.standard}`} />
+      <DrawnGlyph shapes={WINDOW_GLYPHS[name].own} size={SIZES.small} className={`${className} ${styles.own}`} />
+    </>
+  );
+}
+
+/** A glyph drawn as Lucide draws: 24px grid, round ends, the current color. Capture skips it (data-own-glyph). */
+function DrawnGlyph({ shapes: list, size, className }: { shapes: readonly GlyphShape[]; size: number; className: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
