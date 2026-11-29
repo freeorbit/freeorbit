@@ -99,6 +99,8 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [log/decisions/workflow.md](log/decisions/workflow.md) | Decisions about workflow, `D-WF-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
 <!-- /wf:index logs -->
 
+The efficiency log's rows whose change held or was dropped are in [log/efficiency-log-archive.md](log/efficiency-log-archive.md), moved there at a check.
+
 ## Research
 
 | Doc | What it holds |
