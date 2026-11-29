@@ -140,3 +140,158 @@
 .page-hero h1 {
   max-width: 36rem;
 }
+
+/* User docs (D-APP-135): a side menu of every doc beside the page. */
+.docs {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-7) var(--space-9);
+}
+
+.docs-menu {
+  position: sticky;
+  top: calc(var(--space-9) + var(--space-4));
+  align-self: start;
+  font-size: var(--font-size-small);
+}
+
+.docs-menu ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-menu a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.docs-menu a:hover,
+.docs-menu a[aria-current="page"],
+.docs-menu a.here {
+  color: var(--color-accent);
+}
+
+.docs-menu .docs-home {
+  font-weight: var(--font-weight-strong);
+}
+
+.docs .doc {
+  padding-block: 0;
+}
+
+.docs .doc h1 {
+  font-size: var(--font-size-title);
+}
+
+.docs .doc img {
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 52rem) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-menu {
+    position: static;
+  }
+}
+
+/* The tour (D-APP-135): one step shows at a time, the one the address names,
+   or the first when it names none. Back and Next are links to the anchors. */
+.tour {
+  padding-block: var(--space-7) var(--space-9);
+}
+
+.tour-steps {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-step {
+  display: none;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+  scroll-margin-top: calc(var(--space-9) + var(--space-4));
+}
+
+.tour-step:target,
+.tour-steps:not(:has(.tour-step:target)) .tour-step:first-child {
+  display: grid;
+}
+
+.tour-text p:not(.eyebrow) {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.tour-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 52rem) {
+  .tour-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The press kit (D-APP-135): the logo beside its downloads, and a grid of
+   every screenshot, each a download link. */
+.press-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-block: var(--space-4);
+}
+
+.press-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.press-shots a {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+}
+
+.press-shots img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+/* The roadmap (D-APP-136): one card per list, in reading order. */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-5);
+}
+
+.roadmap-group h2 {
+  margin-top: 0;
+}
+
+.roadmap-note {
+  color: var(--color-text-muted);
+}

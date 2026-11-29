@@ -175,3 +175,25 @@ async function setUpDownloads() {
   }
 }
 void setUpDownloads();
+
+// The tour: the arrow keys follow Back and Next, outside a text field ------
+
+/** Whether keys pressed here are typing: a text input, a text area, a select, or an editable element (CMT-101). */
+function typing(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  return target instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "submit", "reset"].includes(target.type);
+}
+
+for (const tour of document.querySelectorAll<HTMLElement>("[data-tour]")) {
+  document.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || typing(event.target)) return;
+    const which = event.key === "ArrowRight" ? "next" : event.key === "ArrowLeft" ? "back" : null;
+    if (!which) return;
+    const shown = tour.querySelector(".tour-step:target") ?? tour.querySelector(".tour-step");
+    const link = shown?.querySelector<HTMLAnchorElement>(`[data-tour-${which}]`);
+    if (!link) return;
+    event.preventDefault();
+    link.click();
+  });
+}

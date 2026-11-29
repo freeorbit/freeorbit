@@ -40,6 +40,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-29: the app's own title bar in both looks and Use the system title bar ([shell.md](../../design/pieces/shell.md#title-bar)); tested by hand on KDE Wayland; code and screen review deferred to after CH-62.
 
+### CH-68
+
+- Done 2026-11-29: the docs as plain pages, Starlight later (D-APP-135); the tour; the roadmap from research, one source (D-APP-136); the press kit; light review, four fixes; screen run deferred (Ken), with the catalog's two new rows still to check.
+
 ### CH-67
 
 - Done 2026-11-29: the Uplink, Downlink, and assistant pages, Make it yours, the nav, and seven shots (D-APP-134); light review with MOD-379 and ARCH-015 fixed; screen run deferred (Ken).

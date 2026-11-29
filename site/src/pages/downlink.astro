@@ -5,6 +5,7 @@
 import Base from "../layouts/Base.astro";
 import Orbit from "../components/Orbit.astro";
 import Download from "../components/Download.astro";
+import Step from "../components/Step.astro";
 import Shot from "../components/Shot.astro";
 import { downlink, downlinkUses } from "../appData";
 ---
@@ -26,38 +27,22 @@ import { downlink, downlinkUses } from "../appData";
         <p>The law gives you the right to ask a company what it holds about you. Downlink does the paperwork and keeps the dates.</p>
       </div>
       <ol class="steps">
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Prepare</h3>
-            <p>Say where you live, which picks the law, the deadline, and the regulator. Then pick the companies, from an open list of privacy contacts, or add one yourself.</p>
-          </div>
-          <Shot name="downlink-companies" alt="Choosing companies: a search of the list of privacy contacts." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Ask</h3>
-            <p>Choose what to ask for: a copy of your data, its deletion, an end to marketing, or a correction. Downlink writes the letter. You send it yourself, by email or the company's form.</p>
-          </div>
-          <Shot name="downlink-letter" alt="A request letter, written from the template, ready to send." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Wait</h3>
-            <p>The deadline is worked out from the law. Mark what the company does: asked for your ID, claimed more time, answered, or refused. The dates move as the law says.</p>
-          </div>
-          <Shot name="downlink-deadline" alt="A request waiting: its due date, the days left, and what has happened so far." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">4</span>
-            <h3>Follow up</h3>
-            <p>A late or poor answer gets a reminder, then a complaint to the regulator, both written for you. Close a request when you are satisfied.</p>
-          </div>
-          <Shot name="downlink-request" alt="Requests grouped by where each one stands." />
-        </li>
+        <Step title="Prepare">
+          <p>Say where you live, which picks the law, the deadline, and the regulator. Then pick the companies, from an open list of privacy contacts, or add one yourself.</p>
+          <Shot slot="media" name="downlink-companies" alt="Choosing companies: a search of the list of privacy contacts." />
+        </Step>
+        <Step title="Ask">
+          <p>Choose what to ask for: a copy of your data, its deletion, an end to marketing, or a correction. Downlink writes the letter. You send it yourself, by email or the company's form.</p>
+          <Shot slot="media" name="downlink-letter" alt="A request letter, written from the template, ready to send." />
+        </Step>
+        <Step title="Wait">
+          <p>The deadline is worked out from the law. Mark what the company does: asked for your ID, claimed more time, answered, or refused. The dates move as the law says.</p>
+          <Shot slot="media" name="downlink-deadline" alt="A request waiting: its due date, the days left, and what has happened so far." />
+        </Step>
+        <Step title="Follow up">
+          <p>A late or poor answer gets a reminder, then a complaint to the regulator, both written for you. Close a request when you are satisfied.</p>
+          <Shot slot="media" name="downlink-request" alt="Requests grouped by where each one stands." />
+        </Step>
       </ol>
     </div>
   </section>

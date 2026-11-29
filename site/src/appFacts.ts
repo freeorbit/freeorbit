@@ -83,3 +83,26 @@ export function providerRows(providers: string) {
     copy: row.mail_copy === "imap" ? "Copied by Freeorbit" : "A file you import",
   }));
 }
+
+export interface RoadmapItem {
+  /** The bold lead, such as "Leave Gmail.", or empty when a line has none. */
+  lead: string;
+  rest: string;
+}
+
+/** The roadmap's public lists from docs/app/roadmap.md (D-APP-136): each `## ` section before Sources, and its `- ` lines. */
+export function roadmapSections(text: string): { title: string; items: RoadmapItem[] }[] {
+  const sections: { title: string; items: RoadmapItem[] }[] = [];
+  for (const part of text.split(/^## /m).slice(1)) {
+    const [heading = "", ...lines] = part.split("\n");
+    if (heading.trim() === "Sources") break;
+    const items = lines
+      .filter((line) => line.startsWith("- "))
+      .map((line) => {
+        const found = /^- \*\*(.+?)\*\*\s*(.*)$/.exec(line);
+        return found ? { lead: found[1] ?? "", rest: found[2] ?? "" } : { lead: "", rest: line.slice(2) };
+      });
+    sections.push({ title: heading.trim(), items });
+  }
+  return sections;
+}

@@ -23,9 +23,15 @@ freeorbit.org: its pages, how it is built, and how it reaches the site repo (CH-
 | `/uplink/` | Its four parts, the checklist's order, Tell your contacts, guides with Claude, the providers table, what it uses, and what it cannot do (D-APP-134) |
 | `/downlink/` | Its four steps, the hand-over from Uplink, where it works, the legal-reading note, and what it keeps |
 | `/assistant/` | Off at first; four ways to run it side by side, what it does in each plugin, Claude's cap and spend, and tool servers |
+| `/docs/` | Seven user docs in Markdown, from getting started to troubleshooting, with a side menu (D-APP-135) |
+| `/tour/` | A move in thirteen real screens, one at a time, with Back, Next, and the arrow keys |
+| `/roadmap/` | Done, Now, Next, Later, and Ideas, read from [roadmap.md](roadmap.md) (D-APP-136) |
+| `/press/` | Words to quote, facts, the logo, and every screenshot to download |
 | `/404.html` | Lost in space |
 
-Also served: `/sitemap.xml`, written from the pages at build, `robots.txt`, and `/.well-known/security.txt`, which expires a year on and is renewed before then. The landing page has a Make it yours section for the looks, the title bar, reduce motion, and the sidebar. CH-68 adds the docs, the tour, the roadmap, and the press kit (D-APP-131).
+Also served: `/sitemap.xml`, written from the pages at build, `robots.txt`, and `/.well-known/security.txt`, which expires a year on and is renewed before then.
+
+The landing page has a Make it yours section for the looks, the title bar, reduce motion, and the sidebar. The docs are plain Markdown pages for now; they move to Starlight when translations or many pages arrive (D-APP-135).
 
 ## Rules
 

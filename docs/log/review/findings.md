@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c890d4a6 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: 5986936f on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: b714ff9f on 2026-11-29, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5986936f..5986936f` and uncommitted | 2026-11-29 | diff |
 | `b714ff9f..c890d4a6` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,7 +29,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-381](#mod-381) | Low | deferred | The numbered step block is written out 11 times across three pages | site/src/pages/uplink.astro:23 |
 | [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
@@ -92,6 +92,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-101](#cmt-101) | Low | fixed | The tour's key handler says outside a text field, but skips only inputs | site/src/scripts/site.ts:90 |
+| [TEST-073](#test-073) | Low | fixed | The sitemap's pagePath has no test, now that it lists the Markdown docs | site/src/pages/sitemap.xml.ts:9 |
+| [MOD-382](#mod-382) | Low | fixed | The press kit repeats the trademark line and the release-candidate status | site/src/pages/press.astro:39 |
+| [PERF-096](#perf-096) | Low | fixed | The press kit shows every full-size PNG as a 300 px thumbnail | site/src/pages/press.astro:60 |
 | [ARCH-015](#arch-015) | Low | fixed | The site reads files from apps/desktop and the plugins, and the structure doc does not say so | site/src/appData.ts:6 |
 | [MOD-379](#mod-379) | Low | fixed | Icon's turning and Button's busy mark each define the same endless turn | packages/ui-kit/src/content/Icon/Icon.module.css:253 |
 | [CMT-100](#cmt-100) | Low | fixed | Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children | tools/testdata-base/src/greenmail.rs:44 |
@@ -99,22 +103,6 @@ Three groups, by what is left to do:
 | [MOD-376](#mod-376) | Low | fixed | The screens' GreenMail is removed in three places, its name typed in two languages | tools/capture/capture.mjs:181 |
 
 ## Open
-
-### MOD-381
-
-**The numbered step block is written out 11 times across three pages**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-BOIL |
-| Found | 2026-11-29 |
-| Evidence | uplink.astro (4), downlink.astro (4), and index.astro (3) each repeat the step li with a hand-typed number and its Shot or Clip. |
-| Why it matters | A change to the step markup touches three files, and a hand-typed number goes wrong when a step moves. |
-| Suggestion | A Step.astro piece taking the title, text, and media, numbered in order, if the pages keep growing. |
-| Decision | Defer to CH-68, 2026-11-29. |
 
 ### MOD-380
 
@@ -1062,6 +1050,74 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-101
+
+**The tour's key handler says outside a text field, but skips only inputs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | 2026-11-29: the tour skips text inputs, text areas, selects, and editable elements. |
+| Found | 2026-11-29 |
+| Evidence | The guard is event.target instanceof HTMLInputElement; a textarea, select, or editable element still loses its arrow keys. |
+| Why it matters | The comment promises more than the code does. |
+| Suggestion | Also skip textareas, selects, and editable elements. |
+| Decision | Accept, fix now, 2026-11-29. |
+
+### TEST-073
+
+**The sitemap's pagePath has no test, now that it lists the Markdown docs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | 2026-11-29: pagePath moved to site/src/paths.ts with a table test. |
+| Found | 2026-11-29 |
+| Evidence | pagePath gained .md; no site test calls it. |
+| Why it matters | The docs reach search engines through it; docs/index.md must be /docs/ and docs/uplink.md /docs/uplink/. |
+| Suggestion | A table test of pagePath for index.astro, why.astro, docs/index.md, and docs/uplink.md. |
+| Decision | Accept, fix now, 2026-11-29. |
+
+### MOD-382
+
+**The press kit repeats the trademark line and the release-candidate status**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | 2026-11-29: links.ts holds trademark and prerelease, with the CH-53 marker; footer, button, and press kit use them. |
+| Found | 2026-11-29 |
+| Evidence | press.astro:53 repeats Footer.astro:45's trademark sentence word for word; :39's release-candidate status restates Download.astro:15-16, which alone carries the Until CH-53 (D-APP-133) marker. |
+| Why it matters | At CH-53 the status is removed from Download.astro and stays on the press kit. |
+| Suggestion | Keep both lines in one place, such as constants in links.ts with the CH-53 marker, used by the footer, the button, and the press kit. |
+| Decision | Accept, fix now, 2026-11-29. |
+
+### PERF-096
+
+**The press kit shows every full-size PNG as a 300 px thumbnail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | PERF-MEDIA |
+| Note | 2026-11-29: 300 px WebP thumbnails through astro:assets, 248 KB for all 34; each links its PNG. |
+| Found | 2026-11-29 |
+| Evidence | press.astro globs media/*.png and renders each as an img of the original PNG; measured 37 PNGs averaging 106 KB, about 3.6 MB for the 34 shots shown. |
+| Why it matters | A visitor scrolling the press kit downloads every original; the count grows with each new shot. |
+| Suggestion | Show resized WebP thumbnails through astro:assets, and link the full PNG for download. |
+| Decision | Accept, fix now, 2026-11-29. |
 
 ### ARCH-015
 

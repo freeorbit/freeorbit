@@ -4,7 +4,6 @@ export const releases = `${repo}/releases`;
 export const latestRelease = `${repo}/releases/latest`;
 export const changelog = `${repo}/blob/main/CHANGELOG.md`;
 export const newIssue = `${repo}/issues/new/choose`;
-export const docs = `${repo}/tree/main/docs`;
 export const licence = `${repo}/blob/main/COPYING.md`;
 export const contributing = `${repo}/blob/main/CONTRIBUTING.md`;
 export const development = `${repo}/blob/main/docs/workflow/development.md`;
@@ -19,3 +18,8 @@ export const donate = [
 
 export const hello = "hello@freeorbit.org";
 export const securityMail = "security@freeorbit.org";
+
+// Lines the site says in more than one place, kept once (MOD-382).
+export const trademark = "Gmail and Google are trademarks of Google LLC. Freeorbit is not made by, or affiliated with, Google.";
+/** Until CH-53 (D-APP-133): the app is a release candidate, and GitHub links open at launch. Remove at CH-53. */
+export const prerelease = "A release candidate. The source and the downloads open to everyone at launch.";

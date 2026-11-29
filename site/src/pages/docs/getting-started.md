@@ -1,0 +1,31 @@
+---
+layout: ../../layouts/Doc.astro
+title: Getting started
+description: Install Freeorbit on Linux or Windows, open it, and read its first screen.
+order: 1
+---
+
+Freeorbit is free, needs no account, and works offline. It runs on 64-bit Linux and on Windows 10 and 11. macOS comes later.
+
+## Install it
+
+- **Linux.** Download the `.AppImage` from the [Download page](/download/), make it executable, and open it. It needs glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, or later.
+- **Windows.** Download the `-setup.exe`, open it, and follow the installer. It is not code-signed yet, so Windows warns about an unknown publisher: choose **More info**, then **Run anyway**.
+
+## The first screen
+
+The first time it opens, Freeorbit says what it does with your data: it stays on this computer, it leaves only when you say so, there is no tracking, and no assistant is needed. Read it, then continue to the catalog.
+
+![Freeorbit's first screen: your data stays on this computer, leaves only when you say so, no tracking, and no AI needed.](../../../../media/first-run-dark.png)
+
+## Pick a plugin
+
+Each job in Freeorbit is a plugin. The catalog lists them, and before you install one it shows what it will use, where it connects, and which tools it can use. Installed plugins appear in the sidebar.
+
+![The catalog: Uplink installed, with what it will use, and Downlink ready to install.](../../../../media/catalog-dark.png)
+
+## Stop, and come back
+
+You can quit at any point. Freeorbit keeps your place, and the next time it opens it offers to take you back to the step you left. In Settings, under General, you can have it resume without asking, or always open the catalog.
+
+Next: [your first move with Uplink](/docs/uplink/), or [asking with Downlink](/docs/downlink/).

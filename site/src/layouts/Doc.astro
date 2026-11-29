@@ -1,0 +1,35 @@
+---
+// A user doc (D-APP-135): plain Markdown in src/pages/docs, in the site's doc
+// layout with a side menu of every doc, ordered by each page's `order`. The
+// pages stay Markdown so they move to Starlight as they are (D-APP-122).
+import Base from "./Base.astro";
+
+interface Frontmatter {
+  title: string;
+  description: string;
+  order: number;
+}
+const { frontmatter } = Astro.props as { frontmatter: Frontmatter };
+const pages = Object.values(import.meta.glob<{ frontmatter: Frontmatter; url: string }>("../pages/docs/*.md", { eager: true }))
+  .filter((page) => page.frontmatter.order > 0)
+  .sort(
+  (a, b) => a.frontmatter.order - b.frontmatter.order,
+);
+const here = Astro.url.pathname;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <div class="wrap docs">
+    <nav class="docs-menu" aria-label="Docs">
+      <a class:list={["docs-home", { here: here === "/docs/" }]} href="/docs/">All docs</a>
+      <ol>
+        {pages.map((page) => (
+          <li><a href={page.url + "/"} aria-current={here === `${page.url}/` ? "page" : undefined}>{page.frontmatter.title}</a></li>
+        ))}
+      </ol>
+    </nav>
+    <article class="doc doc-body">
+      <h1>{frontmatter.title}</h1>
+      <slot />
+    </article>
+  </div>
+</Base>
