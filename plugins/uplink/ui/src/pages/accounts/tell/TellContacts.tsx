@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, Placeholder, SplitPanes, StepNumber, TextArea, TextField, WindowedRows } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, PinnedFoot, Placeholder, SplitPanes, StepNumber, TextArea, TextField, WindowedRows } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -75,49 +75,59 @@ export function TellContacts() {
         }
         end={
           <section className={styles.message}>
-            <MessageBox
-              drafted={tell.drafted}
-              addresses={Boolean(tell.oldAddress && tell.newAddress)}
-              canDraft={flow.canDraft}
-              drafting={flow.drafting}
-              whereDraftGoes={flow.whereDraftGoes}
-              busy={busy}
-              subject={flow.subject}
-              body={flow.body}
-              onSubject={flow.setSubject}
-              onBody={flow.setBody}
-              onSave={flow.saveMessage}
-              onDraft={flow.draft}
-              onBackToTemplate={flow.backToTemplate}
-            />
-            <SendActions
-              tell={tell}
-              guided={guided}
-              site={site}
-              from={from}
-              picked={people.picked.length}
-              pending={people.pending}
-              subject={flow.subject}
-              body={flow.body}
-              copied={flow.copied}
-              busy={busy}
-              onCopy={flow.copy}
-              onTold={flow.markTold}
-              onConfirm={() => flow.setConfirming(true)}
-              onResults={() => flow.setShowResults(true)}
-              finish={
+            {/* The send buttons stay at the panel's foot; only the message scrolls above them (Q-149). */}
+            <PinnedFoot
+              foot={
                 <>
-                  <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
-                    Finish without telling anyone
-                  </Button>
-                  {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
+                  <SendActions
+                    tell={tell}
+                    guided={guided}
+                    site={site}
+                    from={from}
+                    picked={people.picked.length}
+                    pending={people.pending}
+                    subject={flow.subject}
+                    body={flow.body}
+                    copied={flow.copied}
+                    busy={busy}
+                    onCopy={flow.copy}
+                    onTold={flow.markTold}
+                    onConfirm={() => flow.setConfirming(true)}
+                    onResults={() => flow.setShowResults(true)}
+                    finish={
+                      <>
+                        <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
+                          Finish without telling anyone
+                        </Button>
+                        {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
+                      </>
+                    }
+                  />
+                  {/* Why the last send stopped, an action's error, and a failed read, each in its own line (ERR-085, ERR-086). */}
+                  <ErrorLine text={tell.problem} className={styles.error} />
+                  <ErrorLine text={error} className={styles.error} />
+                  <ErrorLine text={loadError} className={styles.error} />
                 </>
               }
-            />
-            {/* Why the last send stopped, an action's error, and a failed read, each in its own line (ERR-085, ERR-086). */}
-            <ErrorLine text={tell.problem} className={styles.error} />
-            <ErrorLine text={error} className={styles.error} />
-            <ErrorLine text={loadError} className={styles.error} />
+            >
+              <div className={styles.messageMiddle}>
+                <MessageBox
+                  drafted={tell.drafted}
+                  addresses={Boolean(tell.oldAddress && tell.newAddress)}
+                  canDraft={flow.canDraft}
+                  drafting={flow.drafting}
+                  whereDraftGoes={flow.whereDraftGoes}
+                  busy={busy}
+                  subject={flow.subject}
+                  body={flow.body}
+                  onSubject={flow.setSubject}
+                  onBody={flow.setBody}
+                  onSave={flow.saveMessage}
+                  onDraft={flow.draft}
+                  onBackToTemplate={flow.backToTemplate}
+                />
+              </div>
+            </PinnedFoot>
           </section>
         }
       />

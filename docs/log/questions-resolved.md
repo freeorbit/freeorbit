@@ -131,6 +131,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-042 | Which domain, and what serves the update files? | owner | developer | APP-38 | 2026-11-03 | 2026-11-28 | D-APP-106, D-APP-107, D-APP-114 |
 | Q-043 | What is the Freeorbit look's direction? | designer | owner | none | 2026-11-08 | 2026-11-28 | D-DS-163 |
 | Q-045 | Should frames be drawn from the ui-kit, so each piece has one copy? | developer | owner | none | 2026-11-08 | 2026-11-28 | D-DS-092 |
+| Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 | 2026-11-29 | D-DS-179, D-DS-180 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

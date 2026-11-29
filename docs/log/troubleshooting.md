@@ -921,3 +921,9 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `pnpm design:capture gm-guides-find` failed with exit 1. The run printed "ok" for each Reach step and the page text, then nothing for the eval step and no error.
 - **Cause.** The capture sends its page script as one `eval` line, joining the lines with spaces. Two `//` comments added for MOD-330 then commented out the rest of the script, so it no longer parsed.
 - **Fix.** The page script holds `/* */` comments only, and `frame-capture.test.mjs` checks that the joined script parses.
+
+### A dialog in a list's item pane draws under the list
+
+- **Symptom.** The Flag as wrong dialog, opened from a guide in the checklist's item pane, drew clipped under the list and the help strip, its title hidden (gm-accounts-flag, Q-149).
+- **Cause.** ListDetail's item pane is a size container (`container-type`, for GuideTabs' narrow layout). Layout containment makes it the containing block for fixed-position descendants, so the dialog's fixed overlay sat inside the pane and was cut by it.
+- **Fix.** ConfirmDialog draws through a portal into the page's `main` (D-DS-180), out of any pane; the gallery keeps its samples in place with `DialogInPlace`.

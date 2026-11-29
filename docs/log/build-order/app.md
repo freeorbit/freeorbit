@@ -40,6 +40,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-29: the app's own title bar in both looks and Use the system title bar ([shell.md](../../design/pieces/shell.md#title-bar)); tested by hand on KDE Wayland; code and screen review deferred to after CH-62.
 
+### CH-63
+
+- Done 2026-11-29: Q-149's 104 held screens settled (D-DS-179), three app fixes (Tell's foot, PinnedFoot, dialogs over panes, D-DS-180); the screen run deferred.
+
 ### CH-62
 
 - Done 2026-11-29: Settings in six sections (D-DS-177, APP-45), the deep review of CH-58 to CH-62 with its ten fixes, and the deep screen run; 104 screens held under Q-149 for a screen-fix chunk.

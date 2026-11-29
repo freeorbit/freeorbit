@@ -1,7 +1,11 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
 
 import { Button } from "../../controls/Button/Button.tsx";
 import styles from "./ConfirmDialog.module.css";
+
+/** Where a dialog is drawn: in the page's main, or in place, as the gallery's samples are. */
+export const DialogInPlace = createContext(false);
 
 /**
  * A confirmation over the screen, with the consequence in the body.
@@ -9,6 +13,7 @@ import styles from "./ConfirmDialog.module.css";
  * accent action with `tone="primary"` when nothing is deleted. Escape and a
  * click outside call `onDismiss`, or Cancel when it is not given.
  */
+
 export function ConfirmDialog({
   title,
   children,
@@ -54,7 +59,11 @@ export function ConfirmDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [busy, onDismiss]);
 
-  return (
+  // Drawn in the page's main, out of any pane: a pane that is a size container,
+  // as a list's item is, would hold a fixed overlay inside it and cut it (Q-149).
+  // Main keeps it where frame capture reads the page.
+  const inPlace = useContext(DialogInPlace);
+  const dialog = (
     <div
       className={styles.overlay}
       onMouseDown={(event) => {
@@ -94,4 +103,5 @@ export function ConfirmDialog({
       </div>
     </div>
   );
+  return inPlace ? dialog : createPortal(dialog, document.querySelector("main") ?? document.body);
 }

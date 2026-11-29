@@ -9,54 +9,24 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Finish</span></span></nav>
-    <h1 class="fo-PageHeader-title">Finish</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-eye"></span>Watch for services you missed</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Watching. 2 new to review.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Final Takeout backup</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done on 2 November.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail-x"></span>Retire Gmail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready. Your choice.</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <section class="gm-Finish-pane" style="flex: 1">
-        <div class="gm-Finish-head">
-          <h2 class="gm-Finish-title">Retire Gmail</h2>
-        </div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About retiring Gmail</div>
-            <p class="fo-HelpStrip-body">Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then delete on Google's own page.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <p class="gm-Finish-faint">Choose what happens to mara.lindqvist@gmail.test.</p>
-        <div class="fo-Box-inset gm-Finish-inset">
-          <span>52 services are still to do in Accounts.</span>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Go to Accounts</button>
-        </div>
-        <div class="gm-Finish-options" role="radiogroup" aria-label="What happens to Gmail">
-          <label class="fo-Choice-card fo-Choice-picked">
-            <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="retire" value="Keep Gmail dormant" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Keep Gmail dormant</span></span>
-            <span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">Gmail stays open with forwarding on, so late mail still reaches mara.lindqvist@newmail.example.net. You can delete it later.</span></span>
-          </label>
-          <label class="fo-Choice-card">
-            <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="retire" value="Delete the mailbox"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Delete the mailbox</span></span>
-            <span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">You delete Gmail on Google's own page. Mail copied to Proton stays. The rest of the Google account is not removed.</span></span>
-          </label>
-        </div>
-        <div class="gm-Finish-foot">
-          <button type="button" class="fo-Button-button fo-Button-primary">Keep dormant and finish</button>
-          <span class="gm-Finish-footNote">Forwarding and watching stay on.</span>
-        </div>
-      </section>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Finish</span></span></nav>
+<h1 class="fo-PageHeader-title">Finish</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-eye md"></span>Watch for services you missed</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>2 new to review.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-archive md"></span>Final Takeout backup</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done on 29 November.</span></span></span></button><button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i i-mail-x md"></span>Retire Gmail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready. Your choice.</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><section class="gm-Finish-pane"><div class="gm-Finish-head"><h2 class="gm-Finish-title">Retire Gmail</h2>
+</div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About retiring Gmail</div>
+<p class="fo-HelpStrip-body">Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then delete on Google's own page.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<p class="gm-Finish-faint">Choose what happens to mara.lindqvist@gmail.test.</p>
+<div class="fo-Box-inset gm-Finish-inset"><span>7 services are still to do in Accounts.</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Go to Accounts</button></div>
+<div class="gm-Finish-options" role="radiogroup" aria-label="What happens to Gmail"><label class="fo-Choice-card fo-Choice-picked"><span class="fo-Choice-cardHead"><input class="fo-Choice-native" type="radio" value="Keep Gmail dormant" checked="" name="retire"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Keep Gmail dormant</span></span><span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">Gmail stays open with forwarding on, so late mail still reaches mara.lindqvist@newmail.example.net. You can delete it later.</span></span></label><label class="fo-Choice-card"><span class="fo-Choice-cardHead"><input class="fo-Choice-native" type="radio" value="Delete the mailbox" name="retire"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Delete the mailbox</span></span><span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">You delete Gmail on Google's own page. Mail copied to Fastmail stays. The rest of the Google account is not removed.</span></span></label></div>
+<div class="gm-Finish-foot"><button type="button" class="fo-Button-button fo-Button-primary">Keep dormant and finish</button><span class="gm-Finish-footNote">Forwarding and watching stay on.</span></div>
+</section>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

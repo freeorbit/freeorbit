@@ -9,7 +9,7 @@
     "apps/desktop/src/shell/assistant/AssistantPanel.tsx <input> .input": "The assistant's question box: a bare line inside the framed .ask row, with Ask beside it, as frame.css draws it.",
     "apps/desktop/src/shell/Shell.tsx <button> .toggle": "The shell's one assistant toggle, whose style is allowed below. A piece of its own waits for chunk 36 (gap 31).",
     "apps/desktop/src/shell/WindowButtons.tsx <button> .button": "The window's own Minimize, Maximize, and Close (D-DS-173), whose style is allowed above. They stand in for the system's frame.",
-    "apps/desktop/src/routes/settings/AppearanceGroup.tsx <button> .swatch": "An accent swatch: a round sample of a color, picked as a radio is. No other page shows one.",
+    "apps/desktop/src/routes/settings/AppearanceSection.tsx <button> .swatch": "An accent swatch: a round sample of a color, picked as a radio is. No other page shows one.",
     "plugins/downlink/ui/src/pages/requests/RequestPanel.tsx <button> .pathButton": "A stage on a request's path, opened in place, drawn as the part layout's steps are.",
     "plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.tsx <button> .chip": "The last chip after a service's domains, +6 or Show fewer: drawn as the chips beside it, and a Pill takes no click.",
     "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx <button> .chevron": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does.",

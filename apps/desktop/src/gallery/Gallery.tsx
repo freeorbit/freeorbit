@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { DialogInPlace } from "@freeorbit/ui-kit";
+
 import styles from "./Gallery.module.css";
 import type { Act, Sample, Sheet } from "./types.ts";
 
@@ -52,7 +54,8 @@ function Drawn({ sample }: { sample: Sample }) {
     <figure className={styles.sample} style={sample.span ? { gridColumn: `span ${sample.span}` } : undefined} data-sample={sample.title} data-ready={ready}>
       <figcaption className={styles.caption}>{sample.title}</figcaption>
       <div ref={drawn} className={styles.drawn} style={sample.box} data-drawn="">
-        {sample.node}
+        {/* A sample dialog stays in its box, not over the page. */}
+        <DialogInPlace.Provider value={true}>{sample.node}</DialogInPlace.Provider>
       </div>
     </figure>
   );

@@ -133,4 +133,6 @@ A plugin overview's blocks, two by two.
 
 A pane's content with its foot kept at the bottom, so a long middle scrolls between the top and the foot.
 
+- **Too short a pane.** When a piece in the middle cannot shrink further, such as a guide at its least height, the middle scrolls as one and the foot stays in view (Q-149).
+
 - **Below the breakpoint** the foot follows the content, and the page scrolls as one.
