@@ -86,6 +86,11 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-30: APP-47, the sidebar card and About's Support group (D-APP-146 to D-APP-149, D-DS-187), with the deep review and the deep screen run; 20 screens stay held under Q-156.
 
+### CH-72
+
+- From the Windows pass (2026-12-01): Apps, Freeorbit, Uninstall left `claude_api_key.freeorbit.app` in Credential Manager, and on Linux deleting the AppImage leaves GNOME Keyring as it was.
+- D-APP-153: one Settings action removes every entry `keychain_entry` lists, app and plugins, so it works on both systems. Its story and frame come first (Step 1 and 2).
+
 ### CH-53
 
 - The repo goes public after CH-47 to CH-52 and 19j.

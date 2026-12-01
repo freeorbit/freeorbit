@@ -5,6 +5,8 @@
 
 use std::path::Path;
 
+use crate::real_path::real_path;
+
 /// The bytes of memory a catalog label such as "about 8 GB" names. None for a
 /// label with no number of gigabytes, such as "very little".
 pub(crate) fn memory_needed(label: &str) -> Option<u64> {
@@ -32,27 +34,13 @@ pub(crate) fn total_memory() -> Option<u64> {
 /// Free bytes on the disk holding `path`: the mounted disk whose mount point
 /// is the longest prefix of it.
 pub(crate) fn free_space(path: &Path) -> Option<u64> {
-    let path = plain(path.canonicalize().ok()?);
+    let path = real_path(path).ok()?;
     let disks = sysinfo::Disks::new_with_refreshed_list().ok()?;
     disks
         .iter()
         .filter(|disk| path.starts_with(disk.mount_point()))
         .max_by_key(|disk| disk.mount_point().as_os_str().len())
         .map(|disk| disk.available_space())
-}
-
-/// Windows canonicalizes to a verbatim path, `\\?\C:\…`, while a disk's mount
-/// point is the plain `C:\`, so one never starts with the other. A drive
-/// path drops the `\\?\`; a network path, `\\?\UNC\…`, is left as it is.
-fn plain(path: std::path::PathBuf) -> std::path::PathBuf {
-    if cfg!(windows) {
-        if let Some(rest) = path.to_str().and_then(|text| text.strip_prefix(r"\\?\")) {
-            if !rest.starts_with(r"UNC\") {
-                return rest.into();
-            }
-        }
-    }
-    path
 }
 
 #[cfg(test)]

@@ -78,3 +78,20 @@ Do each on both machines unless a row names one. Note anything that differs as a
 ## After the pass
 
 Each check is done or noted. Q-055, Q-058, and Q-060 get their answers in the open questions log, and anything that needs changing becomes a chunk before CH-53.
+
+## Results
+
+### Windows, 2026-12-01
+
+rc.6 (`test-installers-15f54e7d`) on Windows 11 Pro 10.0.26200 in a VM. Every check passed but these:
+
+| Check | What happened | Where it went |
+| --- | --- | --- |
+| Uplink: read the test archive | Passed from D:; from a virtiofs drive the pick failed and blamed the data folder | Fixed; troubleshooting log |
+| The data after uninstall | Both data folders removed; the Claude key stayed in Credential Manager | D-APP-153, CH-72 |
+| Turn on update checks | Blocked: no public feed yet | Recheck after the first public release (Q-056) |
+| The setup's Look and Comfort steps, SmartScreen, a quiet network | Not recorded | The next Windows install |
+
+- **Install.** Per user, with no admin rights, in `%LOCALAPPDATA%\Freeorbit`, with Start menu and Desktop shortcuts. The data is in `%APPDATA%\org.freeorbit.desktop`, and the webview's in `%LOCALAPPDATA%\org.freeorbit.desktop`.
+- **Answered.** Q-055 and Q-058's install half are resolved, and Q-060 on the processor. Q-153, Snap Layouts, is still open.
+- **Left alone.** The uninstall entry keeps `InstallLocation` in quotes, as Tauri's installer writes it; nothing has tripped over it.
