@@ -136,7 +136,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [app/data-model.md](app/data-model.md) | Step 3: what core keeps in `app.sqlite`: settings, plugins and what they were allowed, journeys, files and hosts, jobs. |
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |
 | [app/hot-paths.md](app/hot-paths.md) | Where the product spends its time: budgets, how large the data gets, each hot path with its files, and known costs. |
-| [app/desktop-checklist.md](app/desktop-checklist.md) | The one-time hands-on pass on GNOME and Windows before the first public release, beside CI's Windows job. |
+| [app/desktop-checklist.md](app/desktop-checklist.md) | The one-time hands-on pass on GNOME and Windows before the first public release, in VMs. |
 | [app/media-capture.md](app/media-capture.md) | The capture script: the shot list, the hidden display, and re-shooting media/ for the README, site, and video. |
 | [app/launch-direction.md](app/launch-direction.md) | What the README, website, and videos say and show: the headline, the landing page's sections, and the hero loop's and explainer's scenes, each picture named in media/shots.json. |
 | [app/website.md](app/website.md) | freeorbit.org: where its source lives, its pages, its rules, and how a merge builds and publishes it beside the update feed. |

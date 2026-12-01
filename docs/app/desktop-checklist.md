@@ -2,7 +2,7 @@
 
 A one-time hands-on pass before the first public release (CH-53), on the two desktops the app has never run on: GNOME and Windows. It checks how the installed app behaves there, which CI cannot see.
 
-CI's Windows job in `build.yml`, run for every release and pre-release, already proves the setup installs, opens its window, writes its data, and uninstalls, and runs the core's tests on Windows (Q-055, Q-058).
+Nothing in CI runs on Windows: the setup is cross-built on Linux and has never been started there (Q-058), so this pass is the only check that it installs and runs (D-APP-150).
 
 ## The two machines
 
@@ -35,7 +35,7 @@ Do each on both machines unless a row names one. Note anything that differs as a
 | Check | It passes when |
 | --- | --- |
 | Ubuntu: start the AppImage | It starts. If it says FUSE is missing, `sudo apt install libfuse2t64` fixes it, and the download page needs to say so |
-| Windows: run the setup | SmartScreen warns of an unknown publisher (the setup is not code-signed); More info, Run anyway installs it. Note whether it asks for admin rights |
+| Windows: run the setup | SmartScreen warns of an unknown publisher (the setup is not code-signed); More info, Run anyway installs it. Note whether it asks for admin rights, and where it installs |
 | First launch | The privacy promise, then the setup (APP-46); no network call unless update checks are turned on |
 | The setup's Look step | Freeorbit and Breeze both apply at once; light and dark; each accent |
 | The setup's Comfort step | Text size and density apply; Reduce motion follows the system's own setting until changed |
@@ -58,7 +58,7 @@ Do each on both machines unless a row names one. Note anything that differs as a
 | Uplink: save as files | Move saves the mail, contacts, and calendar as files, and they open |
 | A password | Saving one puts it in GNOME Keyring or Windows Credential Manager, under a Freeorbit name; it survives a restart |
 | Back up, then restore | A backup with a passphrase, then Restore from it on a fresh install, brings the setup's choices back and skips the setup |
-| Move the data folder | Data, Change, to another folder: the app restarts and opens there (Q-055) |
+| Move the data folder | Data, Change, to another folder: the app restarts and opens there. On Windows this is the rename an open file can refuse (Q-055) |
 | Open a link | About's links and the support links open the system's browser |
 
 ### Updates and the assistant
@@ -66,7 +66,7 @@ Do each on both machines unless a row names one. Note anything that differs as a
 | Check | It passes when |
 | --- | --- |
 | Turn on update checks | Settings, Updates, Check now answers; with checks off, the app makes no call |
-| The assistant | Settings, Assistant: turning it on offers models; a small one downloads and answers (Q-060) |
+| The assistant | Settings, Assistant: turning it on offers models; a small one downloads and answers (Q-060). A model bigger than the free space is warned about |
 
 ### Leave
 
