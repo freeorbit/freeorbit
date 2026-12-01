@@ -959,3 +959,27 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In the Windows pass, Prepare, Choose the archive with `d27-small.zip` on Z:, a virtiofs share, showed "The app could not use its data folder" and added nothing. The same file on D: worked.
 - **Cause.** `canonicalize` asks the volume for the file's final path with `GetFinalPathNameByHandleW`, and the virtiofs driver answers error 1005. The `io::Error` became `CoreError::Io`, whose text is the data-folder sentence. On every drive it also gave a verbatim `\\?\D:\…` path, which a save target would show.
 - **Fix.** Picks, save targets, and free space go through `real_path`: a refused `canonicalize` falls back to the absolute path, the `\\?\` is dropped where the plain path means the same file, and a pick's or save target's failure has its own sentence.
+
+### From the AppImage, a save dialog opens in the app's read-only mount, and saving there blames the data folder
+
+2026-12-01. Left open: needs a chunk before CH-53.
+
+- **Symptom.** In the GNOME pass, Data, Back up now, Choose where to save opened GTK's dialog in `/tmp/.mount_Freeor…/usr`, which its sidebar also lists as "usr". Save there showed "The app could not use its data folder. Check the disk has room."
+- **Cause.** Every save dialog passes a bare file name as `defaultPath`, such as `freeorbit-backup.age` in `apps/desktop/src/parts/DataDialogs.tsx`, so GTK starts in the working folder, which the AppImage sets inside its read-only mount. The backup's `File::create` then fails, and the `io::Error` becomes `CoreError::Io`, whose text is the data-folder sentence.
+- **Workaround.** Pick Home or another folder in the dialog. The plugins' save dialogs, in Uplink and Downlink, start in the same place.
+
+### In Ubuntu's live session, saving a key says the system keychain could not be reached
+
+2026-12-01. A live-session limit, not fixed.
+
+- **Symptom.** In the GNOME pass, Settings, Assistant, Cloud service, Connect against a stand-in service on `127.0.0.1` showed "The system keychain could not be reached."
+- **Cause.** `gnome-keyring-daemon` runs, but the live session has only the in-memory `session` collection and no `default` alias, so there is nowhere to save. `CreateCollection` with the `default` alias crashed the daemon, which Ubuntu reported as "SSH Key Agent".
+- **Workaround.** Check the keyring on an installed Ubuntu, which makes a login keyring at sign-in (Q-159).
+
+### Ubuntu reports WebKit processes crashing with SIGBUS after the AppImage is killed
+
+2026-12-01. Seen once; not a bug in a normal close.
+
+- **Symptom.** In the GNOME pass, Ubuntu showed "WebKitNetworkProcess has stopped unexpectedly", and `/var/crash` held SIGBUS reports for WebKitNetworkProcess and WebKitWebProcess, both with parent 1798, the user's session manager.
+- **Cause.** Most likely `pkill -f` on the AppImage's own process, used to restart the app, which unmounts the AppImage while its WebKit helpers still run from it. Orphaned, they fault when they next read their code. Restart now, a restore, a folder move, and a clean close later left no crash.
+- **Workaround.** Close the app from its window, not by killing the AppImage process.
