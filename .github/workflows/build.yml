@@ -8,6 +8,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      windows:
+        description: "Also run the Windows job, which a release always runs"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -152,3 +157,60 @@ jobs:
           path: |
             target/release/bundle/appimage/*.AppImage
             target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+
+  # The Windows setup is cross-built above and never ran on Windows before
+  # (Q-058). This job runs the core's tests natively, which do the restore and
+  # folder-move renames Windows refuses on an open file (Q-055), then installs
+  # the setup silently, starts the app, checks it opened its window and wrote
+  # its data, saves a screenshot, and uninstalls it. It holds no secrets.
+  # It runs for a release, pre-releases included, and for a build started by
+  # hand only when asked, so test builds stay on Linux alone (D-APP-151).
+  windows:
+    needs: build
+    if: github.ref_type == 'tag' || inputs.windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: windows
+
+      - name: Run the core's tests on Windows
+        run: cargo test -p freeorbit-core --locked
+
+      - name: Name the artifact
+        id: name
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$REF_TYPE" = tag ]; then
+            echo "artifact=installers-$REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "artifact=test-installers-${SHA::8}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: installers
+
+      - name: Install, start, and uninstall the setup
+        shell: pwsh
+        run: tools/release/windows-smoke.ps1 -Installers installers
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-smoke-${{ github.run_id }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: windows-smoke

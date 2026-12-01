@@ -1,0 +1,80 @@
+# Desktop checklist: GNOME and Windows
+
+A one-time hands-on pass before the first public release (CH-53), on the two desktops the app has never run on: GNOME and Windows. It checks how the installed app behaves there, which CI cannot see.
+
+CI's Windows job in `build.yml`, run for every release and pre-release, already proves the setup installs, opens its window, writes its data, and uninstalls, and runs the core's tests on Windows (Q-055, Q-058).
+
+## The two machines
+
+Build them on the host, beside the development VM, not inside it: a nested Windows VM is slow and needs about 64 GB of disk.
+
+| Machine | Why this one | Get it |
+| --- | --- | --- |
+| Ubuntu 24.04, GNOME on Wayland | GNOME, and the lowest glibc the AppImage supports (2.39) | The desktop ISO from ubuntu.com |
+| Windows 11 | The setup's own system | Microsoft's free 90-day evaluation ISO, from its Evaluation Center |
+
+GNOME Boxes or virt-manager runs both. Give each 4 GB of memory and 2 cores.
+
+## What to take in
+
+Only synthetic data, as [test-data-process.md](../workflow/test-data-process.md) says: no real mailbox, address, or account.
+
+- **The installers** from a test build: run `build.yml` by hand on the branch, then download its `test-installers-` artifact.
+- **A test Takeout archive**, made on the development VM, then copied in:
+
+```bash
+cargo run -p freeorbit-testdata -- generate uplink d27-small --format zip --out target/testdata/uplink/d27-small.zip
+```
+
+## The checks
+
+Do each on both machines unless a row names one. Note anything that differs as a line in the troubleshooting log, or a question in the open questions log.
+
+### Install and first launch
+
+| Check | It passes when |
+| --- | --- |
+| Ubuntu: start the AppImage | It starts. If it says FUSE is missing, `sudo apt install libfuse2t64` fixes it, and the download page needs to say so |
+| Windows: run the setup | SmartScreen warns of an unknown publisher (the setup is not code-signed); More info, Run anyway installs it. Note whether it asks for admin rights |
+| First launch | The privacy promise, then the setup (APP-46); no network call unless update checks are turned on |
+| The setup's Look step | Freeorbit and Breeze both apply at once; light and dark; each accent |
+| The setup's Comfort step | Text size and density apply; Reduce motion follows the system's own setting until changed |
+
+### The window
+
+| Check | It passes when |
+| --- | --- |
+| Freeorbit's own title bar | Minimize, maximize, and close work; dragging the header moves the window; a double-click maximizes |
+| GNOME: the system title bar | With Use the system title bar on and a restart, GNOME draws its own frame, and nothing is drawn twice |
+| Windows: snapping | Dragging to an edge snaps; Win+arrow keys move it (Q-153 asks about the Snap Layouts menu) |
+| The smallest window, 800 by 560 | Every screen fits, as APP-25 says |
+| The sidebar | Ctrl+B and F9 fold it to its rail and back |
+
+### Data, files, and passwords
+
+| Check | It passes when |
+| --- | --- |
+| Uplink: read the test archive | Prepare reads `d27-small.zip` through the system's file picker, and shows its counts |
+| Uplink: save as files | Move saves the mail, contacts, and calendar as files, and they open |
+| A password | Saving one puts it in GNOME Keyring or Windows Credential Manager, under a Freeorbit name; it survives a restart |
+| Back up, then restore | A backup with a passphrase, then Restore from it on a fresh install, brings the setup's choices back and skips the setup |
+| Move the data folder | Data, Change, to another folder: the app restarts and opens there (Q-055) |
+| Open a link | About's links and the support links open the system's browser |
+
+### Updates and the assistant
+
+| Check | It passes when |
+| --- | --- |
+| Turn on update checks | Settings, Updates, Check now answers; with checks off, the app makes no call |
+| The assistant | Settings, Assistant: turning it on offers models; a small one downloads and answers (Q-060) |
+
+### Leave
+
+| Check | It passes when |
+| --- | --- |
+| Uninstall | Windows: Apps, Freeorbit, Uninstall removes the program. Ubuntu: deleting the AppImage is the whole uninstall |
+| The data | Note whether the data folder is kept after uninstalling, and whether anything says so |
+
+## After the pass
+
+Each check is done or noted. Q-055, Q-058, and Q-060 get their answers in the open questions log, and anything that needs changing becomes a chunk before CH-53.

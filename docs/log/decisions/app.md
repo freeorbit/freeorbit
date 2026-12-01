@@ -4,6 +4,8 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-151 | 2026-12-01 | The Windows job runs for releases and pre-releases only; a build started by hand runs it only when its windows box is ticked. | Ken, 2026-12-01: Windows minutes on every test build are not worth it; a release must still pass it. | active |
+| D-APP-150 | 2026-12-01 | Before the first public release: a Windows job in build.yml (core tests, then the setup installed, started, and uninstalled) and a one-time hands-on GNOME and Windows checklist. | Ken, 2026-12-01: the app never ran on GNOME or Windows; CI catches a broken start on every release, the VMs what CI cannot see. | active |
 | D-APP-149 | 2026-11-30 | An install from before the support card starts its 30 days at the update, by its own migration, 0009, apart from 0008's columns. | Ken, CH-52 review, 2026-11-30: DATA-007 keeps a schema change apart from a fill; D-APP-148 named 0008 for it. | active |
 | D-APP-148 | 2026-11-30 | APP-47's timing is kept on the device: two app_setting flags and three app_state instants; migration 0008 starts an updated install's 30 days at the update. | Ken, CH-52, 2026-11-30: the notice is decided locally (D-APP-104), and needs the dates its rule names. | active |
 | D-APP-147 | 2026-11-30 | APP-47's card sits in the sidebar above Settings, its heart alone when folded; Support Freeorbit and the heart open About's Support group. | Ken, support-frames page, 2026-11-30: people rarely return to the catalog after installing; the sidebar is always there. | active |
