@@ -3,6 +3,7 @@
 //! Each command only maps to a core or plugin call. The rules live there.
 
 pub mod app;
+pub mod app_menu;
 pub mod assistant;
 pub mod claude;
 pub mod data;
@@ -16,11 +17,12 @@ use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Manager};
 
-/// Restart the app, stopping the model runner first. A restart skips the app's
-/// normal exit, so the runner would otherwise be left behind.
+/// Restart the app, closing core first. A restart skips the app's normal
+/// exit, so the model runner and the databases would otherwise be left open
+/// (D-APP-157).
 pub fn restart(app: &AppHandle) -> ! {
     if let Some(core) = app.try_state::<Core>() {
-        core.stop_model_runner();
+        core.close();
     }
     app.restart()
 }

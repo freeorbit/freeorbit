@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-188 | 2026-12-02 | APP-48's three App menu frames are accepted as drawn: not added, added, and the AppImage moved, in Settings, General under Opening the app. | Ken's frame review on the ask page, 2026-12-02 (CH-73). | active |
 | D-DS-187 | 2026-11-30 | HelpStrip gains an Actions part, no Hide when present; a support icon, Lucide's heart in the accent; the support card sits above Settings, its heart alone in the rail. | Ken, support-frames pages, 2026-11-30: one piece stays one piece, and the sidebar is always in reach. | active |
 | D-DS-186 | 2026-11-29 | The setup's title-bar row uses Settings' own note, and the privacy screen's button reads Continue, since the setup comes next. | Ken, ch69-drift page, 2026-11-29: one wording for one setting, and a button that stays true. | active |
 | D-DS-185 | 2026-11-29 | The first-run setup's frames: the step in words above each title, no Skip setup on the last step, and a wider look step so its cards sit side by side. | Ken, setup-frames page, 2026-11-29: no new piece to keep in step, one way out at the end, both looks seen at once. | active |

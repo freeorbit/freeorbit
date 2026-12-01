@@ -210,6 +210,15 @@ fn check_version(db: &Path, known: usize) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// The refusal for a backup whose folder cannot be written to.
+fn save_folder_refused(part: &Path) -> CoreError {
+    let folder = part.parent().unwrap_or(part);
+    CoreError::Refused(format!(
+        "The backup could not be saved in {}. Choose a folder you can write to.",
+        folder.display()
+    ))
+}
+
 fn write_archive(
     data_dir: &Path,
     staging: &Path,
@@ -231,8 +240,11 @@ fn write_archive(
     recipient.set_work_factor(TEST_WORK_FACTOR);
     let encryptor = age::Encryptor::with_recipients(iter::once(&recipient as &dyn age::Recipient))
         .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;
+    // Its own sentence, naming the chosen folder, so a folder the user cannot
+    // write to never reads as a data-folder problem (D-APP-154).
+    let file = File::create(part).map_err(|_| save_folder_refused(part))?;
     let sealed = encryptor
-        .wrap_output(File::create(part)?)
+        .wrap_output(file)
         .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;
     let mut tar = tar::Builder::new(GzEncoder::new(sealed, Compression::default()));
     tar.follow_symlinks(false);

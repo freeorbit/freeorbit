@@ -74,6 +74,23 @@ fn refused(result: Result<(), CoreError>) -> String {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn a_backup_to_a_folder_it_cannot_write_names_that_folder() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let data = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    fs::set_permissions(files.path(), fs::Permissions::from_mode(0o555)).unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let text = refused(
+        seeded(data.path(), &secrets).back_up(PASSPHRASE, &files.path().join("backup.age")),
+    );
+    fs::set_permissions(files.path(), fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(text.contains(&files.path().display().to_string()), "{text}");
+    assert!(!text.contains("data folder"), "{text}");
+}
+
 #[test]
 fn a_restore_on_a_fresh_install_brings_the_journey_back() {
     let old = tempfile::tempdir().unwrap();

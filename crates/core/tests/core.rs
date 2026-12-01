@@ -49,6 +49,32 @@ fn open(dir: &std::path::Path) -> Core {
     Core::open(dir, vec![sample()], Arc::new(MemorySecrets::default())).unwrap()
 }
 
+/// The app's quit calls close without dropping Core, and nothing is left
+/// beside the database files (D-APP-157).
+#[test]
+fn close_leaves_no_wal_beside_the_databases() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    let app_db = storage::paths::app_db_path(dir.path());
+    let wal = app_db.with_extension("sqlite-wal");
+    assert!(wal.exists(), "the open database has a -wal");
+
+    core.close();
+    assert!(!wal.exists(), "close removes the -wal");
+    assert!(
+        !app_db.with_extension("sqlite-shm").exists(),
+        "and the -shm"
+    );
+    std::mem::forget(core);
+
+    let reopened = open(dir.path());
+    assert!(
+        reopened.plugins().unwrap()[0].installed,
+        "what was written stays"
+    );
+}
+
 #[test]
 fn opening_twice_keeps_state() {
     let dir = tempfile::tempdir().unwrap();

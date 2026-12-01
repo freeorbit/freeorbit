@@ -1676,6 +1676,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-updater",
  "tauri-specta",
+ "tempfile",
  "tokio",
  "webkit2gtk",
 ]
