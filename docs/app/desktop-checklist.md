@@ -6,7 +6,7 @@ Nothing in CI runs on Windows: the setup is cross-built on Linux and has never b
 
 ## The two machines
 
-Build them on the host, beside the development VM, not inside it: a nested Windows VM is slow and needs about 64 GB of disk.
+Build Windows on the host, beside the development VM, not inside it: a nested Windows VM is slow and needs about 64 GB of disk. GNOME's live session runs nested well enough, as the GNOME results say.
 
 | Machine | Why this one | Get it |
 | --- | --- | --- |
@@ -98,3 +98,25 @@ rc.6 (`test-installers-15f54e7d`) on Windows 11 Pro 10.0.26200 in a VM. Every ch
 - **Install.** Per user, with no admin rights, in `%LOCALAPPDATA%\Freeorbit`, with Start menu and Desktop shortcuts. The data is in `%APPDATA%\org.freeorbit.desktop`, and the webview's in `%LOCALAPPDATA%\org.freeorbit.desktop`.
 - **Answered.** Q-055 and Q-058's install half are resolved, and Q-060 on the processor. Q-153, Snap Layouts, is still open.
 - **Left alone.** The uninstall entry keeps `InstallLocation` in quotes, as Tauri's installer writes it; nothing has tripped over it.
+
+### GNOME, 2026-12-01
+
+rc.6 (`Freeorbit_0.1.0-rc.6_amd64.AppImage`) on Ubuntu 24.04.5.1, GNOME on Wayland, in the Try Ubuntu live session. The VM ran nested inside the development VM under KVM, with 4 cores and 6 GB, and was driven through QEMU's control socket. Every check passed but these:
+
+| Check | What happened | Where it went |
+| --- | --- | --- |
+| Back up, then restore | The save dialog opened in the AppImage's read-only mount.<br>• Save there failed, blaming the data folder and disk room<br>• Saved to Home, the backup and a fresh restore both passed | Needs a chunk before CH-53; troubleshooting log |
+| The setup's Comfort step | Reduce motion stayed Off with GNOME's animations off, even after a restart | Q-158 |
+| A password | The live session has no login keyring, so saving a key said "The system keychain could not be reached". Asking GNOME to create one crashed its keyring daemon | Q-159; troubleshooting log |
+| Uplink: save as files | Not run: Move needs a new account at a provider, and the VM had no stand-in | The next pass with a stand-in account |
+| The smallest window, 800 by 560 | Not run: resizing through the nested VM moved the window instead | Screen review covers 800 by 560 |
+| The assistant | Models offered, and the 5.2 GB one warned about both memory and free space. No model was downloaded | Q-060 |
+| Turn on update checks | Check now said it could not reach the update server: no public feed yet | Recheck after the first public release (Q-056) |
+
+- **Install.** The AppImage started on a fresh Ubuntu with nothing installed: no `libfuse2t64` needed. The dock and the overview show a generic gear for it, as AppImages without desktop integration do.
+- **Window.** The app's own title bar minimizes, maximizes, restores, drags, and maximizes on a double-click. With Use the system title bar on, GNOME draws its frame and nothing is drawn twice. Ctrl+B and F9 fold the sidebar.
+- **Files and links.** Prepare read `d27-small.zip` through GNOME's file picker: 619 messages and about 40 services. About's freeorbit.org link opened Firefox. Moving the data folder to Documents restarted the app there.
+- **Network.** With update checks off, the app had no open connection after setup.
+- **Leave.** Deleting the AppImage is the whole uninstall: no menu entry and no mount stays. The data stays, in the moved folder and in `~/.local/share/org.freeorbit.desktop`, and nothing says so. After a clean close, `app.sqlite-wal` and `app.sqlite-shm` were still in the data folder.
+- **A crash dialog.** Ubuntu reported WebKitNetworkProcess and WebKitWebProcess crashing with SIGBUS once, after the app's AppImage process was killed from a terminal. Restart now, a restore, a folder move, and a clean close did not bring it back. The troubleshooting log has it.
+- **Nested GNOME.** A GNOME pass runs inside the development VM, unlike Windows: the live session needs no disk image, only the 6.5 GB ISO.
