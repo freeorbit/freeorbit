@@ -10,10 +10,13 @@ Build them on the host, beside the development VM, not inside it: a nested Windo
 
 | Machine | Why this one | Get it |
 | --- | --- | --- |
-| Ubuntu 24.04, GNOME on Wayland | GNOME, and the lowest glibc the AppImage supports (2.39) | The desktop ISO from ubuntu.com |
+| Ubuntu 24.04, GNOME on Wayland | GNOME, and the lowest glibc the AppImage supports (2.39) | The desktop ISO from ubuntu.com, booted with Try Ubuntu: no install is needed |
 | Windows 11 | The setup's own system | Microsoft's free 90-day evaluation ISO, from its Evaluation Center |
 
 GNOME Boxes or virt-manager runs both. Give each 4 GB of memory and 2 cores.
+
+- **The live session is enough for GNOME.** It is a fresh Ubuntu, so it also shows whether the AppImage needs `libfuse2t64`. Every check restarts the app, not the machine, so nothing is lost before the pass ends; the session is gone at shutdown.
+- **Not a container.** Distrobox or Toolbx runs Ubuntu's libraries inside the host's own desktop, so the title bar, keyring, file picker, and motion setting would be the host's, not GNOME's.
 
 ## What to take in
 
