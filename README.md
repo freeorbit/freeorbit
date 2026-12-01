@@ -150,3 +150,7 @@ The app and its plugins are under the [GPL-3.0-or-later](LICENSE), with an excep
 ## Trademarks
 
 Freeorbit's name is covered by [TRADEMARK.md](TRADEMARK.md). Gmail and Google are trademarks of Google LLC. Freeorbit is not made by, or affiliated with, Google.
+
+## AI disclosure
+
+Freeorbit is made with a lot of help from AI. It has one maintainer, and most of its code and docs were written by Claude, Anthropic's coding assistant, from the maintainer's designs and decisions. Every change is checked and approved by a person before it is merged, and the reasons behind each choice are in the [docs](docs/README.md). If that matters to you, now you know.
