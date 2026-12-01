@@ -71,7 +71,6 @@ Comparable apps' READMEs, and what each does well:
 
 - **What others do.** LocalSend uses only GitHub Sponsors. Syncthing uses a card form, GitHub Sponsors, and Liberapay. KeePassXC uses nearly everything. Immich sells optional supporter keys, with nothing locked for those who don't pay.
 - **What works for an end-user app.** Many small gifts from users. Company money goes mostly to libraries. KDE's once-a-year notice, on 1 December, brought near-record months.
-- **Grants.** NLnet's Restack and CodeSupply funds, €5,000 to €50,000 for a first grant, next deadline 2027-01-03, and Restack covers privacy-friendly alternatives to closed services. FLOSS/fund, global, applied for with a `funding.json` file. GitHub's Secure Open Source Fund, $10,000. The Prototype Fund is only for people taxed in Germany.
 - **Asking in the app.** Never lock a feature, and never ask on first run. A quiet Support entry in About or Settings, at most one notice a year that can be turned off, decided on the device with no check-in, and silence once someone says they gave.
 - **To check.** Donations are usually taxable income. Perks for tiers can turn a gift into a sale, with VAT. GitHub asks for a tax form. PayPal shows the donor's name and email.
 

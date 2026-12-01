@@ -89,8 +89,18 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 ### CH-53
 
 - The repo goes public after CH-47 to CH-52 and 19j.
-- The NLnet Restack application (D-APP-103), and launch posts.
+- The launch posts.
 - Once public, turn on private vulnerability reporting (Settings, then Security), which SECURITY.md points to. GitHub refuses it on a private repo.
+
+### CH-70
+
+- A PKGBUILD in the AUR that builds from the tagged release's source, so Arch users update with their package manager (D-APP-152).
+- TRADEMARK.md already lets a distribution package it; the package turns off the app's own update check, as it allows.
+
+### CH-71
+
+- A Flatpak manifest on Flathub, on the GNOME runtime for WebKitGTK, with its permissions kept to what the app uses: the data folder, the file picker, the network for a move, and the secret service (D-APP-152).
+- Flathub updates it, so the app's own update check is off in that build. Flathub's review wants the public source and a release first.
 
 ### 39f
 
