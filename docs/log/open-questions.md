@@ -37,8 +37,6 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-047 | Do the real-provider and real-Takeout checks pass (D-WF-011)? | owner | developer | none | 2026-10-30 |
 | Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 |
 | Q-054 | When does the Takeout generator's mail get Spam, Trash, and the flags? | developer | developer | none | 2026-10-30 |
-| Q-055 | Does a restore or a folder move finish on Windows? | developer | developer | APP-18, APP-21 | 2026-10-30 |
-| Q-058 | Do a first install, an update, and the restart work on a real Windows? | developer | developer | none | 2026-11-03 |
 | Q-059 | When is `main` protected, and with which rules? | owner | developer | none | 2026-11-03 |
 | Q-060 | Does the assistant work in the Windows build and on a graphics card? | developer | developer | none | 2026-10-31 |
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
@@ -88,13 +86,9 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and DS-GM-05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
   - The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
   - Revisit when: the next test-data refresh that touches GM-07.
-- **Q-055.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there. From chunk 19.
-  - Revisit when: a Windows machine is available, or a chunk prepares the first published release.
-- **Q-058.** The setup is cross-built and never run on Windows by CI. It needs a real Windows run before the first published release.
-  - Revisit when: a Windows machine is available, or a chunk prepares the first published release.
 - **Q-059.** When the first collaborator joins: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
   - Revisit when: the first collaborator joins.
-- **Q-060.** The Linux build ran here on the processor, since the VM's card is too small. From chunk 20.
+- **Q-060.** The Linux build ran here on the processor, since the VM's card is too small. From chunk 20. The Windows pass on 2026-12-01 answered the Windows half on the processor: models offered, a small one downloads and answers, and one bigger than the free space is warned about. A graphics card is still untested.
   - Revisit when: a Windows machine or a capable graphics card is available, or a chunk changes the runner.
 - **Q-064.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
   - Revisit when: a chunk tests against a real model, or changes the assistant's prompts.

@@ -11,6 +11,7 @@ mod error;
 mod jobs;
 mod net;
 pub mod plugin_host;
+mod real_path;
 pub mod storage;
 mod updates;
 

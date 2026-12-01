@@ -951,3 +951,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In the videos `pnpm media:video` made, each still shot shook slightly as it zoomed in, "like it's not on stable footing".
 - **Cause.** ffmpeg's `zoompan` rounds its crop to whole pixels each frame, so the picture moved in uneven steps, by up to 2.7 px between frames, even drawn at twice the size first.
 - **Fix.** The zoom uses `perspective` with cubic sampling, which places the picture between pixels each frame. Tracked on a patch of `catalog-dark`, the frame-to-frame jerk fell from 0.79 to 0.16 px across and 0.32 to 0.06 px down. The explainer grew from 4 to 6 MB.
+
+### On Windows, a file on a virtiofs drive cannot be picked, and the error blames the data folder
+
+2026-12-01. Fixed after the Windows pass.
+
+- **Symptom.** In the Windows pass, Prepare, Choose the archive with `d27-small.zip` on Z:, a virtiofs share, showed "The app could not use its data folder" and added nothing. The same file on D: worked.
+- **Cause.** `canonicalize` asks the volume for the file's final path with `GetFinalPathNameByHandleW`, and the virtiofs driver answers error 1005. The `io::Error` became `CoreError::Io`, whose text is the data-folder sentence. On every drive it also gave a verbatim `\\?\D:\…` path, which a save target would show.
+- **Fix.** Picks, save targets, and free space go through `real_path`: a refused `canonicalize` falls back to the absolute path, the `\\?\` is dropped where the plain path means the same file, and a pick's or save target's failure has its own sentence.

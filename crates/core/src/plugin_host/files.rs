@@ -13,6 +13,7 @@ use crate::storage::files as files_store;
 use crate::storage::files::Row;
 
 use crate::error::CoreError;
+use crate::real_path::real_path;
 use crate::Core;
 
 /// Where plugins' save targets are written, and the hosts each plugin has
@@ -270,13 +271,18 @@ pub fn note_save_target(
             "Choose a folder that is on this computer.".into(),
         )));
     }
+    let real = real_path(&place).map_err(|_| {
+        CoreError::Plugin(PluginError::Other(
+            "Choose a folder that is on this computer.".into(),
+        ))
+    })?;
     let canonical = if folder {
-        place.canonicalize()?
+        real
     } else {
         let name = path
             .file_name()
             .ok_or_else(|| CoreError::Plugin(PluginError::Other("Choose a file name.".into())))?;
-        place.canonicalize()?.join(name)
+        real.join(name)
     };
     files_store::set_save_target(db, plugin_id, key, &canonical, folder)
 }

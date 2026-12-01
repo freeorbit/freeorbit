@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-153 | 2026-12-01 | Freeorbit gets a Settings action that removes every sign-in it saved in the system's keychain, run before uninstalling, on Windows and Linux alike (CH-72). | Ken, Windows pass, 2026-12-01: uninstalling left the Claude key in Credential Manager, and an AppImage has no uninstaller to clean GNOME Keyring; one action in the app covers both. | active |
 | D-APP-152 | 2026-12-01 | After launch, Freeorbit is also released in the AUR (CH-70) and on Flathub (CH-71), each updated by its system in place of the app's own update check. | Ken, 2026-12-01: Arch and Flatpak users expect their own package over an AppImage; TRADEMARK.md already lets a distribution package it. | active |
 | D-APP-151 | 2026-12-01 | Freeorbit does not apply to NLnet's Restack fund, and the application leaves CH-53 and the build order. | Ken, 2026-12-01: NLnet's GenAI policy 2.0 (2026-10-20) allows AI only read-only in funded work and the proposal, and Freeorbit is built with an AI coding assistant. | active |
 | D-APP-150 | 2026-12-01 | Before the first public release, a one-time hands-on GNOME and Windows pass in VMs, by the desktop checklist; no Windows job in CI. | Ken, 2026-12-01: the app never ran on GNOME or Windows; a Windows CI run after every build takes too long, so the VMs check it by hand. | active |

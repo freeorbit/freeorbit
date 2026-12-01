@@ -12,6 +12,7 @@ use freeorbit_plugin_api::{ApprovedFile, OfferedFile, PluginError};
 use rusqlite::Connection;
 
 use crate::error::CoreError;
+use crate::real_path::real_path;
 use crate::storage::files::{self as files_store, Row};
 
 /// What a file's name says: its export, set, and part.
@@ -115,7 +116,13 @@ pub(crate) fn check_pick(path: &Path) -> Result<(PathBuf, String, u64), CoreErro
             "Choose a file, not a folder.".into(),
         )));
     }
-    let canonical = path.canonicalize()?;
+    // Its own sentence, so a drive that will not name the file never reads
+    // as a data-folder problem (CoreError::Io).
+    let canonical = real_path(path).map_err(|_| {
+        CoreError::Plugin(PluginError::Other(
+            "Choose a file that is on this computer.".into(),
+        ))
+    })?;
     let name = file_name(&canonical);
     Ok((canonical, name, meta.len()))
 }
