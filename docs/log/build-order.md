@@ -23,7 +23,7 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-73 | GNOME pass fixes | APP-48 (new) | App | From the AppImage, save dialogs open somewhere writable and a backup error names its folder (D-APP-154); Reduce motion follows GNOME (Q-158); a keychain message for a missing keyring (Q-159, D-APP-157); a clean database close (D-APP-157); Add to the app menu in Settings (APP-48, D-APP-155); the uninstall line on the site (D-APP-156). | None | In progress | Started 2026-12-02, from the GNOME pass (desktop-checklist.md). APP-48 needs its story and frame first. Placed before CH-72 and CH-53. |
+| CH-73 | GNOME pass fixes | APP-48 (new) | App | From the AppImage, save dialogs open somewhere writable and a backup error names its folder (D-APP-158); Reduce motion follows GNOME (Q-158); a keychain message for a missing keyring (Q-159, D-APP-157); a clean database close (D-APP-157); Add to the app menu in Settings (APP-48, D-APP-155); the uninstall line on the site (D-APP-156). | None | In progress | Started 2026-12-02, from the GNOME pass (desktop-checklist.md). APP-48 needs its story and frame first. Placed before CH-72 and CH-53. |
 
 ### Waiting
 

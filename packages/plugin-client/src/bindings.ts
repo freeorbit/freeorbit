@@ -601,13 +601,13 @@ export type AppMenuState =
 
 export type AppMenu_Deserialize = {
 	state: AppMenuState,
-	/**  The AppImage the entry starts, when there is one. */
+	/**  The AppImage the entry starts, when there is one, with `~` for home. */
 	starts?: string | null,
 };
 
 export type AppMenu_Serialize = {
 	state: AppMenuState,
-	/**  The AppImage the entry starts, when there is one. */
+	/**  The AppImage the entry starts, when there is one, with `~` for home. */
 	starts: string | null,
 };
 

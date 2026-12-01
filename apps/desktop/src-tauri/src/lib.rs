@@ -321,34 +321,10 @@ fn private_dir() -> std::io::Result<std::path::PathBuf> {
 /// `useLive` listens for it (D-APP-081).
 pub const DATA_CHANGED: &str = "data-changed";
 
-/// Where the app should start instead of `cwd`, when `cwd` is inside the
-/// AppImage's read-only mount (`appdir`): home, so a save dialog given only a
-/// file name opens somewhere writable (D-APP-154). `None` leaves `cwd` as it is.
-fn start_folder(
-    cwd: &std::path::Path,
-    appdir: Option<&std::path::Path>,
-    home: Option<&std::path::Path>,
-) -> Option<std::path::PathBuf> {
-    let appdir = appdir.filter(|dir| !dir.as_os_str().is_empty())?;
-    let home = home.filter(|dir| dir.is_absolute())?;
-    cwd.starts_with(appdir).then(|| home.to_path_buf())
-}
-
-/// Move out of the AppImage's mount before any dialog can open (D-APP-154).
-fn leave_appimage_mount() {
-    let Ok(cwd) = std::env::current_dir() else {
-        return;
-    };
-    let appdir = std::env::var_os("APPDIR").map(std::path::PathBuf::from);
-    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
-    if let Some(home) = start_folder(&cwd, appdir.as_deref(), home.as_deref()) {
-        let _ = std::env::set_current_dir(home);
-    }
-}
-
 /// Start the app: core, the window, the ticks, and the quit handling.
 pub fn run() {
-    leave_appimage_mount();
+    // Never change the working folder: from the AppImage, its WebKit starts
+    // its helper processes by paths relative to it (D-APP-158).
     let builder = specta_builder();
 
     #[cfg(debug_assertions)]
@@ -529,52 +505,6 @@ fn real_data_dir(app: &tauri::App) -> Option<std::path::PathBuf> {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-
-    use super::start_folder;
-
-    #[test]
-    fn inside_the_appimage_mount_starts_in_home() {
-        let mount = Path::new("/tmp/.mount_FreeorAB12");
-        let home = Path::new("/home/sam");
-        assert_eq!(
-            start_folder(&mount.join("usr"), Some(mount), Some(home)),
-            Some(home.to_path_buf())
-        );
-    }
-
-    #[test]
-    fn outside_an_appimage_the_start_folder_stays() {
-        let home = Path::new("/home/sam");
-        assert_eq!(
-            start_folder(Path::new("/home/sam/work"), None, Some(home)),
-            None
-        );
-        let mount = Path::new("/tmp/.mount_FreeorAB12");
-        assert_eq!(
-            start_folder(Path::new("/home/sam/work"), Some(mount), Some(home)),
-            None
-        );
-    }
-
-    #[test]
-    fn no_usable_home_or_appdir_changes_nothing() {
-        let mount = Path::new("/tmp/.mount_FreeorAB12");
-        assert_eq!(start_folder(&mount.join("usr"), Some(mount), None), None);
-        assert_eq!(
-            start_folder(&mount.join("usr"), Some(mount), Some(Path::new("relative"))),
-            None
-        );
-        assert_eq!(
-            start_folder(
-                Path::new("/anywhere"),
-                Some(Path::new("")),
-                Some(Path::new("/home/sam"))
-            ),
-            None
-        );
-    }
-
     /// `cargo test` keeps the committed bindings in step with the commands.
     #[test]
     fn export_bindings() {

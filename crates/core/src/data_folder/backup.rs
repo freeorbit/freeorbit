@@ -241,7 +241,7 @@ fn write_archive(
     let encryptor = age::Encryptor::with_recipients(iter::once(&recipient as &dyn age::Recipient))
         .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;
     // Its own sentence, naming the chosen folder, so a folder the user cannot
-    // write to never reads as a data-folder problem (D-APP-154).
+    // write to never reads as a data-folder problem (CH-73, the GNOME pass).
     let file = File::create(part).map_err(|_| save_folder_refused(part))?;
     let sealed = encryptor
         .wrap_output(file)

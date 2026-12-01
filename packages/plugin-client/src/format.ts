@@ -34,3 +34,12 @@ export function isWebAddress(address: string): boolean {
   const match = /^https?:\/\/([^/?#]*)/i.exec(address);
   return !!match && match[1] !== "" && !/\s/.test(address);
 }
+
+/** Where a save dialog starts: a bare file name goes in `folder`; a path
+ *  that names its own folder, or no folder to add, is kept as given. */
+export function saveStartPath(defaultPath: string | undefined, folder: string | null): string | undefined {
+  if (!folder || (defaultPath !== undefined && /[\\/]/.test(defaultPath))) return defaultPath;
+  const sep = folder.includes("\\") && !folder.includes("/") ? "\\" : "/";
+  const base = folder.endsWith(sep) ? folder : folder + sep;
+  return defaultPath === undefined ? base : base + defaultPath;
+}

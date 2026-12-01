@@ -962,7 +962,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### From the AppImage, a save dialog opens in the app's read-only mount, and saving there blames the data folder
 
-2026-12-01. Left open: needs a chunk before CH-53.
+2026-12-01. Fixed in CH-73: save dialogs start in Documents (D-APP-158), and a backup that cannot be written names its folder.
 
 - **Symptom.** In the GNOME pass, Data, Back up now, Choose where to save opened GTK's dialog in `/tmp/.mount_Freeor…/usr`, which its sidebar also lists as "usr". Save there showed "The app could not use its data folder. Check the disk has room."
 - **Cause.** Every save dialog passes a bare file name as `defaultPath`, such as `freeorbit-backup.age` in `apps/desktop/src/parts/DataDialogs.tsx`, so GTK starts in the working folder, which the AppImage sets inside its read-only mount. The backup's `File::create` then fails, and the `io::Error` becomes `CoreError::Io`, whose text is the data-folder sentence.
@@ -983,3 +983,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In the GNOME pass, Ubuntu showed "WebKitNetworkProcess has stopped unexpectedly", and `/var/crash` held SIGBUS reports for WebKitNetworkProcess and WebKitWebProcess, both with parent 1798, the user's session manager.
 - **Cause.** Most likely `pkill -f` on the AppImage's own process, used to restart the app, which unmounts the AppImage while its WebKit helpers still run from it. Orphaned, they fault when they next read their code. Restart now, a restore, a folder move, and a clean close later left no crash.
 - **Workaround.** Close the app from its window, not by killing the AppImage process.
+
+### The AppImage crashes at launch when the app changes its working folder
+
+2026-12-02. Fixed in CH-73 by never changing it.
+
+- **Symptom.** A CH-73 test build that switched its working folder to Home at launch, so save dialogs would open there, stopped at once with "Unable to spawn a new child process: Failed to spawn child process "./..//lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess" (No such file or directory)", and a core dump.
+- **Cause.** The AppImage's bundled WebKitGTK finds its helper processes by paths relative to the working folder, and its start script runs the app from inside the mount so they resolve. That is also why save dialogs opened in the mount.
+- **Fix.** The working folder stays as the AppImage sets it. A save dialog given only a file name starts in Documents, or home, through the shared dialog helper (D-APP-158).
