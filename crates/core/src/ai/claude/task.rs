@@ -167,7 +167,7 @@ impl ClaudeTasks {
             return Err(not_connected());
         }
         saved_key(self.secrets.as_ref())
-            .map_err(|_| unavailable("The system keychain could not be reached."))?
+            .map_err(|err| unavailable(&err.to_string()))?
             .ok_or_else(not_connected)
     }
 

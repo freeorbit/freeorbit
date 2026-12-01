@@ -34,7 +34,6 @@ pub(crate) const SESSION_HEADER: &str = "x-opencode-session";
 const TEST_MESSAGE: &str = "Reply with the word OK.";
 const MAX_ERROR_BYTES: u64 = 16 * 1024;
 const MAX_ERROR_CHARS: usize = 200;
-const LOCKED: &str = "The system keychain could not be reached.";
 
 /// The Cloud service group in Settings. It never holds the key.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
@@ -155,7 +154,7 @@ impl Core {
         let saved = self
             .secrets
             .get(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+            .map_err(|err| CoreError::Refused(err.to_string()))?;
         Ok(saved.and_then(|saved| {
             let (for_address, key) = saved.split_once('\n')?;
             (for_address == address).then(|| key.to_owned())
@@ -211,7 +210,7 @@ impl Core {
                 KEY_NAME,
                 &format!("{address}\n{key}"),
             )
-            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+            .map_err(|err| CoreError::Refused(err.to_string()))?;
         let db = self.app_db()?;
         settings::set_cloud(&db, Some((address, model)))?;
         drop(db);
@@ -244,7 +243,7 @@ impl Core {
     pub fn remove_cloud_key(&self) -> Result<CloudService, CoreError> {
         self.secrets
             .delete(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+            .map_err(|err| CoreError::Refused(err.to_string()))?;
         if let Some(model) = self.cloud_service()?.model {
             let id = cloud_id(&model);
             let was_default = settings::get(&*self.app_db()?, settings::DEFAULT_MODEL)?

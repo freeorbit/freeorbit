@@ -30,14 +30,21 @@ fn plugin_id_from_service(service: &str) -> &str {
 #[derive(Debug, Default)]
 pub struct KeyringSecrets;
 
+/// A keychain that is off, locked, or has no default keyring is Unavailable,
+/// with a sentence that says what to do; the Secret Service reports a
+/// missing keyring as no access, as it does a locked one (Q-159).
+fn keychain_error(err: KeyringError) -> SecretError {
+    match err {
+        KeyringError::NoDefaultStore | KeyringError::NoStorageAccess(_) => {
+            SecretError::Unavailable(err.to_string())
+        }
+        other => SecretError::Store(other.to_string()),
+    }
+}
+
 impl KeyringSecrets {
     fn entry(service: &str, key: &str) -> Result<Entry, SecretError> {
-        Entry::new(service, key).map_err(|err| match err {
-            KeyringError::NoDefaultStore | KeyringError::NoStorageAccess(_) => {
-                SecretError::Unavailable(err.to_string())
-            }
-            other => SecretError::Store(other.to_string()),
-        })
+        Entry::new(service, key).map_err(keychain_error)
     }
 }
 
@@ -46,20 +53,20 @@ impl SecretStore for KeyringSecrets {
         match Self::entry(service, key)?.get_password() {
             Ok(value) => Ok(Some(value)),
             Err(KeyringError::NoEntry) => Ok(None),
-            Err(err) => Err(SecretError::Store(err.to_string())),
+            Err(err) => Err(keychain_error(err)),
         }
     }
 
     fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
         Self::entry(service, key)?
             .set_password(value)
-            .map_err(|err| SecretError::Store(err.to_string()))
+            .map_err(keychain_error)
     }
 
     fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
         match Self::entry(service, key)?.delete_credential() {
             Ok(()) | Err(KeyringError::NoEntry) => Ok(()),
-            Err(err) => Err(SecretError::Store(err.to_string())),
+            Err(err) => Err(keychain_error(err)),
         }
     }
 }
