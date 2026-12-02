@@ -378,19 +378,9 @@ function ServiceItem({
 }) {
   const { tasks, warnings } = serviceLine(row);
   return (
-    <Row
-      open={open}
-      role="button"
-      tabIndex={0}
-      aria-pressed={open}
-      className={styles.openRow}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        onOpen();
-      }}
-    >
+    // The name is the row's button and the box its sibling, so neither sits
+    // inside the other; a click elsewhere on the row still opens it (UI-040).
+    <Row open={open} className={styles.openRow} onClick={onOpen}>
       <div className={styles.reviewCell}>
         <span className={styles.reviewTick}>
           <Checkbox
@@ -399,7 +389,16 @@ function ServiceItem({
             onClick={(event) => event.stopPropagation()}
             onChange={(event) => onTick(event.target.checked)}
           />
-          <span className={styles.name}>{row.name}</span>
+          <Button
+            variant="bare"
+            aria-pressed={open}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpen();
+            }}
+          >
+            <span className={styles.name}>{row.name}</span>
+          </Button>
           <span className={styles.why}>{tasks}</span>
         </span>
         {warnings.map((warning) => (

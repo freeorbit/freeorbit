@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 29b7cf53 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 0e4d1489 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: d5522418 on 2026-11-30, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `29b7cf53..0e4d1489` and uncommitted | 2026-12-02 | diff |
 | `52987536..29b7cf53` and uncommitted | 2026-12-02 | diff |
 | `d5522418..52987536` and uncommitted | 2026-12-02 | diff |
 
@@ -32,7 +33,6 @@ Three groups, by what is left to do:
 | [MOD-390](#mod-390) | Low | deferred | Setup is 145 lines | apps/desktop/src/routes/setup/Setup.tsx:30 |
 | [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
-| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-383](#mod-383) | Low | deferred | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
 | [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
@@ -45,10 +45,8 @@ Three groups, by what is left to do:
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
-| [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
 | [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
-| [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
 | [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
@@ -61,13 +59,10 @@ Three groups, by what is left to do:
 | [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
-| [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
-| [ERR-090](#err-090) | Low | deferred | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
-| [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
 | [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
@@ -76,17 +71,11 @@ Three groups, by what is left to do:
 | [MOD-289](#mod-289) | Low | deferred | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
 | [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
 | [MOD-287](#mod-287) | Low | deferred | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
-| [PERF-062](#perf-062) | Low | deferred | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
-| [PERF-057](#perf-057) | Low | deferred | Each Claude round and chat question builds a new HTTP client and connection | crates/core/src/ai/claude/client.rs:61 |
 | [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
-| [ERR-082](#err-082) | Low | deferred | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
-| [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
-| [CMT-024](#cmt-024) | Low | accepted | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
-| [NAME-012](#name-012) | Low | accepted | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 
@@ -94,8 +83,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [UI-047](#ui-047) | Low | fixed | Duplicate React keys when one owner has several unnamed sign-ins | apps/desktop/src/routes/settings/SignInsGroup.tsx:59 |
+| [SEC-124](#sec-124) | Low | fixed | The Windows uninstall line may claim it removes data it keeps | site/src/pages/download.astro:35 |
+| [MOD-393](#mod-393) | Low | fixed | Kept HTTP clients are never dropped, and one is built under the lock | crates/core/src/net.rs:51 |
 | [MOD-392](#mod-392) | Low | fixed | The app's own key names are written twice | crates/core/src/app/sign_ins.rs:15 |
+| [CMT-106](#cmt-106) | Low | fixed | The takes doc line sits above secret | crates/plugin-api/src/manifest.rs:147 |
+| [UI-040](#ui-040) | Low | fixed | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
+| [UI-033](#ui-033) | Low | fixed | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
+| [PERF-062](#perf-062) | Low | fixed | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
+| [ERR-090](#err-090) | Low | fixed | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
+| [TEST-066](#test-066) | Low | fixed | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
+| [PERF-072](#perf-072) | Low | fixed | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
+| [CMT-024](#cmt-024) | Low | fixed | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
+| [PERF-083](#perf-083) | Low | fixed | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
+| [ERR-082](#err-082) | Low | fixed | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
+| [NAME-012](#name-012) | Low | fixed | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
 | [ERR-099](#err-099) | Low | fixed | A failed first-job stamp is dropped without a trace | crates/core/src/jobs/mod.rs:288 |
 | [MOD-391](#mod-391) | Low | fixed | The keychain refusal mapping is repeated seven times | crates/core/src/ai/cloud.rs:157 |
 | [ARCH-016](#arch-016) | Low | fixed | The app-menu rules live in the command file | apps/desktop/src-tauri/src/commands/app_menu.rs:1 |
@@ -173,23 +174,6 @@ Three groups, by what is left to do:
 | Why it matters | It grows with each command. |
 | Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
 | Decision | Defer, 2026-11-22. |
-
-### PERF-083
-
-**The startup script has grown past the figure under Known costs**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | PERF-START |
-| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. 2026-11-30: assets/index.js 822.4 KB raw, 242.6 KB gzipped, up from 810.7 KB; the setup route loads with the main bundle (router.tsx). |
-| Found | 2026-11-26 |
-| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
-| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
-| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
-| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-383
 
@@ -388,22 +372,6 @@ Three groups, by what is left to do:
 | Suggestion | One split per component along the states it branches on (the review lists each). |
 | Decision | Defer, 2026-11-20. |
 
-### UI-040
-
-**A Review row is role=button and holds a checkbox**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Found | 2026-11-28 |
-| Evidence | `Review.tsx:380-440`: `ServiceItem` makes the whole `Row` `role="button"` with `aria-pressed` and a key handler, with a `Checkbox` inside. It is the only `role="button"` in the repo; the old row had a visible Open `Button` in `trail`. |
-| Why it matters | ARIA treats a button's children as presentational, so a screen reader may not announce the tick box. |
-| Suggestion | Keep a real Open button in the row, or give ui-kit `Row` a selectable form with the box a sibling of the button. A screen-reader check of the row settles it. |
-| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
 ### MOD-346
 
 **The Claude stand-in's messages is 109 lines and repeats its JSON shapes**
@@ -435,22 +403,6 @@ Three groups, by what is left to do:
 | Why it matters | The Covered, NotPicked and Listed decision is spread over three separately derived sets, which is hard to follow. |
 | Suggestion | Pull what a row still asks out of find_row as one step returning the asked, picked and missing sets, and move check_reply's Change email branch into its own function. |
 | Decision | Defer to the next guide chunk that touches them, 2026-11-27. |
-
-### TEST-066
-
-**The Tooltip's close and placement rules (MOD-341's fix) have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Found | 2026-11-27 |
-| Evidence | Tooltip.tsx:121 adds close on scroll, resize and Escape, and places the tip by window half; the Tooltip folder has no test, while ui-kit tests its other logic (useScrollFade.test.ts, paneWidth.test.ts). |
-| Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
-| Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
-| Decision | Defer to a ui-kit chunk, 2026-11-27. |
 
 ### MOD-325
 
@@ -648,39 +600,6 @@ Three groups, by what is left to do:
 | Suggestion | Memoize the groups and the rows. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
 
-### UI-033
-
-**Four panes are blank while loading or cannot retry a failed load**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Note | 2026-11-24, 39e2a: Requests fixed: loading Placeholder, and LoadFailed with Try again (Requests.tsx). Finish, Prepare's providers, and the assistant panel are left. |
-| Found | 2026-11-23 |
-| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
-| Why it matters | Requests and the providers can be left only by leaving the page. |
-| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
-| Decision | Accept, fix Requests' loading state in 39e2a (its revisit trigger held), 2026-11-24. |
-
-### ERR-090
-
-**A kit:bump that fails after pinning leaves a state a re-run cannot leave**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ERR |
-| Found | 2026-11-24 |
-| Evidence | It writes the new tag into package.json and settings, then a failed install throws with only '<cmd> failed'; a re-run reads the new tag and says nothing to do. |
-| Why it matters | After a failed install the sync and checks never run, and nothing says to restore the files. |
-| Suggestion | Pin after install succeeds, or print the steps left and how to restore. |
-| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
-
 ### PERF-070
 
 **A change to one request redraws all Requests rows**
@@ -746,22 +665,6 @@ Three groups, by what is left to do:
 | Why it matters | The copies do not follow a change to the piece. |
 | Suggestion | Give FormRow htmlFor and the width it lacks. |
 | Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
-### PERF-072
-
-**Add a company calls the backend on every keystroke**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-INPUT |
-| Found | 2026-11-23 |
-| Evidence | downlinkCheckOwn runs on each character with no pause, each reading flags from the app database. |
-| Why it matters | A 200-character address is 200 calls and queries. |
-| Suggestion | Wait for a pause, as useListSearch does. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
 
 ### MOD-295
 
@@ -891,22 +794,6 @@ Three groups, by what is left to do:
 | Suggestion | Split out resume_start for 422-441 and merge_header for 467-480, leaving the folder loop and the checkpoint. |
 | Decision | Defer, 2026-11-22. |
 
-### PERF-062
-
-**A finished Gmail read writes every message a second time, one insert each, under the plugin's lock**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-LOOP |
-| Found | 2026-11-22 |
-| Evidence | save_read runs in one with_tx, which holds the plugin's database mutex (context.rs:222). It clones each label set (:534), then store::save_messages (store.rs:95-106) deletes gmail_imap_message, inserts one row a message, and clear_read deletes every gmail_imap_read row. Since 38s the rows are already in gmail_imap_read. |
-| Why it matters | On d27-huge the finish inserts 250,000 rows one statement at a time and deletes 250,000 more while every Uplink command waits on the lock. Not measured against the 1 s lock budget. |
-| Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
-| Decision | Defer, 2026-11-22. |
-
 ### MOD-274
 
 **Resuming by UIDVALIDITY and last UID is written twice, and resumes differently**
@@ -939,22 +826,6 @@ Three groups, by what is left to do:
 | Suggestion | Call the store inside the caller's closure, or have Uplink's stores return PluginError as core's return CoreError. |
 | Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
 
-### PERF-057
-
-**Each Claude round and chat question builds a new HTTP client and connection**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-CONN |
-| Found | 2026-11-22 |
-| Evidence | post builds no_redirect_client per call (new reqwest blocking client and rustls config), per round from task.rs and per question from chat.rs:113. |
-| Why it matters | Each call pays DNS, TCP, and TLS again; small against long rounds, but may eat into the chat's 100 ms first-token budget; not measured. |
-| Suggestion | Keep one client per base address (OnceLock or on ClaudeTasks), with the timeout per request; time a chat's first byte with a kept client. |
-| Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
-
 ### MOD-266
 
 **mark_value is 89 lines and both refuses and builds the value**
@@ -970,38 +841,6 @@ Three groups, by what is left to do:
 | Why it matters | A reader holds the refusals and the value rules together. |
 | Suggestion | Split into refuse() and value_of(). |
 | Decision | Defer, 2026-11-21. |
-
-### ERR-082
-
-**Downlink's mark checks a read view, then writes in a separate lock**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Found | 2026-11-21 |
-| Evidence | mark reads the view, runs its refusals (complaint or ID reply already sent), then inserts in a later with_tx; mark_sent guards in the write too (ERR-009), mark does not. |
-| Why it matters | Two overlapping marks could both pass the check and write two events. |
-| Suggestion | Check and insert in one transaction, or guard the insert. |
-| Decision | Defer, 2026-11-21. |
-
-### PERF-046
-
-**Gmail sign-in and the copy's count send one STATUS per folder**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-LOOP |
-| Found | 2026-11-20 |
-| Evidence | count_folders awaits imap::count per folder on Connect and Recount; copy/mod.rs:289-295 per copied folder. |
-| Why it matters | About 130 round trips with 120 labels, 4-13 s at 30-100 ms, while the person waits. Not measured. |
-| Suggestion | Use LIST-STATUS (RFC 5819) when advertised, with the loop as fallback. |
-| Decision | Defer, 2026-11-20. |
 
 ### PERF-045
 
@@ -1034,40 +873,6 @@ Three groups, by what is left to do:
 | Why it matters | One word, one meaning, and the cap is counted in these units. |
 | Suggestion | web_task naming in core: WebTaskRunner, allow_web_tasks, WEB_TASK_LIMIT. |
 | Decision | Defer, 2026-11-20. |
-
-### CMT-024
-
-**Two comments describe the wrong thing**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 35j, 2026-11-08. 2026-11-20 check at 1e865405: the HELD_MODEL half is fixed (stand_in/files.rs:14-17); Overview.module.css:54 still says a framed bar on .track, which draws no bar. |
-| Found | 2026-11-08 |
-| Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
-| Why it matters | A reader trusts a comment that is wrong. |
-| Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### NAME-012
-
-**The index's decisions rows gave the closed folder as a repo path**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in kit core/k7a1-docs before its commit. 2026-11-20 check at 1e865405: docs/README.md:85-87 still give log/decisions-closed/ as a repo path; the index rows may come from the kit. |
-| Found | 2026-11-09 |
-| Evidence | Rows said docs/log/decisions-closed/ inside docs/README.md. |
-| Why it matters | The path read wrong from the file it sits in. |
-| Suggestion | Write it relative to the index. |
-| Decision | accepted 2026-11-09 (Ken) |
 
 ### MOD-237
 
@@ -1104,21 +909,38 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### UI-047
+### SEC-124
 
-**Duplicate React keys when one owner has several unnamed sign-ins**
+**The Windows uninstall line may claim it removes data it keeps**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-UI |
-| Note | Fixed in CH-72, 2026-12-02. |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-74, 2026-12-02. Fixed in CH-74, 2026-12-02: the pages say to tick Delete the application data; not yet seen on Windows, check it at the next Windows pass. |
 | Found | 2026-12-02 |
-| Evidence | The confirm list keys rows on "owner: label"; every undeclared key is labelled "a saved sign-in", so two from one owner share a key. |
-| Why it matters | React can drop or reuse rows in the list that records what is removed. |
-| Suggestion | Send each entry's keychain key with the SignIn and key on it, or key on the index. |
+| Evidence | download.astro:35 and getting-started.md:13 say Uninstall `also removes your data`. tauri.conf.json's nsis block sets only icons, and Tauri's NSIS uninstaller removes the app data only when its `Delete the application data` box is ticked, which is unticked by default. Not checked against a Windows uninstall. |
+| Why it matters | A user who trusts the page leaves their mail data and archives on disk after uninstalling. |
+| Suggestion | Say to tick Delete the application data in the uninstaller, after checking it on the Windows VM, or drop the claim. |
+| Decision | Accept, fix the words now; check on the Windows VM at the next Windows pass, 2026-12-02. |
+
+### MOD-393
+
+**Kept HTTP clients are never dropped, and one is built under the lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in CH-74, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | kept_client's static Vec only grows, one client per address and connect limit; on a miss no_redirect_client, with its TLS setup, runs while the Mutex is held. |
+| Why it matters | Each Ollama address the user tries keeps a client and its pooled connections until exit, and a slow build blocks every other request's lookup. |
+| Suggestion | Build the client before taking the lock, and keep only the newest few entries. |
 | Decision | Accept, fix now, 2026-12-02. |
 
 ### MOD-392
@@ -1131,12 +953,199 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed in CH-72, 2026-12-02. |
+| Note | Fixed in CH-72, 2026-12-02. Still present 2026-12-02: sign_ins.rs:15-22 still spells both names; the KEY_NAMEs were made pub(crate) but nothing outside their files uses them (CH-74 review). Fixed in CH-74, 2026-12-02. |
 | Found | 2026-12-02 |
 | Evidence | sign_ins.rs spells "claude_api_key" and "cloud_api_key" as literals; the same names are private KEY_NAME constants in ai/claude/mod.rs:32 and ai/cloud.rs:27. |
 | Why it matters | A renamed key would still be removed but named only "a saved sign-in", with no stops line, and no test ties them. |
 | Suggestion | Export the two names from the ai modules and build APP_KEYS from them; keep the labels in sign_ins.rs. |
 | Decision | Accept, fix now, 2026-12-02. |
+
+### CMT-106
+
+**The takes doc line sits above secret**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-74, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | secret() was inserted between the line `What this plugin declares it takes of kind.` and `pub fn takes`, so secret has two doc lines and takes has none. |
+| Why it matters | Rustdoc shows a wrong description for secret and none for takes. |
+| Suggestion | Move the takes line back above takes. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### UI-040
+
+**A Review row is role=button and holds a checkbox**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Note | Fixed in CH-74, 2026-12-02: the row is no longer a button; the name is a bare Button beside the checkbox, and a click on the row still opens it. |
+| Found | 2026-11-28 |
+| Evidence | `Review.tsx:380-440`: `ServiceItem` makes the whole `Row` `role="button"` with `aria-pressed` and a key handler, with a `Checkbox` inside. It is the only `role="button"` in the repo; the old row had a visible Open `Button` in `trail`. |
+| Why it matters | ARIA treats a button's children as presentational, so a screen reader may not announce the tick box. |
+| Suggestion | Keep a real Open button in the row, or give ui-kit `Row` a selectable form with the box a sibling of the button. A screen-reader check of the row settles it. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### UI-033
+
+**Four panes are blank while loading or cannot retry a failed load**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Note | 2026-11-24, 39e2a: Requests fixed: loading Placeholder, and LoadFailed with Try again (Requests.tsx). Finish, Prepare's providers, and the assistant panel are left. Fixed in CH-74, 2026-12-02: Finish, the provider list, and the assistant panel show the loading Placeholder and LoadFailed with Try again (D-DS-191, D-DS-192). |
+| Found | 2026-11-23 |
+| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
+| Why it matters | Requests and the providers can be left only by leaving the page. |
+| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
+| Decision | Accept, fix Requests' loading state in 39e2a (its revisit trigger held), 2026-11-24. |
+
+### PERF-062
+
+**A finished Gmail read writes every message a second time, one insert each, under the plugin's lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-74, 2026-12-02: save_messages_from_read builds gmail_imap_message in one statement from the checkpointed rows, and only unread labels are copied for the count; tested. Not timed on d27-huge. |
+| Found | 2026-11-22 |
+| Evidence | save_read runs in one with_tx, which holds the plugin's database mutex (context.rs:222). It clones each label set (:534), then store::save_messages (store.rs:95-106) deletes gmail_imap_message, inserts one row a message, and clear_read deletes every gmail_imap_read row. Since 38s the rows are already in gmail_imap_read. |
+| Why it matters | On d27-huge the finish inserts 250,000 rows one statement at a time and deletes 250,000 more while every Uplink command waits on the lock. Not measured against the 1 s lock budget. |
+| Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
+| Decision | Defer, 2026-11-22. |
+
+### ERR-090
+
+**A kit:bump that fails after pinning leaves a state a re-run cannot leave**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in CH-74, 2026-12-02: restoreOnFailure puts package.json, the settings, and the lock file back when the install or a sync fails; tested. |
+| Found | 2026-11-24 |
+| Evidence | It writes the new tag into package.json and settings, then a failed install throws with only '<cmd> failed'; a re-run reads the new tag and says nothing to do. |
+| Why it matters | After a failed install the sync and checks never run, and nothing says to restore the files. |
+| Suggestion | Pin after install succeeds, or print the steps left and how to restore. |
+| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
+
+### TEST-066
+
+**The Tooltip's close and placement rules (MOD-341's fix) have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in CH-74, 2026-12-02: tipSpot.ts holds the placement and the Escape rule, tested in tipSpot.test.ts. |
+| Found | 2026-11-27 |
+| Evidence | Tooltip.tsx:121 adds close on scroll, resize and Escape, and places the tip by window half; the Tooltip folder has no test, while ui-kit tests its other logic (useScrollFade.test.ts, paneWidth.test.ts). |
+| Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
+| Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
+| Decision | Defer to a ui-kit chunk, 2026-11-27. |
+
+### PERF-072
+
+**Add a company calls the backend on every keystroke**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-INPUT |
+| Note | Fixed in CH-74, 2026-12-02: the check waits 150 ms for a pause; Save checks again in the backend. |
+| Found | 2026-11-23 |
+| Evidence | downlinkCheckOwn runs on each character with no pause, each reading flags from the app database. |
+| Why it matters | A 200-character address is 200 calls and queries. |
+| Suggestion | Wait for a pause, as useListSearch does. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### CMT-024
+
+**Two comments describe the wrong thing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 35j, 2026-11-08. 2026-11-20 check at 1e865405: the HELD_MODEL half is fixed (stand_in/files.rs:14-17); Overview.module.css:54 still says a framed bar on .track, which draws no bar. Fixed in CH-74, 2026-12-02: the .track comment says what it sets. |
+| Found | 2026-11-08 |
+| Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
+| Why it matters | A reader trusts a comment that is wrong. |
+| Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### PERF-083
+
+**The startup script has grown past the figure under Known costs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | PERF-START |
+| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. 2026-11-30: assets/index.js 822.4 KB raw, 242.6 KB gzipped, up from 810.7 KB; the setup route loads with the main bundle (router.tsx). Fixed in CH-74, 2026-12-02: measured again and Known costs updated: 847 KB, 11 ms of script, ready at 55 ms. |
+| Found | 2026-11-26 |
+| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
+| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
+| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
+| Decision | Accept, measure in chunk 36, 2026-11-26. |
+
+### ERR-082
+
+**Downlink's mark checks a read view, then writes in a separate lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in CH-74, 2026-12-02: the mark counts the request's events before its view and refuses in its write if the count moved. |
+| Found | 2026-11-21 |
+| Evidence | mark reads the view, runs its refusals (complaint or ID reply already sent), then inserts in a later with_tx; mark_sent guards in the write too (ERR-009), mark does not. |
+| Why it matters | Two overlapping marks could both pass the check and write two events. |
+| Suggestion | Check and insert in one transaction, or guard the insert. |
+| Decision | Defer, 2026-11-21. |
+
+### NAME-012
+
+**The index's decisions rows gave the closed folder as a repo path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed in kit core/k7a1-docs before its commit. 2026-11-20 check at 1e865405: docs/README.md:85-87 still give log/decisions-closed/ as a repo path; the index rows may come from the kit. 2026-12-02: docs/README.md gives log/decisions-closed/, right from the file it sits in. |
+| Found | 2026-11-09 |
+| Evidence | Rows said docs/log/decisions-closed/ inside docs/README.md. |
+| Why it matters | The path read wrong from the file it sits in. |
+| Suggestion | Write it relative to the index. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### ERR-099
 

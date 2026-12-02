@@ -29,7 +29,7 @@ The state rules are in [states.md](states.md). Chunk 39b2 closed gaps 21, 40, an
 | No. | Gap | Closes in |
 | --- | --- | --- |
 | 31 | The shell sidebar, the status bar, and the assistant button are drawn in the app's shell styles, where a look's component tokens do not reach. | 36 |
-| 45 | Some panes draw nothing while they load, such as Uplink's Finish and Downlink's Requests. Left out of 39c, which replaced lines that existed (Ken, 2026-11-22). | Not planned |
+| 45 | Some panes draw nothing while they load, such as Uplink's Finish and Downlink's Requests. Left out of 39c, which replaced lines that existed (Ken, 2026-11-22). | Closed by D-DS-191 (CH-74) |
 
 ## Brand
 

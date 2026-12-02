@@ -90,19 +90,21 @@ pub(crate) fn labels(
     rows.collect()
 }
 
-/// Replace the messages the scan and the copy read with a finished read's,
-/// one cached insert each (PERF-041); a read under way is forgotten.
-pub(crate) fn save_messages(conn: &Connection, messages: &BTreeMap<String, Seen>) -> Result<()> {
-    conn.execute("DELETE FROM gmail_imap_message", [])?;
-    let mut insert =
-        conn.prepare_cached("INSERT INTO gmail_imap_message (message_id, labels) VALUES (?1, ?2)")?;
-    for (key, message) in messages {
-        let mut labels = message.labels.clone();
-        if !message.read {
-            labels.insert("Unread".to_owned());
-        }
-        insert.execute(params![key, labels_json(&labels)?])?;
-    }
+/// The finished read's messages, built from its checkpointed rows in one
+/// statement, `Unread` added to each unread one's sorted labels, then the read
+/// cleared (PERF-062). Every page is checkpointed as it is read, the last too,
+/// so the rows are the whole read.
+pub(crate) fn save_messages_from_read(conn: &Connection) -> Result<()> {
+    conn.execute_batch(
+        "DELETE FROM gmail_imap_message;
+         INSERT INTO gmail_imap_message (message_id, labels)
+         SELECT message_id,
+                CASE WHEN is_read THEN labels ELSE (
+                    SELECT json_group_array(value ORDER BY value)
+                    FROM (SELECT value FROM json_each(gmail_imap_read.labels) UNION SELECT 'Unread')
+                ) END
+         FROM gmail_imap_read;",
+    )?;
     clear_read(conn)
 }
 
@@ -204,4 +206,52 @@ pub(crate) fn clear_read(conn: &Connection) -> Result<()> {
 pub(crate) fn clear_messages(conn: &Connection) -> Result<()> {
     conn.execute("DELETE FROM gmail_imap_message", [])?;
     clear_read(conn)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // PERF-062: the SQL copy writes each message's labels as Rust would:
+    // sorted, with Unread added to an unread one, and the read cleared.
+    #[test]
+    fn a_finished_read_becomes_the_messages_with_unread_added() {
+        let conn = Connection::open_in_memory().unwrap();
+        for sql in crate::migrations::MIGRATIONS {
+            conn.execute_batch(sql).unwrap();
+        }
+        let rows: [(&str, &[&str], bool); 4] = [
+            ("<a@x>", &["Inbox", "Clubs"], false),
+            ("<b@x>", &["Inbox"], true),
+            ("<c@x>", &[], false),
+            ("<d@x>", &["Zürich", "Ärger", "Work/2026"], false),
+        ];
+        for (key, labels, read) in rows {
+            let set: BTreeSet<String> = labels.iter().map(|l| (*l).to_owned()).collect();
+            conn.execute(
+                "INSERT INTO gmail_imap_read (message_id, labels, is_read) VALUES (?1, ?2, ?3)",
+                params![key, labels_json(&set).unwrap(), read],
+            )
+            .unwrap();
+        }
+        save_messages_from_read(&conn).unwrap();
+        for (key, labels, read) in rows {
+            let mut want: BTreeSet<String> = labels.iter().map(|l| (*l).to_owned()).collect();
+            if !read {
+                want.insert("Unread".into());
+            }
+            let got: String = conn
+                .query_row(
+                    "SELECT labels FROM gmail_imap_message WHERE message_id = ?1",
+                    [key],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(got, labels_json(&want).unwrap(), "{key}");
+        }
+        let left: i64 = conn
+            .query_row("SELECT count(*) FROM gmail_imap_read", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "the read is cleared");
+    }
 }

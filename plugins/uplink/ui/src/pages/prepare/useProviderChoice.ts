@@ -8,18 +8,19 @@ import {
   type Setup as SetupState,
 } from "@freeorbit/plugin-client";
 
-/** The provider list, the row selected in it, and the new account's setup, read once when Prepare opens. */
-export function useProviderChoice(
-  setError: (error: string | null) => void,
-  run: (action: () => Promise<unknown>) => Promise<boolean>,
-) {
+/** The provider list, the row selected in it, and the new account's setup, read once when Prepare opens.
+ *  A failed read keeps its own error, for the pane's Try again (UI-033, D-DS-191). */
+export function useProviderChoice(run: (action: () => Promise<unknown>) => Promise<boolean>) {
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
   const [setup, setSetup] = useState<SetupState | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let gone = false;
+    setLoadError(null);
     void (async () => {
       try {
         await unwrap(commands.uplinkStartJourney());
@@ -31,13 +32,15 @@ export function useProviderChoice(
         setSetup(nextSetup);
         setLoaded(true);
       } catch (err) {
-        if (!gone) setError(errorText(err));
+        if (!gone) setLoadError(errorText(err));
       }
     })();
     return () => {
       gone = true;
     };
-  }, []);
+  }, [attempt]);
+
+  const retry = () => setAttempt((n) => n + 1);
 
   // Keeps the selected provider, then reads the setup it leads to.
   async function confirmPick() {
@@ -50,5 +53,5 @@ export function useProviderChoice(
     });
   }
 
-  return { choice, setup, setSetup, loaded, selected, setSelected, confirmPick };
+  return { choice, setup, setSetup, loaded, providersError: loadError, retryProviders: retry, selected, setSelected, confirmPick };
 }

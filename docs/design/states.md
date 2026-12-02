@@ -12,7 +12,7 @@ A piece follows its kind.
 | --- | --- |
 | Framed control | Button, Select, Field, SearchField, tick box, radio, Switch, choice card, card row, the assistant button |
 | Row | A flat list row, a part page's step, a sidebar link, an item in an open list, a calendar day, a joined button |
-| Words | A text or plain button, a tab, a list group's head, a guide section's header, Hide on a help strip, a search box's clear, a date field's calendar button |
+| Words | A text, plain, or bare button (a bare one's row shows its hover), and:<br>• a tab, a list group's head, a guide section's header<br>• Hide on a help strip, a search box's clear, a date field's calendar button |
 | Link | A path step, a note's link, a status bar job |
 
 | State | Framed control | Row | Words | Link |

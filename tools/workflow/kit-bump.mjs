@@ -94,6 +94,23 @@ export function changesBetween(changelog, from, to) {
   return out;
 }
 
+/**
+ * Run `step`, and if it throws, put each file back as it was, so a re-run
+ * starts from the old tag instead of finding nothing to do (ERR-090).
+ */
+export function restoreOnFailure(paths, { read, write }, from, step) {
+  const before = paths.map((path) => [path, read(path)]);
+  try {
+    step();
+  } catch (err) {
+    for (const [path, text] of before) write(path, text);
+    throw new Error(
+      `${err.message}\n${paths.join(", ")} are back at ${from}. ` +
+        `Run pnpm install to restore node_modules, fix the cause, then run this again.`,
+    );
+  }
+}
+
 function run(cmd, args, { capture = false, allowFail = false } = {}) {
   const r = spawnSync(cmd, args, { encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
   if (r.error?.code === "ENOENT") return { ok: false, missing: true, out: "" };
@@ -126,14 +143,18 @@ function main() {
     run("git", ["switch", "-c", branchName(to)]);
   }
 
-  writeFileSync(pkgPath, pinPackageJson(readFileSync(pkgPath, "utf8"), repo, from, to));
-  const pinned = pinSettings(readFileSync(settingsPath, "utf8"), repo, to);
-  writeFileSync(settingsPath, pinned.text);
-
-  run("pnpm", ["install"]);
+  // The pin goes in before the install, which reads it (ERR-090).
+  const lockPath = "pnpm-lock.yaml";
   const wf = join("node_modules", ".bin", "wf");
-  run(wf, ["docs", "sync"]);
-  run(wf, ["ai:sync"]);
+  let pinned;
+  restoreOnFailure([pkgPath, settingsPath, lockPath], { read: (p) => readFileSync(p, "utf8"), write: writeFileSync }, from, () => {
+    writeFileSync(pkgPath, pinPackageJson(readFileSync(pkgPath, "utf8"), repo, from, to));
+    pinned = pinSettings(readFileSync(settingsPath, "utf8"), repo, to);
+    writeFileSync(settingsPath, pinned.text);
+    run("pnpm", ["install"]);
+    run(wf, ["docs", "sync"]);
+    run(wf, ["ai:sync"]);
+  });
 
   const pluginCmds = [
     ["plugin", "marketplace", "add", `${repo}#${to}`, "--scope", "project"],

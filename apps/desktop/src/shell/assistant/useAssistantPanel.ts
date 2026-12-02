@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   commands,
+  errorText,
   onOpenAssistant,
   unwrap,
   useLive,
@@ -21,7 +22,7 @@ const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: n
  * started here (MOD-095). A new plugin starts clean, and `reset` clears the
  * panel's own fields too (ERR-021).
  */
-export function useAssistantPanel(pluginId: string | null, setError: (text: string | null) => void, reset: () => void) {
+export function useAssistantPanel(pluginId: string | null, reset: () => void) {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [chat, setChat] = useState<ChatState>(NO_CHAT);
   const [draft, setDraft] = useState<DraftState | null>(null);
@@ -32,13 +33,20 @@ export function useAssistantPanel(pluginId: string | null, setError: (text: stri
     setPanel(await unwrap(commands.assistantPanel(pluginId)));
   }, [pluginId]);
 
+  // A failed first read keeps its own error, for the panel's Try again (UI-033, D-DS-191).
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const firstLoad = useCallback(() => {
+    setLoadError(null);
+    load().catch((err: unknown) => setLoadError(errorText(err)));
+  }, [load]);
+
   useEffect(() => {
     setPanel(null);
     setChat(NO_CHAT);
     setDraft(null);
     reset();
-    load().catch(() => setError("The assistant could not be reached."));
-  }, [load, setError, reset]);
+    firstLoad();
+  }, [firstLoad, reset]);
 
   // A reply's words arrive as they come, not at the next poll (PERF-006).
   useLive(
@@ -81,5 +89,5 @@ export function useAssistantPanel(pluginId: string | null, setError: (text: stri
     downloading,
   );
 
-  return { panel, chat, setChat, draft, setDraft, rewrites, downloading, setDownloading, load };
+  return { panel, loadError, retry: firstLoad, chat, setChat, draft, setDraft, rewrites, downloading, setDownloading, load };
 }

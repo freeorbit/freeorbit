@@ -11,7 +11,7 @@ import {
   type Finish as FinishState,
   type RetireChoice,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, LoadFailed, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { ErrorLine, LoadFailed, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
@@ -109,6 +109,7 @@ export function Finish() {
           <ErrorLine text={loadError} className={styles.error} />
         </PartLayout>
       )}
+      {!finish && !loadError && <Placeholder state="loading">Loading Finish…</Placeholder>}
       {!finish && loadError && (
         <LoadFailed title="Could not load Finish" error={loadError} onRetry={retry} />
       )}

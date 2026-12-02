@@ -10,10 +10,11 @@ const VARIANTS: [ButtonVariant, string, string][] = [
   ["dangerSolid", "solid danger", "Delete it"],
   ["text", "text", "Edit guide"],
   ["plain", "plain", "Remove"],
+  ["bare", "bare", "Dropbox"],
 ];
 
-/** A text and a plain button have no pressed drawing of their own: pressed is as hover (docs/design/states.md). */
-const asHover = (variant: ButtonVariant) => variant === "text" || variant === "plain";
+/** A text, plain, or bare button has no pressed drawing of its own: pressed is as hover (docs/design/states.md). */
+const asHover = (variant: ButtonVariant) => variant === "text" || variant === "plain" || variant === "bare";
 
 function variantSamples([variant, title, words]: (typeof VARIANTS)[number]): Sample[] {
   return [

@@ -10,7 +10,7 @@ import { busyClick } from "./busyClick.ts";
  * accent words with no frame, such as Edit guide. Plain is a muted one with no
  * frame, such as Remove beside a row (MOD-098).
  */
-export type ButtonVariant = "primary" | "quiet" | "outline" | "text" | "plain" | "danger" | "dangerSolid";
+export type ButtonVariant = "primary" | "quiet" | "outline" | "text" | "plain" | "bare" | "danger" | "dangerSolid";
 
 /**
  * Normal is the frames' `.btn`, small is `.btn.small`, and square is the

@@ -9,7 +9,7 @@ import {
   type DraftState,
   type ModelTip,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, Reply, Select } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, LoadFailed, Panel, Pill, Placeholder, Reply, Select } from "@freeorbit/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
 import { useAssistantPanel } from "./useAssistantPanel.ts";
@@ -133,11 +133,8 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
     setQuestion("");
     setShowInstructions(false);
   }, []);
-  const { panel, chat, setChat, draft, setDraft, rewrites, downloading, setDownloading, load } = useAssistantPanel(
-    pluginId,
-    setError,
-    reset,
-  );
+  const { panel, loadError, retry, chat, setChat, draft, setDraft, rewrites, downloading, setDownloading, load } =
+    useAssistantPanel(pluginId, reset);
 
   if (!pluginId) {
     return (
@@ -169,11 +166,16 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
       await load();
     });
 
+  // gm-ai-loading and gm-ai-failed (UI-033, D-DS-191).
   if (!panel) {
     return (
       <aside ref={ref} className={styles.panel} aria-label="Assistant">
         <h2 className={styles.title}>Assistant</h2>
-        <ErrorLine text={error} />
+        {loadError ? (
+          <LoadFailed title="Could not load the assistant" error={loadError} onRetry={retry} />
+        ) : (
+          <Placeholder state="loading">Loading the assistant…</Placeholder>
+        )}
       </aside>
     );
   }
