@@ -2,10 +2,10 @@
 # SHA-256 before the build places it in Tauri's tools folder (SEC-042). The
 # bundler skips a download when the file is already there. The names are the
 # ones the bundler of @tauri-apps/cli 2.12.4 looks for, so a CLI update may
-# need new rows. The plugin is the `continuous` file of 2026-10-01: when
+# need new rows. The plugin is the `continuous` file of 2026-12-01: when
 # upstream replaces it, the build fails here until its new hash is recorded.
 #
 # name  url  sha256
 AppRun-x86_64  https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64  f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f
 linuxdeploy-07333c6-x86_64.AppImage  https://github.com/tauri-apps/binary-releases/releases/download/linuxdeploy-07333c6/linuxdeploy-x86_64.AppImage  36a2d7e274d12e1050d0e9ecfe11d339ed54720b2bec464c286d53f8b07f5c62
-linuxdeploy-plugin-appimage.AppImage  https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage  49d6a17160675a6bd1781699aae6bdf7692d98552e02a3671d2183d10547842e
+linuxdeploy-plugin-appimage.AppImage  https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage  31e9f25d8f6169cd27cf443facf36232f95a47dd890b007adcda375cacc1b098
