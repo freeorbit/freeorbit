@@ -49,7 +49,7 @@ fn shell() -> Vec<Scenario> {
         },
         Scenario {
             name: "app-support-due",
-            about: "First run 40 days ago and a job finished since, so the yearly support card shows above Settings (APP-47).",
+            about: "Uplink installed, first run 40 days ago and a job finished since, so the yearly support card shows above Settings (APP-47).",
             states: &["app-support-due"],
             build: support_due,
         },
@@ -83,6 +83,8 @@ fn setup_at(core: &Core, step: SetupStep) -> Result<(), CoreError> {
 /// The support card due: the first run and a finished job moved back past the 30 days (APP-47.3).
 fn support_due(core: &Core) -> Result<(), CoreError> {
     fresh(core)?;
+    // Installed, as the app-support frames draw the catalog (Q-161).
+    core.install(freeorbit_uplink::ID, &[])?;
     use freeorbit_core::storage::settings::{set_instant, FIRST_JOB_DONE, FIRST_RUN};
     let db = freeorbit_core::storage::open_app_db(core.data_dir())?;
     let now = std::time::SystemTime::now()

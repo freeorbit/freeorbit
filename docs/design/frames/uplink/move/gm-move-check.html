@@ -9,53 +9,26 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
-    <h1 class="fo-PageHeader-title">Move</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-contact"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-calendar"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Skipped</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-list-checks"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Mail differs. Waiting on you.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-forward"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-filter"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 14 filters, 22 labels.</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <div class="gm-MoveSteps-pane" style="flex: 1">
-        <div class="gm-MoveSteps-head">
-          <h2 class="gm-MoveSteps-title">Check the copy</h2>
-          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span>
-        </div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About checking the copy</div>
-            <p class="fo-HelpStrip-body">The Gmail side is counted from the file this app saved. This app cannot read Proton, so you type the count Proton shows. Counts can differ when an import leaves out a message it cannot read, or merges two copies of one message.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named">
-          <thead><tr><th>What</th><th>Saved from Gmail</th><th>In Proton</th><th>Result</th></tr></thead>
-          <tbody>
-            <tr><td>Mail</td><td>18,790 messages</td><td><input type="text" class="fo-Field-field gm-MoveSteps-count" aria-label="Mail count in Proton" inputmode="numeric" value="18,702"></td><td>88 fewer in Proton.</td></tr>
-            <tr><td>Contacts</td><td>412 contacts</td><td><input type="text" class="fo-Field-field gm-MoveSteps-count" aria-label="Contacts count in Proton" inputmode="numeric" value="412"></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
-            <tr class="fo-Table-muted"><td>Calendar</td><td>Skipped</td><td>Not counted</td><td>Skipped.</td></tr>
-          </tbody>
-        </table></div>
-        <div class="fo-Box-panel fo-Box-inner gm-MoveSteps-diff">
-          <div class="gm-MoveSteps-strong">Mail: 88 messages fewer in Proton</div>
-          <p class="gm-MoveSteps-quiet">Import the file again to retry, or accept the difference and go on. The check stays open until you choose.</p>
-          <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Back to Mail</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Accept and continue</button></div>
-        </div>
-        <p class="gm-MoveSteps-footnote">Type the totals Proton shows once its import has finished.</p>
-      </div>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
+<h1 class="fo-PageHeader-title">Move</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-mail md"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-contact md"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-calendar md"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Skipped</span></span></span></button><button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i i-list-checks md"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Mail differs. Waiting on you.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-forward md"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-filter md"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 0 labels.</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Check the copy</h2>
+<span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About checking the copy</div>
+<p class="fo-HelpStrip-body">The Gmail side is counted from the file this app saved. This app cannot read Proton, so you type the count Proton shows. Counts can differ when an import leaves out a message it cannot read, or merges two copies of one message.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named"><thead><tr><th>What</th><th>Saved from Gmail</th><th>In Proton</th><th>Result</th></tr></thead><tbody><tr><td>Mail</td><td>586 messages</td><td><input class="fo-Field-field gm-MoveSteps-count" aria-label="Mail count in Proton" inputmode="numeric" type="text" value="498"></td><td>88 fewer in Proton.</td></tr><tr><td>Contacts</td><td>60 contacts</td><td><input class="fo-Field-field gm-MoveSteps-count" aria-label="Contacts count in Proton" inputmode="numeric" type="text" value="60"></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr><tr class="fo-Table-muted"><td>Calendar</td><td>Skipped</td><td>Not counted</td><td>Skipped.</td></tr></tbody></table></div>
+<div class="fo-Box-panel fo-Box-inner gm-MoveSteps-diff"><div class="gm-MoveSteps-strong">Mail: 88 fewer in Proton</div>
+<p class="gm-MoveSteps-quiet">Import the file again to retry, or accept the difference and go on. The check stays open until you choose.</p>
+<div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Back to Mail</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Accept and continue</button></div>
+</div>
+<p class="gm-MoveSteps-footnote">Type the totals Proton shows once its import has finished.</p>
+</div>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

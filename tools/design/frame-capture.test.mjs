@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { knownIcons, pageScript, parseReach, renameClasses, splice, styledData, unwrapPage } from "./frame-capture.mjs";
+import { dropDialogs, knownIcons, pageScript, parseReach, renameClasses, splice, styledData, unwrapPage } from "./frame-capture.mjs";
 
 test("a row's Reach is its scenario and run steps, framed or not", () => {
   const framed = '| `gm-guides-edit` | GM-40 | `gmail-gtab-review › go #/plugins/uplink/accounts › click "Edit 3"` | Edit on 3 ticked guides. |';
@@ -50,4 +50,15 @@ test("a data attribute the styles read is kept, so a swatch keeps its colour", (
   const script = pageScript("main", new Set(["circle"]), ["data-swatch"]);
   assert.match(script, /"data-swatch"/);
   assert.match(script, /"data-index"/);
+});
+
+test("a captured dialog replaces the drawn one after main, which would cover it", () => {
+  const frame = '<main class="content">old</main>\n\n<div class="fo-ConfirmDialog-overlay">\n  <div class="fo-ConfirmDialog-dialog"><div>Drawn</div></div>\n</div>\n<script src="shell.js"></script>';
+  const out = splice(frame, '<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog">App</div></div>');
+  assert.equal((out.match(/Dialog-overlay/g) ?? []).length, 1);
+  assert.match(out, /App/);
+  assert.doesNotMatch(out, /Drawn/);
+  assert.match(out, /<script src="shell.js">/);
+  assert.equal(dropDialogs("<p>kept</p>"), "<p>kept</p>");
+  assert.match(splice(frame, "<p>page</p>"), /Drawn/);
 });

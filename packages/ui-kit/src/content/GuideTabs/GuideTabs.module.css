@@ -80,7 +80,7 @@
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  min-height: var(--guide-min-height, 160px);
+  min-height: var(--guide-min-height, 224px);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);

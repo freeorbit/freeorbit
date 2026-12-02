@@ -6,13 +6,17 @@
 }
 
 /* Everything above the foot: it shrinks, and scrolls as one when a piece in
-   it cannot shrink further, such as a guide at its least height (Q-149). */
+   it cannot shrink further, such as a guide at its least height (Q-149). Its
+   small padding, taken back by the margin, keeps a focus ring at its edge from
+   being cut; a page's own margin there would make it scroll sideways (D-DS-199). */
 .middle {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  margin: calc(-1 * var(--space-1));
   overflow-y: auto;
+  padding: var(--space-1);
 }
 
 .foot {
@@ -27,6 +31,8 @@
   }
 
   .middle {
+    margin: 0;
     overflow-y: visible;
+    padding: 0;
   }
 }

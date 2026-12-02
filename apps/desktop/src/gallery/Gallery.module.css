@@ -42,6 +42,13 @@
   min-width: 0;
 }
 
+/* A field sample fills its column, so the app and its frame draw it the same
+   width; each engine's own default for a field with no width differs (Q-161). */
+.drawn > :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 /* A bare windowed list's sample: no bullets, rows with lines between. */
 .bareList {
   margin: 0;

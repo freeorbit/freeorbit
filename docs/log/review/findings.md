@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 04432d31 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 6552b002 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5585a88d..6552b002` and uncommitted, then Prepare and Move | 2026-12-02 | diff |
 | `8cfb3687..04432d31` and uncommitted | 2026-12-02 | diff |
 | `ded6a385..8cfb3687` and uncommitted | 2026-12-02 | diff |
 
@@ -36,6 +37,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-402](#mod-402) | Low | fixed | Move's openStep guarded a race Move cannot have | `plugins/uplink/ui/src/pages/move/Move.tsx:38` |
 | [MOD-262](#mod-262) | Low | fixed | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [MOD-311](#mod-311) | Low | fixed | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [CMT-109](#cmt-109) | Low | fixed | DetailsForm's doc comment sits above the new SAVE_PAUSE_MS constant | plugins/downlink/ui/src/pages/requests/letter/DetailsForm.tsx:10 |
@@ -133,6 +135,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-402
+
+**Move's openStep guarded a race Move cannot have**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-DEAD |
+| Note | 2026-12-02: Move.tsx reverted to onOpen={setStep} in CH-78, before commit. |
+| Found | 2026-12-02 |
+| Evidence | Move.tsx:38-42, 72: PartLayout renders only after the first ready load, which already sets placed, so openStep's setPlaced(true) never mattered. |
+| Why it matters | A reader would think it guards a race that does not exist in Move. |
+| Suggestion | Revert to onOpen={setStep}. |
+| Decision |  |
 
 ### MOD-262
 

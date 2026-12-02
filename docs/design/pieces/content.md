@@ -110,7 +110,7 @@ A guide's task tabs (APP-24): each tab is a guide of its own, drawn below the ta
 | Suggested | Suggested's lightbulb in the accent after a tab's name, with Suggested as its tooltip; no word (D-DS-159) |
 | Add a task | A text [Button](controls.md#button) with a plus at the row's end, busy while a task is added. It opens a name field `--task-name-width` (160px) wide in the row. |
 
-- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall.
+- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (224px) tall: about six lines of a guide under its tabs, so a note above it, such as an updated guide, makes the pane scroll as one, not leave two lines between two scrollbars (D-DS-196).
 - **In a narrow item pane**, under 480px as beside the assistant, the tabs wrap to two rows. The box is then at least `--guide-min-height-narrow` (224px), room for them and the "No guide yet" box with its buttons; a pane too short for that scrolls (D-GM-179). Below it the page scrolls as one.
 - **A look sets** `--task-tab-indicator`, the line's thickness (default `--border-width-strong`).
 - **Keyboard.** Each tab is a `button` with `role="tab"`, reached with Tab.
@@ -192,7 +192,7 @@ Steps to follow in order, each with its `StepNumber` (MOD-306).
 | Part | Drawn as |
 | --- | --- |
 | List | An `ol` with no bullets, its steps `--space-3` apart; a page sets `--steps-margin` and `--steps-gap` on its own class to place it |
-| Step | The number, then the step's words and what it holds, `--space-3` away and growing to the end |
+| Step | The number, then the step's words and what it holds, `--space-3` away and growing to the end; its words start on the number's line, an unstyled paragraph with no margin |
 
 - **Inline.** `inline` sets a step's buttons and hints in one wrapping line beside its number, `--space-2` apart, centered on it.
 

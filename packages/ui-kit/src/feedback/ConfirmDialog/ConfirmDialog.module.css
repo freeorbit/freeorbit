@@ -36,6 +36,12 @@
   line-height: var(--line-height-tight);
 }
 
+/* A paragraph the page leaves unstyled sits as a lead does, the same in the app
+   and its frames; a page's own class still places its own (D-DS-199). */
+.dialog > p:not([class]) {
+  margin: var(--space-3) 0 0;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

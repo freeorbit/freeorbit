@@ -39,12 +39,17 @@ export function Prepare() {
   // A read's error stays apart from an action's, and leaves with the next good read (ERR-086).
   const { loadError } = useLiveLoad(() => unwrap(commands.uplinkPrepareStatus()), pluginJobs(PLUGIN), setStatus);
 
-  // Open where the user left off, once the status and the setup are known.
+  // Open where the user left off, once the status and the setup are known,
+  // unless the user already opened a step while they loaded (Q-161).
   useEffect(() => {
     if (opened.current || !loaded || !status) return;
     opened.current = true;
     setStep(openingStep(status, setup));
   }, [loaded, status, setup]);
+  const openStep = (next: StepId) => {
+    opened.current = true;
+    setStep(next);
+  };
 
   const archive = useArchiveActions({ setStatus, setStep, setError, run });
   const { pickError, chooseFiles, readArchive, forgetArchive } = archive;
@@ -81,7 +86,7 @@ export function Prepare() {
       <PartLayout
         steps={prepareSteps(status, picked?.name, setup, step)}
         open={step}
-        onOpen={setStep}
+        onOpen={openStep}
         aside={
           status && (
             <ArchiveAside

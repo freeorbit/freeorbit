@@ -384,6 +384,12 @@
   line-height: var(--line-height-tight);
 }
 
+/* A paragraph the page leaves unstyled sits as a lead does, the same in the app
+   and its frames; a page's own class still places its own (D-DS-199). */
+.fo-ConfirmDialog-dialog > p:not([class]) {
+  margin: var(--space-3) 0 0;
+}
+
 .fo-ConfirmDialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -1761,7 +1767,7 @@ ul.fo-Box-rows {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  min-height: var(--guide-min-height, 160px);
+  min-height: var(--guide-min-height, 224px);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
@@ -1853,13 +1859,17 @@ ul.fo-Box-rows {
 }
 
 /* Everything above the foot: it shrinks, and scrolls as one when a piece in
-   it cannot shrink further, such as a guide at its least height (Q-149). */
+   it cannot shrink further, such as a guide at its least height (Q-149). Its
+   small padding, taken back by the margin, keeps a focus ring at its edge from
+   being cut; a page's own margin there would make it scroll sideways (D-DS-199). */
 .fo-PinnedFoot-middle {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  margin: calc(-1 * var(--space-1));
   overflow-y: auto;
+  padding: var(--space-1);
 }
 
 .fo-PinnedFoot-foot {
@@ -1874,7 +1884,9 @@ ul.fo-Box-rows {
   }
 
   .fo-PinnedFoot-middle {
+    margin: 0;
     overflow-y: visible;
+    padding: 0;
   }
 }
 .fo-PageHeader-header {
@@ -3045,6 +3057,12 @@ ul.fo-Box-rows {
 .fo-NumberedSteps-body {
   flex: 1;
   min-width: 0;
+}
+
+/* A step's words start on its number's line. A paragraph the page leaves
+   unstyled loses the browser's margin; a page's own class still wins (Q-161). */
+:where(.fo-NumberedSteps-body) > :where(p) {
+  margin: 0;
 }
 
 /* Buttons and hints in one wrapping line beside the number. */

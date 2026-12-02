@@ -82,6 +82,27 @@ export function breakLines(body) {
   return body.replace(/(<\/(?:div|header|section|nav|ul|ol|li|p|footer|aside|h[1-6]|form|fieldset)>)(?=<)/g, "$1\n");
 }
 
+/** Drops each dialog overlay, a `div` whose class ends in `Dialog-overlay`, with all it holds. */
+export function dropDialogs(html) {
+  let out = html;
+  for (;;) {
+    const open = out.match(/[ \t]*<div class="[^"]*Dialog-overlay\b[^"]*"[^>]*>/);
+    if (!open) return out;
+    const start = open.index;
+    let depth = 0;
+    let end = -1;
+    for (const tag of out.slice(start).matchAll(/<(\/?)div\b[^>]*>/g)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = start + tag.index + tag[0].length;
+        break;
+      }
+    }
+    if (end < 0) throw new Error("A dialog after main is not closed.");
+    out = out.slice(0, start) + out.slice(end).replace(/^\n+/, "\n");
+  }
+}
+
 /** Writes the markup into the frame's `main`, or into its assistant panel. */
 export function splice(html, body, part = "main") {
   if (part === "main") {
@@ -90,7 +111,9 @@ export function splice(html, body, part = "main") {
     const start = open.index + open[0].length;
     const end = html.indexOf("</main>", start);
     const inner = breakLines(unwrapPage(body, (open[1] ?? "").split(/\s+/)).trim());
-    return `${html.slice(0, start)}\n${inner}\n${html.slice(end)}`;
+    // The app draws a dialog inside main (D-DS-180); a drawn one left after it would cover it (Q-161).
+    const rest = /Dialog-overlay/.test(inner) ? dropDialogs(html.slice(end)) : html.slice(end);
+    return `${html.slice(0, start)}\n${inner}\n${rest}`;
   }
   const open = html.match(/<aside class="ai-panel[^"]*"[^>]*>/);
   if (!open) throw new Error("The frame has no assistant panel.");
