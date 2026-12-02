@@ -1,0 +1,334 @@
+# The services the shipped catalog should cover next (D-GM-228 to D-GM-230,
+# docs/research/guide-coverage.md). The `gmail-catalog-authoring` scenario
+# gives each one synthetic mail from `domain`, so a developer build's Guides
+# tab can find, check, and ship its guide (GM-35 to GM-41).
+#
+# - `domain` is the one the mail comes from. A guide run reads pages only on
+#   it and its subdomains, so pick the domain that also hosts the help pages.
+# - `also` lists other domains the service's real mail comes from. Ship
+#   writes only `domain`, so add these to the file by hand before the PR.
+# - `wave` 1 is the global wave; 2 adds the country lists (D-GM-230).
+# - Public service names and domains only: no person, address, or mail.
+
+# Finish what ships: name-only stubs today. Netflix's thin guide is flagged
+# by the scenario, so Check existing lists it.
+[[target]]
+name = "Amazon"
+domain = "amazon.com"
+category = "shopping"
+wave = 1
+also = ["amazon.co.uk", "amazon.de", "amazon.ca", "amazon.com.au", "amazon.in", "amazon.fr", "amazon.it", "amazon.es", "amazon.co.jp"]
+
+# `flag` marks our shipped guide as wrong, with that reason, so Check
+# existing lists it.
+[[target]]
+name = "Netflix"
+domain = "netflix.com"
+category = "subscriptions"
+wave = 1
+flag = "One step that links the help centre's front page."
+
+[[target]]
+name = "LinkedIn"
+domain = "linkedin.com"
+category = "social"
+wave = 1
+
+[[target]]
+name = "Kaiser Permanente"
+domain = "kaiserpermanente.org"
+category = "health"
+wave = 1
+countries = ["US"]
+
+# Account hubs
+[[target]]
+name = "Apple Account"
+domain = "apple.com"
+category = "subscriptions"
+wave = 1
+also = ["id.apple.com", "email.apple.com"]
+
+[[target]]
+name = "Microsoft account"
+domain = "microsoft.com"
+category = "subscriptions"
+wave = 1
+also = ["accountprotection.microsoft.com", "outlook.com", "xbox.com"]
+
+[[target]]
+name = "Dropbox"
+domain = "dropbox.com"
+category = "work"
+wave = 1
+
+[[target]]
+name = "Adobe"
+domain = "adobe.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Zoom"
+domain = "zoom.com"
+category = "work"
+wave = 1
+also = ["zoom.us"]
+
+# Social
+[[target]]
+name = "Instagram"
+domain = "instagram.com"
+category = "social"
+wave = 1
+also = ["mail.instagram.com"]
+
+[[target]]
+name = "X"
+domain = "x.com"
+category = "social"
+wave = 1
+also = ["twitter.com"]
+
+[[target]]
+name = "TikTok"
+domain = "tiktok.com"
+category = "social"
+wave = 1
+
+[[target]]
+name = "Reddit"
+domain = "reddit.com"
+category = "social"
+wave = 1
+also = ["redditmail.com"]
+
+[[target]]
+name = "Discord"
+domain = "discord.com"
+category = "social"
+wave = 1
+
+[[target]]
+name = "Pinterest"
+domain = "pinterest.com"
+category = "social"
+wave = 1
+
+[[target]]
+name = "Snapchat"
+domain = "snapchat.com"
+category = "social"
+wave = 1
+
+# Subscriptions
+[[target]]
+name = "Disney+"
+domain = "disneyplus.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Audible"
+domain = "audible.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Max"
+domain = "max.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Hulu"
+domain = "hulu.com"
+category = "subscriptions"
+wave = 1
+countries = ["US"]
+
+[[target]]
+name = "Duolingo"
+domain = "duolingo.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Patreon"
+domain = "patreon.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Steam"
+domain = "steampowered.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "PlayStation Network"
+domain = "playstation.com"
+category = "subscriptions"
+wave = 1
+
+[[target]]
+name = "Epic Games"
+domain = "epicgames.com"
+category = "subscriptions"
+wave = 1
+
+# Finance
+[[target]]
+name = "Revolut"
+domain = "revolut.com"
+category = "finance"
+wave = 1
+
+[[target]]
+name = "Klarna"
+domain = "klarna.com"
+category = "finance"
+wave = 1
+
+[[target]]
+name = "Venmo"
+domain = "venmo.com"
+category = "finance"
+wave = 1
+countries = ["US"]
+
+[[target]]
+name = "Cash App"
+domain = "cash.app"
+category = "finance"
+wave = 1
+countries = ["US", "GB"]
+also = ["square.com"]
+
+[[target]]
+name = "Coinbase"
+domain = "coinbase.com"
+category = "finance"
+wave = 1
+
+[[target]]
+name = "American Express"
+domain = "americanexpress.com"
+category = "finance"
+wave = 1
+also = ["welcome.aexp.com"]
+
+[[target]]
+name = "Stripe"
+domain = "stripe.com"
+category = "finance"
+wave = 1
+
+# Shopping
+[[target]]
+name = "eBay"
+domain = "ebay.com"
+category = "shopping"
+wave = 1
+also = ["ebay.co.uk", "ebay.de", "ebay.com.au", "ebay.ca", "ebay.fr"]
+
+[[target]]
+name = "AliExpress"
+domain = "aliexpress.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Temu"
+domain = "temu.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Shein"
+domain = "shein.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Walmart"
+domain = "walmart.com"
+category = "shopping"
+wave = 1
+countries = ["US"]
+
+[[target]]
+name = "IKEA"
+domain = "ikea.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Uber"
+domain = "uber.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Airbnb"
+domain = "airbnb.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Booking.com"
+domain = "booking.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "Expedia"
+domain = "expedia.com"
+category = "shopping"
+wave = 1
+
+[[target]]
+name = "DoorDash"
+domain = "doordash.com"
+category = "shopping"
+wave = 1
+countries = ["US", "CA", "AU"]
+
+# Work
+[[target]]
+name = "Slack"
+domain = "slack.com"
+category = "work"
+wave = 1
+
+[[target]]
+name = "Notion"
+domain = "notion.com"
+category = "work"
+wave = 1
+also = ["notion.so", "mail.notion.so"]
+
+[[target]]
+name = "Atlassian"
+domain = "atlassian.com"
+category = "work"
+wave = 1
+also = ["atlassian.net"]
+
+[[target]]
+name = "Indeed"
+domain = "indeed.com"
+category = "work"
+wave = 1
+
+[[target]]
+name = "Upwork"
+domain = "upwork.com"
+category = "work"
+wave = 1
+
+[[target]]
+name = "Fiverr"
+domain = "fiverr.com"
+category = "work"
+wave = 1

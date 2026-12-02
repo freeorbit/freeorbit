@@ -1,0 +1,21 @@
+id = "coinbase"
+name = "Coinbase"
+category = "finance"
+domains = ["help.coinbase.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change your email address"
+address = "https://help.coinbase.com/en/coinbase/managing-my-account/update-my-account/how-do-i-change-my-email-address"
+
+[[section]]
+heading = "Change your email address"
+steps = ["Sign in to your Coinbase account from a web browser.", "Access your profile page.", "Select Edit next to your email address.", "Complete 2-step verification.", "Update your email address.", "Enter the 6-digit code sent to your updated email address."]
+
+[[section]]
+heading = "Good to know"
+text = """Email updates can't be made on the mobile app. If you can't sign in, the page points to its "Can't sign in to your account" article."""
+
+[[task]]
+id = "other-emails"
+covered = false

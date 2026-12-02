@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-27
+Updated: 2026-12-02
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -25,7 +25,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30, GM-42 |
 | [discover/](discover/README.md) | Discover and categorize | none | GM-13, GM-14, GM-15, GM-32, GM-43 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
-| [guides-tab/](guides-tab/README.md) | Find guides in bulk | DS-GM-40 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab/](guides-tab/README.md) | Find guides in bulk | DS-GM-40, DS-GM-41 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify.md](notify.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
 | [provider.md](provider.md) | Choose a provider; Set up the new account | DS-GM-30 | GM-03, GM-04, GM-06, GM-24 |
@@ -104,6 +104,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-12-02, CH-79.** DS-GM-41 and `gmail-catalog-authoring`: the catalog target list scanned for a developer build's Find new, Review, and Ship many (D-GM-229). No story changed.
 - **2026-11-27, CH-45.** GM-36, GM-37, GM-40 refreshed: six `gtab-run-tasks` classes and one `gtab-first-ticks` class, `gmail-gtab-partial-own` gains the run's tasks, DS-GM-40 gains GT22 (a Change email gap) in `gmail-gtab-review`; G-GM-37 to G-GM-41 answered (D-GM-223, D-GM-225).
 - **2026-11-27, CH-42.** GM-42 refreshed: DS-GM-24 gains the Claude stub's two suggest scripts, six input classes, three fixtures, and three `gmail-suggest-` states; R-GM-241 new, R-GM-78 widened; G-GM-32 to G-GM-36 answered (D-GM-209 to D-GM-216); two GM-42 lines added.
 - **2026-11-27, CH-41.** `gmail-scan-complete` counts 27 rows, as `gmail-discover-scanned` does; no designer run.

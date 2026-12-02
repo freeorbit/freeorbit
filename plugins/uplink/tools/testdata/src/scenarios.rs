@@ -30,6 +30,7 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::live_states::all());
     list.extend(super::updates::all());
     list.extend(super::guides_tab::all());
+    list.extend(super::authoring::all());
     list.extend(super::suggest::all());
     list.extend(super::ask::all());
     list.extend(super::assess::all());
@@ -47,8 +48,11 @@ pub fn all() -> Vec<Scenario> {
 /// which keep the real day. Check existing's states open a year later
 /// (`CHECK_TODAY`).
 pub fn today(name: &str) -> Option<&'static str> {
+    // The authoring state runs on the real day, so a shipped guide's
+    // checked date is true (DS-GM-41).
     let app = name.starts_with("gmail-model-")
         || name == "gmail-update-asks-more"
+        || name == "gmail-catalog-authoring"
         || super::app_states::NAMES.contains(&name);
     if name.starts_with("gmail-gtab-check") {
         return Some(super::guides_tab::CHECK_TODAY);

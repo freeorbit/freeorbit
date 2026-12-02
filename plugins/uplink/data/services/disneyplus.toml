@@ -1,0 +1,29 @@
+id = "disneyplus"
+name = "Disney+"
+category = "subscriptions"
+domains = ["disneyplus.com", "help.disneyplus.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Find or change my Disney+ email address"
+address = "https://help.disneyplus.com/csp?id=csp_article_content&sys_kb_id=ffd1fbc7db986858b03cc58a1396196d"
+
+[[source]]
+label = "Using your MyDisney login across multiple services"
+address = "https://help.disneyplus.com/article/disneyplus-login-credentials"
+
+[[section]]
+heading = "Change your Disney+ email address"
+steps = ["Go to DisneyPlus.com or open the Disney+ app on a mobile device.", "Select your Profile in the upper right corner (lower right on mobile devices).", "Select Account.", "Select Manage with MyDisney.", "Select the pencil icon next to your email address.", 'Check your inbox for an email from Disney+ with the subject "Your one-time passcode for Disney+".', "Enter the 6-digit verification code and select Continue.", "Enter your new email address.", "Select Save & Continue."]
+
+[[section.link]]
+label = "Disney+"
+address = "https://www.disneyplus.com/"
+
+[[section]]
+heading = "Good to know"
+text = "Updating your Disney+ email address also updates your MyDisney login. If you can't get into your account because you can't access the email address on file, Disney+ says it can only help with updating your email address over the phone."
+
+[[task]]
+id = "other-emails"
+covered = false

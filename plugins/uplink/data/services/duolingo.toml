@@ -1,0 +1,21 @@
+id = "duolingo"
+name = "Duolingo"
+category = "subscriptions"
+domains = ["duolingo.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Duolingo Help Center: How do I change my username or email address?"
+address = "https://www.duolingo.com/help/change-my-username-email-address"
+
+[[section]]
+heading = "Change your email address"
+steps = ["Go to your settings.", "Edit the email address.", 'Tap "Save changes".']
+
+[[section]]
+heading = "Good to know"
+text = "All usernames and email addresses are unique. If the new email address won't save, it is already taken, and you may have created another account with it before."
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,33 @@
+id = "notion"
+name = "Notion"
+category = "work"
+domains = ["notion.com", "notion.so"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Notion account settings & preferences"
+address = "https://www.notion.com/help/account-settings"
+
+[[section]]
+heading = "Change your primary email address"
+steps = ["In the sidebar, select the down arrow next to the workspace name to go to Settings → your name.", "Under Account security, click Manage emails.", "Click Add email and enter the new email address you'd like to use.", "A verification code is sent to the new address. Enter it in Notion to verify it.", "Once verified, click the ••• menu next to the new email and select Make primary.", "Optionally, remove your old email address by clicking the ••• menu next to it and selecting Remove."]
+
+[[section]]
+heading = "Good to know"
+text = "You can have up to 5 email addresses on one Notion account, and any verified alias can be used to log in. If the email you want is already tied to another Notion account, you must delete that account first, then add the email as an alias."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Notion account settings & preferences"
+address = "https://www.notion.com/help/account-settings"
+
+[[task.section]]
+heading = "Other email addresses on the account"
+text = "The other email addresses on your account are the aliases you add, make primary or remove under Settings → your name → Account security → Manage emails."
+
+[[task.section.link]]
+label = "Notion account settings & preferences"
+address = "https://www.notion.com/help/account-settings"

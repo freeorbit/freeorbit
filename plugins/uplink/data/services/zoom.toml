@@ -1,0 +1,49 @@
+id = "zoom"
+name = "Zoom"
+category = "work"
+domains = ["support.zoom.com", "zoom.us"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Changing the email associated with your account"
+address = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063624"
+
+[[source]]
+label = "Finding and changing your personal account profile"
+address = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060639"
+
+[[section]]
+heading = "Change your sign-in email"
+steps = ["Sign in to the Zoom web portal.", "In the top-right corner, click your profile picture or initials, then click Profile.", "Under Sign In, click Edit next to Sign-In Email.", "Enter the new email address.", "If your account uses the work email sign-in method, enter your password.", "Click Save Changes. Zoom sends a confirmation email to your original address.", "In the email sent to your old address, click Confirm Change.", "In the Zoom web portal, click Send Now to send a confirmation email to your new address.", "In the email sent to your new address, click Confirm Change.", "In the Zoom web portal, enter a new password when prompted."]
+
+[[section]]
+heading = "If you can't get the confirmation email"
+text = "Check your Spam folder and make sure mail from Zoom is allowed in your inbox. If you deny the change in the email sent to your old address, Zoom asks you to reset your password as a security precaution."
+
+[[section]]
+heading = "If you use Single Sign-On (SSO) only"
+text = "Change your email address in your Identity Provider (IdP) first. Then contact Zoom Support to have your Zoom account updated to the new address."
+
+[[section.link]]
+label = "Contact Zoom Support"
+address = "https://support.zoom.com/hc/en/contact?id=contact_us"
+
+[[section]]
+heading = "Good to know"
+text = "The new email address must not already exist in Zoom. You must confirm the change in both the old and the new email, or your account keeps using the original address."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Updating your Zoom billing contact"
+address = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0067545"
+
+[[task.section]]
+heading = "Billing and invoice email addresses"
+text = "The account owner, an admin, or a role with billing permissions changes the billing and invoice email addresses under Plans and Billing in the Zoom web portal, as described in the billing contact article."
+
+[[task.section.link]]
+label = "Updating your Zoom billing contact"
+address = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0067545"

@@ -1,4 +1,4 @@
-//! Synthetic data for Uplink: datasets DS-GM-23 to DS-GM-39, each in its flow's
+//! Synthetic data for Uplink: datasets DS-GM-23 to DS-GM-41, each in its flow's
 //! module, the Takeout packing they share, and the Gmail journey scenarios.
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in
@@ -7,13 +7,13 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-27";
+pub const SPEC_UPDATED: &str = "2026-12-02";
 /// The day this generator last matched the spec. Known gaps: the shipped
 /// guides in `updates::shipped::KNOWN_GAPS`, DS-GM-30's five one-gap
 /// provider lists for the build check, and in `gmail-gtab-ship-list` DS-GM-40's
 /// GT18 and its moved and new GT1s, which the plugin's ship tests hold (37s).
-pub const GENERATOR_UPDATED: &str = "2026-11-27";
-pub const SPEC_FINGERPRINT: &str = "010e7dfe2cf064cb";
+pub const GENERATOR_UPDATED: &str = "2026-12-02";
+pub const SPEC_FINGERPRINT: &str = "51fa59d3e8183100";
 
 pub mod testkit;
 
@@ -27,6 +27,7 @@ pub(crate) use testkit::open;
 mod app_states;
 mod ask;
 pub mod assess;
+pub mod authoring;
 pub mod checklist_mailbox;
 pub mod discover;
 pub mod fixtures;
@@ -218,6 +219,7 @@ pub fn plugin() -> TestDataPlugin {
             .iter()
             .any(|prefix| name.starts_with(prefix))
                 || name == "gmail-notify-twelve-ai"
+                || name == "gmail-catalog-authoring"
         },
         mail_server_seed: Some(MailServerSeed {
             users: &[

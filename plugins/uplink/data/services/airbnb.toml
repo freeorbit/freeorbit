@@ -1,0 +1,25 @@
+id = "airbnb"
+name = "Airbnb"
+category = "shopping"
+domains = ["airbnb.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change your email address - Airbnb Help Center"
+address = "https://www.airbnb.com/help/article/362"
+
+[[section]]
+heading = "Change your email address on desktop"
+steps = ["Click Menu, then Account settings, then Personal information.", "Go to Email address and click Edit.", "Make your changes and then click Save."]
+
+[[section.link]]
+label = "Personal information"
+address = "https://www.airbnb.com/account-settings/personal-info"
+
+[[section]]
+heading = "Good to know"
+text = "An email address can only be linked to one Airbnb account at a time. If you get a notice that the address is already in use and can't remember your password, try resetting it."
+
+[[section.link]]
+label = "Resetting your password"
+address = "https://www.airbnb.com/help/question/76"

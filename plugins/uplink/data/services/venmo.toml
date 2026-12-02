@@ -1,0 +1,41 @@
+id = "venmo"
+name = "Venmo"
+category = "finance"
+domains = ["help.venmo.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "How do I update my email address?"
+address = "https://help.venmo.com/cs/articles/how-do-i-update-my-email-address-vhel112"
+
+[[section]]
+heading = "Change your email in the Venmo app"
+steps = ["Go to the Me tab.", "Tap the Settings gear in the top right.", "Select Account under Preferences.", "Tap Profile.", "Enter the new email address in the Email field.", "Tap Save."]
+
+[[section]]
+heading = "Change your email on the Venmo website"
+steps = ["Go to Venmo.com and sign in if you need to.", "Click Settings.", "Click Profile.", "In the Email Address field, enter your new email.", "Click Save Settings."]
+
+[[section]]
+heading = "Verify the new email"
+steps = ["After you enter your email address, Venmo sends you a message to complete verification.", "Open that message and verify the address right away. If you don't see it, check your spam folder or try updating your email address again."]
+
+[[section]]
+heading = "Good to know"
+text = "You need to verify your email address right away to keep receiving payments and important notifications."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Phone and Email Verification"
+address = "https://help.venmo.com/cs/articles/phone-and-email-verification-vhel283"
+
+[[task.section]]
+heading = "Other email addresses on the account"
+text = "You can add and verify an additional email address from the web, after signing in, at venmo.com/identity/verify_email_addresses."
+
+[[task.section.link]]
+label = "Phone and Email Verification"
+address = "https://help.venmo.com/cs/articles/phone-and-email-verification-vhel283"

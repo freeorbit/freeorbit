@@ -1,0 +1,33 @@
+id = "pinterest"
+name = "Pinterest"
+category = "social"
+domains = ["help.pinterest.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Pinterest Help: Manage your email address"
+address = "https://help.pinterest.com/en/article/manage-your-email-address"
+
+[[section]]
+heading = "Change your email on the website (personal account)"
+steps = ["Log in to your Pinterest account.", "Click the more-options icon at the bottom left of your screen.", "Click Settings.", "Click Account management at the left side of the screen.", "Enter your new email address in the Email field.", "Click Save.", 'Open the email titled "Your Pinterest verification code", which Pinterest sends to your new address, and note the code.', "Enter the code in Pinterest and select Enter."]
+
+[[section]]
+heading = "Change your email on the website (business account)"
+steps = ["Log in to your Pinterest account.", "Click the arrow-down icon at the top right of your screen.", "Click Settings.", "Click Account management at the left side of the screen.", "Enter your new email address in the Email field.", "Click Save.", 'Open the email titled "Your Pinterest verification code", which Pinterest sends to your new address, and note the code.', "Enter the code in Pinterest and select Enter."]
+
+[[section]]
+heading = "Change your email in the app (personal account)"
+steps = ["Open the Pinterest app and log in.", "Tap your profile picture at the bottom-right corner.", "Tap the more-options icon at the top right of your screen.", "Tap Account management.", "Tap Email (on some versions the option is called Email address).", "Enter your new email address.", "Tap Confirm email address.", 'Open the email titled "Your Pinterest verification code", which Pinterest sends to your new address, and note the code.', "Enter the code in Pinterest and select Continue."]
+
+[[section]]
+heading = "Change your email in the app (business account)"
+steps = ["Open the Pinterest app and log in.", "Tap your profile photo at the bottom-right of the screen.", "Tap the ellipsis icon at the top-right corner.", "Tap Settings, then tap Account management.", "Tap Email (on some versions the option is called Email address).", "Enter your new email address in the email field.", "Tap Confirm email address.", 'Open the email titled "Your Pinterest verification code", which Pinterest sends to your new address, and note the code.', "Enter the code in Pinterest and select Continue."]
+
+[[section]]
+heading = "Good to know"
+text = "If Pinterest says the email is already in use, check whether you accidentally made another account with it. If it is on a different account, you must deactivate that account and wait seven days for the email to become available."
+
+[[task]]
+id = "other-emails"
+covered = false

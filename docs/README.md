@@ -107,6 +107,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | --- | --- |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
 | [research/service-importance.md](research/service-importance.md) | One real mailbox's scan, counts only: why services fell to Unsorted, and the importance score that orders them (D-GM-186 to D-GM-190). |
+| [research/guide-coverage.md](research/guide-coverage.md) | Guide coverage before going public, 2026-12-02: why the guides look empty, services by category and country, safe authoring, and the UI options (D-GM-227 to D-GM-230). |
 | [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
 | [research/launch-prep.md](research/launch-prep.md) | Going public, 2026-11-28: licence options, the README, funding platforms and grants, a scripted promo video, and the website and update host. |
 | [research/launch-direction.md](research/launch-direction.md) | Launch direction, 2026-11-28: how comparable apps' websites and videos show the app, for the website and videos. |

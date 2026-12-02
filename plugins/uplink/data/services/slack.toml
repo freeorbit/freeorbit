@@ -1,0 +1,37 @@
+id = "slack"
+name = "Slack"
+category = "work"
+domains = ["slack.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change your email address"
+address = "https://slack.com/help/articles/207262907-Change-your-email-address"
+
+[[section]]
+heading = "On a desktop"
+steps = ["Go to your Account settings at https://my.slack.com/account.", "Next to Email Address, click Expand.", "Enter your password and your new email address.", "Click Update Email.", 'Open the email with the subject line "Confirm your new email address" in your new email inbox.', "Click Confirm your email address in that email.", "If Slack asks you to sign in, use your old email address.", "On the Account page, next to Email Address, click Expand to see your updated email address.", "Click Save."]
+
+[[section]]
+heading = "On a mobile web browser"
+steps = ["Open your mobile web browser and go to my.slack.com/account/settings.", "By Email Address, tap expand.", "Enter your current password and your new email address, and check that the address is spelled correctly.", "Tap Update Email.", 'Open the email with the subject line "Confirm your new email address" in your new email inbox.', "Tap Confirm your email address in that email.", "If you are not signed in to Slack, sign in with your old email address.", "On the Account page, check your new email address in the Email Address section and save the change."]
+
+[[section]]
+heading = "Good to know"
+text = "If your Workspace Owner has enabled single sign-on, you may not be able to edit your email address. If the confirmation email doesn't arrive, check your spam or junk folder and your inbox filters."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Change your email address"
+address = "https://slack.com/help/articles/207262907-Change-your-email-address"
+
+[[task.section]]
+heading = "Other addresses on the account"
+text = "Each Slack workspace has its own separate account, so to change the email address for another workspace, sign in to that workspace and repeat the same steps."
+
+[[task.section.link]]
+label = "Change your email address"
+address = "https://slack.com/help/articles/207262907-Change-your-email-address"

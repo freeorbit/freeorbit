@@ -1,0 +1,21 @@
+id = "stripe"
+name = "Stripe"
+category = "finance"
+domains = ["support.stripe.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change the email address associated with a Stripe account"
+address = "https://support.stripe.com/questions/change-the-email-address-associated-with-a-stripe-account"
+
+[[section]]
+heading = "Change the email address on your Stripe account"
+steps = ["Log in to the Stripe account.", "In the upper right corner, click the profile menu icon and select Personal details.", "Enter the new email address in the Email field and click Save.", "You'll see several identity verification options. Select one, click Continue, and follow the on-screen prompts.", "If you chose verification with your current or backup email address, open a new tab in the same browser.", "If you chose verification with your current or backup email address, check the current email address for a verification email and click the link to complete verification.", "Check the new email address for a confirmation email, and click the link in the email to confirm the change to the new email address.", "Use the new email address to log in going forward."]
+
+[[section]]
+heading = "Good to know"
+text = "If you can't log in and don't have access to the email on your Stripe account, you'll need to change the owner of the account, because the Owner Administrator account is inaccessible."
+
+[[task]]
+id = "other-emails"
+covered = false

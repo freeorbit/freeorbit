@@ -1,0 +1,41 @@
+id = "dropbox"
+name = "Dropbox"
+category = "work"
+domains = ["dropbox.com", "help.dropbox.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change the email address on your Dropbox account"
+address = "https://help.dropbox.com/account-settings/change-email"
+
+[[section]]
+heading = "Change your Dropbox email address"
+steps = ["Log in to dropbox.com.", "Click your avatar (profile picture or initials) in the bottom-left corner.", "Click Settings.", "Under the General tab, find your email address.", "Click Edit next to your email address. If you see Verify email instead of Edit, verify your email address first. If you see an info icon instead of Edit, contact your team admin to change your email address.", "Enter your new email, confirm email, and your Dropbox password.", "Click Update email. Dropbox sends a verification email to your new address.", "Open the email and click Verify your email."]
+
+[[section.link]]
+label = "Log in to Dropbox"
+address = "https://www.dropbox.com/login"
+
+[[section.link]]
+label = "Dropbox Settings"
+address = "https://www.dropbox.com/account/general"
+
+[[section]]
+heading = "Good to know"
+text = "Changing your account email doesn't automatically update your recovery email, so check that it's still correct and accessible. It also doesn't change your billing email."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Add a second email to your Dropbox account"
+address = "https://help.dropbox.com/account-settings/secondary-email"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "Secondary emails are added, made primary or removed under Secondary emails on the General tab of Settings, as the linked Dropbox page explains."
+
+[[task.section.link]]
+label = "Add a second email to your Dropbox account"
+address = "https://help.dropbox.com/account-settings/secondary-email"

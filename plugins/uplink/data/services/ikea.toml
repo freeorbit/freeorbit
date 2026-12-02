@@ -1,0 +1,21 @@
+id = "ikea"
+name = "IKEA"
+category = "shopping"
+domains = ["ikea.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "How can I change my IKEA Family account details or delete my account? (IKEA United States)"
+address = "https://www.ikea.com/us/en/customer-service/knowledge/articles/362e08g2-8d55-473e-8326-3b9g8fg9334g.html"
+
+[[source]]
+label = "How can I change the personal information in my IKEA Family profile? (IKEA United States)"
+address = "https://www.ikea.com/us/en/customer-service/knowledge/articles/f63de5b5-b3e5-45c0-9fg3-beeffeg142gb.html"
+
+[[section]]
+heading = "Change your email address"
+steps = ["Log in to your IKEA Family profile on the IKEA website.", """Go to the "Manage Account" section (it may be labelled 'Account').""", "Open the Profile details section.", "Change your email address."]
+
+[[section.link]]
+label = "IKEA log in page"
+address = "https://www.ikea.com/us/en/profile/login/"

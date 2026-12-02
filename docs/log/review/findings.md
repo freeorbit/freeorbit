@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 6552b002 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: d7f12a5e on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `6552b002..d7f12a5e` and uncommitted | 2026-12-02 | diff |
 | `5585a88d..6552b002` and uncommitted, then Prepare and Move | 2026-12-02 | diff |
 | `8cfb3687..04432d31` and uncommitted | 2026-12-02 | diff |
 | `ded6a385..8cfb3687` and uncommitted | 2026-12-02 | diff |
@@ -37,6 +38,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-110](#cmt-110) | Info | fixed | Profile::parse and Profile::name in the checklist mailbox have no comment | plugins/uplink/tools/testdata/src/checklist_mailbox/mod.rs:54 |
+| [ERR-102](#err-102) | Low | fixed | The authoring targets loader returns a bare String error | plugins/uplink/tools/testdata/src/authoring.rs:58 |
 | [MOD-402](#mod-402) | Low | fixed | Move's openStep guarded a race Move cannot have | `plugins/uplink/ui/src/pages/move/Move.tsx:38` |
 | [MOD-262](#mod-262) | Low | fixed | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [MOD-311](#mod-311) | Low | fixed | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
@@ -135,6 +138,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-110
+
+**Profile::parse and Profile::name in the checklist mailbox have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-02: one-line comments added. |
+| Found | 2026-12-02 |
+| Evidence | `Profile::parse` (line 54) and `Profile::name` (line 60) are public and have no doc comment. Both are listed in structure.txt. They were already there before this change; the diff only touches the re-export on line 19. |
+| Why it matters | Small. Both are self-explanatory accessors on an enum, but the rule asks for a one-line comment. |
+| Suggestion | Add a one-line comment to each. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### ERR-102
+
+**The authoring targets loader returns a bare String error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | 2026-12-02: targets() returns CoreError and the helper is gone. |
+| Found | 2026-12-02 |
+| Evidence | `pub fn targets() -> Result<Vec<Target>, String>` formats the TOML error into a String, and `authoring` wraps it again through `other(...)` into `PluginError::Other`. |
+| Why it matters | The caller turns the String into a typed error and adds nothing. The structure scan does not catch it. The code is dev tooling in a testdata crate, so the impact is small. |
+| Suggestion | Return `toml::de::Error`, or `CoreError` directly, and drop the `other` helper. |
+| Decision | Accept, fix now, 2026-12-02. |
 
 ### MOD-402
 

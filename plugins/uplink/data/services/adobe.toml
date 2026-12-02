@@ -1,0 +1,33 @@
+id = "adobe"
+name = "Adobe"
+category = "subscriptions"
+domains = ["helpx.adobe.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change primary email for your Adobe account"
+address = "https://helpx.adobe.com/manage-account/using/change-email-address.html"
+
+[[section]]
+heading = "Change your primary email (Adobe ID)"
+steps = ["Sign in to your Adobe account.", "Go to the Account information and access section, and select Change next to Primary email (Adobe ID).", "Enter your new email address and select Change."]
+
+[[section]]
+heading = "Good to know"
+text = "An email address can be the primary email for only one Adobe account at a time, so one already on another Adobe account must be removed from that account first. If you are part of an Adobe Teams or Enterprise account, contact your Adobe admin to change the primary email."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Manage your Adobe account profile"
+address = "https://helpx.adobe.com/account/individual/manage-your-account/manage-adobe-account-profile.html"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "You can add or change your secondary email address in the Account information and access section of your Adobe account page."
+
+[[task.section.link]]
+label = "Manage your Adobe account profile"
+address = "https://helpx.adobe.com/account/individual/manage-your-account/manage-adobe-account-profile.html"

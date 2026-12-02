@@ -7,7 +7,7 @@ Redrawn lean for 37b on 2026-11-16 (D-WF-101): beyond the stories' own lines, on
 
 | File | Holds |
 | --- | --- |
-| [data.md](data.md) | DS-GM-40, its roles, and the `gmail-gtab-` journey states |
+| [data.md](data.md) | DS-GM-40, its roles, and the `gmail-gtab-` journey states; DS-GM-41, the catalog authoring state |
 | [cases.md](cases.md) | The rules, the input-classes note, and the edge-case fixtures |
 
 The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
