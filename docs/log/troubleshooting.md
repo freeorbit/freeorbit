@@ -1039,3 +1039,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** After recapturing frames, the build failed with `Property 'id' does not exist on type 'SignIn'`, and `packages/plugin-client/src/bindings.ts` had lost a field the Rust code has.
 - **Cause.** `pnpm design:capture` starts the app through `wf app start`, which runs the debug binary as it is, without building it first. A debug launch rewrites the bindings from itself, and that binary predated the field.
 - **Workaround.** Run `git checkout packages/plugin-client/src/bindings.ts` after a capture, or build the desktop app first. The captured markup itself is right, since the page comes from the live dev server.
+
+### The v0.1.0-rc.7 build failed its AppImage tool checksum
+
+2026-12-03. Fixed: the new upstream file's hash is recorded.
+
+- **Symptom.** The Build workflow for `v0.1.0-rc.7` stopped at "Fetch and check the AppImage tools": `linuxdeploy-plugin-appimage.AppImage: FAILED`, with `1 computed checksum did NOT match`.
+- **Cause.** `tools/release/build-tools.txt` fetches the plugin from upstream's moving `continuous` release. Upstream rebuilt it on 2026-12-01, so the file no longer matched the hash recorded from the 2026-10-01 file. The check did its job (SEC-042).
+- **Fix.** Check the new file before trusting it. GitHub's release API gives the asset's date and digest; a download's `sha256sum` must match that digest. Then record the new hash, and move the tag to the fixed commit. Ken chose this over pinning the older tagged release `1-alpha-20250213-1`, which has a fixed URL.
+- **Check.** The Build workflow passes "Fetch and check the AppImage tools", and the installers are tried before publishing.
