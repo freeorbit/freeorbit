@@ -43,6 +43,9 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-settings-about` | APP-45, APP-19, APP-47 | `gmail-fresh › go #/settings/about` | The About section.<br>• The licence, and freeorbit.org, Source code, Report a problem, each opening the browser<br>• Support: the three links, Ask once a year on, I already gave (APP-47)<br>• Advanced, with no settings yet (APP-19) |
 | `app-settings-about-given` | APP-47 | `app-support-given › go #/settings/about` | Support after I already gave.<br>• A thank-you line, with Undo |
 | `app-settings-custom` | APP-26, APP-39 | `gmail-fresh › go #/settings/appearance › click Breeze › click Sage in Scheme › click Compact › click Large › click Round` | The same page with the Breeze look, Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows. |
+| `app-settings-app-menu` | APP-48 | `cannot: only an AppImage shows the row; checked by hand in the GNOME VM (CH-73)` | General, run from an AppImage, not yet in the app menu.<br>• App menu: Add to the app menu, under Opening the app<br>• The note says what is written, and that nothing is until asked |
+| `app-settings-app-menu-added` | APP-48 | `cannot: only an AppImage shows the row; checked by hand in the GNOME VM (CH-73)` | After Add.<br>• In the app menu, done, with Remove<br>• The note names the AppImage it starts, and to remove it before deleting |
+| `app-settings-app-menu-moved` | APP-48 | `cannot: only an AppImage shows the row; checked by hand in the GNOME VM (CH-73)` | The AppImage moved since the entry was added.<br>• Points at an old place, waiting, with Update and Remove<br>• The note names the old place |
 
 ## Assistant
 

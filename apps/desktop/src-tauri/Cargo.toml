@@ -39,6 +39,10 @@ tokio.workspace = true
 gtk = "0.18"
 webkit2gtk = "2.0"
 
+# The app menu entry's tests write in a temporary folder (APP-48).
+[dev-dependencies]
+tempfile.workspace = true
+
 # `tauri::generate_context!` writes code that uses serde_json.
 [package.metadata.cargo-machete]
 ignored = ["serde_json"]

@@ -86,6 +86,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-30: APP-47, the sidebar card and About's Support group (D-APP-146 to D-APP-149, D-DS-187), with the deep review and the deep screen run; 20 screens stay held under Q-156.
 
+### CH-73
+
+- Done 2026-12-02: the GNOME pass fixes, checked in a nested GNOME (X11) live VM with a CH-73 test build; a start in Home crashed the AppImage, so save dialogs start in Documents instead (D-APP-158).
+
 ### CH-72
 
 - From the Windows pass (2026-12-01): Apps, Freeorbit, Uninstall left `claude_api_key.freeorbit.app` in Credential Manager, and on Linux deleting the AppImage leaves GNOME Keyring as it was.

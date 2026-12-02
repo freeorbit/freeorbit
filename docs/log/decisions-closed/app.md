@@ -4,6 +4,7 @@ Decisions in app that a later one replaced, with what replaced them. Cite one by
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-154 | 2026-12-02 | From the AppImage, the app starts in Home when its working folder is inside the mount, so save dialogs open somewhere writable; a backup write failure names the chosen folder. | The GNOME pass: dialogs pass a bare file name, so GTK opened in the read-only mount. One change fixes every dialog, plugins included (Ken, 2026-12-02, CH-73). | superseded by D-APP-158 |
 | D-APP-139 | 2026-11-29 | The videos' words, low and centred on a frosted box at half opacity with a blue glow, rise as they fade in; the explainer's captions use that look. | Ken, CH-51 caption styles: no background felt too faint, so a soft box that still shows the screen. | superseded by D-APP-142 |
 | D-APP-121 | 2026-11-28 | How does the 1 to 2 minute explainer speak? On-screen text and captions, no voice | Nothing to re-record when a screen changes; captions written by hand, which few apps have. | superseded by D-APP-141 |
 | D-APP-109 | 2026-11-28 | security@ and hello@freeorbit.org forward through ImprovMX's free plan. | SECURITY.md needs a contact; forwarding costs nothing, and replies come from Ken's own address. | superseded by D-APP-115 |

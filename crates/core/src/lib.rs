@@ -417,8 +417,26 @@ impl Core {
     }
 }
 
-impl Drop for Core {
-    fn drop(&mut self) {
+impl Core {
+    /// Stop what `Drop` stops, then close every database file, so SQLite
+    /// folds its `-wal` back in and removes it. The app's process ends
+    /// without dropping `Core`, so its quit calls this (D-APP-157). Anything
+    /// that runs after it writes to an empty stand-in, never the files.
+    pub fn close(&self) {
+        self.stop_background();
+        let swap = |db: &Mutex<Connection>| {
+            if let (Ok(mut conn), Ok(spare)) = (db.lock(), Connection::open_in_memory()) {
+                drop(std::mem::replace(&mut *conn, spare));
+            }
+        };
+        swap(&self.app_db);
+        if let Ok(dbs) = self.plugin_dbs.lock() {
+            dbs.values().for_each(|db| swap(db));
+        }
+    }
+
+    /// Stop the job thread, the download, and the model runner.
+    fn stop_background(&self) {
         self.gate.quit.store(true, Ordering::Relaxed);
         self.gate.wake();
         self.download.pause();
@@ -428,5 +446,11 @@ impl Drop for Core {
                 let _ = handle.join();
             }
         }
+    }
+}
+
+impl Drop for Core {
+    fn drop(&mut self) {
+        self.stop_background();
     }
 }

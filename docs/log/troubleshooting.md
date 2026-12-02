@@ -962,7 +962,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### From the AppImage, a save dialog opens in the app's read-only mount, and saving there blames the data folder
 
-2026-12-01. Left open: needs a chunk before CH-53.
+2026-12-01. Fixed in CH-73: save dialogs start in Documents (D-APP-158), and a backup that cannot be written names its folder.
 
 - **Symptom.** In the GNOME pass, Data, Back up now, Choose where to save opened GTK's dialog in `/tmp/.mount_Freeor…/usr`, which its sidebar also lists as "usr". Save there showed "The app could not use its data folder. Check the disk has room."
 - **Cause.** Every save dialog passes a bare file name as `defaultPath`, such as `freeorbit-backup.age` in `apps/desktop/src/parts/DataDialogs.tsx`, so GTK starts in the working folder, which the AppImage sets inside its read-only mount. The backup's `File::create` then fails, and the `io::Error` becomes `CoreError::Io`, whose text is the data-folder sentence.
@@ -974,7 +974,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 - **Symptom.** In the GNOME pass, Settings, Assistant, Cloud service, Connect against a stand-in service on `127.0.0.1` showed "The system keychain could not be reached."
 - **Cause.** `gnome-keyring-daemon` runs, but the live session has only the in-memory `session` collection and no `default` alias, so there is nowhere to save. `CreateCollection` with the `default` alias crashed the daemon, which Ubuntu reported as "SSH Key Agent".
-- **Workaround.** Check the keyring on an installed Ubuntu, which makes a login keyring at sign-in (Q-159).
+- **Workaround.** Check the keyring on an installed Ubuntu, which makes a login keyring at sign-in, or unlock one in the live session with `gnome-keyring-daemon --replace --unlock` and a throwaway password, as CH-73 did. The app now says the keychain is off, locked, or has no keyring.
 
 ### Ubuntu reports WebKit processes crashing with SIGBUS after the AppImage is killed
 
@@ -983,3 +983,19 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In the GNOME pass, Ubuntu showed "WebKitNetworkProcess has stopped unexpectedly", and `/var/crash` held SIGBUS reports for WebKitNetworkProcess and WebKitWebProcess, both with parent 1798, the user's session manager.
 - **Cause.** Most likely `pkill -f` on the AppImage's own process, used to restart the app, which unmounts the AppImage while its WebKit helpers still run from it. Orphaned, they fault when they next read their code. Restart now, a restore, a folder move, and a clean close later left no crash.
 - **Workaround.** Close the app from its window, not by killing the AppImage process.
+
+### The AppImage crashes at launch when the app changes its working folder
+
+2026-12-02. Fixed in CH-73 by never changing it.
+
+- **Symptom.** A CH-73 test build that switched its working folder to Home at launch, so save dialogs would open there, stopped at once with "Unable to spawn a new child process: Failed to spawn child process "./..//lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess" (No such file or directory)", and a core dump.
+- **Cause.** The AppImage's bundled WebKitGTK finds its helper processes by paths relative to the working folder, and its start script runs the app from inside the mount so they resolve. That is also why save dialogs opened in the mount.
+- **Fix.** The working folder stays as the AppImage sets it. A save dialog given only a file name starts in Documents, or home, through the shared dialog helper (D-APP-158).
+
+### A screen run shot Uplink's Finish watch without its help strip, once
+
+2026-12-02. A one-off flake, logged and not hunted.
+
+- **Symptom.** In CH-73's deep screen run, `gm-finish-watch` had no "About watching" strip, and no control to show it either. Shot again by name, the strip was there.
+- **Cause.** Most likely the picture was taken before the strip's hidden state loaded: `StepHelp` draws nothing while it is `null`.
+- **Workaround.** Shoot the screen again by name. If it comes back, the run should wait for the help state before its picture.

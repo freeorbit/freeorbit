@@ -1,7 +1,7 @@
 #[derive(Debug, thiserror::Error)]
 pub enum SecretError {
     #[error(
-        "The system keychain is not available. Check it is running and unlocked, then try again."
+        "The system keychain is off, locked, or has no keyring to save into. Open your desktop's passwords app to unlock it or make one, then try again."
     )]
     Unavailable(String),
     #[error("The system keychain refused the request. Unlock it, then try again.")]

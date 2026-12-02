@@ -27,14 +27,8 @@ Every question the app and its plugins have not settled, in one table under the 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
-| Q-158 | On GNOME, why does Reduce motion not follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
-| Q-159 | Does saving a key reach GNOME Keyring on an installed Ubuntu, and what should the app say when there is no default keyring? | developer | developer | none | 2026-12-01 |
 
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
-- **Q-158.** In the GNOME pass, `gsettings set org.gnome.desktop.interface enable-animations false` left Reduce motion Off, before and after a restart. The app reads `prefers-reduced-motion` from the webview (`packages/ui-kit/src/hooks/motion.ts`), so the AppImage's WebKitGTK may not be seeing GNOME's setting. Not debugged.
-  - Revisit when: a chunk fixes the GNOME pass's findings, before CH-53.
-- **Q-159.** The live session has only GNOME's in-memory session collection and no default keyring, so the check could not run (troubleshooting log). An installed Ubuntu makes a login keyring at sign-in. "The system keychain could not be reached" is also wrong when the service answers but has no default keyring.
-  - Revisit when: an installed Ubuntu is available, or the chunk for the GNOME pass's findings.
 
 ## Not tied to a chunk yet
 
@@ -62,6 +56,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-155 | Which scenarios should hold three moments their frames draw: an update while a job runs, a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
 | Q-156 | Which chunk redraws the 18 frames D-DS-183 lets follow the app, and four more held since CH-63: the three Uplink overviews and the gallery's dialogs? | developer | owner | none | 2026-11-29 |
 | Q-157 | Who renews freeorbit.org's security.txt, which expires a year after CH-55, and should a check warn a month before? | developer | owner | none | 2026-11-29 |
+| Q-158 | On GNOME on Wayland, does Reduce motion follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
 
 
 
@@ -124,3 +119,5 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-155.** Revisit when: a chunk that refreshes Uplink's or the app's test data
 - **Q-156.** Revisit when: the next chunk that redraws frames or fixes held screens
 - **Q-157.** Revisit when: October 2027, or the next chunk that touches site/public
+- **Q-158.** On GNOME on X11 it does not, and neither do Ubuntu's own GTK3 apps: GTK keeps Animations on (CH-73, desktop-checklist.md). Wayland was not checked, as the VM has no GPU.
+  - Revisit when: an installed GNOME on Wayland is available, or a chunk changes how the app reads the system's motion setting.

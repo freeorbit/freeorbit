@@ -435,6 +435,20 @@ Acceptance:
 - Below the breakpoint, the sections sit above the page.
 - The step finishes with AI off.
 
+### APP-48. Add Freeorbit to the app menu
+
+As an everyday user who runs the AppImage, I want Freeorbit in my desktop's app menu with its own icon, so that I find and start it like my other apps.
+
+Acceptance:
+
+- Settings, General has an App menu row, shown only when the app runs from an AppImage on Linux. The Windows setup makes its own shortcuts.
+- Add to the app menu writes one menu entry and the app's icon, in my home folder's standard places, pointing at the AppImage I am running. Nothing is written before I ask, and nothing anywhere else. Risk: high (privacy)
+- Once added, the row says Freeorbit is in the app menu, with Remove, which takes the entry and the icon away again.
+- If I move or rename the AppImage, the row says the entry points at the old place, with Update, which points it at this one.
+- While the entry is there, the desktop shows Freeorbit's icon for the open window, not a generic one.
+- Deleting the AppImage leaves the entry until I remove it, so the site's uninstall note says to remove it first.
+- The step finishes with AI off.
+
 ### APP-22. Appearance
 
 As an everyday user, I want to choose light or dark and an accent, so that the app is comfortable to look at and every plugin matches.

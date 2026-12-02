@@ -40,6 +40,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .constant("REWORD_ACTION", freeorbit_downlink::REWORD_ACTION);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
+        commands::app_menu::app_menu,
+        commands::app_menu::add_app_menu,
+        commands::app_menu::remove_app_menu,
         commands::window::window_menu,
         commands::window::restart_app,
         commands::app::app_state,
@@ -320,6 +323,8 @@ pub const DATA_CHANGED: &str = "data-changed";
 
 /// Start the app: core, the window, the ticks, and the quit handling.
 pub fn run() {
+    // Never change the working folder: from the AppImage, its WebKit starts
+    // its helper processes by paths relative to it (D-APP-158).
     let builder = specta_builder();
 
     #[cfg(debug_assertions)]
@@ -391,10 +396,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("build Freeorbit")
         .run(|app, event| {
-            // A quit must not leave the model runner holding its memory.
+            // A quit must not leave the model runner holding its memory, or
+            // the databases open: the process ends without dropping Core, so
+            // close stops both and lets SQLite remove its -wal (D-APP-157).
             if let tauri::RunEvent::Exit = event {
                 if let Some(core) = app.try_state::<Core>() {
-                    core.stop_model_runner();
+                    core.close();
                 }
             }
         });
@@ -462,12 +469,12 @@ fn test_window_size(app: &tauri::App) {
 fn secrets_for(app: &tauri::App, default_dir: &std::path::Path) -> Arc<dyn SecretStore> {
     let real = real_data_dir(app);
     if real.as_deref() == Some(default_dir) {
-        Arc::new(KeyringSecrets)
+        Arc::new(KeyringSecrets::default())
     } else if let Some(file) = test_secrets_file(default_dir) {
         Arc::new(FileSecrets::new(file))
     } else {
         Arc::new(TestFolderSecrets::new(
-            Arc::new(KeyringSecrets),
+            Arc::new(KeyringSecrets::default()),
             default_dir,
         ))
     }

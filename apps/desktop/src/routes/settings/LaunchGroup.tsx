@@ -2,6 +2,7 @@ import { commands, unwrap, type LaunchWhenPaused } from "@freeorbit/plugin-clien
 import { FormRow, GroupBox, Segmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
+import { AppMenuRow } from "./AppMenuRow.tsx";
 import type { SaveGroupProps } from "./saveGroup.ts";
 
 const CHOICES: { value: LaunchWhenPaused; label: string }[] = [
@@ -13,6 +14,7 @@ const CHOICES: { value: LaunchWhenPaused; label: string }[] = [
 
 // The Opening the app group on app-settings and app-settings-custom (APP-11.6,
 // D-APP-092): what launch does with a paused move. Ask me is the default.
+// From an AppImage it also holds the App menu row (APP-48).
 export function LaunchGroup({ busy, save }: SaveGroupProps) {
   const { state } = useAppState();
   return (
@@ -26,6 +28,7 @@ export function LaunchGroup({ busy, save }: SaveGroupProps) {
           onChange={(value) => void save(() => unwrap(commands.setLaunchWhenPaused(value)))}
         />
       </FormRow>
+      <AppMenuRow />
     </GroupBox>
   );
 }

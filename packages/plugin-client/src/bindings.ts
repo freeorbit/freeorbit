@@ -11,6 +11,12 @@ export const commands = {
 	 *  stays a plain command (PERF-001).
 	 */
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
+	/**  Whether the app is in the app menu, for Settings, General (APP-48). */
+	appMenu: () => __TAURI_INVOKE<AppMenu_Serialize>("app_menu"),
+	/**  Add the app to the app menu, or point a moved entry at this AppImage. */
+	addAppMenu: () => typedError<AppMenu_Serialize, CommandError>(__TAURI_INVOKE("add_app_menu")),
+	/**  Take the app's own entry and icons out of the app menu. */
+	removeAppMenu: () => typedError<AppMenu_Serialize, CommandError>(__TAURI_INVOKE("remove_app_menu")),
 	/**
 	 *  Open the system's window menu where the drag area was right-clicked. On
 	 *  Linux, GTK needs the click's own event, which `keep_clicks` holds. Elsewhere
@@ -579,6 +585,30 @@ export type AnswerCount = {
 export type AppInfo = {
 	version: string,
 	dataDir: string,
+};
+
+export type AppMenu = AppMenu_Serialize | AppMenu_Deserialize;
+
+export type AppMenuState = 
+/**  Not an AppImage on Linux: the row is not shown. */
+"unavailable" | 
+/**  No entry of the app's own. */
+"absent" | 
+/**  The entry starts this AppImage. */
+"added" | 
+/**  The entry starts an AppImage somewhere else. */
+"moved";
+
+export type AppMenu_Deserialize = {
+	state: AppMenuState,
+	/**  The AppImage the entry starts, when there is one, with `~` for home. */
+	starts?: string | null,
+};
+
+export type AppMenu_Serialize = {
+	state: AppMenuState,
+	/**  The AppImage the entry starts, when there is one, with `~` for home. */
+	starts: string | null,
 };
 
 /**  What the shell needs on launch to pick the first screen. */

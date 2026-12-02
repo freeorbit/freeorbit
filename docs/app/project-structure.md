@@ -83,6 +83,7 @@ The one program the user installs.
   - It opens the window, loads config and Tauri capabilities, and registers the built-in plugins in `src/lib.rs`.
   - It maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, and `assistant.rs` for the panel.
   - Each plugin has one folder there, with a file per journey part.
+  - One exception holds its own rules: `app_menu.rs` writes the AppImage's menu entry (APP-48). It reads the AppImage's environment and touches only the desktop, so it stays out of core (ARCH-016).
 - `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the status bar, and the assistant button and panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs. Its folders (D-APP-038), with multi-word names in kebab-case:
 
   | Path | Holds |

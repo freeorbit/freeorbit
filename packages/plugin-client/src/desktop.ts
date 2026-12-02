@@ -1,7 +1,8 @@
+import { documentDir, homeDir } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { commands } from "./bindings";
-import { isWebAddress } from "./format";
+import { isWebAddress, saveStartPath } from "./format";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
@@ -59,7 +60,10 @@ export async function pickSaveTarget(options: {
 }): Promise<string | null> {
   const stub = stubbed("save");
   if (stub !== undefined) return stub;
-  const picked = await save(options);
+  // A bare file name opens where the app runs, which from the AppImage is its
+  // read-only mount, so it starts in Documents, or home (D-APP-158).
+  const folder = await documentDir().catch(() => homeDir().catch(() => null));
+  const picked = await save({ ...options, defaultPath: saveStartPath(options.defaultPath, folder) });
   return typeof picked === "string" ? picked : null;
 }
 
