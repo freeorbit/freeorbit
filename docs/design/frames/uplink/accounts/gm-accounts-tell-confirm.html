@@ -9,35 +9,61 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
-    <h1 class="fo-PageHeader-title">Accounts</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-  </header>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+<h1 class="fo-PageHeader-title">Accounts</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></header>
+<div class="fo-PageTabs-row"><div class="fo-PageTabs-tabs" role="tablist" aria-label="Parts of this page"><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Scan<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Checklist<span class="fo-PageTabs-note">0 of 11</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="true">Tell your contacts<span class="fo-PageTabs-note">8 picked</span></button></div>
+<div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-file-down"></span>Export</button></div>
+</div>
+<div class="gm-TellContacts-tab"><aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About telling your contacts</div>
+<p class="fo-HelpStrip-body">Pick who to tell, and edit the message. This app sends one message to each person from mara.lindqvist@newmail.example.net, and only after you confirm. You can tell nobody and still finish.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="fo-SplitPanes-split gm-TellContacts-layout"><section class="gm-TellContacts-people"><div class="gm-TellContacts-listHead"><span class="fo-SectionLabel-label fo-SectionLabel-flush">Who to tell</span><span class="gm-TellContacts-quiet gm-TellContacts-push">8 of 8 picked</span></div>
+<input class="fo-Field-field" aria-label="Search contacts" placeholder="Search 10 contacts" type="text" value=""><div class="gm-TellContacts-pickRow"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Pick all</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Pick none</button><span class="gm-TellContacts-hint">From the contacts in your archive</span></div>
+<p class="gm-TellContacts-quiet">12 contacts in the archive, 10 listed: 1 twin card is listed once, and your own card is left out.</p>
+<div class="fo-WindowedRows-windowed fo-Box-rows gm-TellContacts-rows"><div data-index="0"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Ada Brennan</span><span class="gm-TellContacts-hint">ada.brennan@example.com</span></span></label></div>
+<div data-index="1"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Zoë Ñúñez-Gómez</span><span class="gm-TellContacts-hint">zoe.nunez@example.org</span></span></label></div>
+<div data-index="2"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Анна Петрова</span><span class="gm-TellContacts-hint">anna@example.net</span></span></label></div>
+<div data-index="3"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">山田 花子</span><span class="gm-TellContacts-hint">hanako@example.com</span></span></label></div>
+<div data-index="4"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">ليلى حداد</span><span class="gm-TellContacts-hint">leila@bücher.test</span></span></label></div>
+<div data-index="5"><label class="gm-TellContacts-person gm-TellContacts-off"><span class="fo-Choice-choice fo-Choice-disabled"><input class="fo-Choice-native" disabled="" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Moonbeam</span><span class="gm-TellContacts-hint">No email address</span></span></label></div>
+<div data-index="6"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Maximiliana Theodora von Achternbusch-Pfeilschifter</span><span class="gm-TellContacts-hint">max.vab@northwind-logistics.test</span></span></label></div>
+<div data-index="7"><label class="gm-TellContacts-person gm-TellContacts-off"><span class="fo-Choice-choice fo-Choice-disabled"><input class="fo-Choice-native" disabled="" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Kim Lowe</span><span class="gm-TellContacts-hint">No email address</span></span></label></div>
+<div data-index="8"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Jürgen Falk</span><span class="gm-TellContacts-hint">jürgen@example.net</span></span></label></div>
+<div data-index="9"><label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Ola Brandt</span><span class="gm-TellContacts-hint">ola.brandt@acme-widgets.test</span></span></label></div>
+</div>
+<p class="gm-TellContacts-hint">2 contacts have no email address and cannot be told.</p>
+<p class="gm-TellContacts-hint">Your contacts stay on this computer. Nothing is sent anywhere except the messages you choose to send, and there is no telemetry.</p>
+</section>
+<div role="separator" aria-orientation="vertical" aria-label="Resize the list of who to tell" aria-valuemin="240" aria-valuemax="492" aria-valuenow="340" aria-valuetext="340 pixels wide" title="Drag to resize. Double-click to reset." class="fo-PaneHandle-handle"></div>
+<div class="fo-Box-panel gm-TellContacts-message"><div class="fo-PinnedFoot-column"><div class="fo-PinnedFoot-middle"><div class="gm-TellContacts-messageMiddle"><div class="fo-SectionLabel-label fo-SectionLabel-flush">The message</div>
+<label class="gm-TellContacts-fieldLabel" for="tell-subject">Subject</label><input class="fo-Field-field" id="tell-subject" type="text" value="My new email address"><div class="gm-TellContacts-bodyHead"><label class="gm-TellContacts-fieldLabel" for="tell-body">Message</label></div>
+<textarea class="fo-Field-field fo-Field-area gm-TellContacts-body" id="tell-body">Hi,
 
-  <div class="fo-PageTabs-row">
-    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Tell your contacts <span class="fo-PageTabs-note">12 picked</span></button></div>
-    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </div>
+I have moved my email from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net. Please use the new address from now on.
 
-  <div class="ghost mt-2" style="height: 44px"></div>
-  <div class="hstack mt-3" style="gap: var(--space-4); align-items: stretch; flex: 1">
-    <div class="ghost" style="width: 340px"></div>
-    <div class="ghost grow"></div>
-  </div>
+Mail to the old address still reaches me for a while.
+
+Thanks,</textarea><p class="gm-TellContacts-hint">Your old and new addresses are filled in. Change anything before it is sent.</p>
+</div>
+</div>
+<div class="fo-PinnedFoot-foot"><div class="gm-TellContacts-row"><button type="button" class="fo-Button-button fo-Button-primary">Send to 8 people</button><button type="button" class="fo-Button-button fo-Button-quiet">Finish without telling anyone</button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Send to 8 people?</h2>
+</div>
+<p>Each person gets their own message from mara.lindqvist@newmail.example.net, with the subject "My new email address". A message cannot be taken back once it is sent.</p>
+<p class="gm-TellContacts-namesBox">Ada Brennan, Zoë Ñúñez-Gómez, Анна Петрова, 山田 花子, and 4 more.</p>
+<p class="gm-TellContacts-hint">This app connects to 127.0.0.1 to send, signed in for mara.lindqvist@newmail.example.net. It connects to no other server for this.</p>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Back to the message</button><button type="button" class="fo-Button-button fo-Button-primary">Send 8 messages</button></div>
+</div>
 </main>
-<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-  <div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Send to 12 people?</h2></div>
-  <p class="mt-2">Each person gets their own message from mara.lindqvist@newmail.example.net, with the subject "My new email address". A message cannot be taken back once it is sent.</p>
-  <p class="gm-TellContacts-namesBox mt-3">Lena Okafor, Ada Brennan, Priya Nair, Sam Whitlock, and 8 more.</p>
-  <p class="gm-TellContacts-hint mt-3">This app connects to smtp.fastmail.com to send, signed in as mara.lindqvist@newmail.example.net. It connects to no other server for this.</p>
-  <div class="fo-ConfirmDialog-actions">
-    <button type="button" class="fo-Button-button fo-Button-quiet">Back to the message</button>
-    <button type="button" class="fo-Button-button fo-Button-primary">Send 12 messages</button>
-  </div>
-</div></div>
+
 <script src="../../shared/shell.js"></script>
 </body>
 </html>

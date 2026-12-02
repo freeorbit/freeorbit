@@ -1,14 +1,11 @@
-/* The editor scrolls between the pane's top and its pinned footer. The small
-   padding keeps a focus ring at its edge from being cut. */
+/* The editor sits in PinnedFoot's middle, which scrolls it between the pane's
+   top and the pinned footer and keeps room for a focus ring (Q-161). */
 .editor {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
   gap: var(--space-3);
   min-height: 0;
-  margin: calc(-1 * var(--space-1));
-  overflow-y: auto;
-  padding: var(--space-1);
 }
 
 .mode {

@@ -558,20 +558,20 @@
    "decision": "D-DS-171"
   },
   "ConfirmDialog: busy": {
-   "picture": "50b84717477f30de",
-   "decision": "D-DS-174"
+   "picture": "ad56a866aa67e3c9",
+   "decision": "D-DS-199"
   },
   "ConfirmDialog: confirm waits, and nothing to cancel": {
-   "picture": "41ee76f581abe802",
-   "decision": "D-DS-166"
+   "picture": "17fc688c93dc2f59",
+   "decision": "D-DS-199"
   },
   "ConfirmDialog: danger, the default": {
-   "picture": "31e1881bbbeea926",
-   "decision": "D-DS-166"
+   "picture": "05d379c7f72a6c4a",
+   "decision": "D-DS-199"
   },
   "ConfirmDialog: primary, with a head, a tag, and a third action": {
-   "picture": "ad61b7c4e0802e97",
-   "decision": "D-DS-174"
+   "picture": "a388fbd8c2947a85",
+   "decision": "D-DS-199"
   },
   "ConsequenceList: danger, what goes": {
    "picture": "1ded31ab66db278d",
@@ -650,52 +650,52 @@
    "decision": "D-DS-166"
   },
   "Field: disabled": {
-   "picture": "fb9ac3819aa00614",
-   "decision": "D-DS-166"
+   "picture": "00bbfe8dcb2a9bc7",
+   "decision": "D-DS-198"
   },
   "Field: letter": {
    "picture": "5e59a9029be69516",
    "decision": "D-DS-166"
   },
   "Field: nothing typed": {
-   "picture": "1616542362338910",
-   "decision": "D-DS-166"
+   "picture": "2df58f7546686b33",
+   "decision": "D-DS-198"
   },
   "Field: refused": {
-   "picture": "4ef0df8b23d241e6",
-   "decision": "D-DS-166"
+   "picture": "3115d798330d810a",
+   "decision": "D-DS-198"
   },
   "Field: refused, focus": {
-   "picture": "8a40a3193c19029b",
-   "decision": "D-DS-166"
+   "picture": "e07e1fdc3ce7a688",
+   "decision": "D-DS-198"
   },
   "Field: small": {
-   "picture": "f07ecba11aa059e8",
-   "decision": "D-DS-166"
+   "picture": "30f3fa732d54d634",
+   "decision": "D-DS-198"
   },
   "Field: text box": {
-   "picture": "2aafef2eb402483c",
-   "decision": "D-DS-166"
+   "picture": "403c00731cc6e9e8",
+   "decision": "D-DS-198"
   },
   "Field: text box, disabled": {
-   "picture": "3b557887f803fe18",
-   "decision": "D-DS-166"
+   "picture": "ed7e1e06753aea7c",
+   "decision": "D-DS-198"
   },
   "Field: text box, refused": {
-   "picture": "6ca4e8a1f5a52034",
-   "decision": "D-DS-166"
+   "picture": "059f54389ce7be8c",
+   "decision": "D-DS-198"
   },
   "Field: text field": {
-   "picture": "31e03277c0130a45",
-   "decision": "D-DS-166"
+   "picture": "4e95407b9d3fce36",
+   "decision": "D-DS-198"
   },
   "Field: text field, focus": {
-   "picture": "7e787916c5737d65",
-   "decision": "D-DS-166"
+   "picture": "27edc8ee25d0cf0d",
+   "decision": "D-DS-198"
   },
   "Field: text field, hover": {
-   "picture": "3851ec72e7bc6e73",
-   "decision": "D-DS-166"
+   "picture": "26c4c0d4ac06ab16",
+   "decision": "D-DS-198"
   },
   "FormRow: a setting with its note": {
    "picture": "01926486ed67f2f0",
@@ -770,8 +770,8 @@
    "decision": "D-DS-174"
   },
   "GuideTabs: in one box, with its guide and Add a task": {
-   "picture": "bdbb256f53a0ac89",
-   "decision": "D-DS-166"
+   "picture": "96520174b0320486",
+   "decision": "D-DS-196"
   },
   "GuideTabs: tab, focus": {
    "picture": "bb5c62141dbd2cac",
@@ -1046,8 +1046,8 @@
    "decision": "D-DS-166"
   },
   "PinnedFoot: the foot at the bottom": {
-   "picture": "452bae1908a35da3",
-   "decision": "D-DS-166"
+   "picture": "d9d724dbeeb98eb4",
+   "decision": "D-DS-199"
   },
   "Placeholder: empty": {
    "picture": "19193ad5541563a1",

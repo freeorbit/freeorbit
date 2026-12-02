@@ -10,6 +10,7 @@ Verified and superseded findings are not kept here; git history has them. Highes
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-081](closed/2026-W49.md#test-081) | Low | rejected | Prepare's keep-the-opened-step guard has no test | `plugins/uplink/ui/src/pages/prepare/Prepare.tsx:42` |
 | [MOD-237](closed/2026-W49.md#mod-237) | Low | rejected | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [MOD-287](closed/2026-W49.md#mod-287) | Low | rejected | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
 | [MOD-290](closed/2026-W49.md#mod-290) | Low | rejected | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |

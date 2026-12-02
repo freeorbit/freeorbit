@@ -1008,6 +1008,30 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `docs/design/frames/shared/frame.css`, loaded after `kit.css`, still held its own `.fo-SectionLabel-label` rule with `margin-bottom: var(--space-2)`, so every frame overrode the piece's margin.
 - **Fix.** The rule was removed; `kit.css` draws the piece, and frame.css keeps only its `accent` and `danger` helpers. Before trusting a frame against a piece change, grep frame.css for the piece's class.
 
+### design:snapshots hung with no browser, once
+
+2026-12-02, CH-78. A one-off flake, logged and not hunted.
+
+- **Symptom.** `pnpm design:snapshots` sat for 15 minutes at under 1% CPU, with no Chromium child, where it takes about 15 seconds.
+- **Cause.** Not found. It ran right after a full `wf design render`, so most likely its browser exited during start-up and the script kept waiting on it.
+- **Workaround.** Kill it and run it again under `timeout 120`; the second run took 13 seconds.
+
+### A recaptured dialog frame still showed its old hand-drawn dialog
+
+2026-12-02, CH-78 (Q-161).
+
+- **Symptom.** Nine dialog frames showed no gap under the dialog's title, though the app had one and `getComputedStyle` in the frame gave the lead `margin-top: 12px`. An outline on `.app-DialogText-lead` never showed in the render.
+- **Cause.** `pnpm design:capture` writes the app's dialog inside `main`, where the app portals it (D-DS-180), but left the frame's older drawn dialog after `</main>`. That one drew on top, with its own markup. 17 frames had both.
+- **Fix.** `splice` in `tools/design/frame-capture.mjs` drops any `…Dialog-overlay` after `main` when the captured markup holds one, with a test, and the 17 frames were recaptured. When a frame and its DOM disagree, count the elements: `document.querySelectorAll('.fo-ConfirmDialog-dialog').length`.
+
+### A kept pane width outlived `wf app start --fresh`
+
+2026-12-02, CH-78 (Q-161). Workaround.
+
+- **Symptom.** After `--pane-list-width-narrow` went from 240px to 256px, the checklist's list stayed 240px wide beside the assistant, its inline `--split-start: 240px`.
+- **Cause.** The webview's `localStorage` held `freeorbit.pane.uplink.checklist: "240"`, and `--fresh` wipes the data folder, not the webview's storage. A kept width wins over the token, as it should for a user who dragged the handle.
+- **Workaround.** `npx wf app eval "localStorage.clear()"`, then reload. A screen run that shows an old width may be reading a kept one.
+
 ### design:capture rewrote bindings.ts from an older backend
 
 2026-12-02, CH-75. The same cause as "the page reports commands.installPlugin is not a function", met another way.

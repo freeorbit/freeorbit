@@ -247,7 +247,10 @@ body:has(.ai-panel) .statusbar {
 
 /* Toolbar strip (Breeze): the page title, its status, one line beside it,
    and actions on the right, across the top of the content. */
+/* Settings wraps its header in its page's div, so a header first in that
+   div counts too (D-DS-183, Q-161). */
 .content:has(> .fo-PageHeader-toolbar),
+.content:has(> div:first-child > .fo-PageHeader-toolbar:first-child),
 .content.compact:has(> .fo-PageHeader-toolbar) {
   padding-top: 0;
 }
@@ -660,9 +663,11 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
   }
 }
 
-/* A drawing's field is as wide as its words, as the old drawn field was. */
-input.fo-Field-field,
-textarea.fo-Field-field {
+/* A drawing's field is as wide as its words, as the old drawn field was. The
+   gallery's frames are the app's own samples, so their fields keep the app's
+   width (D-DS-183, Q-161). */
+input.fo-Field-field:not(.app-Gallery-page *),
+textarea.fo-Field-field:not(.app-Gallery-page *) {
   field-sizing: content;
   min-width: 0;
 }

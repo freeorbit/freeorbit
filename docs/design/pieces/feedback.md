@@ -118,6 +118,7 @@ A confirmation over the screen, with the consequence written in its body.
 | Overlay | `--color-overlay` over the whole window, `--space-6` of padding |
 | Dialog | `--dialog-width` wide or the window if narrower, centered |
 | Title | `--font-size-lead`, strong, `--line-height-tight` |
+| Body | A paragraph with no class of its own starts `--space-3` under what is above it, as a lead does |
 | Buttons | At the right of the foot: Cancel is quiet, then Confirm |
 
 - **Tone.** Confirm is the solid danger button. With `tone="primary"`, when nothing is deleted, it is the primary button.

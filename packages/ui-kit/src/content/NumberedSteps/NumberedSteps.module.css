@@ -21,6 +21,12 @@
   min-width: 0;
 }
 
+/* A step's words start on its number's line. A paragraph the page leaves
+   unstyled loses the browser's margin; a page's own class still wins (Q-161). */
+:where(.body) > :where(p) {
+  margin: 0;
+}
+
 /* Buttons and hints in one wrapping line beside the number. */
 .inline {
   flex-wrap: wrap;
