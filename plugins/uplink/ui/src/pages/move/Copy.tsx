@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, counted, grouped, Icon, Pill, Progress as ProgressBar, Status, Table, TableRow } from "@freeorbit/ui-kit";
+import { Button, counted, grouped, Icon, Pill, Progress as ProgressBar, SectionLabel, Status, Table, TableRow } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
@@ -135,7 +135,7 @@ function Ready({
   return (
     <>
       <div className={styles.labelRow}>
-        <div className={styles.label}>Folders to copy</div>
+        <SectionLabel className={styles.label}>Folders to copy</SectionLabel>
         {/* Select all leaves Spam and the bin as they are (D-GM-142). */}
         <span className={styles.pickAll}>
           <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkMoveChooseAll(true)))}>

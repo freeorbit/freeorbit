@@ -87,5 +87,14 @@ export const formRow: PieceSamples = {
         </FormRow>
       ),
     },
+    {
+      title: "stacked, a field over its hint",
+      span: 2,
+      node: (
+        <FormRow label="Your name" htmlFor="sample-name" note="As it is on your account." stack>
+          <TextField id="sample-name" defaultValue="Alex Rivera" />
+        </FormRow>
+      ),
+    },
   ],
 };

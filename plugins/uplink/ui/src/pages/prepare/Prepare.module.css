@@ -41,13 +41,6 @@
   margin: 0;
 }
 
-.facts dt {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .facts dd {
   margin: 0 0 0;
   color: var(--color-text-secondary);
@@ -100,4 +93,24 @@
 .emptyStep {
   display: flex;
   flex-direction: column;
+}
+
+/* Under the chosen files: the buttons row and the note below it (MOD-295). */
+.foot {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.buttons {
+  margin-top: var(--space-3);
+}
+
+/* Add more files and Forget this archive, one under the other beside the steps. */
+.asideActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
 }

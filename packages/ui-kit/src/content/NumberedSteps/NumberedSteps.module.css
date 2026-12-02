@@ -1,0 +1,29 @@
+/* Steps in order, each a number beside its words (MOD-306). A page places the
+   list by setting --steps-margin and --steps-gap on its own class, so no rule
+   of the page's competes with these. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--steps-gap, var(--space-3));
+  margin: var(--steps-margin, 0);
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Buttons and hints in one wrapping line beside the number. */
+.inline {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

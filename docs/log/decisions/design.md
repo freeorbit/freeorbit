@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-195 | 2026-12-02 | CH-75's review fixes are accepted: Select wide, OptionCard quiet, framed Row near with RowText, and 27 frames redrawn with them, the guide editor's after one change. | Ken's frame reviews on the ask page, 2026-12-02 (CH-75: UI-048 to UI-054, MOD-394, MOD-322, MOD-323). | active |
+| D-DS-194 | 2026-12-02 | CH-75's shared pieces are accepted: SectionLabel flush, Row near and RowText, FormRow htmlFor and stack, NumberedSteps, ConsequenceList; and 40 frames redrawn with them. | Ken's frame and gallery review on the ask page, 2026-12-02 (CH-75: MOD-306, MOD-307, MOD-322, MOD-323, UI-025, UI-037, UI-038). | active |
 | D-DS-193 | 2026-12-02 | The ui-kit's Button gains a bare form, drawn as the text around it with a focus ring; Review's service name uses it (UI-040). Its gallery samples are accepted. | Ken chose to add the bare Button, then accepted its gallery samples on the ask page, 2026-12-02 (CH-74). | active |
 | D-DS-192 | 2026-12-02 | The four loading and failed frames for Finish, the provider list, and the assistant panel are accepted as drawn (D-DS-191). | Ken's frame review on the ask page, 2026-12-02 (CH-74, UI-033). | active |
 | D-DS-191 | 2026-12-02 | Every pane that loads shows the loading Placeholder and LoadFailed with Try again, as Requests does: Finish, Prepare's provider list, and the assistant panel too. Gap 45 closes. | UI-033, Ken, 2026-12-02 (CH-74). | active |

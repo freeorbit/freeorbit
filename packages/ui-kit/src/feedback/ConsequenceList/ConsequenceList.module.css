@@ -1,0 +1,29 @@
+/* A confirm's labelled list of what its action does (D-DS-144, UI-037). */
+.label {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.kept {
+  color: var(--color-accent);
+}
+
+.plain {
+  color: var(--color-text-secondary);
+}
+
+.list {
+  margin: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+}
+
+.list li + li {
+  margin-top: var(--space-1);
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { commands, type Details, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import styles from "../Requests.module.css";
@@ -32,21 +32,15 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
   function field(key: keyof Details, label: string, placeholder: string, note?: string) {
     const id = `letter-${key}`;
     return (
-      <div className={styles.formRow}>
-        <label htmlFor={id} className={styles.formLabel}>
-          {label}:
-        </label>
-        <div className={styles.formField}>
-          <TextField
-            id={id}
-            className={styles.input}
-            value={details[key]}
-            placeholder={placeholder}
-            onChange={(event) => setDetails({ ...details, [key]: event.target.value })}
-          />
-          {note && <p className={styles.muted}>{note}</p>}
-        </div>
-      </div>
+      <FormRow label={label} htmlFor={id} note={note} stack>
+        <TextField
+          id={id}
+          className={styles.input}
+          value={details[key]}
+          placeholder={placeholder}
+          onChange={(event) => setDetails({ ...details, [key]: event.target.value })}
+        />
+      </FormRow>
     );
   }
 

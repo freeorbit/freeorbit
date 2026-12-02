@@ -62,9 +62,22 @@ export function RowsFoot({ className, ...rest }: DivProps) {
 /** The class that puts a strip's child at its end. */
 export const rowsEnd = styles.end;
 
-/** The framed row's drawing, for a row the page draws as its own element, such as a `label` in a `ul` (D-DS-140). */
-export function rowClass(compact?: boolean): string {
-  return join(styles.row, compact && styles.compact);
+/**
+ * The framed row's drawing, for a row the page draws as its own element, such
+ * as a `label` in a `ul` (D-DS-140). `near` sets its parts closer (MOD-323).
+ */
+export function rowClass(compact?: boolean, near?: boolean): string {
+  return join(styles.row, compact && styles.compact, near && styles.near);
+}
+
+/** A row's name with one muted line under it, as a list of companies draws it (MOD-323). */
+export function RowText({ title, detail }: { title: ReactNode; detail?: ReactNode }) {
+  return (
+    <span className={styles.text}>
+      <span className={styles.title}>{title}</span>
+      {detail !== undefined && <span className={styles.detail}>{detail}</span>}
+    </span>
+  );
 }
 
 /**
@@ -74,13 +87,14 @@ export function rowClass(compact?: boolean): string {
 export function Row({
   trail,
   compact,
+  near,
   open,
   className,
   children,
   ...rest
-}: DivProps & { trail?: ReactNode; compact?: boolean; open?: boolean }) {
+}: DivProps & { trail?: ReactNode; compact?: boolean; near?: boolean; open?: boolean }) {
   return (
-    <div className={join(styles.row, compact && styles.compact, open && styles.open, className)} {...rest}>
+    <div className={join(styles.row, compact && styles.compact, near && styles.near, open && styles.open, className)} {...rest}>
       <div className={styles.grow}>{children}</div>
       {trail !== undefined && <div className={styles.trail}>{trail}</div>}
     </div>

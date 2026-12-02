@@ -11,7 +11,7 @@ import {
   type Review,
   type ReviewRow,
 } from "@freeorbit/plugin-client";
-import { Button, Icon, OptionCard, Panel, Pill, Rows, Segmented, StepNumber, Tooltip } from "@freeorbit/ui-kit";
+import { Button, Icon, NumberedStep, NumberedSteps, OptionCard, Panel, Pill, Row, Rows, RowText, SectionLabel, Segmented, Tooltip } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -70,88 +70,79 @@ export function ForwardMail({
           </div>
         </Panel>
       )}
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <StepNumber>1</StepNumber>
-          <div className={styles.body}>
-            {/* Once the address is confirmed, the done steps shrink to one line, as gm-move-forward-on draws it (D-GM-118). */}
-            <p className={styles.line}>
-              {forward.confirmed
-                ? `Add ${address} as a forwarding address in Gmail.`
-                : `In Gmail, open Settings, then Forwarding and POP/IMAP, and add ${address} as a forwarding address.`}
-            </p>
-            {forward.added ? (
-              <>
-                {/* The button stays after step 1, as gm-move-forward draws it, so the settings are one click away. */}
-                {!forward.confirmed && (
-                  <div className={styles.row}>
-                    <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
-                  </div>
-                )}
-                <p className={styles.done}>Done. You said you added it.</p>
-              </>
-            ) : (
-              <div className={styles.row}>
-                <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
-                <Button variant="primary" disabled={busy} onClick={() => step("added")}>
-                  I added it
-                </Button>
-              </div>
-            )}
-          </div>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>2</StepNumber>
-          <div className={styles.body}>
-            <p className={forward.added ? styles.line : `${styles.line} ${styles.waiting}`}>
-              {forward.confirmed
-                ? `Confirm Google's mail in ${site}.`
-                : `Google sends a confirmation to ${address}. Open it in ${site} and follow its link.`}
-            </p>
-            {forward.confirmed ? (
-              <p className={styles.done}>Done.</p>
-            ) : (
-              forward.added && (
-                <>
-                  <p className={styles.quiet}>It can take a few minutes. Look in Spam if it does not show.</p>
-                  <div className={styles.row}>
-                    <Button size="small" variant="primary" disabled={busy} onClick={() => step("confirmed")}>
-                      I confirmed it
-                    </Button>
-                  </div>
-                </>
-              )
-            )}
-          </div>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>3</StepNumber>
-          <div className={styles.body}>
-            <p className={forward.confirmed ? styles.line : `${styles.line} ${styles.waiting}`}>
-              {forward.confirmed
-                ? 'In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.'
-                : "Turn forwarding on, and choose what Gmail does with its copy."}
-            </p>
-            {forward.confirmed && (
-              <>
+      <NumberedSteps className={styles.steps}>
+        <NumberedStep number={1}>
+          {/* Once the address is confirmed, the done steps shrink to one line, as gm-move-forward-on draws it (D-GM-118). */}
+          <p className={styles.line}>
+            {forward.confirmed
+              ? `Add ${address} as a forwarding address in Gmail.`
+              : `In Gmail, open Settings, then Forwarding and POP/IMAP, and add ${address} as a forwarding address.`}
+          </p>
+          {forward.added ? (
+            <>
+              {/* The button stays after step 1, as gm-move-forward draws it, so the settings are one click away. */}
+              {!forward.confirmed && (
                 <div className={styles.row}>
                   <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
                 </div>
-                <KeepCopy forward={forward} keep={keep} busy={busy} onKeep={setKeep} onStep={step} />
-                {forward.turnedOn && (
-                  <p className={styles.done}>
-                    You said forwarding is on in Gmail,{" "}
-                    {forward.keepCopy ? "keeping a copy there." : "with Gmail's copy deleted."}
-                  </p>
-                )}
+              )}
+              <p className={styles.done}>Done. You said you added it.</p>
+            </>
+          ) : (
+            <div className={styles.row}>
+              <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
+              <Button variant="primary" disabled={busy} onClick={() => step("added")}>
+                I added it
+              </Button>
+            </div>
+          )}
+        </NumberedStep>
+        <NumberedStep number={2}>
+          <p className={forward.added ? styles.line : `${styles.line} ${styles.waiting}`}>
+            {forward.confirmed
+              ? `Confirm Google's mail in ${site}.`
+              : `Google sends a confirmation to ${address}. Open it in ${site} and follow its link.`}
+          </p>
+          {forward.confirmed ? (
+            <p className={styles.done}>Done.</p>
+          ) : (
+            forward.added && (
+              <>
+                <p className={styles.quiet}>It can take a few minutes. Look in Spam if it does not show.</p>
+                <div className={styles.row}>
+                  <Button size="small" variant="primary" disabled={busy} onClick={() => step("confirmed")}>
+                    I confirmed it
+                  </Button>
+                </div>
               </>
-            )}
-          </div>
-        </li>
-      </ol>
+            )
+          )}
+        </NumberedStep>
+        <NumberedStep number={3}>
+          <p className={forward.confirmed ? styles.line : `${styles.line} ${styles.waiting}`}>
+            {forward.confirmed
+              ? 'In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.'
+              : "Turn forwarding on, and choose what Gmail does with its copy."}
+          </p>
+          {forward.confirmed && (
+            <>
+              <div className={styles.row}>
+                <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
+              </div>
+              <KeepCopy forward={forward} keep={keep} busy={busy} onKeep={setKeep} onStep={step} />
+              {forward.turnedOn && (
+                <p className={styles.done}>
+                  You said forwarding is on in Gmail,{" "}
+                  {forward.keepCopy ? "keeping a copy there." : "with Gmail's copy deleted."}
+                </p>
+              )}
+            </>
+          )}
+        </NumberedStep>
+      </NumberedSteps>
       {forward.turnedOn && (
         <div className={styles.after}>
-          <div className={styles.afterLabel}>While forwarding is on</div>
+          <SectionLabel className={styles.afterLabel}>While forwarding is on</SectionLabel>
           <p>New Gmail reaches {address}, and Finish uses it to spot services you missed.</p>
         </div>
       )}
@@ -318,7 +309,7 @@ function MarkList({
   return (
     <>
       <div className={styles.listHead}>
-        <span className={styles.label}>{label}</span>
+        <SectionLabel as="span" className={styles.label}>{label}</SectionLabel>
         <span className={styles.quiet}>
           {rows.length} · {marked} marked
         </span>
@@ -328,37 +319,43 @@ function MarkList({
       ) : (
         <Rows className={styles.markRows}>
           {shown.map((row) => (
-            <div key={row.key} className={styles.markRow}>
-              <span>
-                <span className={styles.strong}>{row.title}</span>
-                {label === "Labels" ? (
+            <Row
+              key={row.key}
+              near
+              trail={
+                <Segmented
+                  label={`Mark ${row.title}`}
+                  options={[
+                    { value: "recreate", label: "Recreate myself" },
+                    { value: "ignore", label: "Ignore" },
+                  ]}
+                  value={row.mark === "recreate" || row.mark === "ignore" ? row.mark : null}
+                  disabled={busy}
+                  onChange={(value) => onMark(row, value)}
+                />
+              }
+            >
+              {label === "Labels" ? (
+                <>
+                  <span className={styles.strong}>{row.title}</span>
                   <span className={styles.hint}> · {row.detail}</span>
-                ) : (
-                  <>
-                    <br />
-                    <span className={styles.hint}>{row.detail}</span>
-                  </>
-                )}
-              </span>
-              <Segmented
-                label={`Mark ${row.title}`}
-                options={[
-                  { value: "recreate", label: "Recreate myself" },
-                  { value: "ignore", label: "Ignore" },
-                ]}
-                value={row.mark === "recreate" || row.mark === "ignore" ? row.mark : null}
-                disabled={busy}
-                onChange={(value) => onMark(row, value)}
-              />
-            </div>
+                </>
+              ) : (
+                <RowText title={row.title} detail={row.detail} />
+              )}
+            </Row>
           ))}
           {rows.length > first && (
-            <div className={styles.markRow}>
+            <Row
+              near
+              trail={
+                <Button variant="text" size="small" inline onClick={() => setAll(!all)}>
+                  {all ? "Show fewer" : "Show all"}
+                </Button>
+              }
+            >
               <span className={styles.hint}>{all ? "" : `${rows.length - first} more`}</span>
-              <Button variant="text" size="small" inline onClick={() => setAll(!all)}>
-                {all ? "Show fewer" : "Show all"}
-              </Button>
-            </div>
+            </Row>
           )}
         </Rows>
       )}

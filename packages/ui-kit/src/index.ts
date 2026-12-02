@@ -4,6 +4,7 @@
 /// <reference path="./css.d.ts" />
 export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
 export { ConfirmDialog, DialogInPlace } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
+export { ConsequenceList } from "./feedback/ConsequenceList/ConsequenceList.tsx";
 export { ErrorLine } from "./feedback/ErrorLine/ErrorLine.tsx";
 export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./feedback/Placeholder/Placeholder.tsx";
 export { LoadFailed, type LoadFailedProps } from "./feedback/Placeholder/LoadFailed.tsx";
@@ -59,10 +60,11 @@ export { Checkbox, OptionCard, Radio, Segmented } from "./controls/Choice/Choice
 export { DateField, type DateFieldProps } from "./controls/DateField/DateField.tsx";
 export { readDay, showDay } from "./text/dayText.ts";
 export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextFieldProps } from "./controls/Field/Field.tsx";
-export { Inset, insetClass, Panel, Row, rowClass, Rows, rowsClass, RowsFoot, RowsHead, rowsEnd } from "./layout/Box/Box.tsx";
+export { Inset, insetClass, Panel, Row, rowClass, Rows, rowsClass, RowsFoot, RowsHead, rowsEnd, RowText } from "./layout/Box/Box.tsx";
 export { type RowWindow, useRowWindow } from "./hooks/useRowWindow.ts";
 export { type WindowedItems, WindowedList, WindowedRows } from "./layout/WindowedRows/WindowedRows.tsx";
 export { PageTabs, type PageTab } from "./layout/PageTabs/PageTabs.tsx";
+export { NumberedStep, NumberedSteps } from "./content/NumberedSteps/NumberedSteps.tsx";
 export { StepNumber } from "./content/StepNumber/StepNumber.tsx";
 export { NoWrap } from "./content/NoWrap/NoWrap.tsx";
 export { ListGroup, type RowGroup, useShutGroups } from "./content/ListGroup/ListGroup.tsx";

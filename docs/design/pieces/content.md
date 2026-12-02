@@ -185,6 +185,17 @@ Suggested's lightbulb in the accent, with its words when given, such as "Suggest
 - **Used by** a suggested task tab, alone; an overview part's Suggested next; a checklist group's Suggested first; a Downlink choice's Suggested first. One piece, so they cannot drift (MOD-327).
 - **A look sets** nothing of its own.
 
+## NumberedSteps
+
+Steps to follow in order, each with its `StepNumber` (MOD-306).
+
+| Part | Drawn as |
+| --- | --- |
+| List | An `ol` with no bullets, its steps `--space-3` apart; a page sets `--steps-margin` and `--steps-gap` on its own class to place it |
+| Step | The number, then the step's words and what it holds, `--space-3` away and growing to the end |
+
+- **Inline.** `inline` sets a step's buttons and hints in one wrapping line beside its number, `--space-2` apart, centered on it.
+
 ## StepNumber
 
 A step's number in a circle, beside a numbered step's words.
@@ -196,7 +207,9 @@ A step's number in a circle, beside a numbered step's words.
 
 The small uppercase label above a group, such as "Plugins".
 
-- **Drawn as** muted `--font-size-small` text, uppercase, with `--letter-spacing-label`.
+- **Drawn as** muted `--font-size-small` text, uppercase, with `--letter-spacing-label`, and `--space-2` below it.
+- **Forms.** Above a group, the default. `flush`, with no space below, for a label in a head row or a list of facts.
+- **Keys.** `as` names its element: `div`, `span`, or `dt`. A page that needs other space around it sets `--section-label-margin` on its own class, and never draws the label's look again (MOD-322).
 
 ## NoWrap
 

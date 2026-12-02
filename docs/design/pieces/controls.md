@@ -69,6 +69,7 @@ Pick one from a list. The browser's own select is not used, because its open lis
 | `small` | The same, `--control-height-small` tall |
 | `text` | Accent words and a chevron, no frame |
 
+- **Wide.** `wide` fills its row, the pick at the start and the chevron at the end (UI-051).
 - **Refused.** `invalid` draws the refused border and sets `aria-invalid`.
 - **Text.** The button and its items are `--font-size-small`. An unset one shows its placeholder in muted text.
 - **Open list.** A [Menu](#menu) under the button, as wide as its longest item, at most `--menu-max-width` (420px) wide and `--menu-max-height` (300px) tall.
@@ -93,7 +94,7 @@ A tick box, a radio, a card that is one pick of a group, and joined buttons.
 | --- | --- | --- |
 | `Checkbox` | Any number of a set | A box of `--check-size` (default `--mark-size`) in `--color-line-input`, its words beside it |
 | `Radio` | One of a group | A ring of `--radio-size` (16px), `--border-width-mark` thick |
-| `OptionCard` | One of a group, each with a title and what it holds | A framed card with a radio, a strong title, and a small detail line |
+| `OptionCard` | One of a group, each with a title and what it holds | A framed card with a radio, a strong title, and a small detail line; `quiet` has no frame until picked, then the accent line with no tint |
 | `Segmented` | One of two to four short words | Joined buttons in one frame, `--font-size-small` |
 
 - **The real control stays.** The browser's checkbox or radio sits under the drawn one, for the keyboard and screen readers.
@@ -136,4 +137,6 @@ One setting, as KDE System Settings lays it out: the label on the left, the cont
 
 - **Stacking.** Rows stack inside a GroupBox, `--space-3` apart.
 - **Off.** `off` makes a row that waits on another setting faint: its label, value, and note.
+- **Stack.** `stack` puts what the row holds one under another, `--space-1` apart: a field over its hint, its choices, or its refused line.
+- **Keys.** `htmlFor` draws the label as a `label` that names its field.
 - **Below the breakpoint** the label sits above its control, left-aligned.

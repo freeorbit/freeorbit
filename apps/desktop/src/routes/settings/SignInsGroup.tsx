@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, unwrap, useAction, type SignIns, type SignInsRemoved } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, insetClass, Status } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Status } from "@freeorbit/ui-kit";
 
 import text from "../../parts/DialogText.module.css";
 import { removeTitle, savedCount, signInLine, signInsNote } from "./signInsText.ts";
@@ -54,22 +54,19 @@ export function SignInsGroup() {
           onCancel={() => setConfirming(false)}
         >
           <p className={text.lead}>Freeorbit removes what it saved in this computer's keychain. Nothing else there changes.</p>
-          <p className={text.removedLabel}>Removed from the keychain</p>
-          <ul className={insetClass(false, text.consequence)}>
+          <ConsequenceList tone="danger" label="Removed from the keychain">
             {signIns.saved.map((signIn) => (
               <li key={signIn.id}>{signInLine(signIn)}</li>
             ))}
-          </ul>
-          <p className={text.plainLabel}>Until you sign in again</p>
-          <ul className={insetClass(false, text.consequence)}>
+          </ConsequenceList>
+          <ConsequenceList tone="plain" label="Until you sign in again">
             {signIns.stops.map((line) => (
               <li key={line}>{line}</li>
             ))}
-          </ul>
-          <p className={text.keptLabel}>Kept</p>
-          <ul className={insetClass(false, text.consequence)}>
+          </ConsequenceList>
+          <ConsequenceList tone="kept" label="Kept">
             <li>Your data folder, your progress, and your settings</li>
-          </ul>
+          </ConsequenceList>
           <ErrorLine text={error} className={text.error} />
         </ConfirmDialog>
       )}

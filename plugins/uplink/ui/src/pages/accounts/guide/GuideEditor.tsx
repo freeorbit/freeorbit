@@ -10,7 +10,7 @@ import {
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, PinnedFoot, Segmented, StepNumber, TextArea, TextField, Tooltip } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, NumberedStep, NumberedSteps, PinnedFoot, Segmented, TextArea, TextField, Tooltip } from "@freeorbit/ui-kit";
 
 import { buttonAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
@@ -457,12 +457,11 @@ function SectionHead({
 function StepRows({ steps, onChange }: { steps: string[]; onChange: SectionUpdate }) {
   return (
     <>
-      <ol className={styles.steps}>
+      <NumberedSteps className={styles.steps}>
         {steps.map((step, n) => (
-          <li key={n} className={styles.step}>
-            <StepNumber>{n + 1}</StepNumber>
+          <NumberedStep key={n} number={n + 1} inline>
             <TextField
-              className={styles.field}
+              className={`${styles.field} ${styles.stepField}`}
               aria-label={`Step ${n + 1}`}
               value={step}
               onChange={(event) => onChange((s) => ({ ...s, steps: s.steps.map((old, i) => (i === n ? event.target.value : old)) }))}
@@ -473,9 +472,9 @@ function StepRows({ steps, onChange }: { steps: string[]; onChange: SectionUpdat
             >
               ×
             </Button>
-          </li>
+          </NumberedStep>
         ))}
-      </ol>
+      </NumberedSteps>
       <span>
         <Button variant="text" size="small" onClick={() => onChange((s) => ({ ...s, steps: [...s.steps, ""] }))}>
           + Add a step

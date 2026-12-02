@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, counted, grouped, Icon, Pill, RefusedLine, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
+import { Button, counted, grouped, Icon, NumberedStep, NumberedSteps, Pill, RefusedLine, SectionLabel, type StatusState, Tooltip } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -94,8 +94,9 @@ export function MoveItemStep(props: {
       {props.note && <p className={styles.note}>{props.note}</p>}
       {props.lead && <p className={styles.lead}>{props.lead}</p>}
       {props.choices}
-      <ol className={styles.steps}>
-        <NumberedStep number={1} line={props.saveLine}>
+      <NumberedSteps className={styles.steps}>
+        <NumberedStep number={1}>
+          <p className={styles.line}>{props.saveLine}</p>
           {saving && (
             <p className={styles.quiet} role="status">
               {status.total > 0 ? `Saving… ${percent(status.done, status.total)}` : "Saving…"}
@@ -132,7 +133,8 @@ export function MoveItemStep(props: {
             )}
           </div>
         </NumberedStep>
-        <NumberedStep number={2} line={props.openLine}>
+        <NumberedStep number={2}>
+          <p className={styles.line}>{props.openLine}</p>
           <Tooltip text={props.openUrl}>
             <Button size="small" onClick={() => void openWebAddress(props.openUrl)}>
               {props.openLabel}
@@ -140,7 +142,8 @@ export function MoveItemStep(props: {
             </Button>
           </Tooltip>
         </NumberedStep>
-        <NumberedStep number={3} line={props.doneLine}>
+        <NumberedStep number={3}>
+          <p className={styles.line}>{props.doneLine}</p>
           <div className={styles.row}>
             {state === "imported" ? (
               <span className={styles.done}>
@@ -160,7 +163,7 @@ export function MoveItemStep(props: {
             )}
           </div>
         </NumberedStep>
-      </ol>
+      </NumberedSteps>
       {props.footnote && <p className={styles.footnote}>{props.footnote}</p>}
     </div>
   );
@@ -185,18 +188,6 @@ function SkippedItem({ item, busy, onMoveAnyway }: { item: MoveItem; busy: boole
   );
 }
 
-/** One numbered step: its badge, its line, and what the step holds. */
-function NumberedStep({ number, line, children }: { number: number; line: string; children: ReactNode }) {
-  return (
-    <li className={styles.step}>
-      <StepNumber>{number}</StepNumber>
-      <div className={styles.body}>
-        <p className={styles.line}>{line}</p>
-        {children}
-      </div>
-    </li>
-  );
-}
 
 /** Where the file went, by name and folder. */
 function where(path: string, item: MoveItem) {
@@ -231,7 +222,7 @@ export function Choices({
 }) {
   return (
     <>
-      <div className={styles.label}>{label}</div>
+      <SectionLabel className={styles.label}>{label}</SectionLabel>
       <ChoiceTable
         head={head}
         rows={rows.map((row) => ({

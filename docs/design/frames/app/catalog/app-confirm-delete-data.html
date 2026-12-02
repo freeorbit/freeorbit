@@ -9,18 +9,73 @@
 </head>
 <body data-nav="catalog" data-plugins="off">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
-    <h1 class="fo-PageHeader-title">Catalog</h1>
-  </header>
-  <div class="split" style="margin-top: 60px">
-    <div class="vstack tight">
-      <div class="ghost" style="height: 60px"></div>
-      <div class="ghost mt-3" style="height: 56px"></div>
-      <div class="ghost" style="height: 56px"></div>
-    </div>
-    <div class="ghost"></div>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+<h1 class="fo-PageHeader-title">Catalog</h1>
+<p class="fo-PageHeader-barLead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
+</header>
+<div class="fo-SplitPanes-split fo-ListDetail-split"><div class="fo-ListDetail-list"><div class="app-Catalog-group"><div class="fo-SectionLabel-label">Installed</div>
+<div role="listbox" aria-label="Installed" class="app-Catalog-choices"><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-mail lg"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Uplink</span><span class="fo-SelectableRow-detail">Turned off. Your data is kept.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></span></button></div>
+</div>
+<div class="app-Catalog-group"><div class="fo-SectionLabel-label">Built in</div>
+<div role="listbox" aria-label="Built in" class="app-Catalog-choices"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-satellite-dish lg"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Downlink</span><span class="fo-SelectableRow-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Not installed</span></span></button></div>
+</div>
+<div class="app-Catalog-group"><div class="fo-SectionLabel-label">Coming later</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Drive</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Photos</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Outlook or Yahoo mail</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Move your passwords out of Chrome</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+</div>
+</div>
+<div role="separator" aria-orientation="vertical" aria-label="Resize the plugin list" aria-valuemin="240" aria-valuemax="492" aria-valuenow="340" aria-valuetext="340 pixels wide" title="Drag to resize. Double-click to reset." class="fo-PaneHandle-handle"></div>
+<div class="fo-ListDetail-detail"><h2 class="app-Catalog-name"><span class="i i-mail lg"></span>Uplink</h2>
+<div class="app-Catalog-facts"><span class="fo-Pill-pill fo-Pill-neutral">Turned off</span><span class="fo-Pill-pill fo-Pill-neutral">Version 0.1.0-rc.6</span></div>
+<div class="fo-Box-inset app-Catalog-kept"><div><div class="app-Catalog-keptTitle">Your data is kept</div>
+<p class="app-Catalog-keptDetail">Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-primary">Turn on</button></div>
+<div class="app-Catalog-uses"><div class="fo-SectionLabel-label">While it is off</div>
+<ul class="fo-InfoList-list fo-Box-rows" aria-label="While it is off"><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Reads a Takeout archive you choose</div>
+</div>
+<div class="fo-InfoList-trailing">No</div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Shows in the sidebar</div>
+</div>
+<div class="fo-InfoList-trailing">No</div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Saved on this computer</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-tag">446 KB, kept</span></div>
+</li>
+</ul>
+</div>
+<div class="app-Catalog-bar"><span class="app-Catalog-hint">Deleting data does not touch your Gmail.</span><div class="app-Catalog-barActions"><button type="button" class="fo-Button-button fo-Button-danger">Delete data</button><button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Delete Uplink data?</h2>
+</div>
+<p class="app-DialogText-lead">This cannot be undone. If you want to come back to this move later, back it up first in Settings, under Data.</p>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-danger">Deleted from this computer</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>Your checklist and its status</li>
+<li>Your move progress and choices</li>
+<li>Mail headers saved on this computer</li>
+</ul>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-kept">Not deleted</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>Your Gmail account, and any mail in it</li>
+<li>Anything already copied to your new provider</li>
+<li>Backup files you saved</li>
+</ul>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-dangerSolid">Delete data</button></div>
+</div>
 </main>
 
 <div class="fo-ConfirmDialog-overlay">
@@ -29,14 +84,14 @@
     <p class="secondary">This cannot be undone. If you want to come back to this move later, back it up first in Settings, under Data.</p>
 
     <div class="fo-SectionLabel-label danger mt-3">Deleted from this computer</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>Your checklist of 142 services and their status</li>
       <li>Your move progress and choices</li>
       <li>38 MB of saved mail headers</li>
     </ul>
 
     <div class="fo-SectionLabel-label accent mt-4">Not deleted</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>Your Gmail account, and any mail in it</li>
       <li>Anything already copied to your new provider</li>
       <li>Backup files you saved</li>

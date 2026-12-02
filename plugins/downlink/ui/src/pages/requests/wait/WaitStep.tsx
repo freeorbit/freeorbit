@@ -1,5 +1,5 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, SectionLabel } from "@freeorbit/ui-kit";
 import { counted } from "@freeorbit/ui-kit/format";
 
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -203,7 +203,7 @@ export function WaitStep({
         {deadlineHelp(name, view.periods)}
       </StepHelp>
       <DueBox view={view} onView={onView} />
-      <div className={styles.label}>Progress</div>
+      <SectionLabel flush>Progress</SectionLabel>
       <Timeline view={view} onView={onView} />
       <FollowBox view={view} onView={onView} onFollow={onFollow} />
       <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />

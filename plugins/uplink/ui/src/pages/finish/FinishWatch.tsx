@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { openWebAddress, type Finish, type WatchSender } from "@freeorbit/plugin-client";
 import { today } from "@freeorbit/plugin-client/today";
-import { Button, counted, ErrorLine, Icon, Inset, Pill, Rows, StepNumber } from "@freeorbit/ui-kit";
+import { Button, counted, ErrorLine, Icon, Inset, insetClass, NumberedStep, NumberedSteps, Pill, Row, Rows, RowText, SectionLabel } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -76,30 +76,24 @@ export function FinishWatch({
 /** The two Takeout steps: ask Google for a newer archive, then pick it (gm-finish-watch-takeout). */
 function TakeoutSteps({ watch, busy, onChooseArchive }: { watch: Finish["watch"]; busy: boolean; onChooseArchive: () => void }) {
   return (
-    <ol className={styles.steps}>
-      <li className={styles.step}>
-        <StepNumber>1</StepNumber>
-        <div>
-          <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
-          <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
-            Open Google Takeout
-            <Icon name="external" />
-          </Button>
-        </div>
-      </li>
-      <li className={styles.step}>
-        <StepNumber>2</StepNumber>
-        <div>
-          <p>
-            Pick the new archive.
-            {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
-          </p>
-          <Button size="small" disabled={busy || watch.checking || watch.readingTakeout} onClick={onChooseArchive}>
-            {watch.readingTakeout ? "Looking for new senders…" : "Choose a newer archive"}
-          </Button>
-        </div>
-      </li>
-    </ol>
+    <NumberedSteps className={styles.steps}>
+      <NumberedStep number={1}>
+        <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
+        <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+          Open Google Takeout
+          <Icon name="external" />
+        </Button>
+      </NumberedStep>
+      <NumberedStep number={2}>
+        <p>
+          Pick the new archive.
+          {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
+        </p>
+        <Button size="small" disabled={busy || watch.checking || watch.readingTakeout} onClick={onChooseArchive}>
+          {watch.readingTakeout ? "Looking for new senders…" : "Choose a newer archive"}
+        </Button>
+      </NumberedStep>
+    </NumberedSteps>
   );
 }
 
@@ -118,10 +112,13 @@ function Proposals({
   const [showDismissed, setShowDismissed] = useState(false);
   return (
     <>
-      <p className={styles.label}>
-        <span>New services</span>
-        <span>{reviewLine(watch, mailbox)}</span>
-      </p>
+      {/* The label, and the count beside it in plain words (MOD-322). */}
+      <div className={styles.labelRow}>
+        <SectionLabel as="span" flush>
+          New services
+        </SectionLabel>
+        <span className={styles.count}>{reviewLine(watch, mailbox)}</span>
+      </div>
       {watch.pending.length > 0 && (
         <Rows>
           {watch.pending.map((sender) => (
@@ -139,11 +136,11 @@ function Proposals({
         )}
       </p>
       {showDismissed && watch.dismissed.length > 0 && (
-        <Inset className={styles.list}>
+        <ul className={insetClass(false, styles.list)}>
           {watch.dismissed.map((sender) => (
-            <span key={sender.organization}>{sender.name}</span>
+            <li key={sender.organization}>{sender.name}</li>
           ))}
-        </Inset>
+        </ul>
       )}
     </>
   );
@@ -167,20 +164,21 @@ function SenderRow({
     sender.kinds.map((kind) => kind.charAt(0).toUpperCase() + kind.slice(1)).join(", "),
   ].filter(Boolean);
   return (
-    <div className={styles.row}>
-      <span>
-        <span className={styles.name}>{sender.name}</span>
-        <span className={styles.meta}>{parts.join(" · ")}</span>
-      </span>
-      <span className={styles.acts}>
-        <Button size="small" disabled={busy} onClick={() => onDecide(sender.organization, false)}>
-          Dismiss
-        </Button>
-        <Button variant="primary" size="small" disabled={busy} onClick={() => onDecide(sender.organization, true)}>
-          Add to Accounts
-        </Button>
-      </span>
-    </div>
+    <Row
+      near
+      trail={
+        <span className={styles.acts}>
+          <Button size="small" disabled={busy} onClick={() => onDecide(sender.organization, false)}>
+            Dismiss
+          </Button>
+          <Button variant="primary" size="small" disabled={busy} onClick={() => onDecide(sender.organization, true)}>
+            Add to Accounts
+          </Button>
+        </span>
+      }
+    >
+      <RowText title={sender.name} detail={parts.join(" · ")} />
+    </Row>
   );
 }
 

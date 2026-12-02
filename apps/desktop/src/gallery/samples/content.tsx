@@ -1,4 +1,4 @@
-import { Button, Checkbox, Icon, ICON_NAMES, InfoList, InfoRow, ListGroup, NoWrap, Pill, Placeholder, Row, rowsEnd, SectionLabel, SelectableRow, StepNumber, SuggestedMark, Table, TableRow, TableTick, TextLink, Tooltip } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, ICON_NAMES, InfoList, InfoRow, ListGroup, NoWrap, NumberedStep, NumberedSteps, Pill, Placeholder, Row, rowsEnd, SectionLabel, SelectableRow, StepNumber, SuggestedMark, Table, TableRow, TableTick, TextLink, Tooltip } from "@freeorbit/ui-kit";
 
 import galleryStyles from "../Gallery.module.css";
 import { nothing, type PieceSamples, states } from "../types.ts";
@@ -34,7 +34,7 @@ export const smallParts: PieceSamples[] = [
     ],
   },
   { piece: "StepNumber", samples: [{ title: "a step's number", node: <StepNumber>2</StepNumber> }] },
-  { piece: "SectionLabel", samples: [{ title: "above a group", node: <SectionLabel>Connect to your new mailbox</SectionLabel> }] },
+  { piece: "SectionLabel", samples: [{ title: "above a group", node: <SectionLabel>Connect to your new mailbox</SectionLabel> }, { title: "flush, in a row", node: <SectionLabel as="span" flush>Who to tell</SectionLabel> }, { title: "flush, in a list of facts", node: <dl><SectionLabel as="dt" flush>Storage</SectionLabel><dd>15 GB free</dd></dl> }] },
   {
     piece: "NoWrap",
     samples: [
@@ -321,5 +321,37 @@ export const table: PieceSamples = {
       ),
     },
     { title: "a wide one, focus", node: <Table tabIndex={0}>{counts}</Table>, show: ["", "focus"] },
+  ],
+};
+
+// MOD-306: steps to follow, each with its number.
+export const numberedSteps: PieceSamples = {
+  piece: "NumberedSteps",
+  samples: [
+    {
+      title: "steps, each with what it holds",
+      node: (
+        <NumberedSteps>
+          <NumberedStep number={1}>
+            <p>Open the signup page in your browser.</p>
+            <Button size="small">Open the signup page</Button>
+          </NumberedStep>
+          <NumberedStep number={2}>
+            <p>Come back here once your mailbox is made.</p>
+          </NumberedStep>
+        </NumberedSteps>
+      ),
+    },
+    {
+      title: "inline, a step's buttons and hint in a line",
+      node: (
+        <NumberedSteps>
+          <NumberedStep number={1} inline>
+            <Button size="small">Copy the addresses</Button>
+            <span>paste them into Bcc</span>
+          </NumberedStep>
+        </NumberedSteps>
+      ),
+    },
   ],
 };

@@ -23,6 +23,7 @@ export const select: PieceSamples = {
     { title: "refused", node: <Select label="Country" invalid value="" options={STATUSES} onChange={nothing} /> },
     { title: "disabled", node: <Select label="Theme" disabled value="todo" options={STATUSES} onChange={nothing} /> },
     { title: "small", node: <Select label="Model" look="small" value="" placeholder="Pick a model" options={STATUSES} onChange={nothing} /> },
+    { title: "wide, filling its row", span: 2, node: <Select label="Model" wide value="" placeholder="Pick a model" options={STATUSES} onChange={nothing} /> },
     ...states("text", <Select label="Move to" look="text" value="todo" shows="Change category" options={STATUSES} onChange={nothing} />, "hover pressed", "button"),
   ],
 };
@@ -102,6 +103,25 @@ const cardSamples: Sample[] = [
     node: (
       <OptionCard name="card-body" value="tuta" checked title="Tuta" detail="Encrypted" onPick={nothing}>
         German company. No ads.
+      </OptionCard>
+    ),
+  },
+  {
+    // UI-048: no frame until picked, then the accent line with no tint.
+    title: "option card, quiet",
+    span: 2,
+    node: (
+      <OptionCard name="card-quiet-off" value="delete" checked={false} quiet title="Delete Gmail" onPick={nothing}>
+        Google deletes the mailbox.
+      </OptionCard>
+    ),
+  },
+  {
+    title: "option card, quiet, picked",
+    span: 2,
+    node: (
+      <OptionCard name="card-quiet" value="dormant" checked quiet title="Keep Gmail dormant" onPick={nothing}>
+        Nothing changes in Gmail.
       </OptionCard>
     ),
   },

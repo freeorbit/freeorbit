@@ -9,76 +9,35 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
-    <h1 class="fo-PageHeader-title">Move</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 18,790 messages.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-contact"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 412 contacts.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-calendar"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 3 calendars.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-list-checks"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready after an import.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-forward"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-filter"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 14 filters, 22 labels.</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <div class="gm-MoveSteps-pane" style="flex: 1">
-        <div class="gm-MoveSteps-head">
-          <h2 class="gm-MoveSteps-title">Mail</h2>
-          <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
-        </div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About bringing mail to Proton</div>
-            <p class="fo-HelpStrip-body">This app cannot write to a Proton mailbox. It saves your mail as one file, and Proton's own import reads it. Nothing in Gmail changes. Untick a folder to leave it out.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <div class="gm-MoveSteps-label">Folders in the archive</div>
-        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named">
-          <thead>
-            <tr><th class="fo-Table-tick"></th><th>Folder</th><th>Messages</th><th>In the file</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Inbox</label></td><td>8,201</td><td>Included</td></tr>
-            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Sent</label></td><td>2,310</td><td>Included</td></tr>
-            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Archived</label></td><td>6,940</td><td>Included</td></tr>
-            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Receipts (label)</label></td><td>1,651</td><td>Included</td></tr>
-            <tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Spam</label></td><td>312</td><td>Left out</td></tr>
-          </tbody>
-        </table></div>
-        <p class="gm-MoveSteps-quiet">A message with more than one folder stays in the file if any of them is ticked.</p>
-        <ol class="gm-MoveSteps-steps">
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">1</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Save your mail as one file. 18,790 messages.</p>
-              <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Save the mail file</button></div>
-            </div>
-          </li>
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">2</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Open Proton's import, and choose to import from a file. Pick the file you saved.</p>
-              <span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Proton's import page<span class="i i-external-link"></span></button></span>
-            </div>
-          </li>
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">3</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Come back when Proton says the import finished.</p>
-              <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>I imported it</button></div>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
+<h1 class="fo-PageHeader-title">Move</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i i-mail md"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 586 messages.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-contact md"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 60 contacts.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-calendar md"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 2 calendars.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-list-checks md"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Ready after an import.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-forward md"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-filter md"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 0 labels.</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Mail</h2>
+<span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About bringing mail to Proton</div>
+<p class="fo-HelpStrip-body">This app cannot write to a Proton mailbox. It saves your mail as one file, and Proton's own import reads it. Nothing in Gmail changes. Untick a folder to leave it out.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="fo-SectionLabel-label gm-MoveSteps-label">Folders in the archive</div>
+<div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named"><thead><tr><th class="fo-Table-tick"></th><th>Folder</th><th>Messages</th><th>In the file</th></tr></thead><tbody><tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" id="_r_1_" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label for="_r_1_" class="gm-MoveSteps-choiceName">Inbox</label></td><td>583</td><td>Included</td></tr><tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" id="_r_2_" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label for="_r_2_" class="gm-MoveSteps-choiceName">Drafts</label></td><td>3</td><td>Included</td></tr><tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" id="_r_3_" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label for="_r_3_" class="gm-MoveSteps-choiceName">Spam</label></td><td>14</td><td>Left out</td></tr><tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" id="_r_4_" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label for="_r_4_" class="gm-MoveSteps-choiceName">Trash</label></td><td>19</td><td>Left out</td></tr></tbody></table></div>
+<p class="gm-MoveSteps-quiet">A message with more than one folder stays in the file if any of them is ticked.</p>
+<ol class="fo-NumberedSteps-steps gm-MoveSteps-steps"><li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Save your mail as one file. 586 messages.</p>
+<div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Save the mail file</button></div>
+</div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Open Proton's import, and choose to import from a file. Pick the file you saved.</p>
+<span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Proton's import page<span class="i i-external-link"></span></button><span id="_r_5_" role="tooltip" class="fo-Tooltip-tip">https://mail.proton.me</span></span></div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">3</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Come back when Proton says the import finished.</p>
+<div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled="">I imported it</button></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

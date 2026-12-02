@@ -93,11 +93,6 @@
   gap: var(--space-3);
 }
 
-.decline {
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-small);
-}
-
 .tag {
   color: var(--color-accent);
   font-size: var(--font-size-small);
@@ -170,11 +165,6 @@
   margin-top: var(--space-3);
 }
 
-.dialogLead {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .options {
   display: flex;
   flex-direction: column;
@@ -187,33 +177,6 @@
   margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.removedLabel,
-.keptLabel {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.removedLabel {
-  color: var(--color-danger);
-}
-
-.keptLabel {
-  color: var(--color-accent);
-}
-
-/* What a dialog's action does, in the Inset well (D-DS-144). */
-.consequence {
-  margin: 0;
-  list-style: none;
-  color: var(--color-text-secondary);
-}
-
-.consequence li + li {
-  margin-top: var(--space-1);
 }
 
 .hint {

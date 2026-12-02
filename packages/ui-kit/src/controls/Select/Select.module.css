@@ -4,6 +4,17 @@
   max-width: 100%;
 }
 
+/* Wide fills its row, the chevron at the end (UI-051). */
+.wide {
+  display: flex;
+  width: 100%;
+}
+
+.wide .trigger {
+  justify-content: space-between;
+  width: 100%;
+}
+
 .trigger {
   display: inline-flex;
   align-items: center;

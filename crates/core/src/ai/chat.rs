@@ -275,7 +275,7 @@ impl ModelRequest {
             _ => SILENT,
         };
         let client = crate::net::kept_client(&base, Duration::from_secs(10))
-            .ok_or_else(|| SILENT.to_owned())?;
+            .ok_or_else(|| silent.to_owned())?;
         let cloud = matches!(self.target, Target::Cloud { .. });
         let url = match cloud {
             true => chat_url(&base),

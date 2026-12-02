@@ -146,8 +146,6 @@
 /* How a company takes requests: the Rows frame (D-DS-140). */
 .ways {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* The Ask choices are a plain list, as in dr-requests-ask. */
@@ -168,7 +166,8 @@
   margin-top: var(--space-4);
 }
 
-.sendBox .formRow {
+/* Sent on keeps to a line's width in the send box. */
+.sentRow {
   max-width: 560px;
 }
 
@@ -216,25 +215,6 @@ label.choice {
   flex-direction: column;
   gap: var(--space-3);
   max-width: 640px;
-}
-
-.formRow {
-  display: grid;
-  /* The field keeps room for an address; in a narrow panel the label wraps instead. */
-  grid-template-columns: minmax(96px, 200px) minmax(200px, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.formLabel {
-  padding-top: var(--space-2);
-  text-align: right;
-}
-
-.formField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 .letterHead {
@@ -308,13 +288,6 @@ label.choice {
   flex-direction: column;
   min-height: 0;
   gap: var(--space-3);
-}
-
-.label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .box {

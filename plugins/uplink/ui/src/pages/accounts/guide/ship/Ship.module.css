@@ -10,22 +10,11 @@
   margin-top: var(--space-3);
 }
 
-.label {
-  margin-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .code {
   margin: 0;
   max-height: 40vh;
   overflow: auto;
   white-space: pre-wrap;
-  border-radius: var(--inset-radius, var(--radius));
-  padding: var(--inset-padding, var(--space-3));
-  background: var(--inset-fill, var(--color-tint));
   font-size: var(--font-size-small);
 }
 

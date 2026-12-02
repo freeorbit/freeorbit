@@ -26,6 +26,8 @@ interface SelectProps {
   look?: "field" | "small" | "text";
   /** Words the button shows in place of the pick, such as "Change category". */
   shows?: string;
+  /** Fills its row, the pick at the start and the chevron at the end, as a model list beside its place (UI-051). */
+  wide?: boolean;
   onChange: (value: string) => void;
 }
 
@@ -34,14 +36,14 @@ interface SelectProps {
  * select opens a system list that ignores the theme, so plain select is not used.
  * A long list passes `search`, which puts a search field at the top of the open list.
  */
-export function Select({ label, options, value, placeholder = "Choose", search, disabled = false, invalid = false, look = "field", shows, onChange }: SelectProps) {
+export function Select({ label, options, value, placeholder = "Choose", search, disabled = false, invalid = false, look = "field", shows, wide = false, onChange }: SelectProps) {
   const idBase = label.replace(/\W+/g, "-");
   const { open, query, setQuery, active, setActive, box, trigger, list, field, shown, show, close, choose, onTriggerKey, onListKey } =
     useSelectList({ options, value, search, idBase, onChange });
   const current = options.find((option) => option.value === value);
 
   return (
-    <div ref={box} className={styles.box}>
+    <div ref={box} className={wide ? `${styles.box} ${styles.wide}` : styles.box}>
       <button
         ref={trigger}
         type="button"

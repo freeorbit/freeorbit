@@ -8,7 +8,7 @@ import { RightsAsk } from "../assistant.tsx";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
 import stepStyles from "./Wait.module.css";
-import { Button, Inset } from "@freeorbit/ui-kit";
+import { Button, Inset, SectionLabel } from "@freeorbit/ui-kit";
 
 /** When the answer is due, the rule in words, and "Change the dates" (DR-08, DR-09). */
 export function DueBox({
@@ -30,12 +30,12 @@ export function DueBox({
     <div>
       <Inset className={stepStyles.dueBox}>
         <div>
-          <div className={stepStyles.dueLabel}>Due</div>
+          <SectionLabel flush>Due</SectionLabel>
           <div className={stepStyles.dueValue}>{line?.due ? shortDate(line.due) : line ? "Paused" : "No due date"}</div>
         </div>
         {count && (
           <div>
-            <div className={stepStyles.dueLabel}>{count.label}</div>
+            <SectionLabel flush>{count.label}</SectionLabel>
             <div className={count.label === "Late" ? stepStyles.dueLate : stepStyles.dueLeft}>{count.value}</div>
           </div>
         )}

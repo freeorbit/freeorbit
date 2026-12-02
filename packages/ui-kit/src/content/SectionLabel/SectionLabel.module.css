@@ -1,7 +1,13 @@
+/* A page places a label by setting --section-label-margin on its own class,
+   never by drawing the label again (MOD-322). */
 .label {
-  margin-bottom: var(--space-2);
+  margin: var(--section-label-margin, 0 0 var(--space-2));
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
+}
+
+.flush {
+  --section-label-margin: 0;
 }

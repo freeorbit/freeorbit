@@ -26,13 +26,6 @@
   gap: var(--space-5);
 }
 
-.dueLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .dueValue,
 .dueLeft,
 .dueLate {
@@ -88,8 +81,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-
-/* A compact button, as the frames draw the marks. */
 
 .duePreview {
   margin: 0;

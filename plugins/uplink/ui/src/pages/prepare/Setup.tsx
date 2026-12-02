@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, RefusedLine, StepNumber, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, NumberedStep, NumberedSteps, Panel, Pill, Placeholder, RefusedLine, SectionLabel, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./Setup.module.css";
@@ -53,49 +53,40 @@ export function Setup({
         {`You create the account on ${site}'s site: pick an address and a plan. This app cannot create it for you, pay, or pass ${site}'s identity checks. Come back when you can sign in to the new mailbox. You can leave now and pick up here later.`}
       </StepHelp>
 
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <StepNumber>1</StepNumber>
-          <div className={styles.body}>
-            <p className={styles.line}>Open the signup page in your browser.</p>
-            <Button
-              size="small"
-              title={setup.signup}
-              onClick={() => void openWebAddress(setup.signup)}
-            >
-              Open {site}'s signup page<Icon name="external" size="small" />
-            </Button>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>2</StepNumber>
-          <div className={styles.body}>
-            <p className={styles.line}>Pick an address and a plan, and create the account.</p>
-            <p className={styles.quiet}>{setup.signupNote}</p>
-            <Panel inner className={styles.ownDomain}>
-              <div className={styles.ownDomainHead}>
-                <span>Using your own domain</span>
-                <Pill>Advanced</Pill>
-              </div>
-              <p>
-                Add the domain in {site}'s settings, and change its DNS records at your registrar. Registering the
-                domain and changing DNS happen there. This app does not do either.
-              </p>
-            </Panel>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>3</StepNumber>
-          <div className={styles.body}>
-            <AddressStep setup={setup} busy={busy} run={run} onChange={onChange} />
-          </div>
-        </li>
-      </ol>
+      <NumberedSteps className={styles.steps}>
+        <NumberedStep number={1}>
+          <p className={styles.line}>Open the signup page in your browser.</p>
+          <Button
+            size="small"
+            title={setup.signup}
+            onClick={() => void openWebAddress(setup.signup)}
+          >
+            Open {site}'s signup page<Icon name="external" size="small" />
+          </Button>
+        </NumberedStep>
+        <NumberedStep number={2}>
+          <p className={styles.line}>Pick an address and a plan, and create the account.</p>
+          <p className={styles.quiet}>{setup.signupNote}</p>
+          <Panel inner className={styles.ownDomain}>
+            <div className={styles.ownDomainHead}>
+              <span>Using your own domain</span>
+              <Pill>Advanced</Pill>
+            </div>
+            <p>
+              Add the domain in {site}'s settings, and change its DNS records at your registrar. Registering the
+              domain and changing DNS happen there. This app does not do either.
+            </p>
+          </Panel>
+        </NumberedStep>
+        <NumberedStep number={3}>
+          <AddressStep setup={setup} busy={busy} run={run} onChange={onChange} />
+        </NumberedStep>
+      </NumberedSteps>
 
       <ErrorLine text={error} className={styles.error} />
 
       <div className={styles.after}>
-        <div className={styles.afterLabel}>After this step</div>
+        <SectionLabel className={styles.afterLabel}>After this step</SectionLabel>
         <p>
           Move copies your mail, contacts, and calendar to this address, and forwards new Gmail to it. Nothing is sent
           to it until you start those steps.

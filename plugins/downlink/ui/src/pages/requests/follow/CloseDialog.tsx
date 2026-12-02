@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, Choices, ConfirmDialog, DateField, ErrorLine, Icon, Panel, Segmented, TextArea } from "@freeorbit/ui-kit";
+import { Button, Choices, ConfirmDialog, DateField, ErrorLine, Icon, Panel, SectionLabel, Segmented, TextArea } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../../text/dates.ts";
 import { today } from "../../../text/today.ts";
@@ -64,7 +64,7 @@ export function CloseDialog({
       <div className={styles.dialogBody}>
         <p className={styles.small}>It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
         <div>
-          <div className={requestStyles.label}>How did it end?</div>
+          <SectionLabel flush>How did it end?</SectionLabel>
           <Choices label="How did it end?" tight>
             {(["done", "given-up"] as const).map((value) => (
               <Button key={value} pressed={outcome === value} onClick={() => setOutcome(value)}>

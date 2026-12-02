@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, PinnedFoot, Placeholder, SplitPanes, StepNumber, TextArea, TextField, WindowedRows } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, NumberedStep, NumberedSteps, Panel, PinnedFoot, Placeholder, SectionLabel, SplitPanes, TextArea, TextField, WindowedRows } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -74,7 +74,7 @@ export function TellContacts() {
           />
         }
         end={
-          <section className={styles.message}>
+          <Panel className={styles.message}>
             {/* The send buttons stay at the panel's foot; only the message scrolls above them (Q-149). */}
             <PinnedFoot
               foot={
@@ -128,7 +128,7 @@ export function TellContacts() {
                 />
               </div>
             </PinnedFoot>
-          </section>
+          </Panel>
         }
       />
       {flow.confirming && (
@@ -204,13 +204,12 @@ const PickList = memo(function PickList({
   return (
     <section className={styles.people}>
       <div className={styles.listHead}>
-        <span className={styles.label}>Who to tell</span>
-        <span className={styles.quiet}>
+        <SectionLabel as="span" flush>Who to tell</SectionLabel>
+        <span className={`${styles.quiet} ${styles.push}`}>
           {picked} of {pickable} picked
         </span>
       </div>
       <TextField
-        className={styles.input}
         aria-label="Search contacts"
         placeholder={`Search ${tell.people.length} contacts`}
         value={search}
@@ -280,13 +279,12 @@ function MessageBox({
 }) {
   return (
     <>
-      <div className={styles.label}>The message</div>
+      <SectionLabel flush>The message</SectionLabel>
       <label className={styles.fieldLabel} htmlFor="tell-subject">
         Subject
       </label>
       <TextField
         id="tell-subject"
-        className={styles.input}
         value={subject}
         onChange={(event) => onSubject(event.target.value)}
         onBlur={onSave}
@@ -436,36 +434,32 @@ function GuidedSteps({
   onTold: () => void;
 }) {
   return (
-    <ol className={styles.steps}>
-      <li>
-        <StepNumber>1</StepNumber>
+    <NumberedSteps className={styles.steps}>
+      <NumberedStep number={1} inline>
         <Button size="small" disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
           Open {site}'s new message
           <Icon name="external" size="small" />
         </Button>
         <span className={styles.hint}>at {site}</span>
-      </li>
-      <li>
-        <StepNumber>2</StepNumber>
+      </NumberedStep>
+      <NumberedStep number={2} inline>
         <Button size="small" disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
           {copied === "addresses" ? "Copied" : "Copy the addresses"}
         </Button>
         <span className={styles.hint}>paste all {pending.length} into Bcc, so people do not see each other</span>
-      </li>
-      <li>
-        <StepNumber>3</StepNumber>
+      </NumberedStep>
+      <NumberedStep number={3} inline>
         <Button size="small" onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
         <Button size="small" onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
         <span className={styles.hint}>paste them, then send at {site}</span>
-      </li>
-      <li>
-        <StepNumber>4</StepNumber>
+      </NumberedStep>
+      <NumberedStep number={4} inline>
         <Button variant="primary" size="small" disabled={busy || pending.length === 0} onClick={onTold}>
           I sent it to {counted(pending.length, "person", "people")}
         </Button>
         <span className={styles.hint}>when it is sent</span>
-      </li>
-    </ol>
+      </NumberedStep>
+    </NumberedSteps>
   );
 }
 

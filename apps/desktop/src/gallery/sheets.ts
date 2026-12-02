@@ -5,8 +5,8 @@
 
 import { assistantAsk, assistantParts, assistantProposal, assistantTalk } from "./samples/assistant.tsx";
 import { buttonForms, buttonMore, buttonSizes } from "./samples/buttons.tsx";
-import { icon, infoList, link, listGroup, selectableRow, smallParts, table, tooltip } from "./samples/content.tsx";
-import { confirmDialog, helpStrip, lines, pill, placeholder, progress, status } from "./samples/feedback.tsx";
+import { icon, infoList, link, listGroup, numberedSteps, selectableRow, smallParts, table, tooltip } from "./samples/content.tsx";
+import { confirmDialog, consequenceList, helpStrip, lines, pill, placeholder, progress, status } from "./samples/feedback.tsx";
 import { calendar, dateField, field, formRow, searchField } from "./samples/fields.tsx";
 import { guide, guideTabs, overviewBlock, reply } from "./samples/guides.tsx";
 import { boxes, frames, groupBox, headers, panes, partLayout, tabs } from "./samples/layout.tsx";
@@ -30,6 +30,7 @@ export const SHEETS: Sheet[] = [
   { id: "lines", title: "Help and lines", pieces: [helpStrip, ...lines] },
   { id: "placeholder", title: "Placeholder", pieces: [placeholder] },
   { id: "dialog", title: "Confirm dialog", pieces: [confirmDialog] },
+  { id: "steps", title: "Steps and consequences", pieces: [numberedSteps, consequenceList] },
   { id: "icons", title: "Icons and small parts", pieces: [icon, ...smallParts] },
   { id: "links", title: "Links and tooltips", pieces: [link, tooltip] },
   { id: "rows", title: "Selectable rows", pieces: [selectableRow] },

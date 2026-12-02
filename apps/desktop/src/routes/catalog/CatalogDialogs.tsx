@@ -1,6 +1,7 @@
 import type { PluginCatalogCopy } from "@freeorbit/plugin-client";
-import { ConfirmDialog, ErrorLine, insetClass, OptionCard } from "@freeorbit/ui-kit";
+import { ConfirmDialog, ConsequenceList, ErrorLine, OptionCard } from "@freeorbit/ui-kit";
 
+import text from "../../parts/DialogText.module.css";
 import styles from "./Catalog.module.css";
 
 /** Confirms an uninstall, and asks whether the saved data goes too (APP-07). */
@@ -25,7 +26,7 @@ export function UninstallDialog({
 }) {
   return (
     <ConfirmDialog title={`Uninstall ${name}?`} confirmLabel="Uninstall" busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
-      <p className={styles.dialogLead}>{copy?.uninstallLead}</p>
+      <p className={text.lead}>{copy?.uninstallLead}</p>
       <div className={styles.options} role="radiogroup" aria-label="What happens to saved data">
         <Choice
           checked={!deleteToo}
@@ -40,7 +41,7 @@ export function UninstallDialog({
           onSelect={() => onDeleteToo(true)}
         />
       </div>
-      <ErrorLine text={error} className={styles.error} />
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }
@@ -63,22 +64,20 @@ export function DeleteDialog({
 }) {
   return (
     <ConfirmDialog title={`Delete ${name} data?`} confirmLabel="Delete data" busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
-      <p className={styles.dialogLead}>
+      <p className={text.lead}>
         This cannot be undone. If you want to come back to this move later, back it up first in Settings, under Data.
       </p>
-      <p className={styles.removedLabel}>Deleted from this computer</p>
-      <ul className={insetClass(false, styles.consequence)}>
+      <ConsequenceList tone="danger" label="Deleted from this computer">
         {(copy?.deleted ?? []).map((line) => (
           <li key={line}>{line}</li>
         ))}
-      </ul>
-      <p className={styles.keptLabel}>Not deleted</p>
-      <ul className={insetClass(false, styles.consequence)}>
+      </ConsequenceList>
+      <ConsequenceList tone="kept" label="Not deleted">
         {(copy?.kept ?? []).map((line) => (
           <li key={line}>{line}</li>
         ))}
-      </ul>
-      <ErrorLine text={error} className={styles.error} />
+      </ConsequenceList>
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }

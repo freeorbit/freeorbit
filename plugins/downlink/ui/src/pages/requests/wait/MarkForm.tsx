@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, Checkbox, DateField, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, DateField, ErrorLine, FormRow, Panel, SectionLabel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
@@ -63,20 +63,14 @@ export function MarkForm({
   }
 
   const field = (id: string, label: string, control: ReactNode, hint?: string) => (
-    <div className={styles.formRow}>
-      <label htmlFor={id} className={styles.formLabel}>
-        {label}:
-      </label>
-      <div className={styles.formField}>
-        {control}
-        {hint && <p className={styles.muted}>{hint}</p>}
-      </div>
-    </div>
+    <FormRow label={label} htmlFor={id} note={hint} stack>
+      {control}
+    </FormRow>
   );
 
   return (
     <div>
-      <div className={styles.label}>Mark what {name} did</div>
+      <SectionLabel flush>Mark what {name} did</SectionLabel>
       <div className={styles.buttons}>
         {shown.map((mark) => (
           <Button key={mark.kind} size="small" variant={kind === mark.kind ? "primary" : "quiet"} disabled={busy} onClick={() => choose(mark.kind)}>

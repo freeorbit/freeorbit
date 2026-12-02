@@ -14,13 +14,12 @@ import {
   type ProviderChoice,
   type ProviderRow,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, LoadFailed, OptionCard, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, LoadFailed, OptionCard, PartHeader, PartLayout, Pill, Placeholder, SectionLabel } from "@freeorbit/ui-kit";
 
 import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring, ReplaceMailDialog } from "./BringTakeout.tsx";
-import { chosenStyles } from "./ChosenFiles.tsx";
 import { openingStep, prepareDone, prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 import { useArchiveActions } from "./useArchiveActions.ts";
@@ -291,7 +290,9 @@ function Providers({
             <dl className={styles.facts}>
               {FACTS.map((fact) => (
                 <div key={fact.key}>
-                  <dt>{fact.label}</dt>
+                  <SectionLabel as="dt" flush>
+                    {fact.label}
+                  </SectionLabel>
                   <dd>{row[fact.key]}</dd>
                 </div>
               ))}
@@ -342,7 +343,7 @@ function ArchiveAside({
     <>
       <p className={styles.archiveLine}>{archiveAsideLine(status)}</p>
       {/* Files added after the read are read alone (D-GM-152); gm-prepare's aside. */}
-      <div className={chosenStyles.asideActions}>
+      <div className={styles.asideActions}>
         <Button variant="text" size="small" onClick={onAdd} disabled={busy}>
           {moved ? "Choose it again" : "Add more files"}
         </Button>

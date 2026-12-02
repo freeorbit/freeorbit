@@ -25,23 +25,8 @@
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.body {
-  flex: 1;
-  min-width: 0;
+  --steps-gap: var(--space-4);
+  --steps-margin: var(--space-4) 0 var(--space-5);
 }
 
 .line {
@@ -111,12 +96,9 @@
   line-height: var(--line-height-body);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .afterLabel {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: 0 0 var(--space-1);
 }
 
 /* With no provider picked, the Placeholder fills the step under its title. */

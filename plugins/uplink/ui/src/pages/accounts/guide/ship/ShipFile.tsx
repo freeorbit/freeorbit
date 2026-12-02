@@ -1,4 +1,5 @@
 import type { ShipPreview } from "@freeorbit/plugin-client/dev-bindings";
+import { insetClass, SectionLabel } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { lineDiff } from "./lineDiff.ts";
@@ -21,26 +22,30 @@ export function ShipFile({ preview }: { preview: ShipPreview }) {
       )}
       <div className={styles.ship}>
         <div>
-          <div className={styles.label}>{preview.before === null ? "Now, not in the catalog" : "Now"}</div>
-          <pre className={styles.code}>
+          <SectionLabel>{preview.before === null ? "Now, not in the catalog" : "Now"}</SectionLabel>
+          <div className={insetClass()}>
+            <pre className={styles.code}>
             {diff.before.map((line, n) => (
               <span key={n} className={line.changed ? styles.del : undefined}>
                 {line.text + "\n"}
               </span>
             ))}
           </pre>
+          </div>
         </div>
         <div>
-          <div className={styles.label}>
+          <SectionLabel>
             After, {preview.source === "panel" ? "saved" : "checked"} by you {shortDate(preview.checked)}
-          </div>
-          <pre className={styles.code}>
+          </SectionLabel>
+          <div className={insetClass()}>
+            <pre className={styles.code}>
             {diff.after.map((line, n) => (
               <span key={n} className={line.changed ? styles.add : undefined}>
                 {line.text + "\n"}
               </span>
             ))}
           </pre>
+          </div>
         </div>
       </div>
       <p className={styles.note}>

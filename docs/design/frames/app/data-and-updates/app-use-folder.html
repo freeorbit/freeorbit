@@ -27,18 +27,26 @@
 </div>
 </div>
 </section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-lock md"></span>Sign-ins</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Saved sign-ins:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>None saved</span><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small" disabled="">Remove all</button></div>
+</div>
+<div class="fo-FormRow-note">Freeorbit has nothing in this computer's keychain.</div>
+</div>
+</div>
+</section>
 </div>
 </div>
 </div>
 <div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Use the Freeorbit data in that folder?</h2>
 </div>
-<p class="app-DialogText-lead app-Catalog-dialogLead">That folder already holds Freeorbit data. Nothing is copied over it.</p>
+<p class="app-DialogText-lead">That folder already holds Freeorbit data. Nothing is copied over it.</p>
 <div class="app-DataDialogs-fields"><div class="fo-FormRow-row"><span class="fo-FormRow-label">Folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="app-DataDialogs-value">/tmp/freeorbit-agent/data/org.freeorbit.desktop/other/Freeorbit</span></div>
 </div>
 </div>
 </div>
-<p class="app-DialogText-plainLabel app-Catalog-keptLabel">What happens</p>
-<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>The app restarts on the data in that folder.</li>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-plain">What happens</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>The app restarts on the data in that folder.</li>
 <li>Your data in /tmp/freeorbit-agent/data/org.freeorbit.desktop/current stays where it is, and is not shown.</li>
 </ul>
 <div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-primary">Use this folder</button></div>
@@ -56,7 +64,7 @@
     </div>
 
     <div class="fo-SectionLabel-label mt-4">What happens</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>The app restarts on the data in that folder.</li>
       <li>Your data in ~/.local/share/org.freeorbit.desktop stays where it is, and is not shown.</li>
     </ul>

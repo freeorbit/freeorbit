@@ -109,7 +109,7 @@ The services every plugin shares.
 - Plugin steps and periodic turns: core carries out what a plugin decides (`plugin_host/ticks.rs`).
 - The assistant setting, the link to an Ollama server, the vetted model list, downloads, the model runner, and chat.
 
-Folders group what belongs together (D-APP-037). Each module carries its own `impl Core` methods (MOD-150). The rest sit at the top: `lib.rs` (the `Core` handle), `error.rs`, `net.rs`, and `updates.rs`.
+Folders group what belongs together (D-APP-037). Each module carries its own `impl Core` methods (MOD-150). The rest sit at the top: `lib.rs` (the `Core` handle), `error.rs`, `net.rs`, `updates.rs`, `changes.rs` (tells pages when data changed), and `real_path.rs` (the path a chosen file is kept and shown under).
 
 | Folder | Holds |
 | --- | --- |

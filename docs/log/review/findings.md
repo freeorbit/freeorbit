@@ -1,18 +1,14 @@
 # Review findings
 
-Last reviewed: 0e4d1489 on 2026-12-02, diff, plus uncommitted changes.
-Deep reviewed: d5522418 on 2026-11-30, plus uncommitted changes.
+Last reviewed: ded6a385 on 2026-12-02, diff, plus uncommitted changes.
+Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `29b7cf53..0e4d1489` and uncommitted | 2026-12-02 | diff |
-| `52987536..29b7cf53` and uncommitted | 2026-12-02 | diff |
-| `d5522418..52987536` and uncommitted | 2026-12-02 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -30,29 +26,29 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-390](#mod-390) | Low | deferred | Setup is 145 lines | apps/desktop/src/routes/setup/Setup.tsx:30 |
+| [ERR-100](#err-100) | Low | accepted | Add a company keeps a failed check's error after a later check succeeds | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:48 |
+| [MOD-395](#mod-395) | Low | accepted | Downlink writes call-the-backend-once-typing-pauses three times | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:26 |
+| [UI-055](#ui-055) | Low | accepted | After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again | apps/desktop/src/routes/settings/SignInsGroup.tsx:19 |
+| [PERF-102](#perf-102) | Low | accepted | uplinkGroups finds the rest with includes over two arrays, twice a render | plugins/downlink/ui/src/text/companyLines.ts:53 |
+| [PERF-101](#perf-101) | Low | accepted | Downlink's matched list draws every matched row once expanded | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:152 |
+| [MOD-398](#mod-398) | Low | accepted | The app-menu commands leave the UI thread a different way from every other command | apps/desktop/src-tauri/src/commands/app_menu.rs:201 |
+| [MOD-397](#mod-397) | Low | accepted | FREEORBIT_TODAY is checked by two rules | apps/desktop/src-tauri/src/lib.rs:428 |
+| [MOD-396](#mod-396) | Low | accepted | on_this_computer is written twice in core | crates/core/src/data_folder/backup.rs:399 |
+| [PERF-100](#perf-100) | Low | accepted | A finished Gmail read counts every message's folder set while holding the database lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
+| [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
+| [SEC-127](#sec-127) | Info | accepted | After a restore, Sign-ins counts the backup's notes as in this computer's keychain | crates/core/src/app/sign_ins.rs:67 |
+| [SEC-126](#sec-126) | Low | accepted | After Use this folder, Remove all misses the sign-ins the first folder saved | crates/core/src/data_folder/location.rs:92 |
+| [SEC-125](#sec-125) | Medium | accepted | After a restore, the app's own keys are listed as a plugin called app, and Claude is never named | crates/core/src/data_folder/backup.rs:165 |
 | [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
-| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-383](#mod-383) | Low | deferred | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
-| [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
-| [MOD-378](#mod-378) | Low | deferred | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
 | [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
-| [MOD-374](#mod-374) | Low | deferred | TellContacts' message box repeats PinnedFoot's scrolling middle | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css:109 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
-| [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
-| [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
-| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
-| [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
-| [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
-| [MOD-323](#mod-323) | Low | deferred | Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column | packages/ui-kit/src/layout/Box/Box.module.css:29 |
-| [UI-037](#ui-037) | Low | deferred | A confirm dialog's labelled consequence list is drawn two ways, and the app's copy lives in the catalog's stylesheet | apps/desktop/src/parts/DialogText.module.css:1 |
-| [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
 | [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
@@ -62,84 +58,245 @@ Three groups, by what is left to do:
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
-| [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
-| [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
-| [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
-| [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
 | [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
-| [MOD-290](#mod-290) | Low | deferred | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |
 | [MOD-289](#mod-289) | Low | deferred | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
 | [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
-| [MOD-287](#mod-287) | Low | deferred | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
 | [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
-| [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-323](#mod-323) | Low | fixed | Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column | packages/ui-kit/src/layout/Box/Box.module.css:29 |
+| [MOD-322](#mod-322) | Low | fixed | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
+| [CMT-108](#cmt-108) | Low | fixed | The structure doc's list of core's top-level files misses changes.rs and real_path.rs | docs/app/project-structure.md:112 |
+| [CMT-107](#cmt-107) | Low | fixed | A comment in Wait's stylesheet has no rule under it, and other leftovers from CH-75's edits | plugins/downlink/ui/src/pages/requests/wait/Wait.module.css:85 |
+| [ERR-101](#err-101) | Low | fixed | A cloud model whose client cannot be built is told to check the local model | crates/core/src/ai/chat.rs:278 |
+| [NAME-032](#name-032) | Low | fixed | UpdatesGroup imports the app's dialog text as accountsText | apps/desktop/src/routes/settings/UpdatesGroup.tsx:6 |
+| [UI-054](#ui-054) | Low | fixed | Finish's lists are spans in an Inset, so a screen reader hears no list | plugins/uplink/ui/src/pages/finish/FinishBackup.tsx:56 |
+| [MOD-394](#mod-394) | Low | fixed | The guide editor's step list redraws NumberedSteps | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:460 |
+| [UI-053](#ui-053) | Low | fixed | Uplink's ConnectForm draws its own labelled form grid beside FormRow | plugins/uplink/ui/src/parts/ConnectForm.module.css:6 |
+| [UI-052](#ui-052) | Low | fixed | Add a company's note is indented by a hard-coded 152px to line up with FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:97 |
+| [UI-051](#ui-051) | Low | fixed | Two app pages resize a ui-kit control with their own class | apps/desktop/src/routes/catalog/Catalog.module.css:96 |
+| [UI-050](#ui-050) | Low | fixed | Uplink's overview restyles Panel and Progress from its stylesheet | plugins/uplink/ui/src/pages/overview/Overview.module.css:9 |
+| [UI-049](#ui-049) | Low | fixed | The assistant panel's notes redraw the Inset well by hand | apps/desktop/src/shell/assistant/AssistantPanel.module.css:179 |
+| [UI-048](#ui-048) | Low | fixed | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [SEC-124](#sec-124) | Low | fixed | The Windows uninstall line may claim it removes data it keeps | site/src/pages/download.astro:35 |
-| [MOD-393](#mod-393) | Low | fixed | Kept HTTP clients are never dropped, and one is built under the lock | crates/core/src/net.rs:51 |
-| [MOD-392](#mod-392) | Low | fixed | The app's own key names are written twice | crates/core/src/app/sign_ins.rs:15 |
-| [CMT-106](#cmt-106) | Low | fixed | The takes doc line sits above secret | crates/plugin-api/src/manifest.rs:147 |
-| [UI-040](#ui-040) | Low | fixed | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
-| [UI-033](#ui-033) | Low | fixed | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
-| [PERF-062](#perf-062) | Low | fixed | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
-| [ERR-090](#err-090) | Low | fixed | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
-| [TEST-066](#test-066) | Low | fixed | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
-| [PERF-072](#perf-072) | Low | fixed | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
-| [CMT-024](#cmt-024) | Low | fixed | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
-| [PERF-083](#perf-083) | Low | fixed | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
-| [ERR-082](#err-082) | Low | fixed | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
-| [NAME-012](#name-012) | Low | fixed | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
-| [ERR-099](#err-099) | Low | fixed | A failed first-job stamp is dropped without a trace | crates/core/src/jobs/mod.rs:288 |
-| [MOD-391](#mod-391) | Low | fixed | The keychain refusal mapping is repeated seven times | crates/core/src/ai/cloud.rs:157 |
-| [ARCH-016](#arch-016) | Low | fixed | The app-menu rules live in the command file | apps/desktop/src-tauri/src/commands/app_menu.rs:1 |
-| [PERF-098](#perf-098) | Low | fixed | App menu commands do file I/O in synchronous Tauri commands | apps/desktop/src-tauri/src/commands/app_menu.rs:283 |
-| [UI-046](#ui-046) | Low | fixed | The sidebar's link icon colour overrides Icon's tone, so the accent is set twice | apps/desktop/src/shell/Shell.module.css:93 |
-| [CMT-105](#cmt-105) | Low | fixed | The structure doc's row for core's app/ omits the support card | docs/app/project-structure.md:117 |
-| [CMT-104](#cmt-104) | Low | fixed | A setup rule test's message names Run setup again, which never calls the rule | apps/desktop/src/app/setupRules.test.ts:10 |
-| [CMT-103](#cmt-103) | Low | fixed | The support links' comment and test say the README is checked; it is not | apps/desktop/src/app/supportLinks.ts:1 |
-| [TEST-079](#test-079) | Info | fixed | The schema-7 test repeats back_to_schema_6's DROP COLUMN lines | crates/core/tests/core.rs:883 |
-| [TEST-078](#test-078) | Low | fixed | is_due's cases are eight asserts across two tests, not one table | crates/core/src/app/support.rs:86 |
-| [TEST-077](#test-077) | Low | fixed | The job thread's first-job stamp has no test | crates/core/src/jobs/mod.rs:286 |
-| [DATA-009](#data-009) | Low | fixed | The test-data generator writes app_state with its own SQL | tools/testdata/src/scenarios.rs:86 |
-| [DATA-008](#data-008) | Low | fixed | support_notice_at holds the last Not now, beside a flag and setter named notice for something else | crates/core/migrations/0008-support.sql:19 |
-| [DATA-007](#data-007) | Low | fixed | Migration 0008 mixes its schema change with a data fill | crates/core/migrations/0008-support.sql:22 |
-| [MOD-389](#mod-389) | Low | fixed | The support card's Core methods are in lib.rs, not in their module | crates/core/src/lib.rs:222 |
-| [ERR-098](#err-098) | Low | fixed | A failed support action or load shows nothing | apps/desktop/src/app/support.tsx:26 |
-| [MOD-388](#mod-388) | Low | fixed | useSupport keeps its copies in step with a window event beside useLive's SETTINGS watch | apps/desktop/src/app/support.tsx:11 |
-| [STD-025](#std-025) | Low | fixed | The README's animated hero loop has no size budget besides GitHub's 10 MB maximum | tools/capture/video.mjs:251 |
-| [PERF-097](#perf-097) | Low | fixed | The explainer's poster and captions load with the home page, eight sections above it | site/src/components/Explainer.astro:14 |
-| [CMT-102](#cmt-102) | Low | fixed | The site script's header lists half of what it does, and the explainer's comment still mentions words on screen | site/src/scripts/site.ts:1 |
-| [TEST-074](#test-074) | Low | fixed | The site reads the caption label format with no test, while only its writer is tested | site/src/scripts/site.ts:79 |
-| [UI-045](#ui-045) | Low | fixed | D-APP-142's caption box is written twice, in raw colours, in the site's stylesheet and the video script | site/src/styles/sections.css:173 |
-| [ERR-097](#err-097) | Low | fixed | A missing tool or an unreadable clip in pnpm media:video is a TypeError or silently wrong output | tools/capture/video.mjs:176 |
-| [SEC-122](#sec-122) | Low | fixed | The Uplink page says it connects only when you start it, but the watch signs in on its own | site/src/pages/uplink.astro:96 |
-| [SEC-121](#sec-121) | Low | fixed | The explainer's last caption says everything runs on your computer | media/videos.json:118 |
 
 ## Open
 
-### MOD-390
+### ERR-100
 
-**Setup is 145 lines**
+**Add a company keeps a failed check's error after a later check succeeds**
 
 | Field | Value |
 | --- | --- |
-| Status | deferred |
+| Status | accepted |
 | Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-30 |
-| Evidence | One body holds the loads, the step moves, the titles, four step bodies, and the action row. |
-| Why it matters | Each new step makes it longer. |
-| Suggestion | A component per step and a SetupActions row. |
-| Decision | Defer: four short steps read fine; split when a step is added, 2026-11-30. |
+| Confidence | high |
+| Rule | CS-ERR |
+| Found | 2026-12-02 |
+| Evidence | A failed downlinkCheckOwn calls setError; a later success only sets problems; useAction clears the error only in run, used by Save. |
+| Why it matters | The page shows a failure that no longer holds, and Save can stay disabled with no way out but editing a field. |
+| Suggestion | Clear the error when a check succeeds. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### MOD-395
+
+**Downlink writes call-the-backend-once-typing-pauses three times**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-12-02 |
+| Evidence | AddCompany.tsx:26-60 (150 ms), CompanyLists.tsx:10-44 useListSearch (150 ms), DetailsForm.tsx:21-30 (500 ms) each repeat the timer, gone flag and clear. |
+| Why it matters | The pause and the stale-reply guard are kept in step by a comment. |
+| Suggestion | One useAfterPause(value, ms, read) hook used by all three. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### UI-055
+
+**After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Found | 2026-12-02 |
+| Evidence | On failure signIns stays null, so :39 shows 'Reading the keychain list…' beside the error with no retry; UpdatesGroup.tsx:65-71 shows only an ErrorLine; SupportGroup has Try again. |
+| Why it matters | The status names a read that has ended; a refused keychain can be left only by leaving the section. |
+| Suggestion | On failure show the error with Try again calling load; show Reading only while busy. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### PERF-102
+
+**uplinkGroups finds the rest with includes over two arrays, twice a render**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Found | 2026-12-02 |
+| Evidence | companies.filter(c => !matched.includes(c) && !needContact.includes(c)) is O(companies x (matched+needContact)), called from CompanyLists.tsx:70 and :151 each render. |
+| Why it matters | At 500 companies and a 600-service hand-over that is about a million comparisons per call, twice per render; within budget but growing faster than the data. |
+| Suggestion | Mark each company once, or use Sets, and call uplinkGroups once per render. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### PERF-101
+
+**Downlink's matched list draws every matched row once expanded**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Found | 2026-12-02 |
+| Evidence | shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN), mapped into a plain ul; the sibling lists use WindowedList for up to 600 services. |
+| Why it matters | A hand-over of up to 600 services, mostly matched, builds past PERF-WINDOW's 500-row line. |
+| Suggestion | Draw the expanded list with WindowedList, as No contact yet does. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### MOD-398
+
+**The app-menu commands leave the UI thread a different way from every other command**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-12-02 |
+| Evidence | command(async) on plain fns with sync file writes runs them on an async runtime worker; commands/mod.rs:44-48 says bodies go through blocking or blocking_app (D-APP-078); commands-async.test.mjs only checks commands that take State. |
+| Why it matters | The rule is followed two ways, and this one puts file I/O on a runtime worker. |
+| Suggestion | Make them async fns whose body goes through blocking_app, and widen the check to any command touching std::fs. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### MOD-397
+
+**FREEORBIT_TODAY is checked by two rules**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-12-02 |
+| Evidence | core's start_day checks month and day ranges (ERR-072); test_today checks only the shape, so a day such as month 13, day 40 reaches the page while the backend uses the clock. |
+| Why it matters | Page and backend disagree on the day in a test run; debug-only. |
+| Suggestion | Export core's is_day or a test_day() and use it in test_today. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### MOD-396
+
+**on_this_computer is written twice in core**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-12-02 |
+| Evidence | backup.rs:399-403 and net.rs:118-122 have the same body. |
+| Why it matters | It decides proxy bypass and a backup's address handling; a fix to one misses the other. |
+| Suggestion | Make net.rs's pub(crate) and call it from backup.rs. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### PERF-100
+
+**A finished Gmail read counts every message's folder set while holding the database lock**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-HOLD |
+| Found | 2026-12-02 |
+| Evidence | Inside ctx.with_tx the loop over seen.values() builds and parses each message's labels, folder key and domain, none of which needs the transaction; writes start at :553. |
+| Why it matters | At 250,000 messages the plugin's database lock is held through the whole loop, so an Uplink page opening then waits past its 200 ms budget. |
+| Suggestion | Work out sets, domains, and bytes before with_tx and keep only the writes inside; settle by timing save_read on d27-huge. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### PERF-099
+
+**Each web-task round builds a new runtime, HTTP client, and TLS connection**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-CONN |
+| Found | 2026-12-02 |
+| Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
+| Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
+| Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-127
+
+**After a restore, Sign-ins counts the backup's notes as in this computer's keychain**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Found | 2026-12-02 |
+| Evidence | The restored app.sqlite keeps its keychain_entry rows (backup.rs:341); sign_ins names every row without checking the key exists; deleting a missing key returns Ok, so remove_sign_ins counts it as removed. |
+| Why it matters | The row and the result count sign-ins this keychain never held. |
+| Suggestion | In take_restored, drop the notes of keys the keychain answers Ok(None) for; keep a note when the keychain cannot be read. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-126
+
+**After Use this folder, Remove all misses the sign-ins the first folder saved**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Found | 2026-12-02 |
+| Evidence | use_folder points the app at another folder's app.sqlite and carries over none of its keychain notes; Remove all lists only the open database's keychain_entry rows (sign_ins.rs:97); keychain service names follow the start folder (src-tauri lib.rs:466), so the first folder's keys stay. A restore keeps them with keep_secret_list (backup.rs:412); use_folder has nothing like it. |
+| Why it matters | After APP-18.7 the first folder's Gmail app password or Claude key stays in the keychain after the uninstall the site describes, and Sign-ins can say nothing is saved. |
+| Suggestion | On the launch after use_folder, merge the previous folder's keychain notes into the chosen folder, as keep_secret_list does; settle with a test. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-125
+
+**After a restore, the app's own keys are listed as a plugin called app, and Claude is never named**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Found | 2026-12-02 |
+| Evidence | keychain_entries returns the app's own entries under ifnull(plugin_id,'app') (storage/plugins.rs:165); plugins_to_sign_in looks the key up under service_name(app), and with no plugin of that id pushes the bare id app; passphrase.ts:12 then shows 'Sign in again in app.' cloud_to_connect adds a second line for the cloud key. sign_ins.rs names the same entries properly. The restore test seeds only a plugin key (tests/data_folder.rs:121). |
+| Why it matters | Someone restoring onto a new computer with Claude connected is told to sign in to a plugin called app, and never that the Claude key must be entered again, which the backup dialog promises. |
+| Suggestion | Skip RESERVED_ID in plugins_to_sign_in, report the Claude key in its own field of Restored as cloud_host does, share the naming with sign_ins.rs, and add a restore test that seeds the Claude key. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
 
 ### UI-044
 
@@ -156,24 +313,7 @@ Three groups, by what is left to do:
 | Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
 | Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
 | Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
-| Decision | Defer, 2026-11-29. |
-
-### MOD-279
-
-**specta_builder is 201 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | CS-FUNC |
-| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). 2026-11-29: specta_builder now 209 lines (was 201); lib.rs 494 lines. 2026-11-30: specta_builder 214 lines with the four support commands. |
-| Found | 2026-11-22 |
-| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
-| Why it matters | It grows with each command. |
-| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
-| Decision | Defer, 2026-11-22. |
+| Decision | Defer to the macOS port, with Q-154, 2026-12-02. |
 
 ### MOD-383
 
@@ -190,22 +330,6 @@ Three groups, by what is left to do:
 | Why it matters | With only Chrome, design.browser set, or in the agent sandbox, media:video fails while the design tools work, and a fix to finding Chromium is made twice. |
 | Suggestion | Draw the overlays with withBrowser, one clipped captureScreenshot per frame with a transparent background, which also drops the tall picture and crop loop. |
 | Decision | Defer: works on this machine; move to the design tools' browser next time video.mjs changes, 2026-11-29. |
-
-### MOD-380
-
-**Catalog is 114 lines, over 100**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Found | 2026-11-29 |
-| Evidence | The structure scan measures Catalog at 114 lines; :77-85 draw the Coming later group by hand from later.ts. |
-| Why it matters | One component holds two list groups, Coming later, the detail pane, and two dialogs. |
-| Suggestion | A ComingLater piece beside later.ts; drop the stray double blank lines at :17-18 and :50-51. |
-| Decision | Defer, 2026-11-29. |
 
 ### MOD-377
 
@@ -224,22 +348,6 @@ Three groups, by what is left to do:
 | Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
 | Decision | Defer, 2026-11-29. |
 
-### MOD-378
-
-**TellContacts is 112 lines since the PinnedFoot wrap**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Found | 2026-11-29 |
-| Evidence | structure.txt:20 measures it at 112 lines; :80-111 builds the foot inline: SendActions with 14 props, a finish element, three ErrorLines. |
-| Why it matters | Layout and the foot's send-state wiring are mixed in one body. |
-| Suggestion | A TellFoot component for the foot, leaving TellContacts as the layout. |
-| Decision | Defer, 2026-11-29. |
-
 ### MOD-375
 
 **Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states**
@@ -255,22 +363,6 @@ Three groups, by what is left to do:
 | Why it matters | UI-043's fix was written twice; a third plugin copies one; eight states that change together break CS-STATE. |
 | Suggestion | A useJourneyLive(start, load, topics) hook in plugin-client returning { view, error, retry }, used by both pages. |
 | Decision | Defer, 2026-11-29. |
-
-### MOD-374
-
-**TellContacts' message box repeats PinnedFoot's scrolling middle**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | `.messageMiddle` repeats PinnedFoot's `.middle` (flex column, `min-height: 0`, `overflow-y: auto`) and adds a gap, inside it; a narrow-window override repeats too (lines 52-54). |
-| Why it matters | One layout decision made twice, in the kit and the plugin; two nested scroll boxes can give two scroll regions. |
-| Suggestion | Keep only the gap on the message's box and leave the scrolling to PinnedFoot's middle, or let PinnedFoot take a class for its middle; check gm-accounts-tell-guided at the shortest window. |
-| Decision | Defer, fix beside MOD-373 with Tell's screens, 2026-11-29. |
 
 ### MOD-373
 
@@ -305,22 +397,6 @@ Three groups, by what is left to do:
 | Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
 | Decision | Defer, 2026-11-26. |
 
-### MOD-371
-
-**The settings folder holds 16 code files, nine of them the Assistant section's**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-29 |
-| Evidence | Nine files serve only the Assistant section (AssistantGroup, ClaudeGroup, ClaudeConnect, ClaudeConnected, ClaudeSpend, CloudGroup, ToolServerRows, useAssistantModels, assistantNotes) beside the other sections' files. |
-| Why it matters | With each section its own page, a reader looking for the Assistant page has to pick its files out from the rest. |
-| Suggestion | Move the nine into settings/assistant/ in a commit of its own, with no re-export layer. |
-| Decision | Defer to a later tidy chunk, 2026-11-29. |
-
 ### MOD-345
 
 **Which tasks a guide run can pick is written in five places**
@@ -338,40 +414,6 @@ Three groups, by what is left to do:
 | Suggestion | One small type or const list of a run's tasks that `get`, `set`, `pick_task`, the SQL, and the UI list derive from, so the command cannot receive Unsubscribe. |
 | Decision | Defer to the next chunk that touches that code, 2026-11-28. |
 
-### MOD-322
-
-**SectionLabel's look is restyled in about 20 stylesheets**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-SHARE |
-| Note | 2026-11-29: one more copy of the SectionLabel look in plugins/uplink/ui/src/pages/accounts/dialogText.module.css:2-8 (.label). |
-| Found | 2026-11-26 |
-| Evidence | SectionLabel draws muted small uppercase text with --letter-spacing-label; the same declarations are repeated in HandoverDialog.module.css:24-29, Companies.module.css:36-42, Requests.module.css:317-322, Ship.module.css:13-19, Guides.module.css:115-121, TellContacts.module.css:89-94, Finish.module.css:51-58, MoveSteps.module.css:61-67 and :247-253, and outside scope in Resume, AssistantPanel, Wait, Overview, BringMail, Setup, Prepare, ConnectForm. Guides already drifted to secondary text. |
-| Why it matters | A change to the label look must be made in each copy, and copies drift. |
-| Suggestion | Give SectionLabel a margin-free form and an `as` prop, and replace the page rules with it. |
-| Decision | Defer, 2026-11-26. |
-
-### MOD-249
-
-**Ten more changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. 2026-11-26: more components over 100 lines: TellContacts 102, FinishBackup 111, RequestPanel 104, ScanTab 110, FetchDialog 100. 2026-11-28: two more components over 100 lines: Accounts (Accounts.tsx:254, 115 lines) and Checklist (Checklist.tsx:18, 101). 2026-11-29: Accounts (Accounts.tsx:258) is still 115 lines and gained the Suggest wiring in CH-56; moving the dialog wiring into one component would take it under 100. |
-| Found | 2026-11-20 |
-| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
-| Why it matters | Each body holds several screens or states at once. |
-| Suggestion | One split per component along the states it branches on (the review lists each). |
-| Decision | Defer, 2026-11-20. |
-
 ### MOD-346
 
 **The Claude stand-in's messages is 109 lines and repeats its JSON shapes**
@@ -387,22 +429,6 @@ Three groups, by what is left to do:
 | Why it matters | A change to the error shape or the usage block has to be made in each copy. |
 | Suggestion | Add `error(kind, status, message)` and `reply(model, content, usage)` helpers, and move the stream branch into its own function. |
 | Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
-### MOD-344
-
-**find_row and check_reply keep growing**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-27 |
-| Evidence | list.rs:375 find_row is 68 lines, with needed, missing, delete_all and three exits (Covered, NotPicked, Listed); reply.rs:187 check_reply is 85 lines after the gap branch. |
-| Why it matters | The Covered, NotPicked and Listed decision is spread over three separately derived sets, which is hard to follow. |
-| Suggestion | Pull what a row still asks out of find_row as one step returning the asked, picked and missing sets, and move check_reply's Change email branch into its own function. |
-| Decision | Defer to the next guide chunk that touches them, 2026-11-27. |
 
 ### MOD-325
 
@@ -435,71 +461,6 @@ Three groups, by what is left to do:
 | Why it matters | The grouped list's open and closed state is written three ways, so a change to it is made three times. |
 | Suggestion | Have useShutGroups also return open(id), and use it in Requests and useChecklistView. |
 | Decision | Defer, 2026-11-26. |
-
-### UI-038
-
-**Downlink's Late and due soon draws its own box around its Rows frame**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-26 |
-| Evidence | .soon (Overview.module.css:9-15) draws a strong border, large corners, padding and fill around a Rows frame (LateAndSoon.tsx:17-48); .soonRow (:31-36) redraws Row's flex row; controls-allow.json:32-34 keeps .soon on the boxes allow list. |
-| Why it matters | D-DS-142 drops the outer box around a framed list; Scan was fixed for the same (UI-035). |
-| Suggestion | Drop .soon: a Rows frame with a RowsHead (label, date at rowsEnd), a RowsFoot (the more line), Row compact for each line; take .soon off the allow list. |
-| Decision | Defer, 2026-11-26. |
-
-### MOD-323
-
-**Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-SHARE |
-| Found | 2026-11-26 |
-| Evidence | Box.tsx:41 documents rowsClass for a ul, but .rows (Box.module.css:29-34) sets no list reset. The reset is redone in Companies.module.css:45-49, HandoverDialog.module.css:38-44, Requests.module.css:151-155 and Gallery.module.css:46-50, :82-86; the tighter gap in Companies.module.css:55-58, HandoverDialog.module.css:46-50, Send.module.css:3-7; the name-and-detail column in Companies.module.css:68-85, HandoverDialog.module.css:52-69, Requests.module.css:191-206. |
-| Why it matters | Each new framed list on a ul copies three rules, against D-DS-140's pages use the pieces. |
-| Suggestion | Have .rows reset list styles, give rowClass/Row a gap size, and give Row a title-and-detail slot as SelectableRow has. |
-| Decision | Defer, 2026-11-26. |
-
-### UI-037
-
-**A confirm dialog's labelled consequence list is drawn two ways, and the app's copy lives in the catalog's stylesheet**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-SHARE |
-| Found | 2026-11-26 |
-| Evidence | The app draws a keptLabel/removedLabel/plainLabel p and an Inset ul (DataDialogs.tsx:79-87 and four more, UpdatesGroup.tsx:117-125, CatalogDialogs.tsx:69-80, PluginDetail.tsx:257-262), with DialogText.module.css composing from Catalog.module.css:173-220. Uplink's FinishBackup.tsx:111-121 and FinishRetire.tsx:214-233 draw the same block with spans in an Inset, and Finish.module.css:167-189 repeats the label rules with another margin. |
-| Why it matters | One dialog block written twice has drifted; in Uplink the lines are spans, so a screen reader hears no list; shared dialog text depends on one route's stylesheet. |
-| Suggestion | One ui-kit piece for a labelled consequence list (tone danger, kept or plain; items as the Inset well on a ul, D-DS-144), used in both places; drop DialogText's composes. |
-| Decision | Defer, 2026-11-26. |
-
-### MOD-306
-
-**The numbered step row is written in three files and two stylesheets**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-26: the numbered step row is also drawn in FinishBackup.tsx:40-59, FinishWatch.tsx:79-102 and TellContacts' GuidedSteps (:429-458). |
-| Found | 2026-11-23 |
-| Evidence | NumberedStep, Setup.tsx:57, and Followup.tsx:73, with `.step` and `.body` copied. |
-| Why it matters | A change to a numbered step is made in each copy. |
-| Suggestion | One piece, in Uplink's parts or the ui-kit. |
-| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
 
 ### PERF-081
 
@@ -650,70 +611,6 @@ Three groups, by what is left to do:
 | Suggestion | Rename Move's to IncludeTable. |
 | Decision | Defer to the next chunk that changes its page, 2026-11-23. |
 
-### MOD-307
-
-**Downlink copies a labelled form row between two pages, beside FormRow**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-23 |
-| Evidence | formRow, formLabel, and formField here and in Requests.module.css:225, with other widths. |
-| Why it matters | The copies do not follow a change to the piece. |
-| Suggestion | Give FormRow htmlFor and the width it lacks. |
-| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
-### MOD-295
-
-**ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | ChosenFiles.tsx exports its styles as chosenStyles. It never uses .buttons, .foot, or .asideActions itself; BringTakeout uses .buttons and .foot eight times, and Prepare uses .asideActions. |
-| Why it matters | Three components share one component's stylesheet, so a file name does not say where Prepare's aside layout lives. |
-| Suggestion | Move .buttons, .foot, and .asideActions into Prepare.module.css and drop the re-export. |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-293
-
-**styles.input is named in two forms and no rule defines it**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Found | 2026-11-22 |
-| Evidence | TellContacts passes styles.input to its search and subject fields, and ConnectForm passes styles.input to its fields. Neither module.css has an .input rule, so pages.css has no gm-TellContacts-input or gm-ConnectForm-input and the class is undefined at run time. |
-| Why it matters | A reader expects a rule behind the name, and the fields' width comes from elsewhere. |
-| Suggestion | Remove the class from both, or add the rule each was meant to have. |
-| Decision | Defer, 2026-11-22. |
-
-### UI-025
-
-**Tell results: the failed count sits mid-row, not beside the sent count**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Found | 2026-11-22 |
-| Evidence | In the results head, .listHead > :nth-child(2) and .push both take margin-left: auto, so the '2 failed' status floats to the middle of the row between '10 of 12 sent' and the button. The app's screen gm-accounts-tell-sent shows it there. |
-| Why it matters | The count reads as detached from the result it qualifies. The frame before 39a5 drew it beside the sent count. |
-| Suggestion | Give the status no auto margin, so it sits after the title, and keep the button pushed to the end. |
-| Decision | Defer, 2026-11-22. |
-
 ### NAME-023
 
 **Progress names three different things in Uplink's UI**
@@ -728,22 +625,6 @@ Three groups, by what is left to do:
 | Evidence | The ui-kit's Progress is the bar. ChecklistControls.tsx:21 exports its own Progress, the counts panel, and imports the bar as ProgressBar. Copy.tsx:200 has a third Progress, the copy's running state. |
 | Why it matters | One word means one thing. A search for Progress lands on three pieces, and each file renames the ui-kit import to avoid a clash. |
 | Suggestion | Name them ChecklistCounts and CopyRunning, and import the ui-kit's Progress under its own name. |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-290
-
-**Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-22 |
-| Evidence | structure.txt measures 114 lines: copy (39-48), draft (50-66), save (68-80), the copy-button rule (82-90), and the render. 38r changed an icon line in it. |
-| Why it matters | Each action's wording and the render sit in one body, and the blanks check is computed twice (98, 100). |
-| Suggestion | Move copy, draft, and save, with note, into a useWays(view, onUsed) hook beside it. |
 | Decision | Defer, 2026-11-22. |
 
 ### MOD-289
@@ -776,22 +657,6 @@ Three groups, by what is left to do:
 | Evidence | mod.rs:534-537 clones message.labels and inserts Unread when unread, for the folder sets. store.rs:100-103 in save_messages, called in the same transaction, does the same before writing gmail_imap_message. |
 | Why it matters | The folder sets and the stored labels must agree on Unread. The rule is in two files, so a change to one splits the scan's folder sets from the labels the copy reads. |
 | Suggestion | Build each message's final label set once in save_read and pass it to both, or give Seen one labels_with_unread(). |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-287
-
-**read_folders is 134 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-22 |
-| Evidence | structure.txt measures 134 lines. It signs in and totals (383-395), filters the place (396-401), works out a resumed folder's start (422-441), merges each header into seen (465-484), and saves each page (487-503). |
-| Why it matters | It is the Gmail read's hot loop, grown by the PERF-055 and PERF-058 fixes. A reader holds the resume rules and the page checkpoint at once. |
-| Suggestion | Split out resume_start for 422-441 and merge_header for 467-480, leaving the folder loop and the checkpoint. |
 | Decision | Defer, 2026-11-22. |
 
 ### MOD-274
@@ -874,22 +739,6 @@ Three groups, by what is left to do:
 | Suggestion | web_task naming in core: WebTaskRunner, allow_web_tasks, WEB_TASK_LIMIT. |
 | Decision | Defer, 2026-11-20. |
 
-### MOD-237
-
-**Three Uplink test-data tests run past 100 lines, checking many states in turn**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-19 |
-| Evidence | `each_move_message_class_is_copied_as_its_expect` (move_mail/tests.rs:388, 144 lines), `the_assess_states_hold_what_they_say_and_leave_the_archive_alone` (assess/tests.rs:217, 110 lines), `the_watch_and_retire_states_hold_what_they_say` (retire/tests.rs:95, 112 lines). |
-| Why it matters | A failure in one block hides the later blocks, and the name no longer says which state broke. |
-| Suggestion | Split along the states, one test per build_state call, unless the blocks share setup. |
-| Decision | Defer, 2026-11-19: the tests were only renamed in 37w. |
-
 ### E2E-046
 
 **A localized Takeout is read as having no mail**
@@ -909,6 +758,244 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### MOD-323
+
+**Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75, 2026-12-02 (D-DS-194). 2026-12-02 deep review: name-and-detail and hand-drawn rows remain in Ways.tsx:23 (Requests .grow/.choiceTitle/.detail), FinishWatch.tsx:164 (Finish .row/.name/.meta/.acts), and Followup.tsx:322 (.markRow with a br). Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-11-26 |
+| Evidence | Box.tsx:41 documents rowsClass for a ul, but .rows (Box.module.css:29-34) sets no list reset. The reset is redone in Companies.module.css:45-49, HandoverDialog.module.css:38-44, Requests.module.css:151-155 and Gallery.module.css:46-50, :82-86; the tighter gap in Companies.module.css:55-58, HandoverDialog.module.css:46-50, Send.module.css:3-7; the name-and-detail column in Companies.module.css:68-85, HandoverDialog.module.css:52-69, Requests.module.css:191-206. |
+| Why it matters | Each new framed list on a ul copies three rules, against D-DS-140's pages use the pieces. |
+| Suggestion | Have .rows reset list styles, give rowClass/Row a gap size, and give Row a title-and-detail slot as SelectableRow has. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### MOD-322
+
+**SectionLabel's look is restyled in about 20 stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | 2026-11-29: one more copy of the SectionLabel look in plugins/uplink/ui/src/pages/accounts/dialogText.module.css:2-8 (.label). Fixed in CH-75, 2026-12-02 (D-DS-194). 2026-12-02 deep review: Finish still restyles the label: FinishWatch.tsx:115 puts a count inside SectionLabel, and Finish.module.css:51-62 un-uppercases it; HandoverDialog's flush span beside a separate span is the form. Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-11-26 |
+| Evidence | SectionLabel draws muted small uppercase text with --letter-spacing-label; the same declarations are repeated in HandoverDialog.module.css:24-29, Companies.module.css:36-42, Requests.module.css:317-322, Ship.module.css:13-19, Guides.module.css:115-121, TellContacts.module.css:89-94, Finish.module.css:51-58, MoveSteps.module.css:61-67 and :247-253, and outside scope in Resume, AssistantPanel, Wait, Overview, BringMail, Setup, Prepare, ConnectForm. Guides already drifted to secondary text. |
+| Why it matters | A change to the label look must be made in each copy, and copies drift. |
+| Suggestion | Give SectionLabel a margin-free form and an `as` prop, and replace the page rules with it. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### CMT-108
+
+**The structure doc's list of core's top-level files misses changes.rs and real_path.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | It lists lib.rs, error.rs, net.rs, and updates.rs; changes.rs and real_path.rs also sit there. |
+| Why it matters | Someone looking for the path rule is not told where it lives. |
+| Suggestion | Add both with a few words each. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### CMT-107
+
+**A comment in Wait's stylesheet has no rule under it, and other leftovers from CH-75's edits**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | Wait.module.css:85 comment with no rule; rule first lines run onto braces at MoveSteps.module.css:172, uplink Overview.module.css:48, Shell.module.css:268; blank lines at Requests.module.css:219; a stale stacked comment at HandoverDialog.module.css:29. |
+| Why it matters | The comment reads as describing .duePreview; the rest is untidy. |
+| Suggestion | Remove the stray comment and blank lines, and put each rule's first line on its own line. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### ERR-101
+
+**A cloud model whose client cannot be built is told to check the local model**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | silent is chosen as CLOUD_SILENT for a cloud target, but the next line maps a failed kept_client to SILENT. |
+| Why it matters | A cloud user gets the local model's instruction. |
+| Suggestion | Use silent at :278. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### NAME-032
+
+**UpdatesGroup imports the app's dialog text as accountsText**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | import accountsText from ../../parts/DialogText.module.css; every other importer calls it text, and accountsText is an Uplink stylesheet's name. |
+| Why it matters | The name points at another package's file. |
+| Suggestion | Rename the import to text. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-054
+
+**Finish's lists are spans in an Inset, so a screen reader hears no list**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-UI |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | Not backed up by this plugin is a label then an Inset of spans; FinishWatch.tsx:136-140 lists dismissed services the same way. |
+| Why it matters | Lists read as run-on text; the dialogs' copies became ConsequenceList. |
+| Suggestion | Use a ul with insetClass and li, or ConsequenceList tone=plain. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### MOD-394
+
+**The guide editor's step list redraws NumberedSteps**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | An ol of li with StepNumber, a field and a remove button; GuideEditor.module.css:112-125 copies the list and inline step rules. |
+| Why it matters | The last numbered step row after MOD-306; a change to the look misses it. |
+| Suggestion | Use NumberedSteps and NumberedStep inline. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-053
+
+**Uplink's ConnectForm draws its own labelled form grid beside FormRow**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | A 120px grid with right-aligned label spans that stack below 1100px, FormRow's layout; it uses a span, so each field needs its own aria-label. |
+| Why it matters | The same control is drawn two ways; a FormRow change misses the mail sign-in forms. |
+| Suggestion | Build the fields with FormRow htmlFor stack and keep only the field width. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-052
+
+**Add a company's note is indented by a hard-coded 152px to line up with FormRow**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | .contactNeeded and .form > .muted set margin-left 152px under FormRows; FormRow's label column is minmax(120px,200px) plus a gap, and stacks below 1100px. |
+| Why it matters | The note's place depends on FormRow's inner widths and is wrong when narrow. |
+| Suggestion | Put the line in FormRow label="", as Settings does, and drop the offset. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-051
+
+**Two app pages resize a ui-kit control with their own class**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | PluginDetail.tsx:143 passes size=small and className=styles.decline, which sets padding and font size again; AssistantPanel.module.css:40-48 reaches into Select to make it fill its row. |
+| Why it matters | CS-SHARE: a page does not resize a piece; a missing size goes in the ui-kit. |
+| Suggestion | Drop .decline; give Select a full-width option in the ui-kit. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-050
+
+**Uplink's overview restyles Panel and Progress from its stylesheet**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | Overview.tsx:143 renders Panel inner, then Overview.module.css:9-18 puts back the border, corner, padding, fill and shadow inner removes; :79-81 sets Progress's track fill though tone=progress is passed. |
+| Why it matters | The summary box does not follow Panel's tokens, and the Progress rule does nothing now but would override another tone later. |
+| Suggestion | Use Panel tight with only layout rules, and drop the .progressLine .track > span rule. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-049
+
+**The assistant panel's notes redraw the Inset well by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | .fresh sets Inset's radius, padding and tint fill; CloudConfirm.module.css:4-8 does the same; neither is on the boxes allow list. |
+| Why it matters | A look that sets --inset-fill or --inset-radius changes every well but these two. |
+| Suggestion | Render them as Inset, or insetClass() on the p. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
+### UI-048
+
+**Plugin stylesheets read or set ui-kit pieces' own tokens**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-THEME |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
+| Found | 2026-12-02 |
+| Evidence | Ship.module.css:18-20 draws the Inset well with --inset-* tokens; TellContacts.module.css:64,68 draws a Panel with --panel-border and --panel-shadow but a fixed radius; Finish.module.css:106-110 sets OptionCard's --card-* tokens. |
+| Why it matters | theming.md says only a piece reads its component tokens; a look that sets --panel-radius leaves Tell's panel behind, and Finish's cards stop following the look. |
+| Suggestion | Use insetClass on Ship's pre and Panel for Tell's message; give OptionCard the form Finish needs in the ui-kit, or use the standard card. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
+
 ### SEC-124
 
 **The Windows uninstall line may claim it removes data it keeps**
@@ -919,656 +1006,10 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | SEC-CLAIM |
-| Note | Fixed in CH-74, 2026-12-02. Fixed in CH-74, 2026-12-02: the pages say to tick Delete the application data; not yet seen on Windows, check it at the next Windows pass. |
+| Note | Fixed in CH-74, 2026-12-02. Fixed in CH-74, 2026-12-02: the pages say to tick Delete the application data; not yet seen on Windows, check it at the next Windows pass. 2026-12-02 deep review: Delete the application data removes only the folders keyed by the app's identifier; a data folder moved in Settings (APP-18) stays, so the line is still not true for it. Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). |
 | Found | 2026-12-02 |
 | Evidence | download.astro:35 and getting-started.md:13 say Uninstall `also removes your data`. tauri.conf.json's nsis block sets only icons, and Tauri's NSIS uninstaller removes the app data only when its `Delete the application data` box is ticked, which is unticked by default. Not checked against a Windows uninstall. |
 | Why it matters | A user who trusts the page leaves their mail data and archives on disk after uninstalling. |
 | Suggestion | Say to tick Delete the application data in the uninstaller, after checking it on the Windows VM, or drop the claim. |
-| Decision | Accept, fix the words now; check on the Windows VM at the next Windows pass, 2026-12-02. |
-
-### MOD-393
-
-**Kept HTTP clients are never dropped, and one is built under the lock**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in CH-74, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | kept_client's static Vec only grows, one client per address and connect limit; on a miss no_redirect_client, with its TLS setup, runs while the Mutex is held. |
-| Why it matters | Each Ollama address the user tries keeps a client and its pooled connections until exit, and a slow build blocks every other request's lookup. |
-| Suggestion | Build the client before taking the lock, and keep only the newest few entries. |
-| Decision | Accept, fix now, 2026-12-02. |
-
-### MOD-392
-
-**The app's own key names are written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in CH-72, 2026-12-02. Still present 2026-12-02: sign_ins.rs:15-22 still spells both names; the KEY_NAMEs were made pub(crate) but nothing outside their files uses them (CH-74 review). Fixed in CH-74, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | sign_ins.rs spells "claude_api_key" and "cloud_api_key" as literals; the same names are private KEY_NAME constants in ai/claude/mod.rs:32 and ai/cloud.rs:27. |
-| Why it matters | A renamed key would still be removed but named only "a saved sign-in", with no stops line, and no test ties them. |
-| Suggestion | Export the two names from the ai modules and build APP_KEYS from them; keep the labels in sign_ins.rs. |
-| Decision | Accept, fix now, 2026-12-02. |
-
-### CMT-106
-
-**The takes doc line sits above secret**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in CH-74, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | secret() was inserted between the line `What this plugin declares it takes of kind.` and `pub fn takes`, so secret has two doc lines and takes has none. |
-| Why it matters | Rustdoc shows a wrong description for secret and none for takes. |
-| Suggestion | Move the takes line back above takes. |
-| Decision | Accept, fix now, 2026-12-02. |
-
-### UI-040
-
-**A Review row is role=button and holds a checkbox**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Note | Fixed in CH-74, 2026-12-02: the row is no longer a button; the name is a bare Button beside the checkbox, and a click on the row still opens it. |
-| Found | 2026-11-28 |
-| Evidence | `Review.tsx:380-440`: `ServiceItem` makes the whole `Row` `role="button"` with `aria-pressed` and a key handler, with a `Checkbox` inside. It is the only `role="button"` in the repo; the old row had a visible Open `Button` in `trail`. |
-| Why it matters | ARIA treats a button's children as presentational, so a screen reader may not announce the tick box. |
-| Suggestion | Keep a real Open button in the row, or give ui-kit `Row` a selectable form with the box a sibling of the button. A screen-reader check of the row settles it. |
-| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
-### UI-033
-
-**Four panes are blank while loading or cannot retry a failed load**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Note | 2026-11-24, 39e2a: Requests fixed: loading Placeholder, and LoadFailed with Try again (Requests.tsx). Finish, Prepare's providers, and the assistant panel are left. Fixed in CH-74, 2026-12-02: Finish, the provider list, and the assistant panel show the loading Placeholder and LoadFailed with Try again (D-DS-191, D-DS-192). |
-| Found | 2026-11-23 |
-| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
-| Why it matters | Requests and the providers can be left only by leaving the page. |
-| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
-| Decision | Accept, fix Requests' loading state in 39e2a (its revisit trigger held), 2026-11-24. |
-
-### PERF-062
-
-**A finished Gmail read writes every message a second time, one insert each, under the plugin's lock**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-LOOP |
-| Note | Fixed in CH-74, 2026-12-02: save_messages_from_read builds gmail_imap_message in one statement from the checkpointed rows, and only unread labels are copied for the count; tested. Not timed on d27-huge. |
-| Found | 2026-11-22 |
-| Evidence | save_read runs in one with_tx, which holds the plugin's database mutex (context.rs:222). It clones each label set (:534), then store::save_messages (store.rs:95-106) deletes gmail_imap_message, inserts one row a message, and clear_read deletes every gmail_imap_read row. Since 38s the rows are already in gmail_imap_read. |
-| Why it matters | On d27-huge the finish inserts 250,000 rows one statement at a time and deletes 250,000 more while every Uplink command waits on the lock. Not measured against the 1 s lock budget. |
-| Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
-| Decision | Defer, 2026-11-22. |
-
-### ERR-090
-
-**A kit:bump that fails after pinning leaves a state a re-run cannot leave**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | Fixed in CH-74, 2026-12-02: restoreOnFailure puts package.json, the settings, and the lock file back when the install or a sync fails; tested. |
-| Found | 2026-11-24 |
-| Evidence | It writes the new tag into package.json and settings, then a failed install throws with only '<cmd> failed'; a re-run reads the new tag and says nothing to do. |
-| Why it matters | After a failed install the sync and checks never run, and nothing says to restore the files. |
-| Suggestion | Pin after install succeeds, or print the steps left and how to restore. |
-| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
-
-### TEST-066
-
-**The Tooltip's close and placement rules (MOD-341's fix) have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-74, 2026-12-02: tipSpot.ts holds the placement and the Escape rule, tested in tipSpot.test.ts. |
-| Found | 2026-11-27 |
-| Evidence | Tooltip.tsx:121 adds close on scroll, resize and Escape, and places the tip by window half; the Tooltip folder has no test, while ui-kit tests its other logic (useScrollFade.test.ts, paneWidth.test.ts). |
-| Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
-| Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
-| Decision | Defer to a ui-kit chunk, 2026-11-27. |
-
-### PERF-072
-
-**Add a company calls the backend on every keystroke**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-INPUT |
-| Note | Fixed in CH-74, 2026-12-02: the check waits 150 ms for a pause; Save checks again in the backend. |
-| Found | 2026-11-23 |
-| Evidence | downlinkCheckOwn runs on each character with no pause, each reading flags from the app database. |
-| Why it matters | A 200-character address is 200 calls and queries. |
-| Suggestion | Wait for a pause, as useListSearch does. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### CMT-024
-
-**Two comments describe the wrong thing**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 35j, 2026-11-08. 2026-11-20 check at 1e865405: the HELD_MODEL half is fixed (stand_in/files.rs:14-17); Overview.module.css:54 still says a framed bar on .track, which draws no bar. Fixed in CH-74, 2026-12-02: the .track comment says what it sets. |
-| Found | 2026-11-08 |
-| Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
-| Why it matters | A reader trusts a comment that is wrong. |
-| Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### PERF-083
-
-**The startup script has grown past the figure under Known costs**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | PERF-START |
-| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. 2026-11-30: assets/index.js 822.4 KB raw, 242.6 KB gzipped, up from 810.7 KB; the setup route loads with the main bundle (router.tsx). Fixed in CH-74, 2026-12-02: measured again and Known costs updated: 847 KB, 11 ms of script, ready at 55 ms. |
-| Found | 2026-11-26 |
-| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
-| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
-| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
-| Decision | Accept, measure in chunk 36, 2026-11-26. |
-
-### ERR-082
-
-**Downlink's mark checks a read view, then writes in a separate lock**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in CH-74, 2026-12-02: the mark counts the request's events before its view and refuses in its write if the count moved. |
-| Found | 2026-11-21 |
-| Evidence | mark reads the view, runs its refusals (complaint or ID reply already sent), then inserts in a later with_tx; mark_sent guards in the write too (ERR-009), mark does not. |
-| Why it matters | Two overlapping marks could both pass the check and write two events. |
-| Suggestion | Check and insert in one transaction, or guard the insert. |
-| Decision | Defer, 2026-11-21. |
-
-### NAME-012
-
-**The index's decisions rows gave the closed folder as a repo path**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in kit core/k7a1-docs before its commit. 2026-11-20 check at 1e865405: docs/README.md:85-87 still give log/decisions-closed/ as a repo path; the index rows may come from the kit. 2026-12-02: docs/README.md gives log/decisions-closed/, right from the file it sits in. |
-| Found | 2026-11-09 |
-| Evidence | Rows said docs/log/decisions-closed/ inside docs/README.md. |
-| Why it matters | The path read wrong from the file it sits in. |
-| Suggestion | Write it relative to the index. |
-| Decision | accepted 2026-11-09 (Ken) |
-
-### ERR-099
-
-**A failed first-job stamp is dropped without a trace**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in CH-73, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | if let Ok(db) = env.app_db.lock() { let _ = stamp_once(...) } ignores a poisoned lock or a failed write. |
-| Why it matters | If the stamp fails, first_job_done_at stays empty and the support card never becomes due, with nothing recording why. stamp_once is retried on the next finished job. |
-| Suggestion | Log the failure; the retry on the next job already exists. |
-| Decision | Accept, fix now: log the failure, 2026-12-02. |
-
-### MOD-391
-
-**The keychain refusal mapping is repeated seven times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in CH-73, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | .map_err(\|err\| CoreError::Refused(err.to_string())) at ai/claude/mod.rs:59, 112, 122, ai/cloud.rs:157, 213, 246, and a variant at ai/claude/task.rs:170. |
-| Why it matters | A change to how a keychain failure reaches the user must touch seven places. |
-| Suggestion | One From<SecretError> for CoreError, or one keychain_refused helper in app/secrets.rs, used at all seven. |
-| Decision | Accept, fix now: one helper, 2026-12-02. |
-
-### ARCH-016
-
-**The app-menu rules live in the command file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ADD |
-| Note | Fixed in CH-73, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | The file holds the .desktop text, Exec quoting, the marker ownership check, icon copy and removal, and write-then-rename; commands/mod.rs:3 says each command only maps to a core or plugin call. |
-| Why it matters | The first command file that owns rules and writes outside the data folder; a reader auditing D-APP-155 has no core module to open. |
-| Suggestion | Move the logic into a core module with thin commands, or say in project-structure.md why desktop-environment code stays in the desktop crate. |
-| Decision | Accept, document it: desktop-only, in the desktop crate, 2026-12-02. |
-
-### PERF-098
-
-**App menu commands do file I/O in synchronous Tauri commands**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-BLOCK |
-| Note | Fixed in CH-73, 2026-12-02. |
-| Found | 2026-12-02 |
-| Evidence | app_menu, add_app_menu and remove_app_menu are plain sync commands; add does create_dir_all, up to 7 fs::copy calls, a write and a rename; app_menu reads the entry each time Settings, General opens. |
-| Why it matters | A sync command runs on the main thread, so a slow home folder (a network mount) could block the UI. Small PNGs on a local disk stay well inside 200 ms. |
-| Suggestion | Time add on a slow home folder; if near 100 ms, make the commands async or run them on the blocking pool. |
-| Decision | Accept, fix now: async commands, 2026-12-02. |
-
-### UI-046
-
-**The sidebar's link icon colour overrides Icon's tone, so the accent is set twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SHARE |
-| Note | Fixed in CH-52, 2026-11-30: the sidebar's icon colour rules sit in :where(), so a tone wins; .supportHeart is gone. |
-| Found | 2026-11-30 |
-| Evidence | .link :is(svg,.i) beats Icon's .accent; .supportHeart sets the accent again. |
-| Why it matters | Every toned icon in the sidebar needs its own rule. |
-| Suggestion | Lower the sidebar rule's specificity with :where so a tone wins, and drop .supportHeart. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### CMT-105
-
-**The structure doc's row for core's app/ omits the support card**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in CH-52, 2026-11-30: project-structure.md's app/ row names the support card. |
-| Found | 2026-11-30 |
-| Evidence | The row lists the look and the secret store only. |
-| Why it matters | The support rule is not findable from the doc. |
-| Suggestion | Add the support card to the row. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### CMT-104
-
-**A setup rule test's message names Run setup again, which never calls the rule**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in CH-52, 2026-11-30: the message names a done setup opened at /setup. |
-| Found | 2026-11-30 |
-| Evidence | Run setup again starts from local state, not openingStep. |
-| Why it matters | The message points at the wrong code. |
-| Suggestion | Reword: a done setup opened at /setup starts at Look. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### CMT-103
-
-**The support links' comment and test say the README is checked; it is not**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in CH-52, 2026-11-30: appFacts.test.ts reads the README's Support development links too. |
-| Found | 2026-11-30 |
-| Evidence | Both comments name the README, but the test compares only the site's donate list. |
-| Why it matters | A README link change passes the check said to catch it. |
-| Suggestion | Add the README's Support development links to the test. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### TEST-079
-
-**The schema-7 test repeats back_to_schema_6's DROP COLUMN lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-52, 2026-11-30: back_to_schema_7, called by back_to_schema_6. |
-| Found | 2026-11-30 |
-| Evidence | The same five DROP COLUMN lines twice. |
-| Why it matters | A sixth support column means two edits. |
-| Suggestion | back_to_schema_7, called by back_to_schema_6. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### TEST-078
-
-**is_due's cases are eight asserts across two tests, not one table**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-52, 2026-11-30: one table test of labelled rows in app/support.rs. |
-| Found | 2026-11-30 |
-| Evidence | Each assert repeats is_due with positional bools. |
-| Why it matters | Rows that say what each shows read better. |
-| Suggestion | One table test of labelled rows, citing APP-47.3 to .6. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### TEST-077
-
-**The job thread's first-job stamp has no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-52, 2026-11-30: the panicking-job test checks no stamp after a failed job and one after a finished job. |
-| Found | 2026-11-30 |
-| Evidence | Only JobRun::Finished stamps FIRST_JOB_DONE; no test reads it after a job runs. |
-| Why it matters | Half of APP-47.3's rule can regress silently. |
-| Suggestion | Extend the Done test to assert the stamp after a finished job and none after a paused or failed one. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### DATA-009
-
-**The test-data generator writes app_state with its own SQL**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | FREE-STORE |
-| Note | Fixed in CH-52, 2026-11-30: the generator and the core test use settings::set_instant. |
-| Found | 2026-11-30 |
-| Evidence | support_due runs UPDATE app_state SET first_run_at, first_job_done_at; the same in core.rs; settings::set_instant exists. |
-| Why it matters | A column rename breaks the generator at run time, not compile time. |
-| Suggestion | Use settings::set_instant with FIRST_RUN and FIRST_JOB_DONE in both. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### DATA-008
-
-**support_notice_at holds the last Not now, beside a flag and setter named notice for something else**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | DATA-NAME |
-| Note | Fixed in CH-52, 2026-11-30: support_not_now_at and SUPPORT_NOT_NOW; set_support_ask_yearly. |
-| Found | 2026-11-30 |
-| Evidence | support_notice_at / SUPPORT_NOTICE is the last Not now; SUPPORT_NOTICE_ON is the yearly flag; set_support_notice sets the flag; support.rs calls it last_not_now. |
-| Why it matters | A reader of set_support_notice would expect it to write SUPPORT_NOTICE. |
-| Suggestion | Rename to support_not_now_at / SUPPORT_NOT_NOW while unshipped; consider set_support_ask_yearly. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### DATA-007
-
-**Migration 0008 mixes its schema change with a data fill**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | DATA-MIGRATE |
-| Note | Fixed in CH-52, 2026-11-30: 0008 adds the columns; 0009 fills first_run_at (D-APP-149). |
-| Found | 2026-11-30 |
-| Evidence | 0008 adds five columns and runs an UPDATE; 0004 was split from 0003 for this rule; 0007 did the same and has shipped. |
-| Why it matters | The rule held at 0003/0004 is slipping. |
-| Suggestion | Move 0008's UPDATE into 0009 while unshipped. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### MOD-389
-
-**The support card's Core methods are in lib.rs, not in their module**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-52, 2026-11-30: the four methods are an impl Core in app/support.rs. |
-| Found | 2026-11-30 |
-| Evidence | support_state, support_not_now, set_support_given, set_support_notice sit in lib.rs; project-structure.md says each module carries its own impl Core (MOD-150); lib.rs is near the size flag. |
-| Why it matters | lib.rs keeps growing and the next feature has two places to choose from. |
-| Suggestion | An impl Core block in app/support.rs. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### ERR-098
-
-**A failed support action or load shows nothing**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-ERR |
-| Note | Fixed in CH-52, 2026-11-30: actions run through useAction with busy and an ErrorLine in the card and About; a failed load shows Try again. |
-| Found | 2026-11-30 |
-| Evidence | change has no catch and callers drop the promise; a failed load leaves the switch disabled with no message; Settings' other groups use useAction and ErrorLine. |
-| Why it matters | The user sees nothing on a failure, and About can sit greyed out. |
-| Suggestion | Run the actions through useAction, show its ErrorLine and busy state, and a load error with Try again. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### MOD-388
-
-**useSupport keeps its copies in step with a window event beside useLive's SETTINGS watch**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-52, 2026-11-30: useSupport reads through useLiveLoad on SETTINGS; the window event is gone. |
-| Found | 2026-11-30 |
-| Evidence | A freeorbit:support-changed window event is the only one of its kind; useLive re-reads on core's data-changed for app_setting and app_state; the job thread's first-job stamp fires no event, so an open session never shows the card. |
-| Why it matters | A second way to keep settings readers in step, which misses writes outside the hooks. |
-| Suggestion | Build useSupport on useLive with SETTINGS and drop the window event. |
-| Decision | Accept, fix in CH-52, 2026-11-30. |
-
-### STD-025
-
-**The README's animated hero loop has no size budget besides GitHub's 10 MB maximum**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | STD |
-| Note | Fixed in CH-51, 2026-11-29: hot-paths.md has the README loop row, under 5 MB; videos.json webpBudgetKB 5120, warned on by video.mjs. |
-| Found | 2026-11-29 |
-| Evidence | README.md:19 shows media/hero-loop.webp, about 3.9 MB; video.mjs checks only WEBP_LIMIT 10 MB; hot-paths.md has no row for the repo page, while the mp4 has budgetKB 1024. |
-| Why it matters | Every visitor to the repo page downloads it, and only GitHub's maximum limits it. |
-| Suggestion | Add the README loop to hot-paths with a budget, and a budgetKB on the webp entry that video.mjs warns on. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### PERF-097
-
-**The explainer's poster and captions load with the home page, eight sections above it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | PERF-MEDIA |
-| Note | Fixed in CH-51, 2026-11-29: Explainer.astro carries data-poster and no default track; site.ts sets the poster and the captions as the video nears the window or plays. |
-| Found | 2026-11-29 |
-| Evidence | A video's poster loads at page load whatever preload says; the default track and site.ts setting mode hidden fetch explainer.vtt at once. Shots load lazily and clips wait for the near-view observer (PERF-093). The comment says it loads nothing until play. |
-| Why it matters | A second poster and the captions join the first-view bytes the 400 KB budget counts, and the comment is untrue. |
-| Suggestion | Set poster and the track's mode from the near-view observer the clips use, or count them in the budget and correct the comment. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### CMT-102
-
-**The site script's header lists half of what it does, and the explainer's comment still mentions words on screen**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in CH-51, 2026-11-29: site.ts header lists every part; Explainer.astro's comment says title cards and captions, no words on the film (D-APP-141). |
-| Found | 2026-11-29 |
-| Evidence | site.ts:1-3 omits the menus, the captions, and the tour's arrow keys; Explainer.astro:2-3 says 'with words on screen and captions', which D-APP-141 replaced. |
-| Why it matters | A reader looking for the menu or caption code is told it lives elsewhere, and the explainer's comment describes a replaced look. |
-| Suggestion | List every part in the header; say 'with title cards and captions, no words drawn on the film (D-APP-141)'. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### TEST-074
-
-**The site reads the caption label format with no test, while only its writer is tested**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in CH-51, 2026-11-29: site/src/scripts/cue.ts splitCue, with cue.test.ts splitting every line of media/explainer.vtt. |
-| Found | 2026-11-29 |
-| Evidence | video.mjs:68 writes <c.label>...</c> and video.test.mjs tests it; site.ts:79 parses it inline with a regex and shows raw tags when it misses. feed.ts has a test; the cue split has none. |
-| Why it matters | A change in how the writer forms a label puts literal <c.label> text in front of visitors, and no check fails. |
-| Suggestion | Move the split into a small pure function with a test that splits every cue of media/explainer.vtt into a label and a sentence. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### UI-045
-
-**D-APP-142's caption box is written twice, in raw colours, in the site's stylesheet and the video script**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-UI |
-| Note | Fixed in CH-51, 2026-11-29: --caption-box and --caption-glow in site/src/styles/tokens.css; .cue uses them, and video.mjs reads them with tokenValues; tested in video.test.mjs. |
-| Found | 2026-11-29 |
-| Evidence | sections.css .cue and video.mjs:168-171 both type rgb(0 0 0 / 0.85) and the accent glow at 22% and 45% over 18px; elsewhere the site takes such values from tokens.css, which video.mjs already reads. |
-| Why it matters | A change to the one look must be made in a stylesheet and a JS string, or the site's captions and the film's words drift apart. |
-| Suggestion | Add caption box and glow tokens to site/src/styles/tokens.css, use them in .cue, and pass them to overlayPage. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### ERR-097
-
-**A missing tool or an unreadable clip in pnpm media:video is a TypeError or silently wrong output**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-ERR |
-| Note | Fixed in CH-51, 2026-11-29: capture.mjs exports mediaLength and needTools; video.mjs checks ffmpeg, ffprobe, and chromium, reads lengths through mediaLength, and prints only the message. |
-| Found | 2026-11-29 |
-| Evidence | run() calls .trim() on a null stderr when the program is missing; nothing checks chromium, ffmpeg, or ffprobe first; the entry point has no catch; length() returns NaN unchecked, so a clip gets the still-shot zoom and is never sped up. capture.mjs:142-145 and :221-223 have both checks (ERR-096). |
-| Why it matters | Someone without a tool gets a null-property stack trace, and a clip with no readable length comes out wrong silently. |
-| Suggestion | Check the three tools up front, give length() ERR-096's positive and finite check, catch at the entry point and print the message; share one checked length helper with capture.mjs. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### SEC-122
-
-**The Uplink page says it connects only when you start it, but the watch signs in on its own**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in CH-51, 2026-11-29: uplink.astro heads the list Where it connects, with a line on the watch at launch and every 15 minutes. |
-| Found | 2026-11-29 |
-| Evidence | The heading 'Where it connects, only when you start it' heads the manifest's host list. finish/watch/mod.rs:108-121 sets Mailbox mode once the copy's credentials exist, and tick (mod.rs:199) checks at launch and every 15 minutes. privacy.astro:31 says this correctly. |
-| Why it matters | The Uplink page and the privacy page disagree, and the code matches only the privacy page. |
-| Suggestion | Head the list 'Where it connects' and add a line that the watch checks the new mailbox at launch and every 15 minutes once connected, until stopped. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
-
-### SEC-121
-
-**The explainer's last caption says everything runs on your computer**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in CH-51, 2026-11-29: The closing caption now reads: Your data stays on your computer unless you say so (media/videos.json, explainer.vtt rebuilt). |
-| Found | 2026-11-29 |
-| Evidence | The caption 'Everything runs on your computer. No account, no tracking, and it is free software.' plays at 01:27 in media/explainer.vtt. The film's own assistant scene (videos.json:112) and site/src/pages/assistant.astro:32-34 say the assistant can use a cloud service or Claude, where questions go to Anthropic. |
-| Why it matters | With a cloud assistant on, work and questions leave the computer, so the closing line is wrong in reachable states and contradicts the film. |
-| Suggestion | Reword to a claim true in every state, as first-run says: 'Your data stays on your computer unless you say so. No account, no tracking, and it is free software.' Then rerun pnpm media:video explainer. |
-| Decision | Accept, fix in CH-51, 2026-11-29. |
+| Decision | Accept, fix in CH-75, 2026-12-02. |
 

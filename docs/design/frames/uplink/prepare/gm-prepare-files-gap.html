@@ -9,76 +9,54 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
-    <h1 class="fo-PageHeader-title">Prepare</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout whole">
-    <div class="fo-PartLayout-steps">
-      <button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Chosen. Not read yet.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">After your mail is brought in.</span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote">Needs a provider picked.</span></button>
-      <div class="fo-Box-panel fo-Box-tight" style="margin-top: auto">
-        <p class="small muted">Nothing brought in yet. Gmail is unchanged.</p>
-      </div>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <div>
-        <div class="gm-BringMail-head"><h2 class="gm-BringMail-title">Bring in your mail</h2><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About bringing in your mail</div>
-            <p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <div class="gm-BringMail-boxes">
-          <section class="fo-GroupBox-box">
-            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-archive"></span>From a Takeout archive</h2></div>
-            <div>
-              <p class="gm-Prepare-intro">Download your mail, contacts, and calendars from Google Takeout, then choose its files here. A big export comes as several files: choose each one you want brought in.</p>
-              <div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named fo-Table-fixed">
-                <colgroup><col><col class="gm-ChosenFiles-holds"><col class="gm-ChosenFiles-size"><col class="gm-ChosenFiles-action"></colgroup>
-                <thead>
-                  <tr><th>File</th><th>Holds</th><th>Size</th><th></th></tr>
-                </thead>
-                <tbody>
-                  <tr><td class="gm-ChosenFiles-nameCell"><span class="fo-Tooltip-anchor"><span class="gm-ChosenFiles-name" tabindex="0" aria-describedby="file-1">takeout-20261019T081234Z-1-001.zip</span><span id="file-1" role="tooltip" class="fo-Tooltip-tip">takeout-20261019T081234Z-1-001.zip</span></span></td><td class="gm-ChosenFiles-cell">Mail</td><td class="gm-ChosenFiles-cell">2.0 GB</td><td class="gm-ChosenFiles-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></td></tr>
-                  <tr><td class="gm-ChosenFiles-nameCell"><span class="fo-Tooltip-anchor"><span class="gm-ChosenFiles-name" tabindex="0" aria-describedby="file-2">takeout-20261019T081234Z-1-003.zip</span><span id="file-2" role="tooltip" class="fo-Tooltip-tip">takeout-20261019T081234Z-1-003.zip</span></span></td><td class="gm-ChosenFiles-cell">Mail</td><td class="gm-ChosenFiles-cell">640 MB</td><td class="gm-ChosenFiles-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></td></tr>
-                  <tr><td class="gm-ChosenFiles-nameCell"><span class="fo-Tooltip-anchor"><span class="gm-ChosenFiles-name" tabindex="0" aria-describedby="file-3">takeout-20261019T081234Z-2-001.zip</span><span id="file-3" role="tooltip" class="fo-Tooltip-tip">takeout-20261019T081234Z-2-001.zip</span></span></td><td class="gm-ChosenFiles-cell">Contacts, Calendar</td><td class="gm-ChosenFiles-cell">84 MB</td><td class="gm-ChosenFiles-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></td></tr>
-                </tbody>
-              </table></div>
-              <p role="alert" class="fo-RefusedLine-line gm-ChosenFiles-refused"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">Part 2 of this export's mail is not in the list: takeout-20261019T081234Z-1-002.zip. The mail in it would not be read. Add it, or read without it.</span></p>
-              <div class="gm-Prepare-useRow gm-ChosenFiles-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Read anyway</button><button type="button" class="fo-Button-button fo-Button-quiet">Add more files</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Google Takeout<span class="i i-external-link"></span></button></div>
-              <p class="gm-ChosenFiles-foot">Read-only. Nothing is read until you press Read, and the files are not changed.</p>
-            </div>
-          </section>
-          <section class="fo-GroupBox-box">
-            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-mail"></span>Or connect to Gmail with IMAP</h2><span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
-            <p class="gm-BringMail-intro">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
-            <form>
-              <div class="gm-ConnectForm-form">
-                  <span class="gm-ConnectForm-formLabel">Server</span><input type="text" class="fo-Field-field" placeholder="imap.example.com" value="imap.gmail.com" aria-label="Server" style="width: 100%">
-                  <span class="gm-ConnectForm-formLabel">Sign in as</span><input type="text" class="fo-Field-field" value="tomas.okafor@gmail.test" aria-label="Sign in as" style="width: 100%">
-                  <span class="gm-ConnectForm-formLabel">App password</span><input type="password" class="fo-Field-field" placeholder="Paste the app password" aria-label="App password" style="width: 100%">
-                  <div class="gm-ConnectForm-formWide"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Google<span class="i i-external-link"></span></button></div>
-              </div>
-              <div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve">
-                <div class="gm-ConnectForm-strong">This app will connect to imap.gmail.com, read-only</div>
-                <p class="gm-ConnectForm-quiet">It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail.</p>
-                <div class="gm-ConnectForm-row"><button type="submit" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button><span class="gm-ConnectForm-quiet">Signing in checks the password and counts the folders.</span></div>
-              </div>
-            </form>
-          </section>
-        </div>
-      </div>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
+<h1 class="fo-PageHeader-title">Prepare</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i i-archive md"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Chosen. Not read yet.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-gauge md"></span>Size of the job</span><span class="fo-PartLayout-stepNote">After your mail is brought in.</span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-server md"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-user-plus md"></span>Set up the new account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Needs a provider picked.</span></span></span></button><div class="fo-PartLayout-aside"><p class="gm-Prepare-archiveLine">Nothing brought in yet. Gmail is unchanged.</p>
+</div>
+</div>
+<section class="fo-PartLayout-detail"><div><div class="gm-BringMail-head"><h2 class="gm-BringMail-title">Bring in your mail</h2>
+<span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About bringing in your mail</div>
+<p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="gm-BringMail-boxes"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-archive md"></span>From a Takeout archive</h2>
+</div>
+<div><p class="gm-Prepare-intro">Download your mail, contacts, and calendars from Google Takeout, then choose its files here. A big export comes as several files: choose each one you want brought in.</p>
+<div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named fo-Table-fixed"><colgroup><col><col class="gm-ChosenFiles-holds"><col class="gm-ChosenFiles-size"><col class="gm-ChosenFiles-action"></colgroup><thead><tr><th>File</th><th>Holds</th><th>Size</th><th></th></tr></thead><tbody><tr><td class="gm-ChosenFiles-nameCell"><span class="fo-Tooltip-anchor"><span class="gm-ChosenFiles-name">takeout-20261028T000000Z-001.zip</span><span id="_r_1_" role="tooltip" class="fo-Tooltip-tip">takeout-20261028T000000Z-001.zip</span></span></td><td class="gm-ChosenFiles-cell">Contacts, Calendar</td><td class="gm-ChosenFiles-cell">168 KB</td><td class="gm-ChosenFiles-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></td></tr><tr><td class="gm-ChosenFiles-nameCell"><span class="fo-Tooltip-anchor"><span class="gm-ChosenFiles-name">takeout-20261028T000000Z-003.zip</span><span id="_r_2_" role="tooltip" class="fo-Tooltip-tip">takeout-20261028T000000Z-003.zip</span></span></td><td class="gm-ChosenFiles-cell">Mail</td><td class="gm-ChosenFiles-cell">949 KB</td><td class="gm-ChosenFiles-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></td></tr></tbody></table></div>
+<p role="alert" class="fo-RefusedLine-line gm-ChosenFiles-refused"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">takeout-20261028T000000Z-002.zip is not in the list, so what it holds would not be read. Add it, or read without it.</span></p>
+<div class="gm-Prepare-useRow gm-Prepare-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Read anyway</button><button type="button" class="fo-Button-button fo-Button-quiet">Add more files</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Google Takeout<span class="i i-external-link"></span></button></div>
+<p class="gm-Prepare-foot">Read-only. Nothing is read until you press Read, and the files are not changed.</p>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-mail md"></span>Or connect to Gmail with IMAP</h2>
+<span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+<p class="gm-BringMail-intro">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
+<form><div class="gm-ConnectForm-form"><div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_3_" class="fo-FormRow-label">Server:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_3_" spellcheck="false" placeholder="imap.example.com" type="text" value="imap.gmail.com"></div>
+</div>
+</div>
+<div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_4_" class="fo-FormRow-label">Sign in as:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_4_" spellcheck="false" type="text" value=""></div>
+</div>
+</div>
+<div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_5_" class="fo-FormRow-label">App password:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_5_" placeholder="Paste the app password" type="password" value=""></div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" title="https://myaccount.google.com/apppasswords">Make an app password at Google<span class="i i-external-link"></span></button></div>
+</div>
+</div>
+</div>
+<div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve"><div class="gm-ConnectForm-strong">This app will connect to imap.gmail.com, read-only</div>
+<p class="gm-ConnectForm-quiet">It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail.</p>
+<div class="gm-ConnectForm-row"><button type="submit" class="fo-Button-button fo-Button-primary" disabled="">Allow and connect</button><span class="gm-ConnectForm-quiet">Signing in checks the password and counts the folders.</span></div>
+</div>
+</form>
+</section>
+</div>
+</div>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

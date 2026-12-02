@@ -277,14 +277,6 @@ body:has(.ai-panel) .statusbar {
   line-height: var(--line-height-tight);
 }
 
-.fo-SectionLabel-label {
-  margin-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .fo-SectionLabel-label.accent {
   color: var(--color-accent);
 }

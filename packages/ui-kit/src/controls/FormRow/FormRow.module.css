@@ -26,6 +26,14 @@
   min-height: var(--row-height);
 }
 
+/* A field over its hint or refused line, each under the last (MOD-307). */
+.stack .control {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
 .note {
   margin-top: 0;
   color: var(--color-text-muted);

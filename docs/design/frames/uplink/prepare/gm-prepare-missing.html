@@ -43,7 +43,7 @@
             <div>
               <p class="gm-Prepare-intro">Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the day you export.</p>
               <p role="alert" class="fo-ErrorLine-line gm-Prepare-error">takeout-001.zip is no longer where you picked it. It may have been moved or deleted. Choose it again, or forget it.</p>
-              <div class="gm-Prepare-useRow gm-ChosenFiles-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Choose the archive again</button><button type="button" class="fo-Button-button fo-Button-quiet">Forget this archive</button></div>
+              <div class="gm-Prepare-useRow gm-Prepare-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Choose the archive again</button><button type="button" class="fo-Button-button fo-Button-quiet">Forget this archive</button></div>
             </div>
           </section>
           <section class="fo-GroupBox-box">
@@ -51,10 +51,10 @@
             <p class="gm-BringMail-intro">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
             <form>
               <div class="gm-ConnectForm-form">
-                  <span class="gm-ConnectForm-formLabel">Server</span><input type="text" class="fo-Field-field" placeholder="imap.example.com" value="imap.gmail.com" aria-label="Server" style="width: 100%">
-                  <span class="gm-ConnectForm-formLabel">Sign in as</span><input type="text" class="fo-Field-field" value="tomas.okafor@gmail.test" aria-label="Sign in as" style="width: 100%">
-                  <span class="gm-ConnectForm-formLabel">App password</span><input type="password" class="fo-Field-field" placeholder="Paste the app password" aria-label="App password" style="width: 100%">
-                  <div class="gm-ConnectForm-formWide"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Google<span class="i i-external-link"></span></button></div>
+                  <div class="fo-FormRow-row fo-FormRow-stack"><label for="f-server" class="fo-FormRow-label">Server:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" id="f-server" placeholder="imap.example.com" value="imap.gmail.com"></div></div></div>
+                  <div class="fo-FormRow-row fo-FormRow-stack"><label for="f-sign-in-as" class="fo-FormRow-label">Sign in as:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" id="f-sign-in-as" value="tomas.okafor@gmail.test"></div></div></div>
+                  <div class="fo-FormRow-row fo-FormRow-stack"><label for="f-app-password" class="fo-FormRow-label">App password:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="password" class="fo-Field-field" id="f-app-password" placeholder="Paste the app password"></div></div></div>
+                  <div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Google<span class="i i-external-link"></span></button></div></div></div>
               </div>
               <div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve">
                 <div class="gm-ConnectForm-strong">This app will connect to imap.gmail.com, read-only</div>

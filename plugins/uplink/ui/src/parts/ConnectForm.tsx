@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { openWebAddress } from "@freeorbit/plugin-client";
-import { Button, Icon, Panel, RefusedLine, TextField } from "@freeorbit/ui-kit";
+import { Button, FormRow, Icon, Panel, RefusedLine, SectionLabel, TextField } from "@freeorbit/ui-kit";
 
 import { appPassword, NO_APP_PASSWORD, splitServer } from "../text/format.ts";
 import styles from "./ConnectForm.module.css";
@@ -65,7 +65,7 @@ export function ConnectForm({
         if (host && typed && !refused && !busy) void connect();
       }}
     >
-      {label && <div className={styles.label}>{label}</div>}
+      {label && <SectionLabel className={styles.label}>{label}</SectionLabel>}
       <div className={styles.form}>
         <ConnectField label="Server" value={server} placeholder="imap.example.com" onChange={edited(setServer)} />
         <ConnectField label="Sign in as" value={user} onChange={edited(setUser)} />
@@ -78,10 +78,12 @@ export function ConnectForm({
           onChange={edited(setPassword)}
         />
         {problem && (
-          <RefusedLine className={styles.formWide}>{problem}</RefusedLine>
+          <FormRow label="">
+            <RefusedLine>{problem}</RefusedLine>
+          </FormRow>
         )}
         {appPasswordPage && (
-          <div className={styles.formWide}>
+          <FormRow label="">
             <Button
               size="small"
               title={appPasswordPage}
@@ -90,7 +92,7 @@ export function ConnectForm({
               Make an app password at {site}
               <Icon name="external" size="small" />
             </Button>
-          </div>
+          </FormRow>
         )}
       </div>
       <Approve
@@ -104,7 +106,7 @@ export function ConnectForm({
   );
 }
 
-/** One labelled field of the form. */
+/** One labelled field of the form, as FormRow lays it out (UI-053). */
 function ConnectField({
   label,
   value,
@@ -120,12 +122,11 @@ function ConnectField({
   invalid?: boolean;
   onChange: (value: string) => void;
 }) {
+  const id = useId();
   return (
-    <>
-      <span className={styles.formLabel}>{label}</span>
+    <FormRow label={label} htmlFor={id} stack>
       <TextField
-        className={styles.input}
-        aria-label={label}
+        id={id}
         value={value}
         type={password ? "password" : undefined}
         spellCheck={password ? undefined : false}
@@ -134,7 +135,7 @@ function ConnectField({
         aria-invalid={invalid ? true : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-    </>
+    </FormRow>
   );
 }
 

@@ -999,3 +999,19 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In CH-73's deep screen run, `gm-finish-watch` had no "About watching" strip, and no control to show it either. Shot again by name, the strip was there.
 - **Cause.** Most likely the picture was taken before the strip's hidden state loaded: `StepHelp` draws nothing while it is `null`.
 - **Workaround.** Shoot the screen again by name. If it comes back, the run should wait for the help state before its picture.
+
+### A frame ignored a ui-kit piece's new form, while the gallery and the app drew it
+
+2026-12-02, CH-75.
+
+- **Symptom.** After SectionLabel gained its `flush` form, the gallery's snapshot of the assistant's suggested questions showed 8px more space under the label than the app drew.
+- **Cause.** `docs/design/frames/shared/frame.css`, loaded after `kit.css`, still held its own `.fo-SectionLabel-label` rule with `margin-bottom: var(--space-2)`, so every frame overrode the piece's margin.
+- **Fix.** The rule was removed; `kit.css` draws the piece, and frame.css keeps only its `accent` and `danger` helpers. Before trusting a frame against a piece change, grep frame.css for the piece's class.
+
+### design:capture rewrote bindings.ts from an older backend
+
+2026-12-02, CH-75. The same cause as "the page reports commands.installPlugin is not a function", met another way.
+
+- **Symptom.** After recapturing frames, the build failed with `Property 'id' does not exist on type 'SignIn'`, and `packages/plugin-client/src/bindings.ts` had lost a field the Rust code has.
+- **Cause.** `pnpm design:capture` starts the app through `wf app start`, which runs the debug binary as it is, without building it first. A debug launch rewrites the bindings from itself, and that binary predated the field.
+- **Workaround.** Run `git checkout packages/plugin-client/src/bindings.ts` after a capture, or build the desktop app first. The captured markup itself is right, since the page comes from the live dev server.

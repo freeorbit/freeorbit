@@ -4,14 +4,24 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-106, DATA-009, DEP-027, E2E-051, ERR-099, MOD-393, NAME-031, PERF-098, SEC-124, STD-025, STYLE-001, TEST-079, TYPES-002, UI-047.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-108, DATA-009, DEP-027, E2E-051, ERR-101, MOD-398, NAME-032, PERF-102, SEC-127, STD-025, STYLE-001, TEST-079, TYPES-002, UI-055.
 
 ## Summary
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-046](closed/2026-W49.md#perf-046) | Low | accepted-cost | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [DEP-027](closed/2026-W49.md#dep-027) | Low | accepted-risk | curve25519-dalek 4.1.3 has RUSTSEC-2026-0620, with no fix on the age path | RUSTSEC-2026-0620 |
+| [MOD-237](closed/2026-W49.md#mod-237) | Low | rejected | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
+| [MOD-287](closed/2026-W49.md#mod-287) | Low | rejected | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
+| [MOD-290](closed/2026-W49.md#mod-290) | Low | rejected | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |
+| [MOD-344](closed/2026-W49.md#mod-344) | Low | rejected | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
+| [MOD-249](closed/2026-W49.md#mod-249) | Low | rejected | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
+| [MOD-371](closed/2026-W49.md#mod-371) | Low | rejected | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
+| [MOD-378](closed/2026-W49.md#mod-378) | Low | rejected | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
+| [MOD-380](closed/2026-W49.md#mod-380) | Low | rejected | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
+| [MOD-279](closed/2026-W49.md#mod-279) | Low | rejected | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
+| [MOD-390](closed/2026-W49.md#mod-390) | Low | rejected | Setup is 145 lines | apps/desktop/src/routes/setup/Setup.tsx:30 |
+| [PERF-046](closed/2026-W49.md#perf-046) | Low | accepted-cost | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [SEC-123](closed/2026-W49.md#sec-123) | Low | rejected | The setup's Updates note says the app makes no connection of its own, untrue on Run setup again with Uplink's watch on | apps/desktop/src/routes/setup/Setup.tsx:122 |
 | [MOD-387](closed/2026-W48.md#mod-387) | Info | rejected | The setup step's stored words are written three times | crates/core/src/storage/settings.rs:452 |
 | [MOD-385](closed/2026-W48.md#mod-385) | Low | rejected | The setup page imports the first-run page's CSS module | apps/desktop/src/routes/setup/Setup.tsx:21 |

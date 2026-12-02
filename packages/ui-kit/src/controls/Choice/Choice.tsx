@@ -62,6 +62,7 @@ export function OptionCard({
   value,
   checked,
   disabled,
+  quiet = false,
   title,
   detail,
   children,
@@ -71,6 +72,8 @@ export function OptionCard({
   value: string;
   checked: boolean;
   disabled?: boolean;
+  /** No frame until picked, then the accent line with no tint, on the page's ground (UI-048). */
+  quiet?: boolean;
   title: ReactNode;
   /** A short line beside the title, such as "Privacy, wider ecosystem". */
   detail?: ReactNode;
@@ -78,7 +81,7 @@ export function OptionCard({
   onPick: (value: string) => void;
 }) {
   return (
-    <label className={[styles.card, checked && styles.picked, disabled && styles.disabled].filter(Boolean).join(" ")}>
+    <label className={[styles.card, quiet && styles.quietCard, checked && styles.picked, disabled && styles.disabled].filter(Boolean).join(" ")}>
       <span className={styles.cardHead}>
         <input
           type="radio"

@@ -390,6 +390,193 @@
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
+/* The frames' boxes: `.panel`, `.inset`, `.rows`, and `.row`. */
+.fo-Box-panel {
+  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--panel-radius, var(--radius-large));
+  padding: var(--panel-padding, var(--space-4) var(--space-5));
+  background: var(--panel-fill, var(--color-surface));
+  box-shadow: var(--panel-shadow, var(--shadow-card));
+}
+
+.fo-Box-tight {
+  padding: var(--space-3) var(--space-4);
+}
+
+.fo-Box-inner {
+  padding: var(--space-3) var(--space-4);
+  box-shadow: none;
+}
+
+.fo-Box-inset {
+  border-radius: var(--inset-radius, var(--radius));
+  padding: var(--inset-padding, var(--space-3));
+  background: var(--inset-fill, var(--color-tint));
+}
+
+.fo-Box-quiet {
+  background: var(--color-shell);
+}
+
+.fo-Box-rows {
+  overflow: hidden;
+  border: var(--rows-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--rows-radius, var(--radius-large));
+  background: var(--rows-fill, var(--color-surface));
+}
+
+/* A list drawn as the frame, such as a `ul` of rows, loses its bullets and
+   indent here, not on each page (MOD-323). Its place is the page's. */
+ul.fo-Box-rows {
+  padding: 0;
+  list-style: none;
+}
+
+.fo-Box-plain {
+  background: transparent;
+}
+
+/* The first and last rows round their outer corners with the frame's, less
+   its line, so a selected row's inside line and fill follow the corner and are
+   not cut (D-DS-178). Doubled, to outrank a row's own corners. */
+.fo-Box-rows.fo-Box-rows > :first-child {
+  border-start-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-start-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
+.fo-Box-rows.fo-Box-rows > :last-child {
+  border-end-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-end-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
+/* Doubled, so the line between rows outranks a row's own border, such as the
+   flat SelectableRow's none (the bug 39g2 found). */
+.fo-Box-rows.fo-Box-rows > * + * {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
+.fo-Box-row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
+  /* A row arriving fades and rises in (D-DS-168); a windowed list turns it off. */
+  animation: var(--row-appear, var(--appear-rise));
+}
+
+.fo-Box-compact {
+  padding-block: var(--space-1);
+}
+
+/* A row whose parts sit closer, such as a tick beside a name (MOD-323). */
+.fo-Box-near {
+  gap: var(--space-3);
+}
+
+/* A row's name with one line under it (MOD-323). */
+.fo-Box-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fo-Box-title {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.fo-Box-detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+/* The strips at the top and bottom of a framed list (D-DS-146). */
+.fo-Box-strip {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-small);
+}
+
+.fo-Box-head {
+  background: var(--color-tint);
+  color: var(--color-text-secondary);
+}
+
+/* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
+.fo-Box-strip > * {
+  align-self: center;
+}
+
+.fo-Box-heading {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+.fo-Box-foot {
+  color: var(--color-text-muted);
+}
+
+.fo-Box-end {
+  margin-left: auto;
+}
+
+.fo-Box-open {
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.fo-Box-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.fo-Box-trail {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* A confirm's labelled list of what its action does (D-DS-144, UI-037). */
+.fo-ConsequenceList-label {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.fo-ConsequenceList-danger {
+  color: var(--color-danger);
+}
+
+.fo-ConsequenceList-kept {
+  color: var(--color-accent);
+}
+
+.fo-ConsequenceList-plain {
+  color: var(--color-text-secondary);
+}
+
+.fo-ConsequenceList-list {
+  margin: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+}
+
+.fo-ConsequenceList-list li + li {
+  margin-top: var(--space-1);
+}
 .fo-ErrorLine-line {
   color: var(--color-danger);
 }
@@ -860,132 +1047,6 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
-}
-/* The frames' boxes: `.panel`, `.inset`, `.rows`, and `.row`. */
-.fo-Box-panel {
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--panel-radius, var(--radius-large));
-  padding: var(--panel-padding, var(--space-4) var(--space-5));
-  background: var(--panel-fill, var(--color-surface));
-  box-shadow: var(--panel-shadow, var(--shadow-card));
-}
-
-.fo-Box-tight {
-  padding: var(--space-3) var(--space-4);
-}
-
-.fo-Box-inner {
-  padding: var(--space-3) var(--space-4);
-  box-shadow: none;
-}
-
-.fo-Box-inset {
-  border-radius: var(--inset-radius, var(--radius));
-  padding: var(--inset-padding, var(--space-3));
-  background: var(--inset-fill, var(--color-tint));
-}
-
-.fo-Box-quiet {
-  background: var(--color-shell);
-}
-
-.fo-Box-rows {
-  overflow: hidden;
-  border: var(--rows-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--rows-radius, var(--radius-large));
-  background: var(--rows-fill, var(--color-surface));
-}
-
-.fo-Box-plain {
-  background: transparent;
-}
-
-/* The first and last rows round their outer corners with the frame's, less
-   its line, so a selected row's inside line and fill follow the corner and are
-   not cut (D-DS-178). Doubled, to outrank a row's own corners. */
-.fo-Box-rows.fo-Box-rows > :first-child {
-  border-start-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-  border-start-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-}
-
-.fo-Box-rows.fo-Box-rows > :last-child {
-  border-end-start-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-  border-end-end-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-}
-
-/* Doubled, so the line between rows outranks a row's own border, such as the
-   flat SelectableRow's none (the bug 39g2 found). */
-.fo-Box-rows.fo-Box-rows > * + * {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-/* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
-.fo-Box-row {
-  display: flex;
-  box-sizing: border-box;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
-  /* A row arriving fades and rises in (D-DS-168); a windowed list turns it off. */
-  animation: var(--row-appear, var(--appear-rise));
-}
-
-.fo-Box-compact {
-  padding-block: var(--space-1);
-}
-
-/* The strips at the top and bottom of a framed list (D-DS-146). */
-.fo-Box-strip {
-  display: flex;
-  box-sizing: border-box;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--control-height);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--font-size-small);
-}
-
-.fo-Box-head {
-  background: var(--color-tint);
-  color: var(--color-text-secondary);
-}
-
-/* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
-.fo-Box-strip > * {
-  align-self: center;
-}
-
-.fo-Box-heading {
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-}
-
-.fo-Box-foot {
-  color: var(--color-text-muted);
-}
-
-.fo-Box-end {
-  margin-left: auto;
-}
-
-.fo-Box-open {
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
-.fo-Box-grow {
-  flex: 1;
-  min-width: 0;
-}
-
-.fo-Box-trail {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
 }
 .fo-InfoList-list {
   margin: 0;
@@ -1525,6 +1586,14 @@
   min-height: var(--row-height);
 }
 
+/* A field over its hint or refused line, each under the last (MOD-307). */
+.fo-FormRow-stack .fo-FormRow-control {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
 .fo-FormRow-note {
   margin-top: 0;
   color: var(--color-text-muted);
@@ -1951,6 +2020,17 @@
   max-width: 100%;
 }
 
+/* Wide fills its row, the chevron at the end (UI-051). */
+.fo-Select-wide {
+  display: flex;
+  width: 100%;
+}
+
+.fo-Select-wide .fo-Select-trigger {
+  justify-content: space-between;
+  width: 100%;
+}
+
 .fo-Select-trigger {
   display: inline-flex;
   align-items: center;
@@ -2259,12 +2339,18 @@
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+/* A page places a label by setting --section-label-margin on its own class,
+   never by drawing the label again (MOD-322). */
 .fo-SectionLabel-label {
-  margin-bottom: var(--space-2);
+  margin: var(--section-label-margin, 0 0 var(--space-2));
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
+}
+
+.fo-SectionLabel-flush {
+  --section-label-margin: 0;
 }
 /* The search box: an icon and a bare input inside one border, accent on focus. */
 .fo-SearchField-search {
@@ -2553,6 +2639,14 @@
   padding: var(--card-padding, var(--space-3) var(--space-4));
   background: var(--card-fill, var(--color-surface));
   cursor: pointer;
+}
+
+/* Quiet: no frame until picked, then the accent line with no tint (UI-048). */
+.fo-Choice-quietCard {
+  --card-border: var(--border-width) solid transparent;
+  --card-fill: var(--color-bg);
+  --card-picked-line: var(--color-accent);
+  --card-picked-fill: var(--color-bg);
 }
 
 .fo-Choice-card:is(:hover, [data-show~="hover"]):not(.fo-Choice-disabled) {
@@ -2930,6 +3024,35 @@
   margin-left: auto;
   padding-bottom: var(--space-1);
 }
+/* Steps in order, each a number beside its words (MOD-306). A page places the
+   list by setting --steps-margin and --steps-gap on its own class, so no rule
+   of the page's competes with these. */
+.fo-NumberedSteps-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--steps-gap, var(--space-3));
+  margin: var(--steps-margin, 0);
+  padding: 0;
+  list-style: none;
+}
+
+.fo-NumberedSteps-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.fo-NumberedSteps-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Buttons and hints in one wrapping line beside the number. */
+.fo-NumberedSteps-inline {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
 .fo-NoWrap-nowrap {
   white-space: nowrap;
 }
@@ -3027,51 +3150,22 @@
   margin-top: var(--space-4);
 }
 
-.fo-HandoverDialog-label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .fo-HandoverDialog-muted {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-/* Every item, in one scrolling list, so each is seen before it goes. */
-/* The items are the Rows frame (D-DS-140), capped and scrolling. */
+/* Every item, in one Rows frame (D-DS-140), capped and scrolling, so each is
+   seen before it goes. */
 .fo-HandoverDialog-rows {
   max-height: min(222px, 32vh);
   margin: var(--space-1) 0 0;
-  padding: 0;
   overflow-y: auto;
-  list-style: none;
 }
 
-/* An item's row: the Row piece's frame row, with a tighter gap. */
+/* An item's row ticks it. */
 .fo-HandoverDialog-row {
-  gap: var(--space-3);
   cursor: pointer;
-}
-
-.fo-HandoverDialog-grow {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.fo-HandoverDialog-name {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  overflow-wrap: anywhere;
-}
-
-.fo-HandoverDialog-detail {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  overflow-wrap: anywhere;
 }
 
 .fo-HandoverDialog-note {
@@ -3346,7 +3440,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fo-Shell-bar {  flex: none;
+.fo-Shell-bar {
+  flex: none;
   width: 160px;
 }
 
@@ -3442,16 +3537,6 @@
   min-width: 0;
 }
 
-/* The model list fills its row. */
-.fo-AssistantPanel-grow > div,
-.fo-AssistantPanel-grow button {
-  display: flex;
-  width: 100%;
-}
-
-.fo-AssistantPanel-grow button {
-  justify-content: space-between;
-}
 
 .fo-AssistantPanel-note,
 .fo-AssistantPanel-faint {
@@ -3567,14 +3652,6 @@
   }
 }
 
-/* Same as a frame's small heading: gm-prepare-ai, gm-accounts-ai-why. */
-.fo-AssistantPanel-topic {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .fo-AssistantPanel-topicContext {
   white-space: pre-line;
 }
@@ -3590,11 +3667,9 @@
   justify-content: flex-start;
 }
 
+/* A note in the Inset well (UI-049). */
 .fo-AssistantPanel-fresh {
   margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
@@ -3608,9 +3683,6 @@
   flex-direction: column;
   gap: var(--space-2);
   margin-top: var(--space-3);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }

@@ -9,7 +9,7 @@ import {
   type DraftState,
   type ModelTip,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, LoadFailed, Panel, Pill, Placeholder, Reply, Select } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, insetClass, LoadFailed, Panel, Pill, Placeholder, Reply, SectionLabel, Select } from "@freeorbit/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
 import { useAssistantPanel } from "./useAssistantPanel.ts";
@@ -104,7 +104,7 @@ export function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatS
           )}
           {index + 1 === proposal?.afterLines && card}
           {index + 1 === chat.freshFrom && (
-            <p className={styles.fresh}>
+            <p className={insetClass(false, styles.fresh)}>
               You moved to a cloud model. It starts from here. The messages above are not sent to it.
             </p>
           )}
@@ -244,7 +244,7 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
 
 /** What the topic is, over the conversation. */
 export function About({ label }: { label: string }) {
-  return <div className={styles.topic}>About: {label}</div>;
+  return <SectionLabel flush>About: {label}</SectionLabel>;
 }
 
 /** Where what the user asks goes, under the question box. */
@@ -259,6 +259,7 @@ export function ModelBar({ panel, onPick }: { panel: PanelState; onPick: (model:
       <div className={styles.grow}>
         <Select
           label="Model"
+          wide
           placeholder="Pick a model"
           value={panel.model ?? ""}
           options={panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
@@ -317,7 +318,7 @@ export function Prompts({
 }) {
   return (
     <div className={styles.prompts}>
-      <div className={styles.topic}>Suggested</div>
+      <SectionLabel flush>Suggested</SectionLabel>
       {prompts.map((prompt) => (
         <Button key={prompt} wrap className={styles.prompt} disabled={disabled} onClick={() => onSend(prompt)}>
           {prompt}

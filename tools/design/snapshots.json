@@ -78,60 +78,68 @@
    "decision": "D-DS-166"
   },
   "Box: a bare windowed list, 2,000 rows": {
-   "picture": "7281de3dcab45cbe",
-   "decision": "D-DS-166"
+   "picture": "e2635549036fc438",
+   "decision": "D-DS-195"
+  },
+  "Box: a list of rows, near, a name and a line": {
+   "picture": "3e4aa2dad368ff07",
+   "decision": "D-DS-195"
   },
   "Box: a row open": {
-   "picture": "57cd3809112e2f2a",
-   "decision": "D-DS-178"
+   "picture": "5dec98f4d7b0b25a",
+   "decision": "D-DS-195"
   },
   "Box: framed rows": {
-   "picture": "62f23043ad845429",
-   "decision": "D-DS-166"
+   "picture": "6dc809273d724b43",
+   "decision": "D-DS-195"
   },
   "Box: framed rows on a page's own list": {
-   "picture": "689d5569e7d983f1",
-   "decision": "D-DS-171"
+   "picture": "2af2531113dead3b",
+   "decision": "D-DS-195"
   },
   "Box: framed rows, a head and a foot strip": {
-   "picture": "74984830514a5606",
-   "decision": "D-DS-178"
+   "picture": "6e77eb5adaf66fb8",
+   "decision": "D-DS-195"
+  },
+  "Box: framed rows, near, a name and a line": {
+   "picture": "ff5316a72b7deaa9",
+   "decision": "D-DS-195"
   },
   "Box: inset well": {
-   "picture": "ea6e7b5fc294f870",
-   "decision": "D-DS-166"
+   "picture": "34c2c24354738456",
+   "decision": "D-DS-195"
   },
   "Box: inset well as a list": {
-   "picture": "e27afb3e5f120001",
-   "decision": "D-DS-166"
+   "picture": "ad2146cea9d4e9ba",
+   "decision": "D-DS-195"
   },
   "Box: inset well, quiet": {
-   "picture": "ccc206feb9fbc6bd",
-   "decision": "D-DS-166"
+   "picture": "9147e32e5d49be18",
+   "decision": "D-DS-195"
   },
   "Box: panel": {
-   "picture": "adb1acb4126c1c54",
-   "decision": "D-DS-166"
+   "picture": "5b09d07e5179d237",
+   "decision": "D-DS-195"
   },
   "Box: panel, inner, inside a panel": {
-   "picture": "df1906159f60d46c",
-   "decision": "D-DS-166"
+   "picture": "2a58b25553b725a4",
+   "decision": "D-DS-195"
   },
   "Box: panel, tight": {
-   "picture": "472e3b12dd2fdbc7",
-   "decision": "D-DS-166"
+   "picture": "f24ef394305de70f",
+   "decision": "D-DS-195"
   },
   "Box: plain rows, compact, with a trail": {
-   "picture": "7a0c357f28c8f42b",
-   "decision": "D-DS-166"
+   "picture": "505c875c737b0dc9",
+   "decision": "D-DS-195"
   },
   "Box: windowed rows, 2,000 in a capped box": {
-   "picture": "d58d5d4cf8004ad2",
-   "decision": "D-DS-166"
+   "picture": "b7c5a4c76e9865af",
+   "decision": "D-DS-195"
   },
   "Box: windowed rows, a heading and a foot strip": {
-   "picture": "896f36413de9a781",
-   "decision": "D-DS-178"
+   "picture": "2b20f018aa9f702f",
+   "decision": "D-DS-195"
   },
   "Button: a row of choices, one pressed": {
    "picture": "915df4034f9f448a",
@@ -449,6 +457,14 @@
    "picture": "54fa863983a5079b",
    "decision": "D-DS-166"
   },
+  "Choice: option card, quiet": {
+   "picture": "295d20ae91b12d72",
+   "decision": "D-DS-195"
+  },
+  "Choice: option card, quiet, picked": {
+   "picture": "8a21845cb84f98b4",
+   "decision": "D-DS-195"
+  },
   "Choice: option card, with a body": {
    "picture": "ba67d257c6ddea65",
    "decision": "D-DS-166"
@@ -556,6 +572,18 @@
   "ConfirmDialog: primary, with a head, a tag, and a third action": {
    "picture": "ad61b7c4e0802e97",
    "decision": "D-DS-174"
+  },
+  "ConsequenceList: danger, what goes": {
+   "picture": "1ded31ab66db278d",
+   "decision": "D-DS-194"
+  },
+  "ConsequenceList: kept": {
+   "picture": "a51671e624113c9f",
+   "decision": "D-DS-194"
+  },
+  "ConsequenceList: plain, what happens": {
+   "picture": "492968e08114a866",
+   "decision": "D-DS-194"
   },
   "DateField: a day": {
    "picture": "f1cea5e85837cfca",
@@ -676,6 +704,10 @@
   "FormRow: off, waiting on another setting": {
    "picture": "c0a3b2755e166493",
    "decision": "D-DS-166"
+  },
+  "FormRow: stacked, a field over its hint": {
+   "picture": "09906a051d552c4c",
+   "decision": "D-DS-194"
   },
   "GroupBox: a title": {
    "picture": "91771f25fd2b5dec",
@@ -917,6 +949,14 @@
    "picture": "19759bf01ef47709",
    "decision": "D-DS-166"
   },
+  "NumberedSteps: inline, a step's buttons and hint in a line": {
+   "picture": "8f6c3e94f9b52326",
+   "decision": "D-DS-194"
+  },
+  "NumberedSteps: steps, each with what it holds": {
+   "picture": "f7f248a17f829ed5",
+   "decision": "D-DS-194"
+  },
   "OverviewBlock: a part": {
    "picture": "8f82acb92dab4c6c",
    "decision": "D-DS-166"
@@ -1117,6 +1157,14 @@
    "picture": "cee36f8b0064bdc5",
    "decision": "D-DS-166"
   },
+  "SectionLabel: flush, in a list of facts": {
+   "picture": "0e27af91ae1dfa55",
+   "decision": "D-DS-194"
+  },
+  "SectionLabel: flush, in a row": {
+   "picture": "368a6bad5d1d4e73",
+   "decision": "D-DS-194"
+  },
   "Select: closed": {
    "picture": "8f11ac9546359937",
    "decision": "D-DS-166"
@@ -1184,6 +1232,10 @@
   "Select: text, pressed": {
    "picture": "b80b172faa534c42",
    "decision": "D-DS-166"
+  },
+  "Select: wide, filling its row": {
+   "picture": "e297177c12a065f2",
+   "decision": "D-DS-195"
   },
   "SelectableRow: card row": {
    "picture": "6a23bd2345b94e6c",

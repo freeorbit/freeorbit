@@ -48,26 +48,7 @@
   flex: 1;
 }
 
-.foot {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.buttons {
-  margin-top: var(--space-3);
-}
-
 /* Where the RefusedLine sits under what was refused. */
 .refused {
   margin-top: var(--space-3);
-}
-
-/* Add more files and Forget this archive, one under the other beside the steps. */
-.asideActions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
 }

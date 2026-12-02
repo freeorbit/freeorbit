@@ -21,51 +21,22 @@
   margin-top: var(--space-4);
 }
 
-.label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .muted {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-/* Every item, in one scrolling list, so each is seen before it goes. */
-/* The items are the Rows frame (D-DS-140), capped and scrolling. */
+/* Every item, in one Rows frame (D-DS-140), capped and scrolling, so each is
+   seen before it goes. */
 .rows {
   max-height: min(222px, 32vh);
   margin: var(--space-1) 0 0;
-  padding: 0;
   overflow-y: auto;
-  list-style: none;
 }
 
-/* An item's row: the Row piece's frame row, with a tighter gap. */
+/* An item's row ticks it. */
 .row {
-  gap: var(--space-3);
   cursor: pointer;
-}
-
-.grow {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.name {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  overflow-wrap: anywhere;
-}
-
-.detail {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  overflow-wrap: anywhere;
 }
 
 .note {
