@@ -98,8 +98,9 @@ pub struct Core {
 use freeorbit_plugin_api::AppDay;
 
 /// In a debug build, `FREEORBIT_TODAY` starts the app on that day, as it
-/// does for the page (D-WF-045). It is read once, when the app opens.
-fn start_day() -> Option<String> {
+/// does for the page (D-WF-045). It is read once, when the app opens. The
+/// shell gives the page the same day, by the same rule (MOD-397).
+pub fn start_day() -> Option<String> {
     if !cfg!(debug_assertions) {
         return None;
     }
@@ -259,23 +260,15 @@ impl Core {
         accent: Accent,
     ) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
-        settings::set(
-            &db,
-            settings::APPEARANCE,
-            settings::appearance_name(appearance),
-        )?;
-        settings::set(&db, settings::ACCENT, settings::accent_name(accent))?;
+        settings::set(&db, settings::APPEARANCE, appearance.name())?;
+        settings::set(&db, settings::ACCENT, accent.name())?;
         settings::app_state(&db)
     }
 
     /// Store what launch does with a paused move (APP-11.6). Paused moves are kept.
     pub fn set_launch_when_paused(&self, choice: LaunchWhenPaused) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
-        settings::set(
-            &db,
-            settings::LAUNCH_WHEN_PAUSED,
-            settings::launch_when_paused_name(choice),
-        )?;
+        settings::set(&db, settings::LAUNCH_WHEN_PAUSED, choice.name())?;
         settings::app_state(&db)
     }
 

@@ -93,8 +93,8 @@ pub use services::guides::run::{
     start as start_guides_run, Started as GuidesStarted, JOB_KIND as GUIDES_JOB_KIND,
 };
 pub use services::guides::store::{
-    RunKind as GuidesRunKind, RunState as GuidesRunState, ServiceState as GuidesServiceState,
-    TaskPicks as GuideTaskPicks,
+    RunKind as GuidesRunKind, RunState as GuidesRunState, RunTask as GuideRunTask,
+    ServiceState as GuidesServiceState, TaskPicks as GuideTaskPicks,
 };
 pub use services::guides::view::{
     ask_delete_account as ask_guide_delete_account, discard as discard_found_guides, flag_guide,
@@ -140,7 +140,7 @@ pub use takeout::{
     JOB_PART, JOB_TITLE,
 };
 pub use tell::{
-    finish_without as tell_finish_without, mark_told as tell_mark_told,
+    finish_without as tell_finish_without, mark_told as tell_mark_told, message as tell_message,
     message_refused as tell_message_refused, pick as tell_pick, pick_all as tell_pick_all,
     run as run_tell_job, set_message as tell_set_message, state as tell_state,
     summary as tell_summary, to_send as tell_to_send, use_draft as tell_use_draft,

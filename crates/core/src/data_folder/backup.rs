@@ -15,7 +15,6 @@ use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use freeorbit_plugin_api::cap_tar_records;
-use reqwest::Url;
 use rusqlite::{Connection, OpenFlags};
 use tar::{Archive, EntryType};
 use unicode_normalization::UnicodeNormalization;
@@ -47,6 +46,8 @@ pub struct Restored {
     pub made: u32,
     /// Each plugin with a password or key this computer does not have, by name.
     pub plugins: Vec<String>,
+    /// The Claude key was saved, and is not on this computer (SEC-125).
+    pub claude: bool,
     /// The cloud service's host, when its key is not on this computer.
     pub cloud_host: Option<String>,
 }
@@ -151,34 +152,53 @@ impl Core {
         let saved = saved_keys(&db)?;
         let cloud_address = settings::cloud(&db)?.map(|(address, _)| address);
         drop(db);
+        let (plugins, claude) = self.keys_to_enter_again(saved)?;
         let restored = Restored {
             made,
-            plugins: self.plugins_to_sign_in(saved),
+            plugins,
+            claude,
             cloud_host: self.cloud_to_connect(cloud_address.as_deref()),
         };
         settings::clear(&*self.app_db()?, settings::RESTORED_FROM)?;
         Ok(Some(restored))
     }
 
-    /// Each plugin, by name, with a saved key this computer's keychain does not
-    /// have. A keychain that cannot be read counts as missing: ask again.
-    fn plugins_to_sign_in(&self, saved: Vec<(String, String)>) -> Vec<String> {
+    /// What to enter again after a restore: each plugin, by name, with a saved
+    /// key this computer's keychain does not have, and whether the Claude key
+    /// is one. The app's own keys are never a plugin; the cloud key is
+    /// `cloud_to_connect`'s (SEC-125). A note of a key the keychain says is
+    /// not here is dropped, so Sign-ins counts only what this keychain holds;
+    /// one the keychain cannot read stays, and counts as missing (SEC-127).
+    fn keys_to_enter_again(
+        &self,
+        saved: Vec<(String, String)>,
+    ) -> Result<(Vec<String>, bool), CoreError> {
         let mut plugins = Vec::new();
+        let mut claude = false;
         for (plugin_id, key) in saved {
-            let here = self
-                .secrets
-                .get(&service_name(&plugin_id), &key)
-                .is_ok_and(|value| value.is_some());
+            match self.secrets.get(&service_name(&plugin_id), &key) {
+                Ok(Some(_)) => continue,
+                Ok(None) => storage::plugins::remove_keychain_entry(
+                    &*self.app_db()?,
+                    storage::owner_of(&plugin_id),
+                    &key,
+                )?,
+                Err(_) => {}
+            }
+            if storage::owner_of(&plugin_id).is_none() {
+                claude |= key == crate::ai::claude::KEY_NAME;
+                continue;
+            }
             let name = self
                 .plugins
                 .iter()
                 .find(|plugin| plugin.manifest().id == plugin_id)
                 .map_or(plugin_id, |plugin| plugin.manifest().name.clone());
-            if !here && !plugins.contains(&name) {
+            if !plugins.contains(&name) {
                 plugins.push(name);
             }
         }
-        plugins
+        Ok((plugins, claude))
     }
 
     /// The cloud service's host when its key is not here, read the same way.
@@ -373,7 +393,7 @@ fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
     let address = settings::get(conn, settings::OLLAMA_ADDRESS)?;
     if address
         .as_deref()
-        .is_some_and(|address| !on_this_computer(address))
+        .is_some_and(|address| !crate::net::on_this_computer(address))
     {
         settings::clear(conn, settings::OLLAMA_ADDRESS)?;
     }
@@ -389,17 +409,11 @@ fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
     // A tool server's removal takes each tool picked on it (plugin_tool_choice).
     for address in storage::plugins::tool_servers(conn)?
         .iter()
-        .filter(|address| !on_this_computer(address))
+        .filter(|address| !crate::net::on_this_computer(address))
     {
         storage::plugins::remove_tool_server(conn, address)?;
     }
     Ok(())
-}
-
-fn on_this_computer(address: &str) -> bool {
-    Url::parse(address)
-        .ok()
-        .is_some_and(|url| url.host_str().is_some_and(is_this_computer))
 }
 
 fn ignore_missing(error: io::Error) -> io::Result<()> {
@@ -410,8 +424,9 @@ fn ignore_missing(error: io::Error) -> io::Result<()> {
 }
 
 /// Keep the list of keychain entries the replaced data set, so an uninstall
-/// can still clear them after a restore on the same computer.
-fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError> {
+/// can still clear them after a restore on the same computer, or after Use
+/// this folder (SEC-126).
+pub(crate) fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError> {
     let old = storage::paths::app_db_path(replaced);
     if !old.is_file() {
         return Ok(());

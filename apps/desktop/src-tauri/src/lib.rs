@@ -426,18 +426,8 @@ fn tick_while_open(handle: tauri::AppHandle) {
 /// it through `today()`; the backend never reads the clock.
 #[cfg(debug_assertions)]
 fn test_today() -> Option<tauri::plugin::TauriPlugin<tauri::Wry>> {
-    let day = std::env::var("FREEORBIT_TODAY").ok()?;
-    let valid = day.len() == 10
-        && day.bytes().enumerate().all(|(i, b)| {
-            if i == 4 || i == 7 {
-                b == b'-'
-            } else {
-                b.is_ascii_digit()
-            }
-        });
-    if !valid {
-        return None;
-    }
+    // The core's rule, so the page and the backend run on the same day (MOD-397).
+    let day = freeorbit_core::start_day()?;
     Some(
         tauri::plugin::Builder::new("test-today")
             .js_init_script(format!("window.__FREEORBIT_TODAY__ = \"{day}\";"))

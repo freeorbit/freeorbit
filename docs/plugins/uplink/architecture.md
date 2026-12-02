@@ -173,7 +173,7 @@ The provider list (GM-03) lives in the same `data/` folder, in one `providers.to
 
 GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many services in one run through core's Claude web task (D-APP-041), and replaces the catalog tool, which is removed in chunk 37d (D-GM-064). The code is in `backend/src/services/guides/`, and the screens in the Accounts page's `Guides` tab.
 
-What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, the dates checks gave our guides, and the Guides part's SQL, `store.rs`. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
+What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, the dates checks gave our guides, and the Guides part's SQL, `store.rs` and `found_rows.rs`. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
 
 - **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, grouped as the checklist (GM-15). Nothing is cached, so a new scan or an added service shows at once.
 - **First ticks** go down the importance score across categories, not the checklist's order, and pass over a service whose only kind is mail the user wrote, as a held row (D-GM-188, D-GM-195, D-GM-200).

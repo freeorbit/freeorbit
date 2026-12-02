@@ -13,7 +13,8 @@ export function AppMenuRow() {
   const { busy, error, run } = useAction();
 
   useEffect(() => {
-    void commands.appMenu().then(setMenu);
+    // A row that cannot be read stays hidden, as on a build with no app menu.
+    unwrap(commands.appMenu()).then(setMenu, () => setMenu(null));
   }, []);
 
   if (!menu || menu.state === "unavailable") return null;

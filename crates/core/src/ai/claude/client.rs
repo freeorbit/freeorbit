@@ -2,12 +2,13 @@
 //! address is fixed in the code, never a setting. Only a debug build takes the
 //! stand-in's loopback address from the environment (`tools/testdata`).
 
+use std::cell::RefCell;
 use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use reqwest::blocking::Response;
-use reqwest::header::{CONTENT_TYPE, USER_AGENT};
+use reqwest::header::{HeaderMap, HeaderValue, CONTENT_TYPE, USER_AGENT};
 use serde_json::Value;
 
 use super::messages::{error_words, API_VERSION, FALLBACK_BETA};
@@ -51,6 +52,20 @@ fn address() -> String {
     ADDRESS.to_owned()
 }
 
+/// The headers every request to `/v1/messages` carries, on either client
+/// (MOD-289). None when the key cannot be a header.
+fn message_headers(key: &str, with_fallback: bool) -> Option<HeaderMap> {
+    let mut headers = HeaderMap::new();
+    headers.insert(USER_AGENT, HeaderValue::from_static(APP_NAME));
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    headers.insert("anthropic-version", HeaderValue::from_static(API_VERSION));
+    headers.insert("x-api-key", HeaderValue::from_str(key).ok()?);
+    if with_fallback {
+        headers.insert("anthropic-beta", HeaderValue::from_static(FALLBACK_BETA));
+    }
+    Some(headers)
+}
+
 /// Post one body to `/v1/messages`. A refusal comes back as Claude's words.
 pub(crate) fn post(
     key: &str,
@@ -60,17 +75,11 @@ pub(crate) fn post(
 ) -> Result<Response, Failure> {
     let base = address();
     let client = crate::net::kept_client(&base, CONNECT_LIMIT).ok_or(Failure::NoReply)?;
-    let mut request = client
+    let headers = message_headers(key, with_fallback).ok_or(Failure::NoReply)?;
+    let reply = client
         .post(format!("{base}/v1/messages"))
         .timeout(timeout)
-        .header(USER_AGENT, APP_NAME)
-        .header(CONTENT_TYPE, "application/json")
-        .header("anthropic-version", API_VERSION)
-        .header("x-api-key", key);
-    if with_fallback {
-        request = request.header("anthropic-beta", FALLBACK_BETA);
-    }
-    let reply = request
+        .headers(headers)
         .body(body.to_string())
         .send()
         .map_err(|_| Failure::NoReply)?;
@@ -120,6 +129,15 @@ pub(crate) fn send(
 /// How often a waiting request looks at its stop.
 const STOP_POLL: Duration = Duration::from_millis(200);
 
+/// The runtime and async client one thread sends on, and the address it was
+/// made for. A task's rounds, and the tasks after it on the same thread,
+/// reuse them and their connection, not one of each per round (PERF-099).
+type Kept = (tokio::runtime::Runtime, String, reqwest::Client);
+
+thread_local! {
+    static KEPT: RefCell<Option<Kept>> = const { RefCell::new(None) };
+}
+
 /// `send`, ended at once when `stop` is set: the request is dropped, which
 /// closes its connection, so nothing is left running (PERF-044, PERF-056).
 /// None when stopped.
@@ -129,34 +147,44 @@ pub(crate) fn send_until(
     timeout: Duration,
     stop: &AtomicBool,
 ) -> Option<Result<Value, Failure>> {
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .ok()?;
-    runtime.block_on(async {
-        let mut request = Box::pin(send_async(key, body, timeout));
-        loop {
-            match tokio::time::timeout(STOP_POLL, &mut request).await {
-                Ok(answer) => return Some(answer),
-                Err(_) if stop.load(Ordering::Relaxed) => return None,
-                Err(_) => {}
-            }
+    let base = address();
+    KEPT.with(|kept| {
+        let mut kept = kept.borrow_mut();
+        if kept.as_ref().is_none_or(|(_, address, _)| *address != base) {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .ok()?;
+            let client = no_redirect_async_client(&base, CONNECT_LIMIT)?;
+            *kept = Some((runtime, base, client));
         }
+        let (runtime, base, client) = kept.as_ref()?;
+        runtime.block_on(async {
+            let mut request = Box::pin(send_async(client, base, key, body, timeout));
+            loop {
+                match tokio::time::timeout(STOP_POLL, &mut request).await {
+                    Ok(answer) => return Some(answer),
+                    Err(_) if stop.load(Ordering::Relaxed) => return None,
+                    Err(_) => {}
+                }
+            }
+        })
     })
 }
 
-/// One request on the async client, read as JSON within the reply limit.
-async fn send_async(key: &str, body: &Value, timeout: Duration) -> Result<Value, Failure> {
-    let base = address();
-    let client = no_redirect_async_client(&base, CONNECT_LIMIT).ok_or(Failure::NoReply)?;
+/// One request on the kept async client, read as JSON within the reply limit.
+async fn send_async(
+    client: &reqwest::Client,
+    base: &str,
+    key: &str,
+    body: &Value,
+    timeout: Duration,
+) -> Result<Value, Failure> {
+    let headers = message_headers(key, true).ok_or(Failure::NoReply)?;
     let mut reply = client
         .post(format!("{base}/v1/messages"))
         .timeout(timeout)
-        .header(USER_AGENT, APP_NAME)
-        .header(CONTENT_TYPE, "application/json")
-        .header("anthropic-version", API_VERSION)
-        .header("x-api-key", key)
-        .header("anthropic-beta", FALLBACK_BETA)
+        .headers(headers)
         .body(body.to_string())
         .send()
         .await

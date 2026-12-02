@@ -12,7 +12,7 @@ export const commands = {
 	 */
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	/**  Whether the app is in the app menu, for Settings, General (APP-48). */
-	appMenu: () => __TAURI_INVOKE<AppMenu_Serialize>("app_menu"),
+	appMenu: () => typedError<AppMenu_Serialize, CommandError>(__TAURI_INVOKE("app_menu")),
 	/**  Add the app to the app menu, or point a moved entry at this AppImage. */
 	addAppMenu: () => typedError<AppMenu_Serialize, CommandError>(__TAURI_INVOKE("add_app_menu")),
 	/**  Take the app's own entry and icons out of the app menu. */
@@ -531,7 +531,7 @@ export const commands = {
 	/**  Ask Delete account for one service from its Find new row (GM-36.4). */
 	uplinkAskGuideDeleteAccount: (organization: string, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_ask_guide_delete_account", { organization, on })),
 	/**  Pick a task for every ticked service in the next Find new run (GM-36.12). */
-	uplinkPickGuideTask: (task: TaskId, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_pick_guide_task", { task, on })),
+	uplinkPickGuideTask: (task: RunTask, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_pick_guide_task", { task, on })),
 };
 
 /* Constants */
@@ -555,7 +555,7 @@ export const UPLINK_ID = "uplink" as const;
 
 /* Types */
 /**  A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30). */
-export type Accent = "sage" | "blue" | "violet" | "amber";
+export type Accent = "blue" | "sage" | "violet" | "amber";
 
 export type AccountAccess = "read-only" | "read-write";
 
@@ -655,7 +655,7 @@ export type AppState_Serialize = {
 };
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
-export type Appearance = "light" | "dark";
+export type Appearance = "dark" | "light";
 
 /**  What adding Takeout files did: Prepare, and a line for each file refused. */
 export type ArchiveFilesAdded = ArchiveFilesAdded_Serialize | ArchiveFilesAdded_Deserialize;
@@ -3626,6 +3626,8 @@ export type Restored_Deserialize = {
 	made: number,
 	/**  Each plugin with a password or key this computer does not have, by name. */
 	plugins: string[],
+	/**  The Claude key was saved, and is not on this computer (SEC-125). */
+	claude: boolean,
 	/**  The cloud service's host, when its key is not on this computer. */
 	cloudHost?: string | null,
 };
@@ -3639,6 +3641,8 @@ export type Restored_Serialize = {
 	made: number,
 	/**  Each plugin with a password or key this computer does not have, by name. */
 	plugins: string[],
+	/**  The Claude key was saved, and is not on this computer (SEC-125). */
+	claude: boolean,
 	/**  The cloud service's host, when its key is not on this computer. */
 	cloudHost: string | null,
 };
@@ -3758,6 +3762,13 @@ export type RunState = "running" | "finished" |
 "stopped" | 
 /**  Claude refused the account (GM-37.8). */
 "refused";
+
+/**
+ *  A task a Find new run can pick (GM-36.12): every task but Unsubscribe.
+ *  The pick command takes this, so it cannot be given Unsubscribe, and the
+ *  picks are read and kept by it alone (MOD-345).
+ */
+export type RunTask = "change-email" | "other-emails" | "delete-account";
 
 /**  The latest run, for its progress and summary. */
 export type RunView = RunView_Serialize | RunView_Deserialize;

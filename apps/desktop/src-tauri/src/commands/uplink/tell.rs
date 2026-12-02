@@ -66,7 +66,7 @@ pub async fn uplink_tell_message(
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_set_message(&ctx, &subject, &body)?;
-        Ok(tell_view(core)?.into())
+        Ok(freeorbit_uplink::tell_message(&ctx)?)
     })
     .await
 }
@@ -81,7 +81,7 @@ pub async fn uplink_tell_use_draft(
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_use_draft(&ctx, &body)?;
-        Ok(tell_view(core)?.into())
+        Ok(freeorbit_uplink::tell_message(&ctx)?)
     })
     .await
 }
@@ -93,7 +93,7 @@ pub async fn uplink_tell_use_template(app: AppHandle) -> Result<TellMessage, Com
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_use_template(&ctx)?;
-        Ok(tell_view(core)?.into())
+        Ok(freeorbit_uplink::tell_message(&ctx)?)
     })
     .await
 }

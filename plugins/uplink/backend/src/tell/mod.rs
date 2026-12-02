@@ -71,16 +71,6 @@ pub struct TellMessage {
     pub drafted: bool,
 }
 
-impl From<Tell> for TellMessage {
-    fn from(tell: Tell) -> Self {
-        Self {
-            subject: tell.subject,
-            body: tell.body,
-            drafted: tell.drafted,
-        }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tell {
@@ -266,12 +256,39 @@ fn own_card_keys(
     Ok(keys)
 }
 
+/// The new mailbox's address, from the provider setup.
+fn new_address_of(setup: Option<&crate::provider::setup::Setup>) -> Option<String> {
+    setup.and_then(|s| s.address.as_ref().map(|a| a.address.clone()))
+}
+
+/// The saved message, or the subject and the template with both addresses.
+fn message_or_template(
+    message: Option<(String, String, bool)>,
+    owner: Option<&str>,
+    new_address: Option<&str>,
+) -> (String, String, bool) {
+    message.unwrap_or_else(|| (SUBJECT.to_owned(), template(owner, new_address), false))
+}
+
+/// The message alone, for the commands that change only it: no contacts,
+/// picks, results, or sign-in are read (MOD-316, PERF-076).
+pub fn message(ctx: &PluginContext) -> Result<TellMessage, PluginError> {
+    let new_address = new_address_of(crate::provider::setup::setup(ctx)?.as_ref());
+    let (saved, owner) =
+        ctx.with_db(|conn| Ok((store::message(conn)?, crate::takeout::store::owner(conn)?)))?;
+    let (subject, body, drafted) =
+        message_or_template(saved, owner.as_deref(), new_address.as_deref());
+    Ok(TellMessage {
+        subject,
+        body,
+        drafted,
+    })
+}
+
 /// The Tell tab: the people, the message, and how sending stands.
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginError> {
     let setup = crate::provider::setup::setup(ctx)?;
-    let new_address = setup
-        .as_ref()
-        .and_then(|s| s.address.as_ref().map(|a| a.address.clone()));
+    let new_address = new_address_of(setup.as_ref());
     let provider = setup
         .as_ref()
         .and_then(|s| providers::get_in(providers::catalog(), &s.provider_id));
@@ -313,13 +330,8 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
             }
         })
         .collect();
-    let (subject, body, drafted) = message.unwrap_or_else(|| {
-        (
-            SUBJECT.to_owned(),
-            template(owner.as_deref(), new_address.as_deref()),
-            false,
-        )
-    });
+    let (subject, body, drafted) =
+        message_or_template(message, owner.as_deref(), new_address.as_deref());
     let job = jobs.iter().find(|job| job.kind == JOB_KIND);
     let archive_contacts = crate::takeout::summary(ctx)?
         .map(|s| s.contacts)
@@ -331,7 +343,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
     let contacts_need_archive = archive_contacts == 0
         && ctx.with_db(|conn| {
             Ok(crate::gmail_imap::mail_is_from_gmail(conn)?
-                && !crate::takeout::archive_extras_read(conn)?)
+                && !crate::takeout::store::extra_archive_read(conn)?)
         })?;
 
     let problem = job
@@ -431,19 +443,19 @@ pub fn set_message(ctx: &PluginContext, subject: &str, body: &str) -> Result<(),
     })
 }
 
-/// Put the assistant's draft in the message box (GM-30). The subject stays.
+/// Put the assistant's draft in the message box (GM-30). The subject stays:
+/// the saved one, or the template's (MOD-400).
 pub fn use_draft(ctx: &PluginContext, body: &str) -> Result<(), PluginError> {
-    let subject = state(ctx, &[])?.subject;
-    ctx.with_db(|conn| {
-        let subject = store::message(conn)?.map_or(subject, |(subject, _, _)| subject);
-        Ok(store::save_message(conn, &subject, body, true)?)
-    })
+    let subject = message(ctx)?.subject;
+    ctx.with_db(|conn| Ok(store::save_message(conn, &subject, body, true)?))
 }
 
 /// Discard a draft and return to the template with both addresses (GM-30).
+/// Only the two addresses are read, as `message` reads them (MOD-400).
 pub fn use_template(ctx: &PluginContext) -> Result<(), PluginError> {
-    let tell = state(ctx, &[])?;
-    let body = template(tell.old_address.as_deref(), tell.new_address.as_deref());
+    let new_address = new_address_of(crate::provider::setup::setup(ctx)?.as_ref());
+    let owner = ctx.with_db(|conn| Ok(crate::takeout::store::owner(conn)?))?;
+    let body = template(owner.as_deref(), new_address.as_deref());
     ctx.with_db(|conn| {
         if let Some((subject, _, _)) = store::message(conn)? {
             store::save_message(conn, &subject, &body, false)?;

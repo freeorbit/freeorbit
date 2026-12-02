@@ -410,39 +410,38 @@ fn mark_value(
     mark: &RequestMark,
     today: Date,
 ) -> Result<Option<String>, PluginError> {
+    if let Some(why) = refusal(view, mark.kind) {
+        return Err(PluginError::Other(why.into()));
+    }
+    value_of(view, mark, today)
+}
+
+/// Why a mark of `kind` cannot be recorded on the request as it stands, or
+/// None when it can (MOD-266).
+fn refusal(view: &RequestView, kind: EventKind) -> Option<&'static str> {
     let waiting = view.status == Status::WaitingOnId;
     let follow = &view.follow;
-    let value = match mark.kind {
+    match kind {
         EventKind::Closed | EventKind::Reopened | EventKind::Undone => {
-            return Err(PluginError::Other(
-                "Close, reopen, or undo with its own button.".into(),
-            ));
+            Some("Close, reopen, or undo with its own button.")
         }
         // The plugin suggests one reminder; more can be sent by hand (DR-12).
         EventKind::ReminderSent if !follow.can_remind && !follow.remind_again => {
-            return Err(PluginError::Other(
-                "A reminder is for a late request, or one answered in part.".into(),
-            ));
+            Some("A reminder is for a late request, or one answered in part.")
         }
         // Kept by hand, no law names a regulator to complain to (DR-07).
-        EventKind::ComplaintSent if view.law.is_none() => {
-            return Err(PluginError::Other(
-                "A request kept by hand has no complaint. No law this version covers applies to it.".into(),
-            ));
-        }
+        EventKind::ComplaintSent if view.law.is_none() => Some(
+            "A request kept by hand has no complaint. No law this version covers applies to it.",
+        ),
         // A complaint can be started at any time; it is only suggested in DR-13's cases.
         EventKind::ComplaintSent if follow.complained_on.is_some() => {
-            return Err(PluginError::Other(
-                "The complaint for this request is already marked sent.".into(),
-            ));
+            Some("The complaint for this request is already marked sent.")
         }
         EventKind::RegulatorReplied if follow.complained_on.is_none() => {
-            return Err(PluginError::Other("Mark the complaint sent first.".into()));
+            Some("Mark the complaint sent first.")
         }
         EventKind::ProofSent | EventKind::IdReplySent if !waiting => {
-            return Err(PluginError::Other(
-                "This request is not waiting on proof of who you are.".into(),
-            ));
+            Some("This request is not waiting on proof of who you are.")
         }
         EventKind::IdReplySent
             if view.events.iter().any(|event| {
@@ -450,10 +449,20 @@ fn mark_value(
                     && paused_on(view).is_some_and(|from| event.on >= from)
             }) =>
         {
-            return Err(PluginError::Other(
-                "The reply to this request for proof is already marked sent.".into(),
-            ));
+            Some("The reply to this request for proof is already marked sent.")
         }
+        _ => None,
+    }
+}
+
+/// The value a mark keeps: the company's new due date, the ticked items, or
+/// the trimmed reference or reason (MOD-266).
+fn value_of(
+    view: &RequestView,
+    mark: &RequestMark,
+    today: Date,
+) -> Result<Option<String>, PluginError> {
+    let value = match mark.kind {
         EventKind::Extended => {
             let asked: Date = mark
                 .value

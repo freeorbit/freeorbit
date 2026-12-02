@@ -223,6 +223,11 @@ pub fn plugin() -> TestDataPlugin {
             users: &[
                 (assess::imap::USER, assess::imap::PASSWORD),
                 (WATCH_USER, greenmail::PASSWORD),
+                (live_states::COPIED_USER, greenmail::PASSWORD),
+                (live_states::LIVE_WATCH_USER, greenmail::PASSWORD),
+                (live_states::RUNNING_USER, greenmail::PASSWORD),
+                (live_states::OVERVIEW_RUNNING_USER, greenmail::PASSWORD),
+                (live_states::MEDIA_COPY_USER, greenmail::PASSWORD),
             ],
             fill: fill_mail_server,
         }),

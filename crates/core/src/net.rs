@@ -49,8 +49,8 @@ const KEPT_LIMIT: Duration = Duration::from_secs(600);
 /// the user tried and left does not keep its connections (MOD-393).
 const KEPT_COUNT: usize = 4;
 
-/// One client per address, kept and shared, so repeated requests, as Claude's
-/// rounds and each chat question, reuse a connection and the TLS setup
+/// One client per address, kept and shared, so repeated requests, as each
+/// Claude check and chat question, reuse a connection and the TLS setup
 /// instead of building both each time (PERF-057). A new one is built outside
 /// the lock, so a slow build holds up no other request (MOD-393).
 pub(crate) fn kept_client(address: &str, connect: Duration) -> Option<reqwest::blocking::Client> {
@@ -115,7 +115,7 @@ fn test_hosts() -> Vec<String> {
 }
 
 /// True for an address on this computer, which no proxy should ever see.
-fn on_this_computer(address: &str) -> bool {
+pub(crate) fn on_this_computer(address: &str) -> bool {
     reqwest::Url::parse(address)
         .ok()
         .is_some_and(|url| url.host_str().is_some_and(is_this_computer))

@@ -9,16 +9,18 @@ use freeorbit_uplink as uplink;
 
 use super::move_mail::{self, states::read_d32};
 use super::prepared::{copy, folders, forwarding_on, move_done, read_zip, save, set_up};
-use crate::greenmail::{test_user, Greenmail, PASSWORD, SCREEN_IMAP, SCREEN_SMTP, USER};
+use crate::greenmail::{Greenmail, PASSWORD, SCREEN_IMAP, SCREEN_SMTP, USER};
 use crate::testkit::Scenario;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// The test users these scenarios write to, after the ones plugin tests take.
-const COPIED_USER: usize = 28;
-const WATCH_USER: usize = 29;
-const RUNNING_USER: usize = 30;
-const OVERVIEW_RUNNING_USER: usize = 31;
-const MEDIA_COPY_USER: usize = 32;
+/// The mailbox users these scenarios write to, one each. Uplink's seed list
+/// makes them in the screens' GreenMail, so the pool is these and no count
+/// kept by hand elsewhere (MOD-377).
+pub(crate) const COPIED_USER: &str = "copied@newmail.example.net";
+pub(crate) const LIVE_WATCH_USER: &str = "watch-live@newmail.example.net";
+pub(crate) const RUNNING_USER: &str = "running@newmail.example.net";
+pub(crate) const OVERVIEW_RUNNING_USER: &str = "overview-running@newmail.example.net";
+pub(crate) const MEDIA_COPY_USER: &str = "media-copy@newmail.example.net";
 
 /// Every live Uplink scenario, in the order the screen list names them.
 pub fn all() -> Vec<Scenario> {
@@ -131,7 +133,7 @@ fn signed_in_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
 /// with their count typed, and calendars skipped (Q-115).
 fn copied_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
-    signed_in_as(core, &test_user(COPIED_USER), SCREEN_IMAP)?;
+    signed_in_as(core, COPIED_USER, SCREEN_IMAP)?;
     copy(core, &folders(core)?.1)?;
     save(core, uplink::MoveItem::Contacts, move_mail::SCRATCH_D32)?;
     let ctx = core.context(UPLINK)?;
@@ -152,7 +154,7 @@ fn copy_running_live(core: &Core) -> Result<(), CoreError> {
 
 /// Signed in through the stand-in's slow pass-through as test user `user`,
 /// so a copy started on screen is still running for the picture.
-fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
+fn running_as(core: &Core, user: &str) -> Result<(), CoreError> {
     screen(core)?;
     crate::stand_in::start().map_err(other)?;
     inbox_only_as(core, user, crate::stand_in::SLOW_IMAP)?;
@@ -160,11 +162,11 @@ fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     crate::stand_in::use_stand_in(core)
 }
 
-/// Signed in as test user `user` at `port`, with only Inbox ticked: it is
+/// Signed in as mailbox user `user` at `port`, with only Inbox ticked: it is
 /// always there, so each new app session adds to it. A folder the sign-in
 /// planned as new would exist after the first session and fail in the next.
-fn inbox_only_as(core: &Core, user: usize, port: u16) -> Result<(), CoreError> {
-    signed_in_as(core, &test_user(user), port)?;
+fn inbox_only_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
+    signed_in_as(core, user, port)?;
     let ctx = core.context(UPLINK)?;
     for folder in folders(core)?.0 {
         if folder != "Inbox" {
@@ -199,19 +201,19 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
 /// its own user, checked, and N3 dismissed (GM-21).
 fn watch_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
-    let user = test_user(WATCH_USER);
+    let user = LIVE_WATCH_USER;
     crate::updates::midway(core)?;
-    set_up(core, "fastmail", &user)?;
-    move_done(core, &user, super::retire::states::SCRATCH)?;
+    set_up(core, "fastmail", user)?;
+    move_done(core, user, super::retire::states::SCRATCH)?;
     forwarding_on(core, true)?;
     let ctx = core.context(UPLINK)?;
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = uplink::copy_connect(&ctx, &user, PASSWORD)? {
+    if let Some(refused) = uplink::copy_connect(&ctx, user, PASSWORD)? {
         return Err(other(refused));
     }
-    let (now, _) = super::retire::inbox_later(&user);
+    let (now, _) = super::retire::inbox_later(user);
     for raw in now {
-        crate::greenmail::deliver(SCREEN_SMTP, &user, &String::from_utf8_lossy(&raw))
+        crate::greenmail::deliver(SCREEN_SMTP, user, &String::from_utf8_lossy(&raw))
             .map_err(other)?;
     }
     uplink::run_watch_job(&ctx, &mut || false)?;

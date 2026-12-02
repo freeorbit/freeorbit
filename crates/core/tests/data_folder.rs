@@ -141,6 +141,46 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
 }
 
 #[test]
+fn a_restore_names_the_claude_key_and_drops_notes_of_keys_not_here() {
+    // SEC-125: the app's own Claude key is named as Claude, never as a
+    // plugin called app. SEC-127: Sign-ins then counts only what this
+    // keychain holds.
+    let old = tempfile::tempdir().unwrap();
+    let new = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(old.path(), &secrets);
+    secrets
+        .set("freeorbit.app", "claude_api_key", "dlph-test-claude-0001")
+        .unwrap();
+    Connection::open(storage::paths::app_db_path(old.path()))
+        .unwrap()
+        .execute(
+            "INSERT INTO keychain_entry (plugin_id, secret_name) VALUES (NULL, 'claude_api_key')",
+            [],
+        )
+        .unwrap();
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    drop(core);
+
+    let fresh_keys = Arc::new(MemorySecrets::default());
+    let core = open(new.path(), &fresh_keys);
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    ready(new.path());
+    let core = open(new.path(), &fresh_keys);
+    let restored = core.take_restored().unwrap().unwrap();
+    assert_eq!(restored.plugins, ["Sample"], "no plugin called app");
+    assert!(restored.claude, "the Claude key is named");
+    assert_eq!(
+        core.sign_ins().unwrap().saved.len(),
+        0,
+        "none of them is in this keychain"
+    );
+}
+
+#[test]
 fn a_passphrase_has_12_characters_as_typed_in_nfc() {
     // APP-21.5, APP-21.6, D-APP-064: 12 code points of the NFC form, nothing
     // trimmed, and NFD of the same text opens the backup.
@@ -745,6 +785,26 @@ fn a_missing_folder_is_reported_and_not_recreated() {
     location::use_folder(&default_dir, &unplugged).unwrap();
     assert_eq!(ready(&default_dir), unplugged);
     assert_eq!(note_count(&unplugged), 1);
+}
+
+#[test]
+fn use_this_folder_keeps_the_sign_ins_the_folder_in_use_saved() {
+    // SEC-126: a key saved with one folder stays in the keychain after Use
+    // this folder, so the chosen folder notes it and Remove all finds it.
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let other = home.path().join("other");
+    let secrets = Arc::new(MemorySecrets::default());
+    drop(open(&other, &secrets));
+    drop(seeded(&default_dir, &secrets));
+
+    location::use_folder(&default_dir, &other).unwrap();
+    assert_eq!(ready(&default_dir), other);
+    let core = open(&other, &secrets);
+    let saved = core.sign_ins().unwrap().saved;
+    assert_eq!(saved.len(), 1, "the sample's password is still listed");
+    assert_eq!(core.remove_sign_ins().unwrap().removed, 1);
+    assert_eq!(secrets.get("freeorbit.sample", "password").unwrap(), None);
 }
 
 /// WebKit's own files, which sit beside the data in the default folder.

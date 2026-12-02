@@ -11,9 +11,7 @@ use freeorbit_plugin_api::{ApprovedFile, JobRun, PluginContext, PluginError};
 use super::archive::{self, Class, Resume, Snapshot};
 use super::chosen::{self, kinds_from};
 use super::store::{self, FileState, StoredFile};
-use super::{
-    archive_extras_read, load_folder_sets, load_summary, write_folder_sets, write_summary,
-};
+use super::{load_folder_sets, load_summary, write_folder_sets, write_summary};
 use super::{TakeoutSummary, FILE_KEY};
 
 /// Read the chosen files not read yet. A pause keeps the messages already
@@ -23,7 +21,7 @@ use super::{TakeoutSummary, FILE_KEY};
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     let beside_imap = ctx.with_db(crate::gmail_imap::mail_is_from_gmail)?;
     let first = if beside_imap {
-        !ctx.with_db(archive_extras_read)?
+        !ctx.with_db(|conn| Ok(super::store::extra_archive_read(conn)?))?
     } else {
         ctx.with_db(load_summary)?.is_none()
     };

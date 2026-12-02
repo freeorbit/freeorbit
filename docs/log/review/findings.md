@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: ded6a385 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 8cfb3687 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `ded6a385..8cfb3687` and uncommitted | 2026-12-02 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -31,27 +33,13 @@ Three groups, by what is left to do:
 | [UI-055](#ui-055) | Low | accepted | After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again | apps/desktop/src/routes/settings/SignInsGroup.tsx:19 |
 | [PERF-102](#perf-102) | Low | accepted | uplinkGroups finds the rest with includes over two arrays, twice a render | plugins/downlink/ui/src/text/companyLines.ts:53 |
 | [PERF-101](#perf-101) | Low | accepted | Downlink's matched list draws every matched row once expanded | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:152 |
-| [MOD-398](#mod-398) | Low | accepted | The app-menu commands leave the UI thread a different way from every other command | apps/desktop/src-tauri/src/commands/app_menu.rs:201 |
-| [MOD-397](#mod-397) | Low | accepted | FREEORBIT_TODAY is checked by two rules | apps/desktop/src-tauri/src/lib.rs:428 |
-| [MOD-396](#mod-396) | Low | accepted | on_this_computer is written twice in core | crates/core/src/data_folder/backup.rs:399 |
-| [PERF-100](#perf-100) | Low | accepted | A finished Gmail read counts every message's folder set while holding the database lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
-| [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
-| [SEC-127](#sec-127) | Info | accepted | After a restore, Sign-ins counts the backup's notes as in this computer's keychain | crates/core/src/app/sign_ins.rs:67 |
-| [SEC-126](#sec-126) | Low | accepted | After Use this folder, Remove all misses the sign-ins the first folder saved | crates/core/src/data_folder/location.rs:92 |
-| [SEC-125](#sec-125) | Medium | accepted | After a restore, the app's own keys are listed as a plugin called app, and Claude is never named | crates/core/src/data_folder/backup.rs:165 |
 | [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
-| [MOD-383](#mod-383) | Low | deferred | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
-| [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
 | [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
-| [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
-| [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
 | [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
-| [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
-| [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
 | [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
@@ -59,12 +47,6 @@ Three groups, by what is left to do:
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
-| [MOD-289](#mod-289) | Low | deferred | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
-| [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
-| [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
-| [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
-| [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
-| [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 
@@ -72,6 +54,28 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-400](#mod-400) | Low | fixed | use_template still builds the whole Tell state, and use_draft reads the saved message twice | plugins/uplink/backend/src/tell/mod.rs:447 |
+| [MOD-399](#mod-399) | Low | fixed | guide_store/store.rs is 623 lines, past the 600 flag | plugins/uplink/backend/src/services/guide_store/store.rs |
+| [MOD-274](#mod-274) | Low | fixed | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
+| [MOD-398](#mod-398) | Low | fixed | The app-menu commands leave the UI thread a different way from every other command | apps/desktop/src-tauri/src/commands/app_menu.rs:201 |
+| [MOD-397](#mod-397) | Low | fixed | FREEORBIT_TODAY is checked by two rules | apps/desktop/src-tauri/src/lib.rs:428 |
+| [MOD-396](#mod-396) | Low | fixed | on_this_computer is written twice in core | crates/core/src/data_folder/backup.rs:399 |
+| [PERF-100](#perf-100) | Low | fixed | A finished Gmail read counts every message's folder set while holding the database lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
+| [PERF-099](#perf-099) | Low | fixed | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
+| [SEC-127](#sec-127) | Info | fixed | After a restore, Sign-ins counts the backup's notes as in this computer's keychain | crates/core/src/app/sign_ins.rs:67 |
+| [SEC-126](#sec-126) | Low | fixed | After Use this folder, Remove all misses the sign-ins the first folder saved | crates/core/src/data_folder/location.rs:92 |
+| [SEC-125](#sec-125) | Medium | fixed | After a restore, the app's own keys are listed as a plugin called app, and Claude is never named | crates/core/src/data_folder/backup.rs:165 |
+| [PERF-045](#perf-045) | Low | fixed | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
+| [MOD-266](#mod-266) | Low | fixed | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
+| [MOD-271](#mod-271) | Low | fixed | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
+| [MOD-288](#mod-288) | Low | fixed | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
+| [MOD-289](#mod-289) | Low | fixed | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
+| [MOD-315](#mod-315) | Low | fixed | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
+| [MOD-316](#mod-316) | Low | fixed | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
+| [MOD-346](#mod-346) | Low | fixed | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
+| [MOD-345](#mod-345) | Low | fixed | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
+| [MOD-377](#mod-377) | Low | fixed | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
+| [MOD-383](#mod-383) | Low | fixed | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
 | [MOD-323](#mod-323) | Low | fixed | Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column | packages/ui-kit/src/layout/Box/Box.module.css:29 |
 | [MOD-322](#mod-322) | Low | fixed | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [CMT-108](#cmt-108) | Low | fixed | The structure doc's list of core's top-level files misses changes.rs and real_path.rs | docs/app/project-structure.md:112 |
@@ -170,134 +174,6 @@ Three groups, by what is left to do:
 | Suggestion | Draw the expanded list with WindowedList, as No contact yet does. |
 | Decision | Accept, fix in CH-77, 2026-12-02. |
 
-### MOD-398
-
-**The app-menu commands leave the UI thread a different way from every other command**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-12-02 |
-| Evidence | command(async) on plain fns with sync file writes runs them on an async runtime worker; commands/mod.rs:44-48 says bodies go through blocking or blocking_app (D-APP-078); commands-async.test.mjs only checks commands that take State. |
-| Why it matters | The rule is followed two ways, and this one puts file I/O on a runtime worker. |
-| Suggestion | Make them async fns whose body goes through blocking_app, and widen the check to any command touching std::fs. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### MOD-397
-
-**FREEORBIT_TODAY is checked by two rules**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-12-02 |
-| Evidence | core's start_day checks month and day ranges (ERR-072); test_today checks only the shape, so a day such as month 13, day 40 reaches the page while the backend uses the clock. |
-| Why it matters | Page and backend disagree on the day in a test run; debug-only. |
-| Suggestion | Export core's is_day or a test_day() and use it in test_today. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### MOD-396
-
-**on_this_computer is written twice in core**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-12-02 |
-| Evidence | backup.rs:399-403 and net.rs:118-122 have the same body. |
-| Why it matters | It decides proxy bypass and a backup's address handling; a fix to one misses the other. |
-| Suggestion | Make net.rs's pub(crate) and call it from backup.rs. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### PERF-100
-
-**A finished Gmail read counts every message's folder set while holding the database lock**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-HOLD |
-| Found | 2026-12-02 |
-| Evidence | Inside ctx.with_tx the loop over seen.values() builds and parses each message's labels, folder key and domain, none of which needs the transaction; writes start at :553. |
-| Why it matters | At 250,000 messages the plugin's database lock is held through the whole loop, so an Uplink page opening then waits past its 200 ms budget. |
-| Suggestion | Work out sets, domains, and bytes before with_tx and keep only the writes inside; settle by timing save_read on d27-huge. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### PERF-099
-
-**Each web-task round builds a new runtime, HTTP client, and TLS connection**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-CONN |
-| Found | 2026-12-02 |
-| Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
-| Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
-| Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### SEC-127
-
-**After a restore, Sign-ins counts the backup's notes as in this computer's keychain**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | high |
-| Rule | SEC-CLAIM |
-| Found | 2026-12-02 |
-| Evidence | The restored app.sqlite keeps its keychain_entry rows (backup.rs:341); sign_ins names every row without checking the key exists; deleting a missing key returns Ok, so remove_sign_ins counts it as removed. |
-| Why it matters | The row and the result count sign-ins this keychain never held. |
-| Suggestion | In take_restored, drop the notes of keys the keychain answers Ok(None) for; keep a note when the keychain cannot be read. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### SEC-126
-
-**After Use this folder, Remove all misses the sign-ins the first folder saved**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-CLAIM |
-| Found | 2026-12-02 |
-| Evidence | use_folder points the app at another folder's app.sqlite and carries over none of its keychain notes; Remove all lists only the open database's keychain_entry rows (sign_ins.rs:97); keychain service names follow the start folder (src-tauri lib.rs:466), so the first folder's keys stay. A restore keeps them with keep_secret_list (backup.rs:412); use_folder has nothing like it. |
-| Why it matters | After APP-18.7 the first folder's Gmail app password or Claude key stays in the keychain after the uninstall the site describes, and Sign-ins can say nothing is saved. |
-| Suggestion | On the launch after use_folder, merge the previous folder's keychain notes into the chosen folder, as keep_secret_list does; settle with a test. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
-### SEC-125
-
-**After a restore, the app's own keys are listed as a plugin called app, and Claude is never named**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-CLAIM |
-| Found | 2026-12-02 |
-| Evidence | keychain_entries returns the app's own entries under ifnull(plugin_id,'app') (storage/plugins.rs:165); plugins_to_sign_in looks the key up under service_name(app), and with no plugin of that id pushes the bare id app; passphrase.ts:12 then shows 'Sign in again in app.' cloud_to_connect adds a second line for the cloud key. sign_ins.rs names the same entries properly. The restore test seeds only a plugin key (tests/data_folder.rs:121). |
-| Why it matters | Someone restoring onto a new computer with Claude connected is told to sign in to a plugin called app, and never that the Claude key must be entered again, which the backup dialog promises. |
-| Suggestion | Skip RESERVED_ID in plugins_to_sign_in, report the Claude key in its own field of Restored as cloud_host does, share the naming with sign_ins.rs, and add a restore test that seeds the Claude key. |
-| Decision | Accept, fix in CH-76, 2026-12-02. |
-
 ### UI-044
 
 **On macOS the title bar row would always say a change waits for the next launch**
@@ -314,39 +190,6 @@ Three groups, by what is left to do:
 | Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
 | Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
 | Decision | Defer to the macOS port, with Q-154, 2026-12-02. |
-
-### MOD-383
-
-**The video script starts its own headless Chromium beside the design tools' shared one**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | video.mjs spawns the literal 'chromium' with --headless --screenshot, no --user-data-dir, no font wait. tools/design/browser.mjs:20-31 withBrowser finds the configured browser and waits for document.fonts.ready. |
-| Why it matters | With only Chrome, design.browser set, or in the agent sandbox, media:video fails while the design tools work, and a fix to finding Chromium is made twice. |
-| Suggestion | Draw the overlays with withBrowser, one clipped captureScreenshot per frame with a transparent background, which also drops the tall picture and crop loop. |
-| Decision | Defer: works on this machine; move to the design tools' browser next time video.mjs changes, 2026-11-29. |
-
-### MOD-377
-
-**Live scenarios number their GreenMail users from a pool sized by hand in another crate**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | 2026-11-29: CH-66 added MEDIA_COPY_USER = 32 and raised TEST_USERS to 33 by hand again. |
-| Found | 2026-11-29 |
-| Evidence | live_states.rs:16-21 picks users 28 to 32; greenmail.rs:27 creates exactly TEST_USERS = 33; only live_states calls test_user; two WATCH_USERs differ (lib.rs:191 a &str, live_states.rs:18 a usize). |
-| Why it matters | A new live scenario must raise a count in another crate or its sign-in fails; one name means two things (CS-NAME). |
-| Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
-| Decision | Defer, 2026-11-29. |
 
 ### MOD-375
 
@@ -397,39 +240,6 @@ Three groups, by what is left to do:
 | Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
 | Decision | Defer, 2026-11-26. |
 
-### MOD-345
-
-**Which tasks a guide run can pick is written in five places**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-29: TaskPicks::get/set now at guide_store/store.rs:239-255, still None for Unsubscribe (:246). |
-| Found | 2026-11-28 |
-| Evidence | `store.rs:454-470` `TaskPicks::get`/`set` match all four `TaskId`s, `get` gives `None` for Unsubscribe; `store.rs:505` filters on it; `view.rs:820` `pick_task` rejects Unsubscribe again; `tasks.rs:771` `picked` reads `get(..).unwrap_or(true)`; migration `0008-guide-task-pick.sql` CHECK lists the three ids; `FindNew.tsx:127` `ASK_FOR` lists them again. |
-| Why it matters | A fourth run task means touching all of these, and `unwrap_or(true)` quietly disagrees with `pick_task`'s error. |
-| Suggestion | One small type or const list of a run's tasks that `get`, `set`, `pick_task`, the SQL, and the UI list derive from, so the command cannot receive Unsubscribe. |
-| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
-### MOD-346
-
-**The Claude stand-in's messages is 109 lines and repeats its JSON shapes**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC, CS-MOD |
-| Found | 2026-11-28 |
-| Evidence | `claude.rs:216-325`: the error body is written three times (227, 237, 275) and the success body twice (283, 315). |
-| Why it matters | A change to the error shape or the usage block has to be made in each copy. |
-| Suggestion | Add `error(kind, status, message)` and `reply(model, content, usage)` helpers, and move the stream branch into its own function. |
-| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
 ### MOD-325
 
 **Grouping rows into runs of one key is written three times in Uplink**
@@ -478,38 +288,6 @@ Three groups, by what is left to do:
 | Why it matters | A fixed O(n) allocation per render, well within the open and tick budgets. |
 | Suggestion | Profile a 600-row tick first; if it shows, useMemo the groups or the entries build. |
 | Decision | Defer: measure a 600-row tick first, 2026-11-25. |
-
-### MOD-316
-
-**The Tell message commands build the whole Tell tab to answer three fields**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ONCE |
-| Found | 2026-11-25 |
-| Evidence | tell.rs:69, 84, 97 answer with tell_view(core)?.into(); tell::state (tell/mod.rs:270-362) reads every contact, the picks, results, takeout summary and the keychain password; From<Tell> for TellMessage keeps only subject, body and drafted. |
-| Why it matters | Each save builds the full contact list twice (command and refetch) and touches the keychain. |
-| Suggestion | Add tell::message(ctx) returning the stored message or the template; state and the three commands use it. |
-| Decision | Defer, 2026-11-25. |
-
-### MOD-315
-
-**The launch choice maps its words by hand while look.rs has a macro for it**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-25 |
-| Evidence | launch_when_paused_name and launch_when_paused each match ask/resume/catalog; Appearance and Accent do the same (settings.rs:268-317). look.rs:14-41 has a choice! macro making the enum, key, name() and read() from one list. |
-| Why it matters | Two ways to store an enum choice in app_setting; each word is written twice in Rust. |
-| Suggestion | Move choice! into storage/settings.rs and declare LaunchWhenPaused, Appearance and Accent with it. |
-| Decision | Defer, 2026-11-25. |
 
 ### PERF-080
 
@@ -627,102 +405,6 @@ Three groups, by what is left to do:
 | Suggestion | Name them ChecklistCounts and CopyRunning, and import the ui-kit's Progress under its own name. |
 | Decision | Defer, 2026-11-22. |
 
-### MOD-289
-
-**Two request builders for Claude's /v1/messages**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | post (:55-83, blocking) and send_async (:148-175) each set the same headers and each handle the reply size their own way: take(MAX_REPLY_BYTES) in one, a chunk loop in the other. |
-| Why it matters | A header, beta flag, or reply-limit change is made twice. They already differ: the async one always sends FALLBACK_BETA, and an oversized reply is cut in one and refused in the other. |
-| Suggestion | One helper for the headers and one reply-size rule, used by both, or move chat and the key check to the async path. PERF-057's kept client could land there. |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-288
-
-**A finished Gmail read adds Unread to the labels in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | mod.rs:534-537 clones message.labels and inserts Unread when unread, for the folder sets. store.rs:100-103 in save_messages, called in the same transaction, does the same before writing gmail_imap_message. |
-| Why it matters | The folder sets and the stored labels must agree on Unread. The rule is in two files, so a change to one splits the scan's folder sets from the labels the copy reads. |
-| Suggestion | Build each message's final label set once in save_read and pass it to both, or give Seen one labels_with_unread(). |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-274
-
-**Resuming by UIDVALIDITY and last UID is written twice, and resumes differently**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | imap::each_new_header resumes with ReadTo and one UID FETCH n:*; read_folders resumes with its own Place, counting uids_after then paging by number. |
-| Why it matters | When a saved place still holds lives in two types and two loops that already differ. |
-| Suggestion | One imap helper turning a ReadTo into the first message number to page from, used by both, with Place holding a ReadTo. |
-| Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
-
-### MOD-271
-
-**Uplink keeps one-line forwarders that only convert a store's error**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-BOIL |
-| Found | 2026-11-22 |
-| Evidence | Eight functions in kept.rs are Ok(crate::<part>::store::x(conn, ..)?), as are gmail_imap/mod.rs:175, :191, :254 and takeout/mod.rs:152. |
-| Why it matters | Each new store function gets a wrapper per caller, the pattern MOD-264 removed from core. |
-| Suggestion | Call the store inside the caller's closure, or have Uplink's stores return PluginError as core's return CoreError. |
-| Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
-
-### MOD-266
-
-**mark_value is 89 lines and both refuses and builds the value**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-21 |
-| Evidence | Eight arms only refuse; three build the stored value. |
-| Why it matters | A reader holds the refusals and the value rules together. |
-| Suggestion | Split into refuse() and value_of(). |
-| Decision | Defer, 2026-11-21. |
-
-### PERF-045
-
-**The scan works out every seen host's organization again for each key a message counts toward**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-11-20 |
-| Evidence | Inside `for key in keys`, `for (address, host) in &seen` calls org_key(host) (:113), which parses, runs the suffix lookup and the catalog; R recipients make R² calls. |
-| Why it matters | Runs once per message on the scan path (250,000 at d27-huge), meant to be disk-bound. |
-| Suggestion | Work out org_key once per host per message and match on it. |
-| Decision | Defer, 2026-11-20. |
-
 ### NAME-020
 
 **Core and the shell still call a web task a task**
@@ -757,6 +439,380 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-400
+
+**use_template still builds the whole Tell state, and use_draft reads the saved message twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | use_draft calls message(ctx)?.subject, then reads store::message again to prefer the saved subject; use_template calls state(ctx, &[]) for two addresses. |
+| Why it matters | The same decision is made twice, and use_template keeps the full read MOD-316 removed from the other commands. |
+| Suggestion | In use_draft read the saved message once; in use_template take the addresses as message() does. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### MOD-399
+
+**guide_store/store.rs is 623 lines, past the 600 flag**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | 623 lines after RunTask was added; lines 1-387 hold runs, picks and ticks, lines 389-622 found guides, flags and checked guides, sharing nothing but PluginError. |
+| Why it matters | A flagged size holding two parts. |
+| Suggestion | Move found guides, flags and checked rows into guide_store/found.rs and keep runs, picks and ticks in store.rs. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### MOD-274
+
+**Resuming by UIDVALIDITY and last UID is written twice, and resumes differently**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02: Gmail's Place holds an imap::ReadTo, so where a folder's read got to is one type. The two reads keep their own ways on: the watch takes new mail by UID in one fetch, the Gmail read pages by number with checkpoints so a stop resumes within a page; one shared paging helper would change how the watch reads. |
+| Found | 2026-11-22 |
+| Evidence | imap::each_new_header resumes with ReadTo and one UID FETCH n:*; read_folders resumes with its own Place, counting uids_after then paging by number. |
+| Why it matters | When a saved place still holds lives in two types and two loops that already differ. |
+| Suggestion | One imap helper turning a ReadTo into the first message number to page from, used by both, with Place holding a ReadTo. |
+| Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
+
+### MOD-398
+
+**The app-menu commands leave the UI thread a different way from every other command**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | command(async) on plain fns with sync file writes runs them on an async runtime worker; commands/mod.rs:44-48 says bodies go through blocking or blocking_app (D-APP-078); commands-async.test.mjs only checks commands that take State. |
+| Why it matters | The rule is followed two ways, and this one puts file I/O on a runtime worker. |
+| Suggestion | Make them async fns whose body goes through blocking_app, and widen the check to any command touching std::fs. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### MOD-397
+
+**FREEORBIT_TODAY is checked by two rules**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | core's start_day checks month and day ranges (ERR-072); test_today checks only the shape, so a day such as month 13, day 40 reaches the page while the backend uses the clock. |
+| Why it matters | Page and backend disagree on the day in a test run; debug-only. |
+| Suggestion | Export core's is_day or a test_day() and use it in test_today. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### MOD-396
+
+**on_this_computer is written twice in core**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | backup.rs:399-403 and net.rs:118-122 have the same body. |
+| Why it matters | It decides proxy bypass and a backup's address handling; a fix to one misses the other. |
+| Suggestion | Make net.rs's pub(crate) and call it from backup.rs. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### PERF-100
+
+**A finished Gmail read counts every message's folder set while holding the database lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-HOLD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | Inside ctx.with_tx the loop over seen.values() builds and parses each message's labels, folder key and domain, none of which needs the transaction; writes start at :553. |
+| Why it matters | At 250,000 messages the plugin's database lock is held through the whole loop, so an Uplink page opening then waits past its 200 ms budget. |
+| Suggestion | Work out sets, domains, and bytes before with_tx and keep only the writes inside; settle by timing save_read on d27-huge. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### PERF-099
+
+**Each web-task round builds a new runtime, HTTP client, and TLS connection**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-CONN |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
+| Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
+| Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-127
+
+**After a restore, Sign-ins counts the backup's notes as in this computer's keychain**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | The restored app.sqlite keeps its keychain_entry rows (backup.rs:341); sign_ins names every row without checking the key exists; deleting a missing key returns Ok, so remove_sign_ins counts it as removed. |
+| Why it matters | The row and the result count sign-ins this keychain never held. |
+| Suggestion | In take_restored, drop the notes of keys the keychain answers Ok(None) for; keep a note when the keychain cannot be read. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-126
+
+**After Use this folder, Remove all misses the sign-ins the first folder saved**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | use_folder points the app at another folder's app.sqlite and carries over none of its keychain notes; Remove all lists only the open database's keychain_entry rows (sign_ins.rs:97); keychain service names follow the start folder (src-tauri lib.rs:466), so the first folder's keys stay. A restore keeps them with keep_secret_list (backup.rs:412); use_folder has nothing like it. |
+| Why it matters | After APP-18.7 the first folder's Gmail app password or Claude key stays in the keychain after the uninstall the site describes, and Sign-ins can say nothing is saved. |
+| Suggestion | On the launch after use_folder, merge the previous folder's keychain notes into the chosen folder, as keep_secret_list does; settle with a test. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### SEC-125
+
+**After a restore, the app's own keys are listed as a plugin called app, and Claude is never named**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | keychain_entries returns the app's own entries under ifnull(plugin_id,'app') (storage/plugins.rs:165); plugins_to_sign_in looks the key up under service_name(app), and with no plugin of that id pushes the bare id app; passphrase.ts:12 then shows 'Sign in again in app.' cloud_to_connect adds a second line for the cloud key. sign_ins.rs names the same entries properly. The restore test seeds only a plugin key (tests/data_folder.rs:121). |
+| Why it matters | Someone restoring onto a new computer with Claude connected is told to sign in to a plugin called app, and never that the Claude key must be entered again, which the backup dialog promises. |
+| Suggestion | Skip RESERVED_ID in plugins_to_sign_in, report the Claude key in its own field of Restored as cloud_host does, share the naming with sign_ins.rs, and add a restore test that seeds the Claude key. |
+| Decision | Accept, fix in CH-76, 2026-12-02. |
+
+### PERF-045
+
+**The scan works out every seen host's organization again for each key a message counts toward**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-20 |
+| Evidence | Inside `for key in keys`, `for (address, host) in &seen` calls org_key(host) (:113), which parses, runs the suffix lookup and the catalog; R recipients make R² calls. |
+| Why it matters | Runs once per message on the scan path (250,000 at d27-huge), meant to be disk-bound. |
+| Suggestion | Work out org_key once per host per message and match on it. |
+| Decision | Defer, 2026-11-20. |
+
+### MOD-266
+
+**mark_value is 89 lines and both refuses and builds the value**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-21 |
+| Evidence | Eight arms only refuse; three build the stored value. |
+| Why it matters | A reader holds the refusals and the value rules together. |
+| Suggestion | Split into refuse() and value_of(). |
+| Decision | Defer, 2026-11-21. |
+
+### MOD-271
+
+**Uplink keeps one-line forwarders that only convert a store's error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-BOIL |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-22 |
+| Evidence | Eight functions in kept.rs are Ok(crate::<part>::store::x(conn, ..)?), as are gmail_imap/mod.rs:175, :191, :254 and takeout/mod.rs:152. |
+| Why it matters | Each new store function gets a wrapper per caller, the pattern MOD-264 removed from core. |
+| Suggestion | Call the store inside the caller's closure, or have Uplink's stores return PluginError as core's return CoreError. |
+| Decision | Defer, 2026-11-22: not this chunk's; see its reason on the 38s review page. |
+
+### MOD-288
+
+**A finished Gmail read adds Unread to the labels in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-22 |
+| Evidence | mod.rs:534-537 clones message.labels and inserts Unread when unread, for the folder sets. store.rs:100-103 in save_messages, called in the same transaction, does the same before writing gmail_imap_message. |
+| Why it matters | The folder sets and the stored labels must agree on Unread. The rule is in two files, so a change to one splits the scan's folder sets from the labels the copy reads. |
+| Suggestion | Build each message's final label set once in save_read and pass it to both, or give Seen one labels_with_unread(). |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-289
+
+**Two request builders for Claude's /v1/messages**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-22 |
+| Evidence | post (:55-83, blocking) and send_async (:148-175) each set the same headers and each handle the reply size their own way: take(MAX_REPLY_BYTES) in one, a chunk loop in the other. |
+| Why it matters | A header, beta flag, or reply-limit change is made twice. They already differ: the async one always sends FALLBACK_BETA, and an oversized reply is cut in one and refused in the other. |
+| Suggestion | One helper for the headers and one reply-size rule, used by both, or move chat and the key check to the async path. PERF-057's kept client could land there. |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-315
+
+**The launch choice maps its words by hand while look.rs has a macro for it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-25 |
+| Evidence | launch_when_paused_name and launch_when_paused each match ask/resume/catalog; Appearance and Accent do the same (settings.rs:268-317). look.rs:14-41 has a choice! macro making the enum, key, name() and read() from one list. |
+| Why it matters | Two ways to store an enum choice in app_setting; each word is written twice in Rust. |
+| Suggestion | Move choice! into storage/settings.rs and declare LaunchWhenPaused, Appearance and Accent with it. |
+| Decision | Defer, 2026-11-25. |
+
+### MOD-316
+
+**The Tell message commands build the whole Tell tab to answer three fields**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ONCE |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-25 |
+| Evidence | tell.rs:69, 84, 97 answer with tell_view(core)?.into(); tell::state (tell/mod.rs:270-362) reads every contact, the picks, results, takeout summary and the keychain password; From<Tell> for TellMessage keeps only subject, body and drafted. |
+| Why it matters | Each save builds the full contact list twice (command and refetch) and touches the keychain. |
+| Suggestion | Add tell::message(ctx) returning the stored message or the template; state and the three commands use it. |
+| Decision | Defer, 2026-11-25. |
+
+### MOD-346
+
+**The Claude stand-in's messages is 109 lines and repeats its JSON shapes**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC, CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-28 |
+| Evidence | `claude.rs:216-325`: the error body is written three times (227, 237, 275) and the success body twice (283, 315). |
+| Why it matters | A change to the error shape or the usage block has to be made in each copy. |
+| Suggestion | Add `error(kind, status, message)` and `reply(model, content, usage)` helpers, and move the stream branch into its own function. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### MOD-345
+
+**Which tasks a guide run can pick is written in five places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-29: TaskPicks::get/set now at guide_store/store.rs:239-255, still None for Unsubscribe (:246). Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-28 |
+| Evidence | `store.rs:454-470` `TaskPicks::get`/`set` match all four `TaskId`s, `get` gives `None` for Unsubscribe; `store.rs:505` filters on it; `view.rs:820` `pick_task` rejects Unsubscribe again; `tasks.rs:771` `picked` reads `get(..).unwrap_or(true)`; migration `0008-guide-task-pick.sql` CHECK lists the three ids; `FindNew.tsx:127` `ASK_FOR` lists them again. |
+| Why it matters | A fourth run task means touching all of these, and `unwrap_or(true)` quietly disagrees with `pick_task`'s error. |
+| Suggestion | One small type or const list of a run's tasks that `get`, `set`, `pick_task`, the SQL, and the UI list derive from, so the command cannot receive Unsubscribe. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### MOD-377
+
+**Live scenarios number their GreenMail users from a pool sized by hand in another crate**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-29: CH-66 added MEDIA_COPY_USER = 32 and raised TEST_USERS to 33 by hand again. Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-29 |
+| Evidence | live_states.rs:16-21 picks users 28 to 32; greenmail.rs:27 creates exactly TEST_USERS = 33; only live_states calls test_user; two WATCH_USERs differ (lib.rs:191 a &str, live_states.rs:18 a usize). |
+| Why it matters | A new live scenario must raise a count in another crate or its sign-in fails; one name means two things (CS-NAME). |
+| Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-383
+
+**The video script starts its own headless Chromium beside the design tools' shared one**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-76, 2026-12-02. |
+| Found | 2026-11-29 |
+| Evidence | video.mjs spawns the literal 'chromium' with --headless --screenshot, no --user-data-dir, no font wait. tools/design/browser.mjs:20-31 withBrowser finds the configured browser and waits for document.fonts.ready. |
+| Why it matters | With only Chrome, design.browser set, or in the agent sandbox, media:video fails while the design tools work, and a fix to finding Chromium is made twice. |
+| Suggestion | Draw the overlays with withBrowser, one clipped captureScreenshot per frame with a transparent background, which also drops the tall picture and crop loop. |
+| Decision | Defer: works on this machine; move to the design tools' browser next time video.mjs changes, 2026-11-29. |
 
 ### MOD-323
 

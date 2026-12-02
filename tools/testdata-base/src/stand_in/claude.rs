@@ -211,6 +211,44 @@ pub const GUIDE_PACE: Duration = Duration::from_millis(1500);
 pub const HELD_TASK: &str = "Held for the pause test";
 pub const HOLD: Duration = Duration::from_secs(5);
 
+/// One error reply, as the Messages API shapes it.
+fn error(status: &'static str, kind: &str, message: &str) -> (&'static str, String, Duration) {
+    let body = json!({
+        "type": "error",
+        "error": { "type": kind, "message": message },
+        "request_id": "req_stand_in",
+    });
+    (status, body.to_string(), Duration::ZERO)
+}
+
+/// One answered reply: the content and its usage, as the Messages API shapes it.
+fn reply(model: &Value, content: Vec<Value>, input: u64, output: u64, searches: u64) -> String {
+    json!({
+        "model": model,
+        "stop_reason": "end_turn",
+        "content": content,
+        "usage": {
+            "input_tokens": input, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+            "output_tokens": output, "server_tool_use": { "web_search_requests": searches },
+        },
+    })
+    .to_string()
+}
+
+/// A streamed chat reply: start, the scripted words, and the end.
+fn stream(script: &Script, request: &Value) -> (&'static str, String, Duration) {
+    let words = first(
+        &script.answers,
+        &last_user_text(request),
+        "The stand-in Claude has no answer scripted for this question.",
+    );
+    let delta =
+        json!({ "type": "content_block_delta", "delta": { "type": "text_delta", "text": words } });
+    let start = json!({ "type": "message_start", "message": { "usage": { "input_tokens": 100, "output_tokens": 1 } } });
+    let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
+    ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"), Duration::ZERO)
+}
+
 /// The status and body for one `/v1/messages` request, and how long the
 /// `/paced` address holds it: [`GUIDE_PACE`] for a guide reply, else none.
 pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, String, Duration) {
@@ -224,22 +262,23 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             .replace('\n', " / ")
     );
     if key.is_empty() || key.contains(REFUSED_KEY_MARK) {
-        let error = json!({
-            "type": "error",
-            "error": { "type": "authentication_error", "message": format!("invalid x-api-key {key}") },
-            "request_id": "req_stand_in",
-        });
-        return ("401 Unauthorized", error.to_string(), Duration::ZERO);
+        return error(
+            "401 Unauthorized",
+            "authentication_error",
+            &format!("invalid x-api-key {key}"),
+        );
     }
     // Connect's test message passes, so a state can hold the key; a task is
     // refused, as a balance spent since would be.
     if key.contains(NO_CREDIT_KEY_MARK) && request["tools"].is_array() {
-        let error = json!({
-            "type": "error",
-            "error": { "type": "invalid_request_error", "message": format!("Your credit balance is too low to access the Claude API. Key {key}") },
-            "request_id": "req_stand_in",
-        });
-        return ("400 Bad Request", error.to_string(), Duration::ZERO);
+        return error(
+            "400 Bad Request",
+            "invalid_request_error",
+            &format!("Your credit balance is too low to access the Claude API. Key {key}"),
+        );
+    }
+    if request["stream"] == true {
+        return stream(script, &request);
     }
     let tools = request["tools"].as_array().cloned().unwrap_or_default();
     let mut content = Vec::new();
@@ -259,37 +298,16 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "content": { "type": "web_fetch_result", "url": format!("https://{domain}/help") },
         }));
     }
-    if request["stream"] == true {
-        let words = first(
-            &script.answers,
-            &last_user_text(&request),
-            "The stand-in Claude has no answer scripted for this question.",
-        );
-        let delta = json!({ "type": "content_block_delta", "delta": { "type": "text_delta", "text": words } });
-        let start = json!({ "type": "message_start", "message": { "usage": { "input_tokens": 100, "output_tokens": 1 } } });
-        let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
-        return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"), Duration::ZERO);
-    }
-    if let Some(reply) = suggest_reply(&request) {
+    if let Some(suggested) = suggest_reply(&request) {
         if body.contains(SUGGEST_FAIL_MARK) {
-            let error = json!({
-                "type": "error",
-                "error": { "type": "overloaded_error", "message": "Overloaded" },
-                "request_id": "req_stand_in",
-            });
-            return ("529 Overloaded", error.to_string(), Duration::ZERO);
+            return error("529 Overloaded", "overloaded_error", "Overloaded");
         }
-        content.push(json!({ "type": "text", "text": reply.to_string() }));
-        let reply = json!({
-            "model": request["model"],
-            "stop_reason": "end_turn",
-            "content": content,
-            "usage": {
-                "input_tokens": 1200, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
-                "output_tokens": 600, "server_tool_use": { "web_search_requests": 0 },
-            },
-        });
-        return ("200 OK", reply.to_string(), Duration::ZERO);
+        content.push(json!({ "type": "text", "text": suggested.to_string() }));
+        return (
+            "200 OK",
+            reply(&request["model"], content, 1200, 600, 0),
+            Duration::ZERO,
+        );
     }
     let guide = guide_reply(&request);
     let pace = if guide.is_some() {
@@ -312,16 +330,11 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
         (None, false) => first(&script.answers, &last_user_text(&request), "{}").to_owned(),
     };
     content.push(json!({ "type": "text", "text": text }));
-    let reply = json!({
-        "model": request["model"],
-        "stop_reason": "end_turn",
-        "content": content,
-        "usage": {
-            "input_tokens": 100, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
-            "output_tokens": 50, "server_tool_use": { "web_search_requests": searches },
-        },
-    });
-    ("200 OK", reply.to_string(), pace)
+    (
+        "200 OK",
+        reply(&request["model"], content, 100, 50, searches),
+        pace,
+    )
 }
 
 #[cfg(test)]

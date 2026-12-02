@@ -41,7 +41,7 @@ pub(super) fn save_proposals(
     known: &Known,
 ) -> Result<(), PluginError> {
     if adds {
-        for (organization, old) in proposals_found(conn, orgs.keys())? {
+        for (organization, old) in crate::services::store::proposals_found(conn, orgs.keys())? {
             if let Some(org) = orgs.get_mut(&organization) {
                 org.count += old.count;
                 org.earliest = [org.earliest.take(), old.earliest]
@@ -69,50 +69,6 @@ pub(super) fn save_proposals(
     Ok(())
 }
 
-/// The proposals already saved for these organizations, in any state.
-pub(super) fn proposals_found<'a>(
-    conn: &Connection,
-    organizations: impl Iterator<Item = &'a String>,
-) -> Result<BTreeMap<String, Org>, PluginError> {
-    Ok(crate::services::store::proposals_found(
-        conn,
-        organizations,
-    )?)
-}
-
-/// The accepted proposals, by organization.
-pub(super) fn accepted_proposals(conn: &Connection) -> Result<BTreeMap<String, Org>, PluginError> {
-    Ok(crate::services::store::accepted_proposals(conn)?)
-}
-
-/// Accept or dismiss one proposal not accepted yet. Returns how many changed.
-pub(super) fn decide_proposal(
-    conn: &Connection,
-    organization: &str,
-    accept: bool,
-) -> Result<usize, PluginError> {
-    Ok(crate::services::store::decide_proposal(
-        conn,
-        organization,
-        accept,
-    )?)
-}
-
-/// Stop or start watching.
-pub(super) fn save_stopped(conn: &Connection, stopped: bool) -> Result<(), PluginError> {
-    Ok(crate::finish::store::save_stopped(conn, stopped)?)
-}
-
-/// A newer Takeout was read on `day`, the app's today.
-pub(super) fn save_archive_read(conn: &Connection, day: &str) -> Result<(), PluginError> {
-    Ok(crate::finish::store::save_archive_read(conn, day)?)
-}
-
-/// The Prepare Takeout's owner, the old address forwarded mail names.
-pub(super) fn owner(conn: &Connection) -> Result<Option<String>, PluginError> {
-    Ok(crate::takeout::store::owner(conn)?)
-}
-
 /// Where the last check's Inbox read got to.
 pub(super) fn read_to(conn: &Connection) -> Result<Option<imap::ReadTo>, PluginError> {
     Ok(
@@ -134,11 +90,6 @@ pub(super) fn save_read_to(
         conn,
         reached.map(|to| (i64::from(to.validity), i64::from(to.last_uid))),
     )?)
-}
-
-/// The forwarded count the last check saved, which a read of new mail adds to.
-pub(super) fn saved_forwarded(conn: &Connection) -> Result<u64, PluginError> {
-    Ok(crate::finish::store::forwarded(conn)?)
 }
 
 /// Google's own mail: google.com and its subdomains (GM-21.12). Gmail sends

@@ -193,12 +193,11 @@ pub fn ask_delete_account(
 
 /// Pick a task for every ticked service in the next Find new run, or leave
 /// it out (GM-36.12, D-GM-223). Unsubscribe is never a run's task.
-pub fn pick_task(ctx: &PluginContext, task: TaskId, on: bool) -> Result<GuidesView, PluginError> {
-    if task == TaskId::Unsubscribe {
-        return Err(PluginError::Other(
-            "Unsubscribe is not a run's task.".into(),
-        ));
-    }
+pub fn pick_task(
+    ctx: &PluginContext,
+    task: store::RunTask,
+    on: bool,
+) -> Result<GuidesView, PluginError> {
     ctx.with_db(|conn| store::set_task_pick(conn, task, on))?;
     guides(ctx)
 }

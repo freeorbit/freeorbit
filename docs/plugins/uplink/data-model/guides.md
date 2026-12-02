@@ -2,7 +2,7 @@
 
 The Guides tab's runs, the guides they found and checked, the user's flags, and their ticks (GM-35 to GM-41). Every row names its service by `service_id`, on delete cascade, so removing an added service leaves nothing here (SEC-100).
 
-A found guide names its task as the [Checklist](checklist.md) part says: `task` or `own_task_id`, exactly one. Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/guide_store/store.rs`, beside the code both the Guides tab and a service's guide tabs read (NAME-016).
+A found guide names its task as the [Checklist](checklist.md) part says: `task` or `own_task_id`, exactly one. Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/guide_store/store.rs` and, for found guides, flags, and checked guides, `found_rows.rs`, beside the code both the Guides tab and a service's guide tabs read (NAME-016).
 
 ```mermaid
 erDiagram

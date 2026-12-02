@@ -15,6 +15,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { withBrowser } from "../design/browser.mjs";
+
 import { mediaLength, needTools } from "./capture.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -193,30 +195,38 @@ function run(cmd, args) {
 }
 
 
-/** Draws the cards and words with headless Chromium, one tall picture, then cuts it into one PNG a frame. */
-function drawOverlays(video, work) {
+/**
+ * Draws the cards and words with the design tools' headless Chromium, which
+ * waits for the fonts, one clipped picture a frame on a clear ground (MOD-383).
+ */
+async function drawOverlays(video, work) {
   const css = readFileSync(join(ROOT, "site/src/styles/tokens.css"), "utf8");
   const icon = pathToFileURL(join(ROOT, "apps/desktop/src-tauri/icons/icon.svg")).href;
   const { page, count } = overlayPage(video.scenes, themeColours(css, video.theme), icon, tokenValues(css, CAPTION_TOKENS));
   if (count === 0) return [];
   const html = join(work, "overlays.html");
-  const tall = join(work, "overlays.png");
   writeFileSync(html, page);
-  run("chromium", ["--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--default-background-color=00000000", `--window-size=${WIDTH},${HEIGHT * count}`, `--screenshot=${tall}`, pathToFileURL(html).href]);
-  const files = [];
-  for (let n = 0; n < count; n++) {
-    const file = join(work, `overlay-${n}.png`);
-    run("ffmpeg", ["-loglevel", "error", "-y", "-i", tall, "-vf", `crop=${WIDTH}:${HEIGHT}:0:${n * HEIGHT}`, file]);
-    files.push(file);
-  }
-  return files;
+  return withBrowser(async ({ browser }) => {
+    await browser.open(pathToFileURL(html).href, WIDTH, HEIGHT * count);
+    await browser.evaluate("document.fonts.ready.then(() => true)");
+    await browser.command("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+    const files = [];
+    for (let n = 0; n < count; n++) {
+      const file = join(work, `overlay-${n}.png`);
+      const clip = { x: 0, y: n * HEIGHT, width: WIDTH, height: HEIGHT, scale: 1 };
+      const { data } = await browser.command("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true });
+      writeFileSync(file, Buffer.from(data, "base64"));
+      files.push(file);
+    }
+    return files;
+  });
 }
 
-function build(video, fade) {
+async function build(video, fade) {
   const work = join(ROOT, ".cache/video", video.name);
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
-  const overlays = drawOverlays(video, work);
+  const overlays = await drawOverlays(video, work);
   const inputs = [];
   const lengths = [];
   let next = 0;
@@ -268,18 +278,18 @@ function build(video, fade) {
   for (const f of made) console.log(`  ${f.slice(ROOT.length + 1)}: ${Math.round(statSync(f).size / 1024)} KB`);
 }
 
-function main() {
-  needTools(["ffmpeg", "ffprobe", "chromium"]);
+async function main() {
+  needTools(["ffmpeg", "ffprobe"]);
   const spec = JSON.parse(readFileSync(join(ROOT, "media/videos.json"), "utf8"));
   const names = process.argv.slice(2);
   const unknown = names.filter((name) => !spec.videos.some((video) => video.name === name));
   if (unknown.length > 0) throw new Error(`not in media/videos.json: ${unknown.join(", ")}`);
-  for (const video of spec.videos) if (names.length === 0 || names.includes(video.name)) build(video, spec.fade);
+  for (const video of spec.videos) if (names.length === 0 || names.includes(video.name)) await build(video, spec.fade);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    main();
+    await main();
   } catch (error) {
     console.log(error.message);
     process.exit(1);
