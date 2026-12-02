@@ -1,5 +1,4 @@
 ---
-import * as links from "../links";
 // The download button. With no script it opens the Download page. The site's
 // script names the visitor's system and points it at that system's installer,
 // read from the site's own update feed, /app/latest.json.
@@ -13,5 +12,4 @@ const { center = false } = Astro.props;
   <span class="download-other">
     Linux and Windows · <a href="/download/">All downloads</a>
   </span>
-  {links.prerelease && <p class="prerelease">{links.prerelease}</p>}
 </div>

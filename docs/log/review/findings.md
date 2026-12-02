@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 3d8d006c on 2026-12-03, diff, plus uncommitted changes.
+Last reviewed: cc97dced on 2026-12-03, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `3d8d006c..cc97dced` and uncommitted | 2026-12-03 | diff |
 | `d7f12a5e..3d8d006c` and uncommitted | 2026-12-03 | diff |
 | `6552b002..d7f12a5e` and uncommitted | 2026-12-02 | diff |
 | `5585a88d..6552b002` and uncommitted, then Prepare and Move | 2026-12-02 | diff |
@@ -39,6 +40,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-056](#ui-056) | Info | fixed | The film caption's text-shadow is a literal colour | site/src/styles/sections.css:174 |
+| [MOD-403](#mod-403) | Low | fixed | Download.astro keeps an unused links import | site/src/components/Download.astro:2 |
+| [SEC-128](#sec-128) | Low | fixed | A person's web.de mail keys the shipped WEB.DE service; the GMX guide is unreachable | plugins/uplink/data/services/web-de.toml:4 |
 | [CMT-110](#cmt-110) | Info | fixed | Profile::parse and Profile::name in the checklist mailbox have no comment | plugins/uplink/tools/testdata/src/checklist_mailbox/mod.rs:54 |
 | [ERR-102](#err-102) | Low | fixed | The authoring targets loader returns a bare String error | plugins/uplink/tools/testdata/src/authoring.rs:58 |
 | [MOD-402](#mod-402) | Low | fixed | Move's openStep guarded a race Move cannot have | `plugins/uplink/ui/src/pages/move/Move.tsx:38` |
@@ -139,6 +143,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### UI-056
+
+**The film caption's text-shadow is a literal colour**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-UI |
+| Note | 2026-12-03: --caption-shadow token in site tokens. |
+| Found | 2026-12-03 |
+| Evidence | `text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);` beside a caption box that uses the tokens --caption-box and --caption-glow. Old code, not in this diff. |
+| Why it matters | CS-UI allows no hard-coded colour. The film is dark in both themes, so the literal may be intended. |
+| Suggestion | Add a --caption-shadow token, or keep the literal with a comment saying why. |
+| Decision | Accept, fix now, 2026-12-03. |
+
+### MOD-403
+
+**Download.astro keeps an unused links import**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | 2026-12-03: the import is gone. |
+| Found | 2026-12-03 |
+| Evidence | `import * as links from "../links";` stays after its only use, links.prerelease, was removed in this change. |
+| Why it matters | A removed feature takes its helpers with it; the import suggests the component reads site links. |
+| Suggestion | Delete the import. |
+| Decision | Accept, fix now, 2026-12-03. |
+
+### SEC-128
+
+**A person's web.de mail keys the shipped WEB.DE service; the GMX guide is unreachable**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-PARSE |
+| Note | 2026-12-03: web.de is freemail in the scan; gmx.toml and web-de.toml removed; org_key test covers both. |
+| Found | 2026-12-03 |
+| Evidence | web-de.toml lists `web.de`, but `PERSONAL` and `PERSONAL_BRANDS` in scan/organizations/mod.rs:21-43 do not hold web.de, so mail from any person's web.de address forms an organization row that the catalog names WEB.DE. `gmx` is in PERSONAL_BRANDS, so gmx.toml can never match a scan. |
+| Why it matters | A stranger's mail keys a known service's row (SEC-112). The guide shown is genuine, but the row says you use WEB.DE. The GMX guide is dead data. |
+| Suggestion | Add web.de to PERSONAL, so a WEB.DE mailbox is a person like gmx.de, and drop gmx.toml and web-de.toml, which no scan can reach. |
+| Decision | Accept, fix now, 2026-12-03. |
 
 ### CMT-110
 

@@ -38,7 +38,6 @@ The landing page has a Make it yours section for the looks, the title bar, reduc
 - **Nothing from a third party.** Fonts, pictures, clips, and scripts come from the site itself. No trackers, no analytics, no cookies, no embeds. Each page carries a content security policy that Astro writes, so no element may have an inline `style` attribute: use a class.
 - **Every link out** is in `site/src/links.ts`.
 - **What the app is, from the app** (D-APP-132). Plugin names and summaries, Uplink's providers, and the Coming later ideas come from `site/src/appData.ts`, which reads the manifests, `providers.toml`, and the catalog's `later.ts` at build. A page that names a provider or an idea by hand fails `site/src/appFacts.test.ts`.
-- **Until launch** (D-APP-133). The download button says the app is a release candidate; remove the line at CH-53.
 - **Real screens only.** A picture is a `media/` file named in `media/shots.json`, through `Shot` or `Clip`. A missing one fails the build.
 - **Motion** is calm, and none at all with reduced motion: a clip shows its poster or first frame, and nothing rises or turns.
 - **The download button** names the visitor's system and takes the installer's address from the site's own `/app/latest.json`, only when it is on the project's GitHub releases. With no feed, it opens the latest release's page.
