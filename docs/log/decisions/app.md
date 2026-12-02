@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-159 | 2026-12-02 | A plugin's manifest may list the secrets it saves, each with an id and a label, so Remove all names them; an undeclared one reads as a saved sign-in. | APP-49's confirm names each sign-in, and plugins named none; an optional table keeps every manifest valid (Ken, 2026-12-02, CH-72). | active |
 | D-APP-158 | 2026-12-02 | Save dialogs given only a file name start in Documents, or home, through the shared dialog helper; the app never changes its working folder. | D-APP-154's start in Home crashed the AppImage: its WebKit starts helper processes by paths relative to the working folder (Ken, 2026-12-02, CH-73). | active |
 | D-APP-157 | 2026-12-02 | CH-73 closes the database cleanly at exit, and checks GNOME Keyring in the live VM by unlocking a login keyring with a throwaway password. | The GNOME pass left app.sqlite-wal after a clean close; installing Ubuntu in the VM costs about 25 GB and 30 minutes for the same answer (Ken, 2026-12-02). | active |
 | D-APP-156 | 2026-12-02 | The site's install docs and download page say deleting the AppImage uninstalls it, and the data folder stays until the user deletes it. | The GNOME pass: nothing told the user the data stays (Ken, 2026-12-02, CH-73). | active |

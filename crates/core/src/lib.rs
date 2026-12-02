@@ -37,6 +37,7 @@ use app::secrets::TrackedSecrets;
 pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
 };
+pub use app::sign_ins::{KeptSignIn, SignIn, SignIns, SignInsRemoved};
 pub use app::support::SupportState;
 pub use error::{CoreError, PermissionError};
 pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};

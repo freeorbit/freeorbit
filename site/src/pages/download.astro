@@ -21,7 +21,7 @@ import * as links from "../links";
           <li>Make it executable: right-click it, open Properties, and allow it to run as a program. Or run <code>chmod +x Freeorbit_*.AppImage</code>.</li>
           <li>Open it.</li>
         </ol>
-        <p>To uninstall, delete the AppImage. If you added it to the app menu, remove it there first, in Settings, General. Your data stays in its folder until you delete it: Settings, Data shows where.</p>
+        <p>To uninstall, first remove your saved sign-ins in Settings, Data, and the app menu entry in Settings, General if you added it. Then delete the AppImage. Your data stays in its folder until you delete it: Settings, Data shows where.</p>
         <a class="btn btn-primary btn-big" href={links.latestRelease} data-download-for="linux">Download the AppImage</a>
       </article>
       <article class="card" id="windows">
@@ -32,6 +32,7 @@ import * as links from "../links";
           <li>Open it. The installer is not code-signed yet, so Windows warns about an unknown publisher: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
           <li>Open Freeorbit from the Start menu.</li>
         </ol>
+        <p>To uninstall, first remove your saved sign-ins in Settings, Data. Then use Apps, Freeorbit, Uninstall, which also removes your data.</p>
         <a class="btn btn-primary btn-big" href={links.latestRelease} data-download-for="windows">Download the installer</a>
       </article>
     </div>

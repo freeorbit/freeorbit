@@ -61,6 +61,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::update::check_for_update,
         commands::update::install_update,
         commands::data::missing_data_folder,
+        commands::data::sign_ins,
+        commands::data::remove_sign_ins,
         commands::data::retry_data_folder,
         commands::data::choose_data_folder,
         commands::data::back_up,

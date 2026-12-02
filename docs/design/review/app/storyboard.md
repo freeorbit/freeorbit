@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) · [Settings](#settings) (8) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (9) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (37)
+Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) · [Settings](#settings) (8) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (13) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (37)
 
 ## Catalog
 
@@ -262,14 +262,22 @@ Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) ·
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="data-and-updates/app-use-folder.png"><img src="data-and-updates/app-use-folder.png" alt="app-use-folder" width="100%"></a><br><b>49. app-use-folder</b><br>APP-18</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>50. app-folder-missing</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-sign-ins.png"><img src="data-and-updates/app-settings-sign-ins.png" alt="app-settings-sign-ins" width="100%"></a><br><b>50. app-settings-sign-ins</b><br>APP-49</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-launch-failed.png"><img src="data-and-updates/app-launch-failed.png" alt="app-launch-failed" width="100%"></a><br><b>51. app-launch-failed</b><br>APP-18</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>52. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-confirm-sign-ins.png"><img src="data-and-updates/app-confirm-sign-ins.png" alt="app-confirm-sign-ins" width="100%"></a><br><b>51. app-confirm-sign-ins</b><br>APP-49</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-sign-ins-none.png"><img src="data-and-updates/app-settings-sign-ins-none.png" alt="app-settings-sign-ins-none" width="100%"></a><br><b>52. app-settings-sign-ins-none</b><br>APP-49</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>53. app-confirm-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-sign-ins-refused.png"><img src="data-and-updates/app-settings-sign-ins-refused.png" alt="app-settings-sign-ins-refused" width="100%"></a><br><b>53. app-settings-sign-ins-refused</b><br>APP-49</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>54. app-folder-missing</b><br>APP-18</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="data-and-updates/app-launch-failed.png"><img src="data-and-updates/app-launch-failed.png" alt="app-launch-failed" width="100%"></a><br><b>55. app-launch-failed</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>56. app-settings-update</b><br>APP-20</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>57. app-confirm-update</b><br>APP-20</td>
 </tr>
 </table>
 
@@ -278,11 +286,23 @@ Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) ·
 47. **app-restore-done** (APP-21). Dialog after the restart. The journey is back, and which accounts to reconnect.
 48. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
 49. **app-use-folder** (APP-18). Dialog over settings when the picked folder already holds Freeorbit data (APP-18.7): nothing is copied over it; Use this folder restarts on it. Drawn from the app (D-APP-062).
-50. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
-51. **app-launch-failed** (APP-18). Launch when the app cannot read its data, with no shell.
+50. **app-settings-sign-ins** (APP-49). Settings, Data with a Sign-ins group.
+   - Saved sign-ins: how many, and Remove all
+   - The note says to remove them before uninstalling
+51. **app-confirm-sign-ins** (APP-49). Remove all's confirm.
+   - Each sign-in by name, and what stops working
+   - What is kept
+   - Remove sign-ins, as a danger button
+52. **app-settings-sign-ins-none** (APP-49). Nothing saved.
+   - None saved, and Remove all is off
+53. **app-settings-sign-ins-refused** (APP-49). After Remove all, the keychain kept one.
+   - 1 not removed, failed
+   - The note names it, says what to do, and that the others went
+54. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
+55. **app-launch-failed** (APP-18). Launch when the app cannot read its data, with no shell.
    - A failed Placeholder: what failed, the reason, and Try again (39c)
-52. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
-53. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
+56. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
+57. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
    - What pauses, the signature check, the restart, and a plugin needing an answer
    - "Running now" lists every running job's title, from any plugin
    - The app names no plugin itself
@@ -293,142 +313,142 @@ Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) ·
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>54. app-handover</b><br>APP-37, GM-33, DR-05</td>
-<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>55. app-handover-sent</b><br>APP-37, GM-33</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>58. app-handover</b><br>APP-37, GM-33, DR-05</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>59. app-handover-sent</b><br>APP-37, GM-33</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="hand-over/app-handover-loading.png"><img src="hand-over/app-handover-loading.png" alt="app-handover-loading" width="100%"></a><br><b>56. app-handover-loading</b><br>APP-37</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover-loading.png"><img src="hand-over/app-handover-loading.png" alt="app-handover-loading" width="100%"></a><br><b>60. app-handover-loading</b><br>APP-37</td>
 </tr>
 </table>
 
-54. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
+58. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
    - Send services to Downlink: a copy of what is ticked, once
    - Neither plugin reads the other
    - Every service in a scrolling list: name, domains, checkbox, and a ticked count
    - Two skipped in Uplink are unticked; one the user added has no domain
    - Only what is shown goes, and nothing leaves the computer
    - Cancel and "Send 11 services"
-55. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
+59. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
    - Under the tabs: 11 services sent to Downlink on 4 Nov
    - Names and domains only; Downlink shows which were new
    - Open Downlink, and the checklist unchanged
-56. **app-handover-loading** (APP-37). The hand-over dialog while its list loads.
+60. **app-handover-loading** (APP-37). The hand-over dialog while its list loads.
    - A loading Placeholder in the dialog's body; Send waits (39c)
 
 ## Gallery
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-buttons.png"><img src="gallery/app-gallery-buttons.png" alt="app-gallery-buttons" width="100%"></a><br><b>57. app-gallery-buttons</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-buttons-more.png"><img src="gallery/app-gallery-buttons-more.png" alt="app-gallery-buttons-more" width="100%"></a><br><b>58. app-gallery-buttons-more</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-buttons.png"><img src="gallery/app-gallery-buttons.png" alt="app-gallery-buttons" width="100%"></a><br><b>61. app-gallery-buttons</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-buttons-more.png"><img src="gallery/app-gallery-buttons-more.png" alt="app-gallery-buttons-more" width="100%"></a><br><b>62. app-gallery-buttons-more</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-button-sizes.png"><img src="gallery/app-gallery-button-sizes.png" alt="app-gallery-button-sizes" width="100%"></a><br><b>59. app-gallery-button-sizes</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-fields.png"><img src="gallery/app-gallery-fields.png" alt="app-gallery-fields" width="100%"></a><br><b>60. app-gallery-fields</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-button-sizes.png"><img src="gallery/app-gallery-button-sizes.png" alt="app-gallery-button-sizes" width="100%"></a><br><b>63. app-gallery-button-sizes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-fields.png"><img src="gallery/app-gallery-fields.png" alt="app-gallery-fields" width="100%"></a><br><b>64. app-gallery-fields</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-search-and-rows.png"><img src="gallery/app-gallery-search-and-rows.png" alt="app-gallery-search-and-rows" width="100%"></a><br><b>61. app-gallery-search-and-rows</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-dates.png"><img src="gallery/app-gallery-dates.png" alt="app-gallery-dates" width="100%"></a><br><b>62. app-gallery-dates</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-search-and-rows.png"><img src="gallery/app-gallery-search-and-rows.png" alt="app-gallery-search-and-rows" width="100%"></a><br><b>65. app-gallery-search-and-rows</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-dates.png"><img src="gallery/app-gallery-dates.png" alt="app-gallery-dates" width="100%"></a><br><b>66. app-gallery-dates</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-calendar.png"><img src="gallery/app-gallery-calendar.png" alt="app-gallery-calendar" width="100%"></a><br><b>63. app-gallery-calendar</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-select.png"><img src="gallery/app-gallery-select.png" alt="app-gallery-select" width="100%"></a><br><b>64. app-gallery-select</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-calendar.png"><img src="gallery/app-gallery-calendar.png" alt="app-gallery-calendar" width="100%"></a><br><b>67. app-gallery-calendar</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-select.png"><img src="gallery/app-gallery-select.png" alt="app-gallery-select" width="100%"></a><br><b>68. app-gallery-select</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-select-open.png"><img src="gallery/app-gallery-select-open.png" alt="app-gallery-select-open" width="100%"></a><br><b>65. app-gallery-select-open</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-ticks.png"><img src="gallery/app-gallery-ticks.png" alt="app-gallery-ticks" width="100%"></a><br><b>66. app-gallery-ticks</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-select-open.png"><img src="gallery/app-gallery-select-open.png" alt="app-gallery-select-open" width="100%"></a><br><b>69. app-gallery-select-open</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-ticks.png"><img src="gallery/app-gallery-ticks.png" alt="app-gallery-ticks" width="100%"></a><br><b>70. app-gallery-ticks</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-cards.png"><img src="gallery/app-gallery-cards.png" alt="app-gallery-cards" width="100%"></a><br><b>67. app-gallery-cards</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-switch.png"><img src="gallery/app-gallery-switch.png" alt="app-gallery-switch" width="100%"></a><br><b>68. app-gallery-switch</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-cards.png"><img src="gallery/app-gallery-cards.png" alt="app-gallery-cards" width="100%"></a><br><b>71. app-gallery-cards</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-switch.png"><img src="gallery/app-gallery-switch.png" alt="app-gallery-switch" width="100%"></a><br><b>72. app-gallery-switch</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-status.png"><img src="gallery/app-gallery-status.png" alt="app-gallery-status" width="100%"></a><br><b>69. app-gallery-status</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-lines.png"><img src="gallery/app-gallery-lines.png" alt="app-gallery-lines" width="100%"></a><br><b>70. app-gallery-lines</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-status.png"><img src="gallery/app-gallery-status.png" alt="app-gallery-status" width="100%"></a><br><b>73. app-gallery-status</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-lines.png"><img src="gallery/app-gallery-lines.png" alt="app-gallery-lines" width="100%"></a><br><b>74. app-gallery-lines</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-placeholder.png"><img src="gallery/app-gallery-placeholder.png" alt="app-gallery-placeholder" width="100%"></a><br><b>71. app-gallery-placeholder</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-dialog.png"><img src="gallery/app-gallery-dialog.png" alt="app-gallery-dialog" width="100%"></a><br><b>72. app-gallery-dialog</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-placeholder.png"><img src="gallery/app-gallery-placeholder.png" alt="app-gallery-placeholder" width="100%"></a><br><b>75. app-gallery-placeholder</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-dialog.png"><img src="gallery/app-gallery-dialog.png" alt="app-gallery-dialog" width="100%"></a><br><b>76. app-gallery-dialog</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-icons.png"><img src="gallery/app-gallery-icons.png" alt="app-gallery-icons" width="100%"></a><br><b>73. app-gallery-icons</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-links.png"><img src="gallery/app-gallery-links.png" alt="app-gallery-links" width="100%"></a><br><b>74. app-gallery-links</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-icons.png"><img src="gallery/app-gallery-icons.png" alt="app-gallery-icons" width="100%"></a><br><b>77. app-gallery-icons</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-links.png"><img src="gallery/app-gallery-links.png" alt="app-gallery-links" width="100%"></a><br><b>78. app-gallery-links</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-rows.png"><img src="gallery/app-gallery-rows.png" alt="app-gallery-rows" width="100%"></a><br><b>75. app-gallery-rows</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-groups.png"><img src="gallery/app-gallery-groups.png" alt="app-gallery-groups" width="100%"></a><br><b>76. app-gallery-groups</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-rows.png"><img src="gallery/app-gallery-rows.png" alt="app-gallery-rows" width="100%"></a><br><b>79. app-gallery-rows</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-groups.png"><img src="gallery/app-gallery-groups.png" alt="app-gallery-groups" width="100%"></a><br><b>80. app-gallery-groups</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-info-lists.png"><img src="gallery/app-gallery-info-lists.png" alt="app-gallery-info-lists" width="100%"></a><br><b>77. app-gallery-info-lists</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-tables.png"><img src="gallery/app-gallery-tables.png" alt="app-gallery-tables" width="100%"></a><br><b>78. app-gallery-tables</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-info-lists.png"><img src="gallery/app-gallery-info-lists.png" alt="app-gallery-info-lists" width="100%"></a><br><b>81. app-gallery-info-lists</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-tables.png"><img src="gallery/app-gallery-tables.png" alt="app-gallery-tables" width="100%"></a><br><b>82. app-gallery-tables</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-guide.png"><img src="gallery/app-gallery-guide.png" alt="app-gallery-guide" width="100%"></a><br><b>79. app-gallery-guide</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-guide-tabs.png"><img src="gallery/app-gallery-guide-tabs.png" alt="app-gallery-guide-tabs" width="100%"></a><br><b>80. app-gallery-guide-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-guide.png"><img src="gallery/app-gallery-guide.png" alt="app-gallery-guide" width="100%"></a><br><b>83. app-gallery-guide</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-guide-tabs.png"><img src="gallery/app-gallery-guide-tabs.png" alt="app-gallery-guide-tabs" width="100%"></a><br><b>84. app-gallery-guide-tabs</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-overview.png"><img src="gallery/app-gallery-overview.png" alt="app-gallery-overview" width="100%"></a><br><b>81. app-gallery-overview</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-reply.png"><img src="gallery/app-gallery-reply.png" alt="app-gallery-reply" width="100%"></a><br><b>82. app-gallery-reply</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-overview.png"><img src="gallery/app-gallery-overview.png" alt="app-gallery-overview" width="100%"></a><br><b>85. app-gallery-overview</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-reply.png"><img src="gallery/app-gallery-reply.png" alt="app-gallery-reply" width="100%"></a><br><b>86. app-gallery-reply</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-boxes.png"><img src="gallery/app-gallery-boxes.png" alt="app-gallery-boxes" width="100%"></a><br><b>83. app-gallery-boxes</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-group-boxes.png"><img src="gallery/app-gallery-group-boxes.png" alt="app-gallery-group-boxes" width="100%"></a><br><b>84. app-gallery-group-boxes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-boxes.png"><img src="gallery/app-gallery-boxes.png" alt="app-gallery-boxes" width="100%"></a><br><b>87. app-gallery-boxes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-group-boxes.png"><img src="gallery/app-gallery-group-boxes.png" alt="app-gallery-group-boxes" width="100%"></a><br><b>88. app-gallery-group-boxes</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>85. app-gallery-headers</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>86. app-gallery-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>89. app-gallery-headers</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>90. app-gallery-tabs</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>87. app-gallery-part</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>88. app-gallery-panes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>91. app-gallery-part</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>92. app-gallery-panes</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>89. app-gallery-frames</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>90. app-gallery-assistant</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>93. app-gallery-frames</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>94. app-gallery-assistant</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>91. app-gallery-assistant-proposal</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>92. app-gallery-assistant-parts</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>95. app-gallery-assistant-proposal</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>96. app-gallery-assistant-parts</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>93. app-gallery-assistant-ask</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>97. app-gallery-assistant-ask</b><br>none</td>
 </tr>
 </table>
 
-57. **app-gallery-buttons** (none). Buttons, in every form and state.
-58. **app-gallery-buttons-more** (none). Buttons, more forms, in every form and state.
-59. **app-gallery-button-sizes** (none). Button sizes and rows, in every form and state.
-60. **app-gallery-fields** (none). Fields, in every form and state.
-61. **app-gallery-search-and-rows** (none). Search and form rows, in every form and state.
-62. **app-gallery-dates** (none). Dates, in every form and state.
-63. **app-gallery-calendar** (none). The calendar, in every form and state.
-64. **app-gallery-select** (none). Select, in every form and state.
-65. **app-gallery-select-open** (none). Select, open, in every form and state.
-66. **app-gallery-ticks** (none). Tick boxes and radios, in every form and state.
-67. **app-gallery-cards** (none). Cards and joined buttons, in every form and state.
-68. **app-gallery-switch** (none). Switch and Menu, in every form and state.
-69. **app-gallery-status** (none). Status, pills, and progress, in every form and state.
-70. **app-gallery-lines** (none). Help and lines, in every form and state.
-71. **app-gallery-placeholder** (none). Placeholder, in every form and state.
-72. **app-gallery-dialog** (none). Confirm dialog, in every form and state.
-73. **app-gallery-icons** (none). Icons and small parts, in every form and state.
-74. **app-gallery-links** (none). Links and tooltips, in every form and state.
-75. **app-gallery-rows** (none). Selectable rows, in every form and state.
-76. **app-gallery-groups** (none). List groups, in every form and state.
-77. **app-gallery-info-lists** (none). Info lists, in every form and state.
-78. **app-gallery-tables** (none). Tables, in every form and state.
-79. **app-gallery-guide** (none). Guide, in every form and state.
-80. **app-gallery-guide-tabs** (none). Guide tabs, in every form and state.
-81. **app-gallery-overview** (none). Overview blocks, in every form and state.
-82. **app-gallery-reply** (none). Reply, in every form and state.
-83. **app-gallery-boxes** (none). Boxes, in every form and state.
-84. **app-gallery-group-boxes** (none). Group boxes, in every form and state.
-85. **app-gallery-headers** (none). Headers, in every form and state.
-86. **app-gallery-tabs** (none). Page tabs, in every form and state.
-87. **app-gallery-part** (none). Part page, in every form and state.
-88. **app-gallery-panes** (none). Panes, in every form and state.
-89. **app-gallery-frames** (none). Grids and feet, in every form and state.
-90. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
-91. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
-92. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
-93. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.
+61. **app-gallery-buttons** (none). Buttons, in every form and state.
+62. **app-gallery-buttons-more** (none). Buttons, more forms, in every form and state.
+63. **app-gallery-button-sizes** (none). Button sizes and rows, in every form and state.
+64. **app-gallery-fields** (none). Fields, in every form and state.
+65. **app-gallery-search-and-rows** (none). Search and form rows, in every form and state.
+66. **app-gallery-dates** (none). Dates, in every form and state.
+67. **app-gallery-calendar** (none). The calendar, in every form and state.
+68. **app-gallery-select** (none). Select, in every form and state.
+69. **app-gallery-select-open** (none). Select, open, in every form and state.
+70. **app-gallery-ticks** (none). Tick boxes and radios, in every form and state.
+71. **app-gallery-cards** (none). Cards and joined buttons, in every form and state.
+72. **app-gallery-switch** (none). Switch and Menu, in every form and state.
+73. **app-gallery-status** (none). Status, pills, and progress, in every form and state.
+74. **app-gallery-lines** (none). Help and lines, in every form and state.
+75. **app-gallery-placeholder** (none). Placeholder, in every form and state.
+76. **app-gallery-dialog** (none). Confirm dialog, in every form and state.
+77. **app-gallery-icons** (none). Icons and small parts, in every form and state.
+78. **app-gallery-links** (none). Links and tooltips, in every form and state.
+79. **app-gallery-rows** (none). Selectable rows, in every form and state.
+80. **app-gallery-groups** (none). List groups, in every form and state.
+81. **app-gallery-info-lists** (none). Info lists, in every form and state.
+82. **app-gallery-tables** (none). Tables, in every form and state.
+83. **app-gallery-guide** (none). Guide, in every form and state.
+84. **app-gallery-guide-tabs** (none). Guide tabs, in every form and state.
+85. **app-gallery-overview** (none). Overview blocks, in every form and state.
+86. **app-gallery-reply** (none). Reply, in every form and state.
+87. **app-gallery-boxes** (none). Boxes, in every form and state.
+88. **app-gallery-group-boxes** (none). Group boxes, in every form and state.
+89. **app-gallery-headers** (none). Headers, in every form and state.
+90. **app-gallery-tabs** (none). Page tabs, in every form and state.
+91. **app-gallery-part** (none). Part page, in every form and state.
+92. **app-gallery-panes** (none). Panes, in every form and state.
+93. **app-gallery-frames** (none). Grids and feet, in every form and state.
+94. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
+95. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
+96. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
+97. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.

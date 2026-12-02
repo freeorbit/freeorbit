@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 52987536 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 29b7cf53 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: d5522418 on 2026-11-30, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `52987536..29b7cf53` and uncommitted | 2026-12-02 | diff |
 | `d5522418..52987536` and uncommitted | 2026-12-02 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -93,6 +94,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-047](#ui-047) | Low | fixed | Duplicate React keys when one owner has several unnamed sign-ins | apps/desktop/src/routes/settings/SignInsGroup.tsx:59 |
+| [MOD-392](#mod-392) | Low | fixed | The app's own key names are written twice | crates/core/src/app/sign_ins.rs:15 |
 | [ERR-099](#err-099) | Low | fixed | A failed first-job stamp is dropped without a trace | crates/core/src/jobs/mod.rs:288 |
 | [MOD-391](#mod-391) | Low | fixed | The keychain refusal mapping is repeated seven times | crates/core/src/ai/cloud.rs:157 |
 | [ARCH-016](#arch-016) | Low | fixed | The app-menu rules live in the command file | apps/desktop/src-tauri/src/commands/app_menu.rs:1 |
@@ -1100,6 +1103,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### UI-047
+
+**Duplicate React keys when one owner has several unnamed sign-ins**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Note | Fixed in CH-72, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | The confirm list keys rows on "owner: label"; every undeclared key is labelled "a saved sign-in", so two from one owner share a key. |
+| Why it matters | React can drop or reuse rows in the list that records what is removed. |
+| Suggestion | Send each entry's keychain key with the SignIn and key on it, or key on the index. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### MOD-392
+
+**The app's own key names are written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-72, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | sign_ins.rs spells "claude_api_key" and "cloud_api_key" as literals; the same names are private KEY_NAME constants in ai/claude/mod.rs:32 and ai/cloud.rs:27. |
+| Why it matters | A renamed key would still be removed but named only "a saved sign-in", with no stops line, and no test ties them. |
+| Suggestion | Export the two names from the ai modules and build APP_KEYS from them; keep the labels in sign_ins.rs. |
+| Decision | Accept, fix now, 2026-12-02. |
 
 ### ERR-099
 

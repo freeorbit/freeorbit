@@ -2,4 +2,5 @@
 
 pub mod look;
 pub mod secrets;
+pub mod sign_ins;
 pub mod support;

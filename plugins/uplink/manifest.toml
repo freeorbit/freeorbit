@@ -84,3 +84,13 @@ fields = ["name", "domains"]
 [recommended_model]
 id = "gemma-4-e4b"
 reason = "It suits this plugin's guides and drafts."
+
+[[secrets]]
+id = "gmail-imap-password"
+label = "the Gmail app password"
+used_for = "read Gmail"
+
+[[secrets]]
+id = "new-mailbox-password"
+label = "your new mailbox's password"
+used_for = "copy to your new mailbox"

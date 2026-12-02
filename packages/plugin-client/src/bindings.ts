@@ -66,6 +66,10 @@ export const commands = {
 	 *  Reads memory only, so it stays a plain command (PERF-001).
 	 */
 	missingDataFolder: () => __TAURI_INVOKE<string | null>("missing_data_folder"),
+	/**  Every sign-in the app saved in the keychain, named (APP-49). */
+	signIns: () => typedError<SignIns, CommandError>(__TAURI_INVOKE("sign_ins")),
+	/**  Remove every sign-in the app saved; one the keychain keeps is named (APP-49). */
+	removeSignIns: () => typedError<SignInsRemoved, CommandError>(__TAURI_INVOKE("remove_sign_ins")),
 	/**  Look for the missing folder again. */
 	retryDataFolder: () => __TAURI_INVOKE<void>("retry_data_folder"),
 	/**  Use a folder the user found, if it holds Freeorbit data (APP-18). */
@@ -2307,6 +2311,11 @@ export type JourneyPlace = {
 
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
 
+export type KeptSignIn = {
+	signIn: SignIn,
+	reason: string,
+};
+
 /**  The latest answer, in date order, as the status reads it (DR-10). */
 export type LastAnswer = {
 	on: Date,
@@ -2462,6 +2471,8 @@ export type Manifest_Deserialize = {
 	hands_over?: HandoverKind_Deserialize[],
 	/**  The lists it can take from another plugin (APP-37). */
 	takes?: HandoverKind_Deserialize[],
+	/**  The secrets it saves in the keychain, named for Remove all (D-APP-159). */
+	secrets?: SecretName_Deserialize[],
 };
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
@@ -2485,6 +2496,8 @@ export type Manifest_Serialize = {
 	hands_over: HandoverKind_Serialize[],
 	/**  The lists it can take from another plugin (APP-37). */
 	takes: HandoverKind_Serialize[],
+	/**  The secrets it saves in the keychain, named for Remove all (D-APP-159). */
+	secrets: SecretName_Serialize[],
 };
 
 export type Mark = "recreate" | "ignore";
@@ -3811,6 +3824,32 @@ export type ScanStatus_Serialize = {
  */
 export type Scheme = "breeze" | "sage";
 
+/**
+ *  One secret a plugin may save in the keychain, by its key, in plain words
+ *  (APP-49). `used_for` says what stops until the user signs in again.
+ */
+export type SecretName = SecretName_Serialize | SecretName_Deserialize;
+
+/**
+ *  One secret a plugin may save in the keychain, by its key, in plain words
+ *  (APP-49). `used_for` says what stops until the user signs in again.
+ */
+export type SecretName_Deserialize = {
+	id: string,
+	label: string,
+	used_for?: string | null,
+};
+
+/**
+ *  One secret a plugin may save in the keychain, by its key, in plain words
+ *  (APP-49). `used_for` says what stops until the user signs in again.
+ */
+export type SecretName_Serialize = {
+	id: string,
+	label: string,
+	used_for: string | null,
+};
+
 /**  How the user sent a letter, which decides the day the company got it (DR-09). */
 export type SentBy = "email" | "form" | "post";
 
@@ -3908,6 +3947,28 @@ export type Setup_Serialize = {
 	example: string,
 	signupNote: string,
 	address: NewAddress | null,
+};
+
+/**
+ *  One saved sign-in, in plain words: whose it is and what it is. `id` is
+ *  unique among them, for a list's key (UI-047).
+ */
+export type SignIn = {
+	id: string,
+	owner: string,
+	label: string,
+};
+
+/**  What Remove all would remove, and what stops until the user signs in again. */
+export type SignIns = {
+	saved: SignIn[],
+	stops: string[],
+};
+
+/**  What Remove all did: how many went, and each the keychain kept, with why. */
+export type SignInsRemoved = {
+	removed: number,
+	kept: KeptSignIn[],
 };
 
 /**  One line of a conversation. */

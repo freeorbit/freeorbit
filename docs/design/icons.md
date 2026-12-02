@@ -101,6 +101,7 @@ What a group box, a placeholder, or a step is about.
 | `request` | `file-text` | A request letter | its text |
 | `residence` | `globe` | Where you live | its text |
 | `retire` | `mail-x` | Retiring an address | its text |
+| `signIns` | `lock` | Sign-ins saved in the keychain (APP-49) | its text |
 | `size` | `gauge` | The size of the job | its text |
 | `storage` | `hard-drive` | Storage | its text |
 | `support` | `heart` | Supporting Freeorbit (APP-47) | `--color-accent` |
