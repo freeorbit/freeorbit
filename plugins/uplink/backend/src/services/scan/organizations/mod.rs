@@ -114,7 +114,15 @@ fn absorb_each(
         .cloned();
     let mut kinds = BTreeSet::new();
     add_kinds(&mut kinds, headers, wrote);
-    let seen = seen_mailboxes(headers);
+    // Each mailbox's organization, worked out once per message, not once for
+    // every organization it counts toward (PERF-045).
+    let seen: Vec<(String, String, Option<String>)> = seen_mailboxes(headers)
+        .into_iter()
+        .map(|(address, host)| {
+            let key = org_key(&host);
+            (address, host, key)
+        })
+        .collect();
     // Mail the user sent has no list to leave, and mail in Spam is not trusted
     // to give the service's link (SEC-052).
     let links = if wrote || in_spam(headers) {
@@ -140,8 +148,8 @@ fn absorb_each(
             org.kinds
                 .insert(crate::services::placement::kind::WROTE_TEAM.into());
         }
-        for (address, host) in &seen {
-            if org_key(host).as_deref() != Some(key.as_str()) {
+        for (address, host, host_key) in &seen {
+            if host_key.as_deref() != Some(key.as_str()) {
                 continue;
             }
             keep(&mut org.domains, host.clone());

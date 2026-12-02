@@ -95,7 +95,28 @@ pub fn use_folder(default_dir: &Path, folder: &Path) -> Result<(), CoreError> {
             "That folder has no Freeorbit data in it.".into(),
         ));
     }
+    carry_secret_list(default_dir, folder);
     point_at(default_dir, folder)
+}
+
+/// The sign-ins the folder in use saved stay in the keychain, so the chosen
+/// folder notes them too, and Remove all still finds them (SEC-126). A folder
+/// that is gone has nothing to carry. A failure here does not stop the
+/// switch: the notes only help an uninstall.
+fn carry_secret_list(default_dir: &Path, folder: &Path) {
+    let current = match named_folder(default_dir) {
+        Ok(named) => named.unwrap_or_else(|| default_dir.to_owned()),
+        Err(_) => return,
+    };
+    if current == folder || !storage::paths::app_db_path(&current).is_file() {
+        return;
+    }
+    let carried = rusqlite::Connection::open(storage::paths::app_db_path(folder))
+        .map_err(CoreError::from)
+        .and_then(|conn| crate::data_folder::backup::keep_secret_list(&conn, &current));
+    if let Err(err) = carried {
+        eprintln!("Could not carry the keychain list to the chosen folder: {err}");
+    }
 }
 
 fn point_at(default_dir: &Path, folder: &Path) -> Result<(), CoreError> {

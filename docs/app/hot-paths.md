@@ -67,7 +67,6 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 
 Each cost accepted for now, with why and what would remove it. A cost listed here is not a finding unless it has grown.
 
-- **Saving Tell's message builds the whole Tell state.** The message commands answer with the message alone (PERF-076), but the backend still reads every contact to build it: 29 ms at 5,000 contacts in a debug build, once per save on leaving the box (PERF-078). A read of the message alone would remove it.
 - **Guides tab lists are not cached.** Find new, Check existing, and Review are queries run on each open, so a new scan or an added service shows at once. A cache would remove it if a 600-row open breaks its budget.
 - **The copy's count skips the report throttle.** "N copied" changes at each 32-message checkpoint, so that write is not held to four a second (PERF-033). It is one small write beside the checkpoint's commit and IMAP round trips; keeping the title as the throttle's phase would remove it if a fast server shows it.
 - **Prepare's status lists the chosen files' folders on each refetch.** The offered files are found fresh, so a part downloaded beside them shows at once (PERF-048). 2.6 ms a status with a 5,000-entry folder in a debug build, 2026-11-21 (`time_prepare_status_in_a_big_folder`); a slow network mount is not measured. Caching the list until files are added or removed would remove it.

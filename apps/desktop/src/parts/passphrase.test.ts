@@ -18,3 +18,11 @@ test("the reconnect list names each plugin and the cloud service", () => {
   ]);
   assert.deepEqual(reconnectLines({ plugins: [], cloudHost: null }), []);
 });
+
+// SEC-125: the Claude key is named as the app's own, never as a plugin.
+test("the reconnect list names the Claude key in its own line", () => {
+  assert.deepEqual(reconnectLines({ plugins: ["Uplink"], claude: true, cloudHost: null }), [
+    "Sign in again in Uplink. Its password was not in the backup.",
+    "Enter your Claude API key again, in Settings, under Assistant.",
+  ]);
+});

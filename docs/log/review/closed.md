@@ -10,7 +10,6 @@ Verified and superseded findings are not kept here; git history has them. Highes
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [DEP-027](closed/2026-W49.md#dep-027) | Low | accepted-risk | curve25519-dalek 4.1.3 has RUSTSEC-2026-0620, with no fix on the age path | RUSTSEC-2026-0620 |
 | [MOD-237](closed/2026-W49.md#mod-237) | Low | rejected | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [MOD-287](closed/2026-W49.md#mod-287) | Low | rejected | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
 | [MOD-290](closed/2026-W49.md#mod-290) | Low | rejected | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |
@@ -27,7 +26,6 @@ Verified and superseded findings are not kept here; git history has them. Highes
 | [MOD-385](closed/2026-W48.md#mod-385) | Low | rejected | The setup page imports the first-run page's CSS module | apps/desktop/src/routes/setup/Setup.tsx:21 |
 | [SEC-116](closed/2026-W48.md#sec-116) | Info | accepted-risk | The site deploy key stays in the site checkout's git config for the rest of the job | .github/workflows/publish.yml:76 |
 | [STD-019](closed/2026-W48.md#std-019) | Info | rejected | Nothing checks that the licence map, REUSE.toml, and package fields agree | REUSE.toml:1 |
-| [PERF-078](closed/2026-W48.md#perf-078) | Low | accepted-cost | The Tell message commands still build the whole Tell in the backend, then keep three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [SEC-111](closed/2026-W48.md#sec-111) | Low | accepted-risk | npx wf can fetch an unrelated npm package where the kit is not installed | .workflow/config.json:364 |
 | [MOD-300](closed/2026-W48.md#mod-300) | Info | rejected | The gallery's types.ts also holds two helpers | apps/desktop/src/gallery/types.ts:39 |
 | [MOD-297](closed/2026-W48.md#mod-297) | Low | rejected | The column that lets a Placeholder fill its pane is written five times | packages/ui-kit/src/feedback/Placeholder/Placeholder.module.css:4 |
@@ -61,7 +59,6 @@ Verified and superseded findings are not kept here; git history has them. Highes
 | [E2E-002](closed/2026-W45.md#e2e-002) | Info | rejected | One request is exported only from the remove dialog | dr-requests-ask |
 | [MOD-074](closed/2026-W45.md#mod-074) | Info | rejected | export() reads each request again after listing them | plugins/downlink/backend/src/export.rs:52 |
 | [SEC-025](closed/2026-W45.md#sec-025) | Low | accepted-risk | The runner program is never checked after its first unpack, and a chosen data folder brings its own | `models.rs:386` |
-| [DEP-008](closed/2026-W44.md#dep-008) | Low | accepted-risk | crypto-bigint 0.5.5 has a timing advisory, with no fix on the age path | `RUSTSEC-2026-0387` |
 | [DEP-009](closed/2026-W44.md#dep-009) | Low | accepted-risk | basic-toml is unmaintained, through age's translation macros | `RUSTSEC-2026-0374` |
 | [DEP-004](closed/2026-W44.md#dep-004) | Low | accepted-risk | glib 0.18.5 is marked unsound | `RUSTSEC-2024-0429` |
 | [DEP-005](closed/2026-W44.md#dep-005) | Low | accepted-risk | paste and proc-macro-error are unmaintained build-time macros | `RUSTSEC-2024-0436` |

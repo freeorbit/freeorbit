@@ -8,8 +8,9 @@ export function entriesDiffer(passphrase: string, again: string): string | null 
 }
 
 /** What to connect again after a restore, one line each (APP-21.4). A backup holds no key or password. */
-export function reconnectLines(restored: { plugins: string[]; cloudHost?: string | null }): string[] {
+export function reconnectLines(restored: { plugins: string[]; claude?: boolean; cloudHost?: string | null }): string[] {
   const lines = restored.plugins.map((name) => `Sign in again in ${name}. Its password was not in the backup.`);
+  if (restored.claude) lines.push("Enter your Claude API key again, in Settings, under Assistant.");
   if (restored.cloudHost) lines.push(`Enter the API key for ${restored.cloudHost} again, in Settings, under Assistant.`);
   return lines;
 }

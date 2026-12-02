@@ -2,7 +2,7 @@
 //! (GM-36, D-GM-057, D-GM-121).
 
 use crate::services::catalog::{Category, TaskId};
-use crate::services::guide_store::store::TaskPicks;
+use crate::services::guide_store::store::{RunTask, TaskPicks};
 
 /// The tasks a category asks: Change email for all but Newsletters, and Other
 /// emails for the categories where addresses kept apart matter (GM-36.4).
@@ -26,7 +26,10 @@ pub fn picked(asked: &[TaskId], picks: TaskPicks) -> impl Iterator<Item = TaskId
     asked
         .iter()
         .copied()
-        .filter(move |task| *task == TaskId::DeleteAccount || picks.get(*task).unwrap_or(true))
+        .filter(move |task| match RunTask::of(*task) {
+            Some(RunTask::DeleteAccount) | None => true,
+            Some(run_task) => picks.get(run_task),
+        })
 }
 
 /// A Find new service's estimate in cents: 6, plus 2 for each task past the

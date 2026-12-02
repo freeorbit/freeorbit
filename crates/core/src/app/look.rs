@@ -11,37 +11,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::error::CoreError;
-use crate::storage::settings::{get, set, Setting};
-
-/// One APP-26 choice: its column and default, and its value names in order, the default first.
-macro_rules! choice {
-    ($(#[$doc:meta])* $name:ident, $column:literal, $default:literal, $($variant:ident = $text:literal),+ $(,)?) => {
-        $(#[$doc])*
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-        #[serde(rename_all = "kebab-case")]
-        pub enum $name {
-            $($variant),+
-        }
-
-        impl $name {
-            const KEY: Setting = Setting::choice($column, $default);
-            const ALL: &'static [($name, &'static str)] = &[$(($name::$variant, $text)),+];
-
-            pub fn name(self) -> &'static str {
-                Self::ALL.iter().find(|(v, _)| *v == self).map(|(_, t)| *t).unwrap_or("")
-            }
-
-            fn read(conn: &Connection) -> Result<Self, CoreError> {
-                let stored = get(conn, Self::KEY)?;
-                Ok(Self::ALL
-                    .iter()
-                    .find(|(_, text)| stored.as_deref() == Some(*text))
-                    .map(|(v, _)| *v)
-                    .unwrap_or(Self::ALL[0].0))
-            }
-        }
-    };
-}
+use crate::storage::settings::{choice, set, Setting};
 
 choice!(
     /// The built-in look: Freeorbit, the app's own and a new install's, or

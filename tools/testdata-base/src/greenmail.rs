@@ -22,16 +22,8 @@ pub const SCREEN_IMAP: u16 = 11143;
 pub const SCREEN_SMTP: u16 = 11025;
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "freeorbit-greenmail";
-/// Mailbox users the container has besides `USER`, one per live screen that
-/// signs in, so screens sharing one container do not see each other's mail.
-const TEST_USERS: usize = 33;
 /// A container stops itself after this long, even if the run is killed.
 const TEST_TIMEOUT_SECS: &str = "900";
-
-/// The `n`th mailbox user, with `PASSWORD`.
-pub fn test_user(n: usize) -> String {
-    format!("box{n}@newmail.example.net")
-}
 
 /// One running GreenMail. It runs on when dropped, until `stop_shared`,
 /// `stop_screen`, or its timeout removes it.
@@ -133,8 +125,10 @@ impl Greenmail {
             .flat_map(|seed| seed.users.iter())
             .map(|(address, password)| user_option(address, password));
         let users = std::iter::once(user_option(USER, PASSWORD))
+            // Each live screen that signs in has a user of its own in its
+            // plugin's seed list, so screens sharing one container do not
+            // see each other's mail (MOD-377).
             .chain(plugin_users)
-            .chain((0..TEST_USERS).map(|n| user_option(&test_user(n), PASSWORD)))
             .collect::<Vec<_>>()
             .join(",");
         Self::run_users(name, port, smtp_port, &users)

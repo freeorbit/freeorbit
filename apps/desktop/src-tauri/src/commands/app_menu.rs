@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use specta::Type;
 
-use super::CommandError;
+use tauri::AppHandle;
+
+use super::{blocking_app, CommandError};
 
 /// The window's class, the icon's name, and the entry's file name.
 const NAME: &str = "freeorbit-desktop";
@@ -197,25 +199,37 @@ const UNAVAILABLE: AppMenu = AppMenu {
     starts: None,
 };
 
+// Each command reads and writes files, so its body runs on the blocking pool,
+// as every other command's does (D-APP-078, MOD-398).
+
 /// Whether the app is in the app menu, for Settings, General (APP-48).
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app_menu() -> AppMenu {
-    Places::current().map_or(UNAVAILABLE, |places| status(&places))
+pub async fn app_menu(app: AppHandle) -> Result<AppMenu, CommandError> {
+    blocking_app(app, |_| {
+        Ok(Places::current().map_or(UNAVAILABLE, |places| status(&places)))
+    })
+    .await
 }
 
 /// Add the app to the app menu, or point a moved entry at this AppImage.
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn add_app_menu() -> Result<AppMenu, CommandError> {
-    Places::current().map_or(Ok(UNAVAILABLE), |places| add(&places))
+pub async fn add_app_menu(app: AppHandle) -> Result<AppMenu, CommandError> {
+    blocking_app(app, |_| {
+        Places::current().map_or(Ok(UNAVAILABLE), |places| add(&places))
+    })
+    .await
 }
 
 /// Take the app's own entry and icons out of the app menu.
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn remove_app_menu() -> Result<AppMenu, CommandError> {
-    Places::current().map_or(Ok(UNAVAILABLE), |places| remove(&places))
+pub async fn remove_app_menu(app: AppHandle) -> Result<AppMenu, CommandError> {
+    blocking_app(app, |_| {
+        Places::current().map_or(Ok(UNAVAILABLE), |places| remove(&places))
+    })
+    .await
 }
 
 #[cfg(test)]

@@ -223,35 +223,75 @@ pub fn cloud(conn: &Connection) -> Result<Option<(String, String)>, CoreError> {
         .optional()?)
 }
 
-/// Light or Dark (APP-22). Dark until the user changes it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "lowercase")]
-pub enum Appearance {
-    Light,
-    Dark,
-}
+/// One stored choice: an enum, its setting, and its value names in order, the
+/// default first. `name()` gives a value's stored word and `read()` the stored
+/// value, or the default for one the app does not know (MOD-315).
+macro_rules! choice {
+    ($(#[$doc:meta])* $name:ident, $column:literal, $default:literal, $($rest:tt)+) => {
+        $crate::storage::settings::choice!(
+            $(#[$doc])* $name,
+            key $crate::storage::settings::Setting::choice($column, $default),
+            $($rest)+
+        );
+    };
+    ($(#[$doc:meta])* $name:ident, key $key:expr, $($(#[$vdoc:meta])* $variant:ident = $text:literal),+ $(,)?) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, specta::Type)]
+        #[serde(rename_all = "kebab-case")]
+        pub enum $name {
+            $($(#[$vdoc])* $variant),+
+        }
 
-/// A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "lowercase")]
-pub enum Accent {
-    Sage,
-    Blue,
-    Violet,
-    Amber,
-}
+        impl $name {
+            pub(crate) const KEY: $crate::storage::settings::Setting = $key;
+            const ALL: &'static [($name, &'static str)] = &[$(($name::$variant, $text)),+];
 
-/// What launch does with a paused move (APP-11.6). Ask me until the user changes it (D-APP-092).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "lowercase")]
-pub enum LaunchWhenPaused {
+            pub fn name(self) -> &'static str {
+                Self::ALL.iter().find(|(v, _)| *v == self).map(|(_, t)| *t).unwrap_or("")
+            }
+
+            pub(crate) fn read(conn: &rusqlite::Connection) -> Result<Self, $crate::error::CoreError> {
+                let stored = $crate::storage::settings::get(conn, Self::KEY)?;
+                Ok(Self::ALL
+                    .iter()
+                    .find(|(_, text)| stored.as_deref() == Some(*text))
+                    .map(|(v, _)| *v)
+                    .unwrap_or(Self::ALL[0].0))
+            }
+        }
+    };
+}
+pub(crate) use choice;
+
+choice!(
+    /// Light or Dark (APP-22). Dark until the user changes it.
+    Appearance,
+    key APPEARANCE,
+    Dark = "dark",
+    Light = "light"
+);
+
+choice!(
+    /// A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30).
+    Accent,
+    key ACCENT,
+    Blue = "blue",
+    Sage = "sage",
+    Violet = "violet",
+    Amber = "amber"
+);
+
+choice!(
+    /// What launch does with a paused move (APP-11.6). Ask me until the user changes it (D-APP-092).
+    LaunchWhenPaused,
+    key LAUNCH_WHEN_PAUSED,
     /// Offer to resume, on the Resume page.
-    Ask,
+    Ask = "ask",
     /// Open the last used journey, unless its plugin is off or waiting.
-    Resume,
+    Resume = "resume",
     /// Open the catalog.
-    Catalog,
-}
+    Catalog = "catalog"
+);
 
 /// Where the first-run setup is (APP-46, D-APP-145).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -311,66 +351,15 @@ pub struct AppState {
     pub setup_step: Option<SetupStep>,
 }
 
-/// The stored word for an appearance.
-pub fn appearance_name(appearance: Appearance) -> &'static str {
-    match appearance {
-        Appearance::Light => "light",
-        Appearance::Dark => "dark",
-    }
-}
-
-/// The stored word for an accent.
-pub fn accent_name(accent: Accent) -> &'static str {
-    match accent {
-        Accent::Sage => "sage",
-        Accent::Blue => "blue",
-        Accent::Violet => "violet",
-        Accent::Amber => "amber",
-    }
-}
-
-/// The stored word for a launch choice.
-pub fn launch_when_paused_name(choice: LaunchWhenPaused) -> &'static str {
-    match choice {
-        LaunchWhenPaused::Ask => "ask",
-        LaunchWhenPaused::Resume => "resume",
-        LaunchWhenPaused::Catalog => "catalog",
-    }
-}
-
-fn launch_when_paused(conn: &Connection) -> Result<LaunchWhenPaused, CoreError> {
-    Ok(match get(conn, LAUNCH_WHEN_PAUSED)?.as_deref() {
-        Some("resume") => LaunchWhenPaused::Resume,
-        Some("catalog") => LaunchWhenPaused::Catalog,
-        _ => LaunchWhenPaused::Ask,
-    })
-}
-
-fn appearance(conn: &Connection) -> Result<Appearance, CoreError> {
-    Ok(match get(conn, APPEARANCE)?.as_deref() {
-        Some("light") => Appearance::Light,
-        _ => Appearance::Dark,
-    })
-}
-
-fn accent(conn: &Connection) -> Result<Accent, CoreError> {
-    Ok(match get(conn, ACCENT)?.as_deref() {
-        Some("sage") => Accent::Sage,
-        Some("violet") => Accent::Violet,
-        Some("amber") => Accent::Amber,
-        _ => Accent::Blue,
-    })
-}
-
 /// What the shell needs at launch.
 pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
-        appearance: appearance(conn)?,
-        accent: accent(conn)?,
+        appearance: Appearance::read(conn)?,
+        accent: Accent::read(conn)?,
         look: crate::app::look::read(conn)?,
-        launch_when_paused: launch_when_paused(conn)?,
+        launch_when_paused: LaunchWhenPaused::read(conn)?,
         setup_step: setup_step(conn)?,
     })
 }

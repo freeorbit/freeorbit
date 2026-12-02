@@ -118,7 +118,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
     let (mail_from_gmail, extras) = ctx.with_db(|conn| {
         Ok((
             crate::gmail_imap::mail_is_from_gmail(conn)?,
-            crate::takeout::archive_extras_read(conn)?,
+            crate::takeout::store::extra_archive_read(conn)?,
         ))
     })?;
     Ok(MoveState {

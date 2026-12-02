@@ -90,20 +90,25 @@ pub(crate) fn labels(
     rows.collect()
 }
 
+/// The label an unread message carries, here and in the read's folder sets
+/// (MOD-288).
+pub(crate) const UNREAD: &str = "Unread";
+
 /// The finished read's messages, built from its checkpointed rows in one
-/// statement, `Unread` added to each unread one's sorted labels, then the read
-/// cleared (PERF-062). Every page is checkpointed as it is read, the last too,
-/// so the rows are the whole read.
+/// statement, [`UNREAD`] added to each unread one's sorted labels, then the
+/// read cleared (PERF-062). Every page is checkpointed as it is read, the last
+/// too, so the rows are the whole read.
 pub(crate) fn save_messages_from_read(conn: &Connection) -> Result<()> {
-    conn.execute_batch(
-        "DELETE FROM gmail_imap_message;
-         INSERT INTO gmail_imap_message (message_id, labels)
+    conn.execute("DELETE FROM gmail_imap_message", [])?;
+    conn.execute(
+        "INSERT INTO gmail_imap_message (message_id, labels)
          SELECT message_id,
                 CASE WHEN is_read THEN labels ELSE (
                     SELECT json_group_array(value ORDER BY value)
-                    FROM (SELECT value FROM json_each(gmail_imap_read.labels) UNION SELECT 'Unread')
+                    FROM (SELECT value FROM json_each(gmail_imap_read.labels) UNION SELECT ?1)
                 ) END
-         FROM gmail_imap_read;",
+         FROM gmail_imap_read",
+        [UNREAD],
     )?;
     clear_read(conn)
 }
@@ -164,8 +169,8 @@ pub(crate) fn save_page<'a>(
     )?
     .execute(params![
         place.folder,
-        place.validity,
-        place.last_uid,
+        place.at.validity,
+        place.at.last_uid,
         place.next,
         place.done as i64,
         place.in_folder as i64
@@ -183,8 +188,10 @@ pub(crate) fn place(conn: &Connection) -> Result<Option<Place>> {
         |row| {
             Ok(Place {
                 folder: row.get(0)?,
-                validity: row.get(1)?,
-                last_uid: row.get(2)?,
+                at: crate::imap::ReadTo {
+                    validity: row.get(1)?,
+                    last_uid: row.get(2)?,
+                },
                 next: row.get(3)?,
                 done: row.get::<_, i64>(4)? as u64,
                 in_folder: row.get::<_, i64>(5)? as u64,

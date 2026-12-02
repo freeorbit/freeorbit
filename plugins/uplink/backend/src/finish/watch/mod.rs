@@ -19,10 +19,12 @@ use crate::mail::headers::{header, headers_named, mailboxes};
 use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
 pub(crate) use kept::clear_problem;
+// The stores are called in each closure; kept holds only what has a rule of
+// its own (MOD-271).
+use crate::finish::store as finish_store;
+use crate::services::store as services_store;
 use kept::{
-    accepted_proposals, checked_against, decide_proposal, load_state, owner, read_to,
-    save_archive_read, save_check, save_proposals, save_read_to, save_stopped, saved_forwarded,
-    watch_senders,
+    checked_against, load_state, read_to, save_check, save_proposals, save_read_to, watch_senders,
 };
 
 pub const JOB_KIND: &str = "finish-watch";
@@ -206,7 +208,8 @@ pub fn tick(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Vec<CoreStep>, 
 
 /// Accept or dismiss one sender. An accepted one becomes a To do row.
 pub fn decide(ctx: &PluginContext, organization: &str, accept: bool) -> Result<(), PluginError> {
-    let changed = ctx.with_db(|conn| decide_proposal(conn, organization, accept))?;
+    let changed =
+        ctx.with_db(|conn| Ok(services_store::decide_proposal(conn, organization, accept)?))?;
     if changed == 0 {
         return Err(PluginError::Other(
             "That service is no longer waiting.".into(),
@@ -222,7 +225,7 @@ pub fn set_stopped(
     stopped: bool,
     jobs: &[JobSnapshot],
 ) -> Result<Vec<CoreStep>, PluginError> {
-    ctx.with_db(|conn| save_stopped(conn, stopped))?;
+    ctx.with_db(|conn| Ok(finish_store::save_stopped(conn, stopped)?))?;
     if stopped {
         return Ok(Vec::new());
     }
@@ -231,7 +234,7 @@ pub fn set_stopped(
 
 /// Accepted senders, for the checklist (GM-21 uses the GM-17 statuses).
 pub(crate) fn accepted(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
-    ctx.with_db(accepted_proposals)
+    ctx.with_db(|conn| Ok(services_store::accepted_proposals(conn)?))
 }
 
 /// The mailbox check: read forwarded mail's headers and propose new senders.
@@ -244,7 +247,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     }
     let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let old = ctx.with_db(owner)?;
+    let old = ctx.with_db(|conn| Ok(crate::takeout::store::owner(conn)?))?;
     let clock = Clock::of(ctx);
     let mut orgs = BTreeMap::new();
     let mut forwarded = 0;
@@ -292,7 +295,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     ctx.with_tx(|conn| {
         save_proposals(conn, orgs, adds, &known)?;
         let total = if adds {
-            forwarded + saved_forwarded(conn)?
+            forwarded + finish_store::forwarded(conn)?
         } else {
             forwarded
         };
@@ -338,7 +341,7 @@ pub fn run_takeout(
     let today = crate::mail::day::Clock::today_text(ctx);
     ctx.with_tx(|conn| {
         save_proposals(conn, orgs, false, &known)?;
-        save_archive_read(conn, &today)
+        Ok(finish_store::save_archive_read(conn, &today)?)
     })?;
     Ok(JobRun::Finished)
 }

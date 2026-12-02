@@ -114,7 +114,7 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
             return ctx.with_db(clear_extras);
         }
         // Gmail was disconnected, so the archive becomes where mail comes from.
-        ctx.with_db(crate::gmail_imap::forget_gmail_as_mail)?;
+        ctx.with_db(|conn| Ok(crate::gmail_imap::store::forget_account(conn)?))?;
     }
     clear_all(ctx)
 }
@@ -147,12 +147,6 @@ fn clear_extras(conn: &Connection) -> Result<(), PluginError> {
     Ok(())
 }
 
-/// An archive brought in beside Gmail over IMAP has been read for its
-/// contacts, calendars, and filters.
-pub(crate) fn archive_extras_read(conn: &Connection) -> Result<bool, PluginError> {
-    Ok(store::extra_archive_read(conn)?)
-}
-
 pub fn summary(ctx: &PluginContext) -> Result<Option<TakeoutSummary>, PluginError> {
     ctx.with_db(load_summary)
 }
@@ -170,7 +164,7 @@ pub fn status(
     let (mail_from_gmail, extras_read) = ctx.with_db(|conn| {
         Ok((
             crate::gmail_imap::mail_is_from_gmail(conn)?,
-            archive_extras_read(conn)?,
+            store::extra_archive_read(conn)?,
         ))
     })?;
     let archive_job = job;

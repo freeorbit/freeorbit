@@ -280,7 +280,7 @@ pub async fn uplink_ask_guide_delete_account(
 #[specta::specta]
 pub async fn uplink_pick_guide_task(
     app: AppHandle,
-    task: TaskId,
+    task: freeorbit_uplink::GuideRunTask,
     on: bool,
 ) -> Result<GuidesView, CommandError> {
     blocking(app, move |core| {

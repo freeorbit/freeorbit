@@ -68,7 +68,8 @@ pub fn mail_is_from_gmail(conn: &Connection) -> Result<bool, PluginError> {
 /// The Gmail sign-in as Prepare shows it.
 pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
     let server = ctx.host(HOST_ID)?.map(|s| s.host);
-    let (user, folders) = ctx.with_db(|conn| Ok((load_user(conn)?, store::folders(conn)?)))?;
+    let (user, folders) =
+        ctx.with_db(|conn| Ok((store::username(conn)?, store::folders(conn)?)))?;
     let connected = user.is_some() && ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some();
     Ok(GmailImap {
         server,
@@ -142,7 +143,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
     ctx.with_tx(|conn| {
         store::save_username(conn, &account.user)?;
-        save_folders(conn, &folders)
+        Ok(store::save_folders(conn, &folders)?)
     })?;
     Ok(SignIn {
         problem: None,
@@ -155,7 +156,7 @@ pub fn recount(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     let account = account(ctx)?;
     match count_folders(&account) {
         Ok(folders) => {
-            ctx.with_tx(|conn| save_folders(conn, &folders))?;
+            ctx.with_tx(|conn| Ok(store::save_folders(conn, &folders)?))?;
             Ok(None)
         }
         Err(err) => Ok(Some(err.to_string())),
@@ -173,15 +174,9 @@ pub(crate) fn connected(ctx: &PluginContext) -> Result<bool, PluginError> {
     Ok(ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some())
 }
 
-/// Stop taking mail from Gmail, for an archive brought in after a
-/// disconnect. The caller forgets the mail read from Gmail.
-pub(crate) fn forget_gmail_as_mail(conn: &Connection) -> Result<(), PluginError> {
-    Ok(store::forget_account(conn)?)
-}
-
 /// The kept sign-in for Gmail.
 pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
-    let user = ctx.with_db(load_user)?;
+    let user = ctx.with_db(|conn| Ok(store::username(conn)?))?;
     imap::kept_account(
         ctx,
         HOST_ID,
@@ -189,10 +184,6 @@ pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
         user,
         "Connect to Gmail again on Prepare.",
     )
-}
-
-fn load_user(conn: &Connection) -> Result<Option<String>, PluginError> {
-    Ok(store::username(conn)?)
 }
 
 /// What a Gmail folder stands for, as a Takeout label. `None` is All Mail,
@@ -254,10 +245,6 @@ fn shown_name(folder: &Folder) -> String {
     }
 }
 
-fn save_folders(conn: &Connection, folders: &[GmailFolder]) -> Result<(), PluginError> {
-    Ok(store::save_folders(conn, folders)?)
-}
-
 /// The key a message is known by across folders: its Message-ID, or the
 /// folder and UID when it has none.
 fn key_of(header: &[u8], folder: &str, uid: Option<u32>) -> String {
@@ -289,13 +276,15 @@ pub(crate) struct Seen {
 }
 
 /// Where a read under way got to: folders before `folder`, in the server's
-/// order, are read whole, and `folder` up to `last_uid`, message number
-/// `next` being the next to read (PERF-038, PERF-058).
+/// order, are read whole, and `folder` up to `at`, message number `next`
+/// being the next to read (PERF-038, PERF-058). `at` is the same
+/// [`imap::ReadTo`] the finish watch keeps, so "where a folder's read got to"
+/// is one idea; the watch reads on by UID, this read by number, so a stop
+/// mid-folder resumes within one page (MOD-274).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Place {
     pub(crate) folder: String,
-    pub(crate) validity: u32,
-    pub(crate) last_uid: u32,
+    pub(crate) at: imap::ReadTo,
     pub(crate) next: u32,
     /// Messages counted in all, and in `folder`.
     pub(crate) done: u64,
@@ -316,7 +305,7 @@ struct FolderStart {
 /// last one read, else how many have a UID past it. A changed UIDVALIDITY
 /// reads the folder whole again, with its earlier count taken back.
 fn folder_start(place: &Place, validity: u32, exists: u32, newer: Option<u32>) -> FolderStart {
-    if validity == 0 || validity != place.validity {
+    if validity == 0 || validity != place.at.validity {
         return FolderStart {
             number: 1,
             last_uid: 0,
@@ -330,7 +319,7 @@ fn folder_start(place: &Place, validity: u32, exists: u32, newer: Option<u32>) -
     };
     FolderStart {
         number,
-        last_uid: place.last_uid,
+        last_uid: place.at.last_uid,
         done: place.done,
         in_folder: place.in_folder,
     }
@@ -422,15 +411,15 @@ async fn read_folders(
         if let Some(place) = resume {
             // The message before the next is checked by one fetch; only when
             // it moved is the rest of the folder counted (PERF-058).
-            let same = validity > 0 && validity == place.validity;
+            let same = validity > 0 && validity == place.at.validity;
             let newer = match same && place.next > 1 {
                 true => match imap::uid_at(&mut session, place.next - 1)
                     .await
                     .map_err(imap_failed)?
                 {
-                    Some(uid) if uid == place.last_uid => None,
+                    Some(uid) if uid == place.at.last_uid => None,
                     _ => Some(
-                        imap::uids_after(&mut session, place.last_uid)
+                        imap::uids_after(&mut session, place.at.last_uid)
                             .await
                             .map_err(imap_failed)?,
                     ),
@@ -488,8 +477,7 @@ async fn read_folders(
             // (ERR-074), so a pause or a quit costs at most one page.
             let place = Place {
                 folder: folder.name.clone(),
-                validity,
-                last_uid,
+                at: imap::ReadTo { validity, last_uid },
                 next: first,
                 done,
                 in_folder,
@@ -526,34 +514,36 @@ fn save_read(
     owner: &str,
     seen: &BTreeMap<String, Seen>,
 ) -> Result<(), PluginError> {
+    // Counted before the transaction, so the plugin's database is held only
+    // for the writes, not for a pass over every message (PERF-100).
     let mut sets: BTreeMap<String, u64> = BTreeMap::new();
     let mut domains = BTreeSet::new();
     let mut bytes = 0u64;
-    ctx.with_tx(|tx| {
-        for message in seen.values() {
-            // Only an unread message's labels are copied, to add Unread (PERF-062).
-            let unread;
-            let labels = if message.read {
-                &message.labels
-            } else {
-                let mut with = message.labels.clone();
-                with.insert("Unread".into());
-                unread = with;
-                &unread
-            };
-            let list = label_list(labels);
-            *sets
-                .entry(mbox::folder_key(&mbox::folders_of(&list)))
-                .or_default() += 1;
-            if let Some(domain) = &message.domain {
-                domains.insert(domain.clone());
-            }
-            bytes += message.bytes;
+    for message in seen.values() {
+        // Only an unread message's labels are copied, to add Unread (PERF-062).
+        let unread;
+        let labels = if message.read {
+            &message.labels
+        } else {
+            let mut with = message.labels.clone();
+            with.insert(store::UNREAD.into());
+            unread = with;
+            &unread
+        };
+        let list = label_list(labels);
+        *sets
+            .entry(mbox::folder_key(&mbox::folders_of(&list)))
+            .or_default() += 1;
+        if let Some(domain) = &message.domain {
+            domains.insert(domain.clone());
         }
+        bytes += message.bytes;
+    }
+    ctx.with_tx(|tx| {
         store::save_messages_from_read(tx)?;
         let contacts = crate::takeout::store::contacts_count(tx)?;
         let calendars = crate::takeout::store::calendars(tx)?.len() as u64;
-        let extras = crate::takeout::archive_extras_read(tx)?;
+        let extras = crate::takeout::store::extra_archive_read(tx)?;
         let missing = if extras {
             Vec::new()
         } else {
@@ -588,8 +578,10 @@ mod tests {
     fn a_read_goes_on_from_its_place_or_reads_the_folder_again() {
         let place = Place {
             folder: "All Mail".into(),
-            validity: 7,
-            last_uid: 900,
+            at: imap::ReadTo {
+                validity: 7,
+                last_uid: 900,
+            },
             next: 501,
             done: 1_200,
             in_folder: 500,

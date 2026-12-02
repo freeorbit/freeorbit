@@ -7,7 +7,9 @@
 // - an `async fn` command that takes `State` or reads `.state::<…>()`, and
 //   never calls the helper (TEST-044);
 // - a bare `spawn_blocking` outside the helper, whose failed join would reach
-//   the user as task internals (ERR-075).
+//   the user as task internals (ERR-075);
+// - any command in a file that reads or writes files, which waits on the disk
+//   the same way (MOD-398).
 
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -34,11 +36,12 @@ function commandsIn(source) {
 
 /** The commands in `source` that can wait on app state off the blocking pool. */
 export function blockingCommands(source) {
+  const fileWork = /\buse std::fs\b|\bstd::fs::/.test(source);
   return commandsIn(source)
     .filter(({ doc, isAsync, args, body }) => {
       const readsState = /\bState</.test(args) || /\.state::</.test(body);
-      if (!isAsync) return /\bState</.test(args) && !/reads memory only/i.test(doc);
-      return readsState && !/\bblocking(_app)?\(/.test(body);
+      if (!isAsync) return (fileWork || /\bState</.test(args)) && !/reads memory only/i.test(doc);
+      return (fileWork || readsState) && !/\bblocking(_app)?\(/.test(body);
     })
     .map(({ name }) => name);
 }
@@ -53,6 +56,15 @@ test("a command that can wait on app state off the pool is found", () => {
     "#[tauri::command]\npub async fn reads(app: AppHandle) -> Result<(), CommandError> {\n    app.state::<Core>().jobs()?;\n}",
   ].join("\n");
   assert.deepEqual(blockingCommands(source), ["slow", "inline", "reads"]);
+});
+
+test("a command in a file that touches the disk is found unless it uses the pool", () => {
+  const source = [
+    "use std::fs;",
+    "#[tauri::command(async)]\n#[specta::specta]\npub fn menu() -> Menu {}",
+    "#[tauri::command]\npub async fn pooled(app: AppHandle) -> Result<Menu, CommandError> {\n    blocking_app(app, |_| read()).await\n}",
+  ].join("\n");
+  assert.deepEqual(blockingCommands(source), ["menu"]);
 });
 
 test("every command that reads app state runs on the blocking pool", () => {

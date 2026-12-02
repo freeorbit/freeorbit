@@ -980,7 +980,7 @@ mod tests {
             .unwrap();
         assert_eq!(shopping.tasks, [ChangeEmail], "a pick follows the category");
 
-        let lists = uplink::pick_guide_task(&ctx, OtherEmails, false)
+        let lists = uplink::pick_guide_task(&ctx, uplink::GuideRunTask::OtherEmails, false)
             .unwrap()
             .lists;
         assert!(!lists.task_picks.other_emails);
@@ -1009,7 +1009,7 @@ mod tests {
             .unwrap();
         assert_eq!(netflix.tasks, [DeleteAccount], "a row's own task stays");
 
-        let lists = uplink::pick_guide_task(&ctx, DeleteAccount, true)
+        let lists = uplink::pick_guide_task(&ctx, uplink::GuideRunTask::DeleteAccount, true)
             .unwrap()
             .lists;
         assert!(lists
@@ -1022,7 +1022,8 @@ mod tests {
             .iter()
             .filter(|r| r.category_id == "newsletters")
             .all(|r| r.tasks.is_empty()));
-        assert!(uplink::pick_guide_task(&ctx, uplink::TaskId::Unsubscribe, true).is_err());
+        // No run picks Unsubscribe, and the command cannot be given it (MOD-345).
+        assert_eq!(uplink::GuideRunTask::of(uplink::TaskId::Unsubscribe), None);
     }
 
     // GM-38.12, GM-40.3, GM-40.7: Discard removes only the found guide; the user's own

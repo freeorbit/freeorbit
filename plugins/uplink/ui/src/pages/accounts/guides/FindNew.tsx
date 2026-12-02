@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
-import type { TaskId, TaskPicks } from "@freeorbit/plugin-client";
+import type { RunTask, TaskPicks } from "@freeorbit/plugin-client";
 
 import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, Select, TextField, useShutGroups } from "@freeorbit/ui-kit";
 
@@ -52,7 +52,7 @@ export function FindNew({
   onAskDelete?: (organization: string, on: boolean) => void;
   /** The tasks the run asks, for every ticked service (GM-36.12); Find new only. */
   taskPicks?: TaskPicks;
-  onPickTask?: (task: TaskId, on: boolean) => void;
+  onPickTask?: (task: RunTask, on: boolean) => void;
   onFetch: () => void;
   /** The search and category the view row holds (D-DS-053). */
   search: string;
@@ -123,15 +123,16 @@ export function FindNew({
   );
 }
 
-/** The run's tasks, for every ticked service (GM-36.12, D-GM-223). */
-const ASK_FOR: { task: TaskId; key: keyof TaskPicks; label: string }[] = [
+/** The run's tasks, for every ticked service (GM-36.12, D-GM-223). Typed by
+ * the backend's RunTask, so no other task can be offered (MOD-345). */
+const ASK_FOR: { task: RunTask; key: keyof TaskPicks; label: string }[] = [
   { task: "change-email", key: "changeEmail", label: "Change email" },
   { task: "other-emails", key: "otherEmails", label: "Other emails" },
   { task: "delete-account", key: "deleteAccount", label: "Delete account" },
 ];
 
 // gm-guides-find: Ask for, in the list's head strip.
-function AskFor({ picks, busy, onPick }: { picks: TaskPicks; busy: boolean; onPick: (task: TaskId, on: boolean) => void }) {
+function AskFor({ picks, busy, onPick }: { picks: TaskPicks; busy: boolean; onPick: (task: RunTask, on: boolean) => void }) {
   return (
     <span className={styles.askFor}>
       <span className={text.secondary}>Ask for</span>

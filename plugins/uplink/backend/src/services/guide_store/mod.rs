@@ -5,6 +5,7 @@
 
 pub(crate) mod flags;
 pub(crate) mod found;
+mod found_rows;
 pub(crate) mod runs;
 pub(crate) mod store;
 

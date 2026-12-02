@@ -172,7 +172,7 @@ pub fn files_added(ctx: &PluginContext, added: &[ApprovedFile]) -> Result<FilesA
     let read_done = ctx.with_db(|conn| {
         Ok(
             super::load_summary(conn)?.is_some() && !crate::gmail_imap::mail_is_from_gmail(conn)?
-                || super::archive_extras_read(conn)?,
+                || super::store::extra_archive_read(conn)?,
         )
     })?;
     ctx.with_tx(|conn| {
