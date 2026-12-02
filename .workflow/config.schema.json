@@ -1600,9 +1600,9 @@
     },
     "disk": {
       "type": "object",
-      "description": "The disk check: when it cleans, and what. Default: {\"minimumGb\":10,\"leftovers\":[\".cache/view\",\"target/tmp\"],\"recreate\":[\".cache/view\"],\"incremental\":[\"target/debug/incremental\",\"target/release/incremental\"],\"stale\":{\"dirs\":[\"target/debug/deps\"],\"days\":7},\"busy\":[\"cargo\",\"rustc\"],\"report\":[\"target\",\"node_modules\",\".git\"]}.",
+      "description": "The disk check: when it cleans, and what. Default: {\"minimumGb\":0,\"leftovers\":[\".cache/view\",\"target/tmp\"],\"recreate\":[\".cache/view\"],\"incremental\":[\"target/debug/incremental\",\"target/release/incremental\"],\"incrementalBelowGb\":10,\"stale\":{\"days\":7,\"units\":[\"target/debug/build/*/????????????????\",\"target/release/build/*/????????????????\"],\"files\":[\"target/debug/deps\",\"target/release/deps\"],\"dirs\":[]},\"busy\":[\"cargo\",\"rustc\"],\"report\":[\"target\",\"node_modules\",\".git\"]}.",
       "default": {
-        "minimumGb": 10,
+        "minimumGb": 0,
         "leftovers": [
           ".cache/view",
           "target/tmp"
@@ -1614,11 +1614,18 @@
           "target/debug/incremental",
           "target/release/incremental"
         ],
+        "incrementalBelowGb": 10,
         "stale": {
-          "dirs": [
-            "target/debug/deps"
+          "days": 7,
+          "units": [
+            "target/debug/build/*/????????????????",
+            "target/release/build/*/????????????????"
           ],
-          "days": 7
+          "files": [
+            "target/debug/deps",
+            "target/release/deps"
+          ],
+          "dirs": []
         },
         "busy": [
           "cargo",
@@ -1633,8 +1640,8 @@
       "properties": {
         "minimumGb": {
           "type": "number",
-          "description": "Below this much free space, the check cleans the leftovers. Default: 10. Why: 10 GB holds one more Rust debug build and its tests; below it a build can fail midway with No space left on device.",
-          "default": 10
+          "description": "0 cleans each time the check runs, incremental data only when short; a number of GB cleans only below that much free space. Default: 0. Why: Cleaning only below 10 GB let 19 GB of old build units sit on a disk with room to spare, and forcing a clean took npx wf disk 10000; the owner chose to clean each time the check runs (Freeorbit, 2026-12-01). A project that wants the old gate sets a number.",
+          "default": 0
         },
         "leftovers": {
           "type": "array",
@@ -1653,33 +1660,58 @@
         },
         "incremental": {
           "type": "array",
-          "description": "Step 2: incremental build data. Default: [\"target/debug/incremental\",\"target/release/incremental\"].",
+          "description": "Step 3: incremental build data, only when space is short. Default: [\"target/debug/incremental\",\"target/release/incremental\"].",
           "default": [
             "target/debug/incremental",
             "target/release/incremental"
           ]
         },
+        "incrementalBelowGb": {
+          "type": "number",
+          "description": "With no minimum, step 3 runs only below this much free space. Default: 10. Why: Removing incremental data makes the next build slower, so with no minimum the check runs it only when space is short; the owner chose to clean each time, not to slow every build after it (Freeorbit, 2026-12-02).",
+          "default": 10
+        },
         "stale": {
           "type": "object",
-          "description": "Step 3: build files untouched for a while. Default: {\"dirs\":[\"target/debug/deps\"],\"days\":7}.",
+          "description": "Step 2: build output untouched for a while. Default: {\"days\":7,\"units\":[\"target/debug/build/*/????????????????\",\"target/release/build/*/????????????????\"],\"files\":[\"target/debug/deps\",\"target/release/deps\"],\"dirs\":[]}.",
           "default": {
-            "dirs": [
-              "target/debug/deps"
+            "days": 7,
+            "units": [
+              "target/debug/build/*/????????????????",
+              "target/release/build/*/????????????????"
             ],
-            "days": 7
+            "files": [
+              "target/debug/deps",
+              "target/release/deps"
+            ],
+            "dirs": []
           },
           "properties": {
-            "dirs": {
-              "type": "array",
-              "description": "The folders step 3 looks in. Default: [\"target/debug/deps\"].",
-              "default": [
-                "target/debug/deps"
-              ]
-            },
             "days": {
               "type": "number",
-              "description": "A file untouched this many days is stale. Default: 7. Why: A dependency change leaves old binaries behind under new names; a week keeps what any current branch still links, and cargo rebuilds the rest from local sources.",
+              "description": "A unit or file untouched this many days is stale. Default: 7. Why: A dependency change leaves old binaries behind under new names; a week keeps what any current branch still links, judged by when a file was last read or written, since cargo reads a unit it reuses without writing it, and cargo rebuilds the rest from local sources.",
               "default": 7
+            },
+            "units": {
+              "type": "array",
+              "description": "Build unit folders step 2 removes whole, as paths whose segments may hold * and ?; cargo 1.100 keeps each unit in target/<profile>/build/<crate>/<hash>/. Default: [\"target/debug/build/*/????????????????\",\"target/release/build/*/????????????????\"].",
+              "default": [
+                "target/debug/build/*/????????????????",
+                "target/release/build/*/????????????????"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "description": "Folders whose loose files step 2 removes one by one, as cargo laid them out before 1.100. Default: [\"target/debug/deps\",\"target/release/deps\"].",
+              "default": [
+                "target/debug/deps",
+                "target/release/deps"
+              ]
+            },
+            "dirs": {
+              "type": "array",
+              "description": "The old name of disk.stale.files, still read. Default: [].",
+              "default": []
             }
           },
           "additionalProperties": false
