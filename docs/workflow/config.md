@@ -812,7 +812,14 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
     // Why: Chromium's sandbox keeps a page's code away from the computer; Ubuntu 24.04 runners
     //      forbid the user namespaces it needs, so CI turns it off there and nowhere else. It
     //      covers the web driver only.
-    "sandbox": true
+    "sandbox": true,
+
+    // Whether pages read prefers-reduced-motion: reduce in a wf app start for a person;
+    // --reduced-motion or --motion overrides it for one start. A screen run follows
+    // screens.reducedMotion.
+    // Why: A person trying the app sees its motion, as its users do; a start that takes pictures
+    //      asks for reduced motion.
+    "reducedMotion": false
   }
 }
 ```
@@ -929,6 +936,14 @@ The screen review: which screens a change reaches, and how they are shot.
   // Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it
   //      well for less, and the main session reads every flag in full.
   "readerModel": "sonnet",
+
+  // Whether a web app's pictures are taken with prefers-reduced-motion: reduce, so none catches a
+  // move mid-way. The project's CSS must honour it.
+  // Why: A picture is taken about half a second after a page settles, which can catch a row rising
+  //      or a shimmer moving, so a screen with motion looked changed on every run (2026-12-03).
+  //      With its motion off the screen is the same each run, and the app needs no code that knows
+  //      the kit.
+  "reducedMotion": true,
 
   // Where each kind of screen run shows its apps, and how many at once: review for a chunk-end
   // --light or --deep run, build for named screens, --chunk, or --all.

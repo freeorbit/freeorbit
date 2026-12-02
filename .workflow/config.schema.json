@@ -1057,7 +1057,7 @@
     },
     "app": {
       "type": "object",
-      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"build\":\"\",\"sources\":[],\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"try\":{\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"},\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
+      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"build\":\"\",\"sources\":[],\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"try\":{\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"},\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true,\"reducedMotion\":false}}.",
       "default": {
         "runner": "auto",
         "kind": "tauri",
@@ -1113,7 +1113,8 @@
             ]
           },
           "headless": true,
-          "sandbox": true
+          "sandbox": true,
+          "reducedMotion": false
         }
       },
       "properties": {
@@ -1263,7 +1264,7 @@
         },
         "web": {
           "type": "object",
-          "description": "Web only: the address, the servers, and the browser. Default: {\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}.",
+          "description": "Web only: the address, the servers, and the browser. Default: {\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true,\"reducedMotion\":false}.",
           "default": {
             "url": "",
             "servers": [],
@@ -1284,7 +1285,8 @@
               ]
             },
             "headless": true,
-            "sandbox": true
+            "sandbox": true,
+            "reducedMotion": false
           },
           "properties": {
             "url": {
@@ -1334,6 +1336,11 @@
               "type": "boolean",
               "description": "Whether the web driver's Chromium runs with its sandbox; turn it off only where the system forbids it. The design tools' renders always run without it. Default: true. Why: Chromium's sandbox keeps a page's code away from the computer; Ubuntu 24.04 runners forbid the user namespaces it needs, so CI turns it off there and nowhere else. It covers the web driver only.",
               "default": true
+            },
+            "reducedMotion": {
+              "type": "boolean",
+              "description": "Whether pages read prefers-reduced-motion: reduce in a wf app start for a person; --reduced-motion or --motion overrides it for one start. A screen run follows screens.reducedMotion. Default: false. Why: A person trying the app sees its motion, as its users do; a start that takes pictures asks for reduced motion.",
+              "default": false
             }
           },
           "additionalProperties": false
@@ -1473,7 +1480,7 @@
     },
     "screens": {
       "type": "object",
-      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"\",\"readerModel\":\"sonnet\",\"runs\":{\"review\":{\"show\":\"auto\",\"jobs\":8},\"build\":{\"show\":\"auto\",\"jobs\":8}}}.",
+      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"\",\"readerModel\":\"sonnet\",\"reducedMotion\":true,\"runs\":{\"review\":{\"show\":\"auto\",\"jobs\":8},\"build\":{\"show\":\"auto\",\"jobs\":8}}}.",
       "default": {
         "scope": "",
         "scenarios": "",
@@ -1481,6 +1488,7 @@
         "stress": {},
         "narrow": "",
         "readerModel": "sonnet",
+        "reducedMotion": true,
         "runs": {
           "review": {
             "show": "auto",
@@ -1523,6 +1531,11 @@
           "type": "string",
           "description": "The model the screen-reader agent runs on. Default: \"sonnet\". Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it well for less, and the main session reads every flag in full.",
           "default": "sonnet"
+        },
+        "reducedMotion": {
+          "type": "boolean",
+          "description": "Whether a web app's pictures are taken with prefers-reduced-motion: reduce, so none catches a move mid-way. The project's CSS must honour it. Default: true. Why: A picture is taken about half a second after a page settles, which can catch a row rising or a shimmer moving, so a screen with motion looked changed on every run (2026-12-03). With its motion off the screen is the same each run, and the app needs no code that knows the kit.",
+          "default": true
         },
         "runs": {
           "type": "object",
