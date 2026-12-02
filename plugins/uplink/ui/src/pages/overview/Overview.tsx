@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-
 import {
   commands,
-  errorText,
   unwrap,
   PartLink,
   openPart,
-  useLive,
   pluginJobs,
   type Finish as FinishState,
   type JobSnapshot,
@@ -16,6 +12,7 @@ import {
   type ScanStatus,
   type Setup,
   type TellSummary,
+  useJourneyLive,
 } from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, linkClass, LoadFailed, OverviewBlock, PageHeader, Panel, Placeholder, Progress, SectionLabel } from "@freeorbit/ui-kit";
 
@@ -75,41 +72,18 @@ async function loadOverview() {
 // gm-overview. APP-09 opens here. Prepare is the suggested next part. The
 // Takeout read feeds the Prepare block and the running strip (GM-01, GM-02).
 export function Overview() {
-  const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<PrepareStatus | null>(null);
-  const [choice, setChoice] = useState<ProviderChoice | null>(null);
-  const [jobs, setJobs] = useState<JobSnapshot[]>([]);
-  const [scan, setScan] = useState<ScanStatus | null>(null);
-  const [setup, setSetup] = useState<Setup | null>(null);
-  const [move, setMove] = useState<MoveView | null>(null);
-  const [finish, setFinish] = useState<FinishState | null>(null);
-  const [tell, setTell] = useState<TellSummary | null>(null);
-  const [journeyOpen, setJourneyOpen] = useState(false);
+  // Started once, then read live; a failed first read offers Try again (UI-043, MOD-375).
+  const { view, error, retry } = useJourneyLive(() => unwrap(commands.uplinkStartJourney()), loadOverview, pluginJobs(PLUGIN));
   // The blocks wait for the first read, so none draws Not started, or glows, before its state is known (UI-041).
-  const [read, setRead] = useState(false);
-
-  const openJourney = useCallback(() => {
-    void unwrap(commands.uplinkStartJourney())
-      .then(() => setJourneyOpen(true))
-      .catch((err) => setError(errorText(err)));
-  }, []);
-  useEffect(openJourney, [openJourney]);
-
-  const reload = useLive(loadOverview, pluginJobs(PLUGIN), {
-    onData: (next) => {
-      setError(null);
-      setRead(true);
-      setStatus(next.status);
-      setChoice(next.choice);
-      setJobs(next.jobs.filter((job) => job.pluginId === PLUGIN));
-      setScan(next.scan);
-      setSetup(next.setup);
-      setMove(next.move);
-      setFinish(next.finish);
-      setTell(next.tell);
-    },
-    onError: (err) => setError(errorText(err)),
-  }, journeyOpen);
+  const read = view !== null;
+  const status: PrepareStatus | null = view?.status ?? null;
+  const choice: ProviderChoice | null = view?.choice ?? null;
+  const jobs: JobSnapshot[] = view?.jobs.filter((job) => job.pluginId === PLUGIN) ?? [];
+  const scan: ScanStatus | null = view?.scan ?? null;
+  const setup: Setup | null = view?.setup ?? null;
+  const move: MoveView | null = view?.move ?? null;
+  const finish: FinishState | null = view?.finish ?? null;
+  const tell: TellSummary | null = view?.tell ?? null;
 
   const moveState = setup?.address && move?.state.ready ? move.state : null;
   const site = move?.state.provider?.siteName ?? "Your provider";
@@ -157,7 +131,7 @@ export function Overview() {
       </Panel>
       {/* A first read that failed offers Try again, not a wait that never ends (UI-043). */}
       {!read && error ? (
-        <LoadFailed title="Could not read your move" error={error} onRetry={journeyOpen ? reload : openJourney} />
+        <LoadFailed title="Could not read your move" error={error} onRetry={retry} />
       ) : !read ? (
         <Placeholder state="loading">Reading your move…</Placeholder>
       ) : (

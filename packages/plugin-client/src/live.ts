@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { gapFor, touches, type Changed, type Watch } from "./changes";
+import { useLatest } from "./latest";
 import { withLoadError, type PollHandlers } from "./loadError";
 import { pace } from "./pace";
 
@@ -35,8 +36,8 @@ export function useLive<T>(
   on = true,
 ): () => void {
   const wanted = useRef<(() => void) | null>(null);
-  const latest = useRef({ command, handlers, watches: [watches].flat() });
-  latest.current = { command, handlers, watches: [watches].flat() };
+  // Set after each render, never during it (MOD-311).
+  const latest = useLatest({ command, handlers, watches: [watches].flat() });
 
   useEffect(() => {
     if (!on) return;

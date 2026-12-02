@@ -1,3 +1,4 @@
+import { runsBy } from "@freeorbit/ui-kit/rows";
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
 /** A run of rows from one category, in list order. */
@@ -35,16 +36,7 @@ export function filterRows(rows: FoundService[], search: string, category: strin
 
 /** Gather sorted rows into a group per run of one category. */
 export function groupRows(rows: FoundService[]): ServiceGroup[] {
-  const groups: ServiceGroup[] = [];
-  for (const row of rows) {
-    const last = groups[groups.length - 1];
-    if (!last || last.id !== row.categoryId) {
-      groups.push({ id: row.categoryId, label: row.category, rows: [row] });
-    } else {
-      last.rows.push(row);
-    }
-  }
-  return groups;
+  return runsBy(rows, (row) => row.categoryId, (row) => row.category);
 }
 
 /** The group marked "Suggested first". The user's own order has none. */

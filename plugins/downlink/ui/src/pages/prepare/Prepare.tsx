@@ -1,15 +1,6 @@
 import { useEffect, useState } from "react";
 
-import {
-  commands,
-  type CountryChoice,
-  errorText,
-  type Handover,
-  type MyCompany,
-  type Residence,
-  unwrap,
-  useAction,
-} from "@freeorbit/plugin-client";
+import { commands, type CountryChoice, errorText, type Handover, type MyCompany, pluginHref, type Residence, unwrap, useAction } from "@freeorbit/plugin-client";
 import { PartHeader, PartLayout, type PartStep, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -99,7 +90,7 @@ export function Prepare() {
     <div className={styles.page}>
       <PartHeader
         plugin="Downlink"
-        pluginHref={`#/plugins/${PLUGIN}`}
+        pluginHref={pluginHref(PLUGIN)}
         title="Prepare"
         pill={<PreparePill steps={partSteps} started={Boolean(residence || picked)} />}
         lead="Say where you live, then pick the companies to ask."

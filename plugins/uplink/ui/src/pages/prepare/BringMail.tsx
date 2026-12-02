@@ -6,6 +6,7 @@ import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill, SectionLabel, 
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { archiveLine } from "../../text/format.ts";
+import type { BringActions } from "./BringTakeout.tsx";
 import styles from "./BringMail.module.css";
 
 const GMAIL_SERVER = "imap.gmail.com";
@@ -20,9 +21,7 @@ export function BringMail({
   busy,
   takeout,
   onStatus,
-  onChoose,
-  onRead,
-  onForget,
+  actions,
   run,
 }: {
   status: PrepareStatus;
@@ -30,9 +29,8 @@ export function BringMail({
   /** The Takeout archive part, as Prepare draws it. */
   takeout: ReactNode;
   onStatus: (next: PrepareStatus) => void;
-  onChoose: () => void;
-  onRead: () => void;
-  onForget: () => void;
+  /** The archive's actions, the same Bring takes (MOD-262). */
+  actions: BringActions;
   run: (action: () => Promise<void>) => Promise<unknown>;
 }) {
   const gmail = status.gmail;
@@ -123,7 +121,7 @@ export function BringMail({
             )}
           </GroupBox>
           <GroupBox title="A Takeout archive, for contacts and calendars" icon="archive">
-            <Extras status={status} busy={busy} onChoose={onChoose} onRead={onRead} onForget={onForget} />
+            <Extras status={status} busy={busy} onChoose={actions.onChoose} onRead={actions.onRead} onForget={actions.onForget} />
           </GroupBox>
           <Inset className={styles.after}>
             <SectionLabel className={styles.afterLabel}>After this step</SectionLabel>

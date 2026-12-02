@@ -1,15 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import {
-  commands,
-  unwrap,
-  useHiddenHelp,
-  useLiveLoad,
-  pluginJobs,
-  type GuidesView,
-  type ScanStatus,
-  type TellSummary,
-} from "@freeorbit/plugin-client";
+import { commands, type GuidesView, pluginHref, pluginJobs, type ScanStatus, type TellSummary, unwrap, useHiddenHelp, useLiveLoad } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, HelpStrip, Icon, LoadFailed, PageTabs, PartHeader, Pill, Placeholder, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -293,7 +284,7 @@ export function Accounts() {
     <div className={styles.page}>
       <PartHeader
         plugin="Uplink"
-        pluginHref={`#/plugins/${PLUGIN}`}
+        pluginHref={pluginHref(PLUGIN)}
         title="Accounts"
         pill={status && <Pill tone={part.state}>{part.status}</Pill>}
         actions={part.state === "done" && <NextPart to="finish" />}

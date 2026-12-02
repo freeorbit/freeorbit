@@ -1,25 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
 import { PLUGIN } from "../../plugin.ts";
-import {
-  commands,
-  openAssistantPanel,
-  PROVIDERS_ACTION,
-  unwrap,
-  useAction,
-  useAssistantActions,
-  useLiveLoad,
-  pluginJobs,
-  type PrepareStatus,
-  type ProviderChoice,
-  type ProviderRow,
-} from "@freeorbit/plugin-client";
+import { commands, openAssistantPanel, pluginHref, pluginJobs, type PrepareStatus, type ProviderChoice, type ProviderRow, PROVIDERS_ACTION, unwrap, useAction, useAssistantActions, useLiveLoad } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, LoadFailed, OptionCard, PartHeader, PartLayout, Pill, Placeholder, SectionLabel } from "@freeorbit/ui-kit";
 
 import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
-import { Bring, ReplaceMailDialog } from "./BringTakeout.tsx";
+import { Bring, ReplaceMailDialog, type BringActions } from "./BringTakeout.tsx";
 import { openingStep, prepareDone, prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 import { useArchiveActions } from "./useArchiveActions.ts";
@@ -60,6 +48,15 @@ export function Prepare() {
 
   const archive = useArchiveActions({ setStatus, setStep, setError, run });
   const { pickError, chooseFiles, readArchive, forgetArchive } = archive;
+  // Wired once, for Bring Gmail's extras and the Takeout part both (MOD-262).
+  const actions: BringActions = {
+    onChoose: () => void chooseFiles(),
+    onAddOffered: () => void archive.addOffered(),
+    onRemove: (entry) => void archive.removeFile(entry),
+    onRead: () => void readArchive(),
+    onForget: () => void forgetArchive(),
+    onResume: () => void archive.resumeRead(),
+  };
 
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const chosen = choice?.providers.find((row) => row.id === selected);
@@ -75,7 +72,7 @@ export function Prepare() {
       />
       <PartHeader
         plugin="Uplink"
-        pluginHref={`#/plugins/${PLUGIN}`}
+        pluginHref={pluginHref(PLUGIN)}
         title="Prepare"
         pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
         lead="Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step."
@@ -90,8 +87,8 @@ export function Prepare() {
             <ArchiveAside
               status={status}
               busy={busy}
-              onAdd={() => void chooseFiles()}
-              onForget={() => void forgetArchive()}
+              onAdd={actions.onChoose}
+              onForget={actions.onForget}
             />
           )
         }
@@ -102,25 +99,9 @@ export function Prepare() {
               status={status}
               busy={busy}
               onStatus={setStatus}
-              onChoose={() => void chooseFiles()}
-              onRead={() => void readArchive()}
-              onForget={() => void forgetArchive()}
+              actions={actions}
               run={run}
-              takeout={
-                <Bring
-                  status={status}
-                  busy={busy}
-                  pickError={pickError}
-                  actions={{
-                    onChoose: () => void chooseFiles(),
-                    onAddOffered: () => void archive.addOffered(),
-                    onRemove: (entry) => void archive.removeFile(entry),
-                    onRead: () => void readArchive(),
-                    onForget: () => void forgetArchive(),
-                    onResume: () => void archive.resumeRead(),
-                  }}
-                />
-              }
+              takeout={<Bring status={status} busy={busy} pickError={pickError} actions={actions} />}
             />
           )}
           {step === "size" && (
@@ -128,7 +109,7 @@ export function Prepare() {
               status={status}
               busy={busy}
               onContinue={() => setStep("choose")}
-              onStop={() => void forgetArchive()}
+              onStop={actions.onForget}
             />
           )}
           {step === "setup" && loaded && (

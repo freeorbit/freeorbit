@@ -16,6 +16,7 @@ import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, SelectableRow, 
 
 import { useAppState } from "../../app/appState.tsx";
 import { SUPPORT_LINKS, useSupport } from "../../app/support.tsx";
+import { TryAgainRow } from "./TryAgainRow.tsx";
 import { AppearanceSection } from "./AppearanceSection.tsx";
 import { LaunchGroup } from "./LaunchGroup.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
@@ -237,13 +238,7 @@ function SupportGroup() {
         </>
       )}
       <ErrorLine text={error ?? loadError} />
-      {loadError && !state && (
-        <FormRow label="">
-          <Button size="small" onClick={retry}>
-            Try again
-          </Button>
-        </FormRow>
-      )}
+      {loadError && !state && <TryAgainRow onRetry={retry} />}
     </GroupBox>
   );
 }

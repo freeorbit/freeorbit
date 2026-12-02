@@ -3,7 +3,7 @@ import { counted } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { CopyMail } from "./Copy.tsx";
-import { Choices, MoveItemStep, NeedsArchive } from "./MoveItemStep.tsx";
+import { IncludeTable, MoveItemStep, NeedsArchive } from "./MoveItemStep.tsx";
 import { needsArchive } from "./moveSteps.ts";
 
 type State = MoveView["state"];
@@ -46,7 +46,7 @@ export function MailStep({
       help={`This app cannot write to a ${site} mailbox. It saves your mail as one file, and ${site}'s own import reads it. Nothing in Gmail changes. Untick a folder to leave it out.`}
       helpTitle={`About bringing mail to ${site}`}
       choices={
-        <Choices
+        <IncludeTable
           label="Folders in the archive"
           head={["Folder", "Messages", "In the file"]}
           rows={state.folders}
@@ -134,7 +134,7 @@ export function CalendarStep({ state, provider, savedTo, site, busy, run, onSave
       help={`Each calendar is saved as its own iCal file, and you import them in ${site}'s calendar. Gmail's calendars are not changed. Untick a calendar to leave it out, or skip calendars.`}
       canSkip
       choices={
-        <Choices
+        <IncludeTable
           label="Calendars in the archive"
           head={["Calendar", "Events", "In the files"]}
           rows={state.calendars}

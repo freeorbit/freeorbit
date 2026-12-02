@@ -1,3 +1,4 @@
+import { openSettings } from "@freeorbit/plugin-client";
 import type { ReactNode } from "react";
 
 import type { FindRow } from "@freeorbit/plugin-client";
@@ -22,7 +23,7 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
           the model you have.
         </p>
         <div className={styles.buttons}>
-          <Button variant="primary" onClick={() => (window.location.hash = "#/settings/assistant")}>
+          <Button variant="primary" onClick={() => openSettings("assistant")}>
             Open Settings
           </Button>
         </div>

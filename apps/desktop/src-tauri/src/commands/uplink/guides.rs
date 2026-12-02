@@ -95,7 +95,7 @@ fn start_run(
             });
         }
         let started = freeorbit_uplink::start_guides_run(&ctx, kind, cap_cents)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
+        core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         core.start_job(UPLINK, GUIDES_JOB_KIND, title, "accounts")?;
     }
     view(core)

@@ -181,7 +181,7 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
 
     // Ask each time (the default): refused until the user says yes, once.
     assert!(ctx.web_task(&task(), &AtomicBool::new(false)).is_err());
-    core.allow_claude_tasks("sample", LINE, 1).unwrap();
+    core.allow_web_tasks("sample", LINE, 1).unwrap();
     let reply = ctx.web_task(&task(), &AtomicBool::new(false)).unwrap();
     assert_eq!(reply.reply, r#"{"found":true}"#);
     assert_eq!(reply.fetched, ["https://help.example.test/a"]);

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 8cfb3687 on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 04432d31 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `8cfb3687..04432d31` and uncommitted | 2026-12-02 | diff |
 | `ded6a385..8cfb3687` and uncommitted | 2026-12-02 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,32 +29,35 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-100](#err-100) | Low | accepted | Add a company keeps a failed check's error after a later check succeeds | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:48 |
-| [MOD-395](#mod-395) | Low | accepted | Downlink writes call-the-backend-once-typing-pauses three times | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:26 |
-| [UI-055](#ui-055) | Low | accepted | After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again | apps/desktop/src/routes/settings/SignInsGroup.tsx:19 |
-| [PERF-102](#perf-102) | Low | accepted | uplinkGroups finds the rest with includes over two arrays, twice a render | plugins/downlink/ui/src/text/companyLines.ts:53 |
-| [PERF-101](#perf-101) | Low | accepted | Downlink's matched list draws every matched row once expanded | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:152 |
 | [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
-| [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
-| [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
-| [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
-| [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
-| [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
-| [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
-| [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
-| [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
-| [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
-| [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
-| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
-| [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
-| [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
-| [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-262](#mod-262) | Low | fixed | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
+| [MOD-311](#mod-311) | Low | fixed | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
+| [CMT-109](#cmt-109) | Low | fixed | DetailsForm's doc comment sits above the new SAVE_PAUSE_MS constant | plugins/downlink/ui/src/pages/requests/letter/DetailsForm.tsx:10 |
+| [TEST-080](#test-080) | Low | fixed | The APP-45 test of Settings' sections was overwritten by MOD-373's new test | apps/desktop/src/routes/settings/sections.test.ts |
+| [MOD-401](#mod-401) | Low | fixed | Three settings groups each draw the same error line and Try again row | apps/desktop/src/routes/settings/SignInsGroup.tsx:48 |
+| [PERF-081](#perf-081) | Low | fixed | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
+| [ERR-100](#err-100) | Low | fixed | Add a company keeps a failed check's error after a later check succeeds | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:48 |
+| [MOD-395](#mod-395) | Low | fixed | Downlink writes call-the-backend-once-typing-pauses three times | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:26 |
+| [UI-055](#ui-055) | Low | fixed | After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again | apps/desktop/src/routes/settings/SignInsGroup.tsx:19 |
+| [PERF-102](#perf-102) | Low | fixed | uplinkGroups finds the rest with includes over two arrays, twice a render | plugins/downlink/ui/src/text/companyLines.ts:53 |
+| [PERF-101](#perf-101) | Low | fixed | Downlink's matched list draws every matched row once expanded | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:152 |
+| [PERF-070](#perf-070) | Low | fixed | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
+| [PERF-068](#perf-068) | Low | fixed | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
+| [PERF-080](#perf-080) | Low | fixed | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
+| [NAME-020](#name-020) | Low | fixed | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
+| [NAME-023](#name-023) | Low | fixed | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
+| [NAME-024](#name-024) | Low | fixed | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
+| [MOD-324](#mod-324) | Low | fixed | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
+| [MOD-325](#mod-325) | Low | fixed | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
+| [ARCH-014](#arch-014) | Medium | fixed | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
+| [MOD-373](#mod-373) | Low | fixed | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
+| [MOD-375](#mod-375) | Low | fixed | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
 | [MOD-400](#mod-400) | Low | fixed | use_template still builds the whole Tell state, and use_draft reads the saved message twice | plugins/uplink/backend/src/tell/mod.rs:447 |
 | [MOD-399](#mod-399) | Low | fixed | guide_store/store.rs is 623 lines, past the 600 flag | plugins/uplink/backend/src/services/guide_store/store.rs |
 | [MOD-274](#mod-274) | Low | fixed | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
@@ -94,86 +98,6 @@ Three groups, by what is left to do:
 
 ## Open
 
-### ERR-100
-
-**Add a company keeps a failed check's error after a later check succeeds**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ERR |
-| Found | 2026-12-02 |
-| Evidence | A failed downlinkCheckOwn calls setError; a later success only sets problems; useAction clears the error only in run, used by Save. |
-| Why it matters | The page shows a failure that no longer holds, and Save can stay disabled with no way out but editing a field. |
-| Suggestion | Clear the error when a check succeeds. |
-| Decision | Accept, fix in CH-77, 2026-12-02. |
-
-### MOD-395
-
-**Downlink writes call-the-backend-once-typing-pauses three times**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-12-02 |
-| Evidence | AddCompany.tsx:26-60 (150 ms), CompanyLists.tsx:10-44 useListSearch (150 ms), DetailsForm.tsx:21-30 (500 ms) each repeat the timer, gone flag and clear. |
-| Why it matters | The pause and the stale-reply guard are kept in step by a comment. |
-| Suggestion | One useAfterPause(value, ms, read) hook used by all three. |
-| Decision | Accept, fix in CH-77, 2026-12-02. |
-
-### UI-055
-
-**After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-STATUS |
-| Found | 2026-12-02 |
-| Evidence | On failure signIns stays null, so :39 shows 'Reading the keychain list…' beside the error with no retry; UpdatesGroup.tsx:65-71 shows only an ErrorLine; SupportGroup has Try again. |
-| Why it matters | The status names a read that has ended; a refused keychain can be left only by leaving the section. |
-| Suggestion | On failure show the error with Try again calling load; show Reading only while busy. |
-| Decision | Accept, fix in CH-77, 2026-12-02. |
-
-### PERF-102
-
-**uplinkGroups finds the rest with includes over two arrays, twice a render**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-12-02 |
-| Evidence | companies.filter(c => !matched.includes(c) && !needContact.includes(c)) is O(companies x (matched+needContact)), called from CompanyLists.tsx:70 and :151 each render. |
-| Why it matters | At 500 companies and a 600-service hand-over that is about a million comparisons per call, twice per render; within budget but growing faster than the data. |
-| Suggestion | Mark each company once, or use Sets, and call uplinkGroups once per render. |
-| Decision | Accept, fix in CH-77, 2026-12-02. |
-
-### PERF-101
-
-**Downlink's matched list draws every matched row once expanded**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Found | 2026-12-02 |
-| Evidence | shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN), mapped into a plain ul; the sibling lists use WindowedList for up to 600 services. |
-| Why it matters | A hand-over of up to 600 services, mostly matched, builds past PERF-WINDOW's 500-row line. |
-| Suggestion | Draw the expanded list with WindowedList, as No contact yet does. |
-| Decision | Accept, fix in CH-77, 2026-12-02. |
-
 ### UI-044
 
 **On macOS the title bar row would always say a change waits for the next launch**
@@ -190,236 +114,6 @@ Three groups, by what is left to do:
 | Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
 | Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
 | Decision | Defer to the macOS port, with Q-154, 2026-12-02. |
-
-### MOD-375
-
-**Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | Downlink's useOverviewData (Overview.tsx:24-53) and Uplink's inline code (:78-112, eight useStates set together) both start the journey, run useLive, and retry with journeyOpen ? reload : openJourney; both render LoadFailed, Placeholder, then blocks. Uplink's Overview is 102 lines. |
-| Why it matters | UI-043's fix was written twice; a third plugin copies one; eight states that change together break CS-STATE. |
-| Suggestion | A useJourneyLive(start, load, topics) hook in plugin-client returning { view, error, retry }, used by both pages. |
-| Decision | Defer, 2026-11-29. |
-
-### MOD-373
-
-**Messages naming a Settings section type its label by hand in seven places**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | 'Settings, under Assistant' or 'under Data' is typed in passphrase.ts, CatalogDialogs, AssistantPanel, ProposalCard twice, and core's panel.rs; the labels live in SECTIONS. |
-| Why it matters | A renamed section fails no build or test, and seven sentences send the user nowhere. |
-| Suggestion | A test that the sections named in these messages are SECTIONS labels. |
-| Decision | Defer: sections rarely change, 2026-11-29. |
-
-### ARCH-014
-
-**Plugin pages type the shell's routes by hand**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md:292 (a plugin never depends on the shell) |
-| Note | 2026-11-29 deep review: NoClaude.tsx:25 and GuidesTab.tsx:374 now also hard-code the section id, #/settings/assistant; a renamed id lands on General without an error. 2026-11-29 CH-63: unchanged; GuidesTab.tsx:374 and NoClaude.tsx:25 still type #/settings/assistant. |
-| Found | 2026-11-26 |
-| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
-| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
-| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
-| Decision | Defer, 2026-11-26. |
-
-### MOD-325
-
-**Grouping rows into runs of one key is written three times in Uplink**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-26 |
-| Evidence | checklistRows.ts:40-51 groupRows, FindNew.tsx:10-18 groups, and Review.tsx:33-41 byRun each push onto the last group while the key matches. |
-| Why it matters | Three copies of one rule feed the same ListGroup. |
-| Suggestion | One runsBy(rows, keyOf, labelOf), beside ListGroup since it yields RowGroups, called from all three. |
-| Decision | Defer, 2026-11-26. |
-
-### MOD-324
-
-**Checklist and Requests keep their own shut-groups state beside useShutGroups**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-26 |
-| Evidence | useChecklistView.ts:18 and :55-62 hold their own Set and toggle; Requests.tsx:21, :181-182 hold a string[] and build new Set(collapsed) each render; useShutGroups (ListGroup.tsx:124-136) is used only by FindNew.tsx:71 and Review.tsx:291. |
-| Why it matters | The grouped list's open and closed state is written three ways, so a change to it is made three times. |
-| Suggestion | Have useShutGroups also return open(id), and use it in Requests and useChecklistView. |
-| Decision | Defer, 2026-11-26. |
-
-### PERF-081
-
-**The checklist's grouped list rebuilds its entries on every render**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-011 |
-| Note | 2026-11-26: the 39g2b run saw it again, with Requests' new Set(collapsed) each render; still within budget. |
-| Found | 2026-11-25 |
-| Evidence | ServiceGroups replaces the memoized ServiceGroup; it builds new groups, items and renderRow on every render, and ListGroup rebuilds its entries (about 650 small objects at 600 rows) on each tick, open or keystroke. ServiceRow stays memoized and only a screenful is drawn. |
-| Why it matters | A fixed O(n) allocation per render, well within the open and tick budgets. |
-| Suggestion | Profile a 600-row tick first; if it shows, useMemo the groups or the entries build. |
-| Decision | Defer: measure a 600-row tick first, 2026-11-25. |
-
-### PERF-080
-
-**The shipping list builds and redraws every row on each tick**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Found | 2026-11-25 |
-| Evidence | ShipRows.tsx:50 maps every row into a plain Table; Row is not memoized; ShipView.tsx:31-39 makes a new onTick and ticked Set on each tick. With Show them on, the rows are every checked found guide. |
-| Why it matters | One tick costs the whole list. Developer build only, and no size is recorded for it. |
-| Suggestion | If the count can pass 500, window it with useRowWindow and TableGap as TellResults does, and add the count to the hot-paths data table. |
-| Decision | Defer, 2026-11-25. |
-
-### MOD-311
-
-**Call-the-latest-callback is written three ways, two writing a ref in render**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-25: WindowedList no longer writes refs in render; FindNew.tsx:58 still does, and useStable is private to Checklist. |
-| Found | 2026-11-24 |
-| Evidence | Checklist's useStable sets its ref in a layout effect; FindNew, live.ts and WindowedRows assign refs in the render body. |
-| Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
-| Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
-| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
-
-### PERF-068
-
-**Review redraws and regroups every found guide on one tick**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-25: rows windowed per run (Review.tsx:307); rows.filter and byRun still run on every render. |
-| Found | 2026-11-23 |
-| Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
-| Why it matters | A tick costs the whole list against 100 ms. |
-| Suggestion | Memoize the groups and the rows. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-070
-
-**A change to one request redraws all Requests rows**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e2a deep review: Requests' groups are windowed, so a reload redraws only the rows built; headerLine and the companies Set still run over every row on each render (Requests.tsx:59, 147). |
-| Found | 2026-11-23 |
-| Evidence | A reload makes new row objects, so each shallow memo fails, up to 1,200; the header line is worked out each render. |
-| Why it matters | One mark redraws the whole list. |
-| Suggestion | Compare what a row shows, and memoize the header line. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### MOD-262
-
-**Uplink's Prepare is 114 lines and wires the archive actions twice**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-23: still holds, now 121 lines (Prepare.tsx:45). 2026-11-24, 39d light review: Prepare is now 120 lines (structure.txt, Prepare.tsx:44); 39d's change made it 3 lines shorter, the growth came before. |
-| Found | 2026-11-21 |
-| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
-| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
-| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
-| Decision | Keep deferred, 2026-11-24. |
-
-### NAME-024
-
-**Choices names both a ui-kit piece and Move's table of ticks**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Found | 2026-11-23 |
-| Evidence | Move exports Choices, as the ui-kit does. |
-| Why it matters | An import of Choices in Uplink means one of two things. |
-| Suggestion | Rename Move's to IncludeTable. |
-| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
-### NAME-023
-
-**Progress names three different things in Uplink's UI**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Found | 2026-11-22 |
-| Evidence | The ui-kit's Progress is the bar. ChecklistControls.tsx:21 exports its own Progress, the counts panel, and imports the bar as ProgressBar. Copy.tsx:200 has a third Progress, the copy's running state. |
-| Why it matters | One word means one thing. A search for Progress lands on three pieces, and each file renames the ui-kit import to avoid a clash. |
-| Suggestion | Name them ChecklistCounts and CopyRunning, and import the ui-kit's Progress under its own name. |
-| Decision | Defer, 2026-11-22. |
-
-### NAME-020
-
-**Core and the shell still call a web task a task**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Found | 2026-11-20 |
-| Evidence | ClaudeTasks, TASK_LIMIT, MAX_RUNNING tasks, allow_claude_tasks (called from commands/uplink/guides.rs:98); the word list says Task is a guide's tab. |
-| Why it matters | One word, one meaning, and the cap is counted in these units. |
-| Suggestion | web_task naming in core: WebTaskRunner, allow_web_tasks, WEB_TASK_LIMIT. |
-| Decision | Defer, 2026-11-20. |
 
 ### E2E-046
 
@@ -439,6 +133,380 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-262
+
+**Uplink's Prepare is 114 lines and wires the archive actions twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-23: still holds, now 121 lines (Prepare.tsx:45). 2026-11-24, 39d light review: Prepare is now 120 lines (structure.txt, Prepare.tsx:44); 39d's change made it 3 lines shorter, the growth came before. Fixed in CH-77, 2026-12-02. 2026-12-02 review: the actions are wired once; Prepare stays 118 lines, a size-only remainder, closed as fixed (Ken, as the size-only findings were rejected). |
+| Found | 2026-11-21 |
+| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
+| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
+| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
+| Decision | Keep deferred, 2026-11-24. |
+
+### MOD-311
+
+**Call-the-latest-callback is written three ways, two writing a ref in render**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-25: WindowedList no longer writes refs in render; FindNew.tsx:58 still does, and useStable is private to Checklist. Fixed in CH-77, 2026-12-02. 2026-12-02 review: plugin-client wrote it twice more; it now has one internal useLatest for live.ts and afterPause.ts (Ken: fix now). |
+| Found | 2026-11-24 |
+| Evidence | Checklist's useStable sets its ref in a layout effect; FindNew, live.ts and WindowedRows assign refs in the render body. |
+| Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
+| Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
+| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
+
+### CMT-109
+
+**DetailsForm's doc comment sits above the new SAVE_PAUSE_MS constant**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-77. |
+| Found | 2026-12-02 |
+| Evidence | The MOD-395 edit put SAVE_PAUSE_MS and its comment between the component's doc block and the component. |
+| Why it matters | The component reads as undocumented and the doc block as orphaned. |
+| Suggestion | Move the constant above the component's doc block. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### TEST-080
+
+**The APP-45 test of Settings' sections was overwritten by MOD-373's new test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in CH-77: the APP-45 test is back beside MOD-373's. |
+| Found | 2026-12-02 |
+| Evidence | The CH-77 change wrote sections.test.ts anew and dropped the test of the six sections' order and the unknown-address fallback to General (APP-45); sectionOf had no test left. |
+| Why it matters | An acceptance line lost its test. |
+| Suggestion | Put the APP-45 test back beside the new one. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### MOD-401
+
+**Three settings groups each draw the same error line and Try again row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77: TryAgainRow in the settings folder. |
+| Found | 2026-12-02 |
+| Evidence | SignInsGroup.tsx:48-54, UpdatesGroup.tsx:66-76, and Settings.tsx:239-245 each draw an ErrorLine then a FormRow label="" with a small Try again button; UI-055 added the first two. |
+| Why it matters | The Try again wording and layout live in three places. |
+| Suggestion | One settings-local RetryRow({ error, onRetry }) used by all three. |
+| Decision | Accept, fix now, 2026-12-02. |
+
+### PERF-081
+
+**The checklist's grouped list rebuilds its entries on every render**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-011 |
+| Note | 2026-11-26: the 39g2b run saw it again, with Requests' new Set(collapsed) each render; still within budget. Fixed in CH-77, 2026-12-02: the groups' build is memoized on the groups and the reorder mode. Not profiled first: the memo costs nothing and stops the rebuild whatever a profile showed. |
+| Found | 2026-11-25 |
+| Evidence | ServiceGroups replaces the memoized ServiceGroup; it builds new groups, items and renderRow on every render, and ListGroup rebuilds its entries (about 650 small objects at 600 rows) on each tick, open or keystroke. ServiceRow stays memoized and only a screenful is drawn. |
+| Why it matters | A fixed O(n) allocation per render, well within the open and tick budgets. |
+| Suggestion | Profile a 600-row tick first; if it shows, useMemo the groups or the entries build. |
+| Decision | Defer: measure a 600-row tick first, 2026-11-25. |
+
+### ERR-100
+
+**Add a company keeps a failed check's error after a later check succeeds**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | A failed downlinkCheckOwn calls setError; a later success only sets problems; useAction clears the error only in run, used by Save. |
+| Why it matters | The page shows a failure that no longer holds, and Save can stay disabled with no way out but editing a field. |
+| Suggestion | Clear the error when a check succeeds. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### MOD-395
+
+**Downlink writes call-the-backend-once-typing-pauses three times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | AddCompany.tsx:26-60 (150 ms), CompanyLists.tsx:10-44 useListSearch (150 ms), DetailsForm.tsx:21-30 (500 ms) each repeat the timer, gone flag and clear. |
+| Why it matters | The pause and the stale-reply guard are kept in step by a comment. |
+| Suggestion | One useAfterPause(value, ms, read) hook used by all three. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### UI-055
+
+**After a failed read, Sign-ins still says it is reading, and neither Sign-ins nor Updates offers Try again**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | On failure signIns stays null, so :39 shows 'Reading the keychain list…' beside the error with no retry; UpdatesGroup.tsx:65-71 shows only an ErrorLine; SupportGroup has Try again. |
+| Why it matters | The status names a read that has ended; a refused keychain can be left only by leaving the section. |
+| Suggestion | On failure show the error with Try again calling load; show Reading only while busy. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### PERF-102
+
+**uplinkGroups finds the rest with includes over two arrays, twice a render**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | companies.filter(c => !matched.includes(c) && !needContact.includes(c)) is O(companies x (matched+needContact)), called from CompanyLists.tsx:70 and :151 each render. |
+| Why it matters | At 500 companies and a 600-service hand-over that is about a million comparisons per call, twice per render; within budget but growing faster than the data. |
+| Suggestion | Mark each company once, or use Sets, and call uplinkGroups once per render. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### PERF-101
+
+**Downlink's matched list draws every matched row once expanded**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN), mapped into a plain ul; the sibling lists use WindowedList for up to 600 services. |
+| Why it matters | A hand-over of up to 600 services, mostly matched, builds past PERF-WINDOW's 500-row line. |
+| Suggestion | Draw the expanded list with WindowedList, as No contact yet does. |
+| Decision | Accept, fix in CH-77, 2026-12-02. |
+
+### PERF-070
+
+**A change to one request redraws all Requests rows**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e2a deep review: Requests' groups are windowed, so a reload redraws only the rows built; headerLine and the companies Set still run over every row on each render (Requests.tsx:59, 147). Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-23 |
+| Evidence | A reload makes new row objects, so each shallow memo fails, up to 1,200; the header line is worked out each render. |
+| Why it matters | One mark redraws the whole list. |
+| Suggestion | Compare what a row shows, and memoize the header line. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-068
+
+**Review redraws and regroups every found guide on one tick**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-25: rows windowed per run (Review.tsx:307); rows.filter and byRun still run on every render. Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-23 |
+| Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
+| Why it matters | A tick costs the whole list against 100 ms. |
+| Suggestion | Memoize the groups and the rows. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-080
+
+**The shipping list builds and redraws every row on each tick**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-25 |
+| Evidence | ShipRows.tsx:50 maps every row into a plain Table; Row is not memoized; ShipView.tsx:31-39 makes a new onTick and ticked Set on each tick. With Show them on, the rows are every checked found guide. |
+| Why it matters | One tick costs the whole list. Developer build only, and no size is recorded for it. |
+| Suggestion | If the count can pass 500, window it with useRowWindow and TableGap as TellResults does, and add the count to the hot-paths data table. |
+| Decision | Defer, 2026-11-25. |
+
+### NAME-020
+
+**Core and the shell still call a web task a task**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-20 |
+| Evidence | ClaudeTasks, TASK_LIMIT, MAX_RUNNING tasks, allow_claude_tasks (called from commands/uplink/guides.rs:98); the word list says Task is a guide's tab. |
+| Why it matters | One word, one meaning, and the cap is counted in these units. |
+| Suggestion | web_task naming in core: WebTaskRunner, allow_web_tasks, WEB_TASK_LIMIT. |
+| Decision | Defer, 2026-11-20. |
+
+### NAME-023
+
+**Progress names three different things in Uplink's UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-22 |
+| Evidence | The ui-kit's Progress is the bar. ChecklistControls.tsx:21 exports its own Progress, the counts panel, and imports the bar as ProgressBar. Copy.tsx:200 has a third Progress, the copy's running state. |
+| Why it matters | One word means one thing. A search for Progress lands on three pieces, and each file renames the ui-kit import to avoid a clash. |
+| Suggestion | Name them ChecklistCounts and CopyRunning, and import the ui-kit's Progress under its own name. |
+| Decision | Defer, 2026-11-22. |
+
+### NAME-024
+
+**Choices names both a ui-kit piece and Move's table of ticks**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-23 |
+| Evidence | Move exports Choices, as the ui-kit does. |
+| Why it matters | An import of Choices in Uplink means one of two things. |
+| Suggestion | Rename Move's to IncludeTable. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### MOD-324
+
+**Checklist and Requests keep their own shut-groups state beside useShutGroups**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-26 |
+| Evidence | useChecklistView.ts:18 and :55-62 hold their own Set and toggle; Requests.tsx:21, :181-182 hold a string[] and build new Set(collapsed) each render; useShutGroups (ListGroup.tsx:124-136) is used only by FindNew.tsx:71 and Review.tsx:291. |
+| Why it matters | The grouped list's open and closed state is written three ways, so a change to it is made three times. |
+| Suggestion | Have useShutGroups also return open(id), and use it in Requests and useChecklistView. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-325
+
+**Grouping rows into runs of one key is written three times in Uplink**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-26 |
+| Evidence | checklistRows.ts:40-51 groupRows, FindNew.tsx:10-18 groups, and Review.tsx:33-41 byRun each push onto the last group while the key matches. |
+| Why it matters | Three copies of one rule feed the same ListGroup. |
+| Suggestion | One runsBy(rows, keyOf, labelOf), beside ListGroup since it yields RowGroups, called from all three. |
+| Decision | Defer, 2026-11-26. |
+
+### ARCH-014
+
+**Plugin pages type the shell's routes by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md:292 (a plugin never depends on the shell) |
+| Note | 2026-11-29 deep review: NoClaude.tsx:25 and GuidesTab.tsx:374 now also hard-code the section id, #/settings/assistant; a renamed id lands on General without an error. 2026-11-29 CH-63: unchanged; GuidesTab.tsx:374 and NoClaude.tsx:25 still type #/settings/assistant. Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-26 |
+| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
+| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
+| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-373
+
+**Messages naming a Settings section type its label by hand in seven places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-29 |
+| Evidence | 'Settings, under Assistant' or 'under Data' is typed in passphrase.ts, CatalogDialogs, AssistantPanel, ProposalCard twice, and core's panel.rs; the labels live in SECTIONS. |
+| Why it matters | A renamed section fails no build or test, and seven sentences send the user nowhere. |
+| Suggestion | A test that the sections named in these messages are SECTIONS labels. |
+| Decision | Defer: sections rarely change, 2026-11-29. |
+
+### MOD-375
+
+**Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in CH-77, 2026-12-02. |
+| Found | 2026-11-29 |
+| Evidence | Downlink's useOverviewData (Overview.tsx:24-53) and Uplink's inline code (:78-112, eight useStates set together) both start the journey, run useLive, and retry with journeyOpen ? reload : openJourney; both render LoadFailed, Placeholder, then blocks. Uplink's Overview is 102 lines. |
+| Why it matters | UI-043's fix was written twice; a third plugin copies one; eight states that change together break CS-STATE. |
+| Suggestion | A useJourneyLive(start, load, topics) hook in plugin-client returning { view, error, retry }, used by both pages. |
+| Decision | Defer, 2026-11-29. |
 
 ### MOD-400
 

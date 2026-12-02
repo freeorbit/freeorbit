@@ -152,7 +152,7 @@ fn a_restore_names_the_claude_key_and_drops_notes_of_keys_not_here() {
     let secrets = Arc::new(MemorySecrets::default());
     let core = seeded(old.path(), &secrets);
     secrets
-        .set("freeorbit.app", "claude_api_key", "dlph-test-claude-0001")
+        .set("freeorbit.app", "claude_api_key", "APPCANARY-claude-0001")
         .unwrap();
     Connection::open(storage::paths::app_db_path(old.path()))
         .unwrap()

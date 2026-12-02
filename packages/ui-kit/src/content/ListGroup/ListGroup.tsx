@@ -125,8 +125,12 @@ function GroupHead<T>({ group, open, onToggle }: { group: RowGroup<T>; open: boo
   );
 }
 
-/** The groups shut in a grouped list, and a toggle for one, for `collapsed` and `onToggleGroup`. */
-export function useShutGroups(): [ReadonlySet<string>, (id: string) => void] {
+/**
+ * The groups shut in a grouped list, a toggle for one, for `collapsed` and
+ * `onToggleGroup`, and `open`, which opens one that holds a row the page
+ * goes to (MOD-324).
+ */
+export function useShutGroups(): [ReadonlySet<string>, (id: string) => void, (id: string) => void] {
   const [shut, setShut] = useState<ReadonlySet<string>>(() => new Set());
   const toggle = useCallback(
     (id: string) =>
@@ -137,5 +141,15 @@ export function useShutGroups(): [ReadonlySet<string>, (id: string) => void] {
       }),
     [],
   );
-  return [shut, toggle];
+  const open = useCallback(
+    (id: string) =>
+      setShut((was) => {
+        if (!was.has(id)) return was;
+        const next = new Set(was);
+        next.delete(id);
+        return next;
+      }),
+    [],
+  );
+  return [shut, toggle, open];
 }

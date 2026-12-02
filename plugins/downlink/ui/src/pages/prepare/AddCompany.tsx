@@ -1,14 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import {
-  commands,
-  errorText,
-  type MyCompany,
-  type OwnCompany,
-  type OwnProblems,
-  unwrap,
-  useAction,
-} from "@freeorbit/plugin-client";
+import { commands, errorText, type MyCompany, type OwnCompany, type OwnProblems, unwrap, useAction, useAfterPause } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, RefusedLine, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -42,22 +34,18 @@ export function AddCompany({
 
   // Checked once typing pauses, not on each key (PERF-072). Save checks again
   // in the backend, so a quick Save never stores what the check would refuse.
-  useEffect(() => {
-    let gone = false;
-    const wait = setTimeout(() => {
-      unwrap(commands.downlinkCheckOwn(input))
-        .then((next) => {
-          if (!gone) setProblems(next);
-        })
-        .catch((err) => {
-          if (!gone) setError(errorText(err));
-        });
-    }, CHECK_PAUSE_MS);
-    return () => {
-      gone = true;
-      clearTimeout(wait);
-    };
-  }, [input]);
+  // A check that works clears a failed one's error (ERR-100).
+  useAfterPause(input, CHECK_PAUSE_MS, (value, current) => {
+    unwrap(commands.downlinkCheckOwn(value))
+      .then((next) => {
+        if (!current()) return;
+        setProblems(next);
+        setError(null);
+      })
+      .catch((err) => {
+        if (current()) setError(errorText(err));
+      });
+  });
 
   const ready = problems !== null && !problems.name && !problems.email && !problems.form && !problems.contact;
   const name = input.name.trim();

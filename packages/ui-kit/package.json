@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./format": "./src/text/format.ts",
+    "./rows": "./src/content/ListGroup/runsBy.ts",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {

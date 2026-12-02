@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 
-import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, ListDetail, ListGroup, LoadFailed, PartHeader, Placeholder, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
+import { commands, errorText, openPart, pluginHref, type RequestRow, unwrap } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon, ListDetail, ListGroup, LoadFailed, PartHeader, Placeholder, Select, SelectableRow, Status, useShutGroups } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { today } from "../../text/today.ts";
@@ -18,11 +18,14 @@ export function Requests() {
   const [rows, setRows] = useState<RequestRow[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<ListFilter>("open");
-  const [collapsed, setCollapsed] = useState<string[]>([]);
+  // The ui-kit's shut groups, as every grouped list keeps them (MOD-324).
+  const [collapsed, toggleGroup] = useShutGroups();
   // Export's error and a read's are two lines, so a read cannot wipe one and a good read clears the other (ERR-086).
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const { exporting, saved, exportAll } = useRequestsExport(setError);
+  // Worked out once a list, not on each open or tick (PERF-070).
+  const lead = useMemo(() => (rows ? headerLine(rows, today()) : ""), [rows]);
 
   async function load(select?: string) {
     try {
@@ -55,8 +58,8 @@ export function Requests() {
 
   return (
     <div className={styles.page}>
-      <PartHeader plugin="Downlink" pluginHref={`#/plugins/${PLUGIN}`} title="Requests"
-        lead={rows ? headerLine(rows, today()) : ""}
+      <PartHeader plugin="Downlink" pluginHref={pluginHref(PLUGIN)} title="Requests"
+        lead={lead}
         actions={
           rows?.some((row) => row.request != null) && (
             <Button size="small" disabled={exporting} onClick={() => void exportAll()}>
@@ -89,7 +92,7 @@ export function Requests() {
               setOpen(first ? first.key : null);
             }}
             onOpen={setOpen}
-            onCollapsed={setCollapsed}
+            onToggleGroup={toggleGroup}
           />
         }
         detail={
@@ -123,20 +126,20 @@ function RequestList({
   onRetry,
   onFilter,
   onOpen,
-  onCollapsed,
+  onToggleGroup,
 }: {
   rows: RequestRow[] | null;
   groups: ReturnType<typeof groupRows>;
   filter: ListFilter;
   open: string | null;
-  collapsed: string[];
+  collapsed: ReadonlySet<string>;
   saved: string | null;
   error: string | null;
   loadError: string | null;
   onRetry: () => void;
   onFilter: (filter: ListFilter) => void;
   onOpen: (key: string) => void;
-  onCollapsed: (groups: string[]) => void;
+  onToggleGroup: (id: string) => void;
 }) {
   return (
     <div className={styles.list}>
@@ -178,8 +181,8 @@ function RequestList({
           role="listbox"
           aria-label="Requests"
           indent
-          collapsed={new Set(collapsed)}
-          onToggleGroup={(id) => onCollapsed(collapsed.includes(id) ? collapsed.filter((was) => was !== id) : [...collapsed, id])}
+          collapsed={collapsed}
+          onToggleGroup={onToggleGroup}
           groups={groups.map((group) => ({ id: group.id, label: group.label, count: group.rows.length, items: group.rows }))}
           rowKey={(item) => item.key}
           estimate={52}
@@ -205,7 +208,8 @@ function RequestList({
 /**
  * One company's row. Opening another request redraws only the two rows whose
  * selection changed, not all of them (PERF-014). `onOpen` is a state setter,
- * so it keeps its identity.
+ * so it keeps its identity. A reload makes new row objects, so a row is
+ * compared by what it shows, and only a changed one redraws (PERF-070).
  */
 const RequestItem = memo(function RequestItem({
   item,
@@ -226,4 +230,20 @@ const RequestItem = memo(function RequestItem({
       onSelect={() => onOpen(item.key)}
     />
   );
-});
+}, sameRow);
+
+/** Whether two renders of a row draw the same: its name, line, status, and selection. */
+function sameRow(
+  before: { item: ListRow; selected: boolean; onOpen: (key: string) => void },
+  after: { item: ListRow; selected: boolean; onOpen: (key: string) => void },
+): boolean {
+  return (
+    before.selected === after.selected &&
+    before.onOpen === after.onOpen &&
+    before.item.key === after.item.key &&
+    before.item.row.company.name === after.item.row.company.name &&
+    before.item.detail === after.item.detail &&
+    before.item.status === after.item.status &&
+    before.item.state === after.item.state
+  );
+}

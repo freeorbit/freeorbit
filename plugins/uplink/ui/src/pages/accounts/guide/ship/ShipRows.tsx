@@ -1,7 +1,7 @@
-import { useId } from "react";
+import { memo, useId, useRef } from "react";
 
 import type { ShipRow } from "@freeorbit/plugin-client/dev-bindings";
-import { Button, Checkbox, Placeholder, Status, Table, TableRow, TableTick } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Placeholder, Status, Table, TableGap, TableRow, TableTick, useRowWindow, useStableCallback } from "@freeorbit/ui-kit";
 import { counted } from "@freeorbit/ui-kit/format";
 
 import { changeLabel, changeState, dayLabel, rowLine } from "./shipList.ts";
@@ -25,6 +25,11 @@ export function ShipRows({
   onTick: (organizations: string[], on: boolean) => void;
   onShowMatching: (show: boolean) => void;
 }) {
+  // With Show them on, the rows are every checked found guide, up to 600:
+  // only those in view are built, and a tick redraws its own row (PERF-080).
+  const body = useRef<HTMLTableSectionElement>(null);
+  const slots = useRowWindow(rows.length, body, 58);
+  const tick = useStableCallback(onTick);
   const writable = rows.filter((row) => row.preview).map((row) => row.organization);
   const allTicked = writable.length > 0 && writable.every((org) => ticked.has(org));
   if (rows.length === 0 && matching === 0) {
@@ -46,10 +51,14 @@ export function ShipRows({
           <th className={styles.when} />
         </tr>
       </thead>
-      <tbody>
-        {rows.map((row) => (
-          <ShipLine key={row.organization} row={row} ticked={ticked.has(row.organization)} onTick={onTick} />
-        ))}
+      <tbody ref={body}>
+        <TableGap height={slots.before} columns={4} />
+        {slots.shown.map((slot) => {
+          const row = rows[slot.index];
+          if (!row) return null;
+          return <ShipLine key={row.organization} index={slot.index} measure={slots.measure} row={row} ticked={ticked.has(row.organization)} onTick={tick} />;
+        })}
+        <TableGap height={slots.after} columns={4} />
         {matching > 0 && (
           <TableRow muted>
             <td colSpan={4}>
@@ -71,10 +80,22 @@ export function ShipRows({
 }
 
 /** One service: its name labels its checkbox, so a click on it ticks. */
-function ShipLine({ row, ticked, onTick }: { row: ShipRow; ticked: boolean; onTick: (organizations: string[], on: boolean) => void }) {
+const ShipLine = memo(function ShipLine({
+  index,
+  measure,
+  row,
+  ticked,
+  onTick,
+}: {
+  index: number;
+  measure: (node: Element | null) => void;
+  row: ShipRow;
+  ticked: boolean;
+  onTick: (organizations: string[], on: boolean) => void;
+}) {
   const id = useId();
   return (
-    <TableRow>
+    <tr data-index={index} ref={measure}>
       <TableTick>
         <Checkbox id={id} disabled={!row.preview} checked={ticked} onChange={(event) => onTick([row.organization], event.currentTarget.checked)} />
       </TableTick>
@@ -93,6 +114,6 @@ function ShipLine({ row, ticked, onTick }: { row: ShipRow; ticked: boolean; onTi
         )}
       </td>
       <td className={`${styles.when} ${styles.secondary}`}>{row.preview ? dayLabel(row.preview) : row.problem}</td>
-    </TableRow>
+    </tr>
   );
-}
+});

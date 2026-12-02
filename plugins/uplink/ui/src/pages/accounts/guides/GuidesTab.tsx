@@ -1,17 +1,6 @@
 import { lazy, Suspense, type ReactNode, useEffect, useMemo, useState } from "react";
 
-import {
-  commands,
-  errorText,
-  unwrap,
-  useAction,
-  useHiddenHelp,
-  useLive,
-  SETTINGS,
-  type GuidePick,
-  type GuidesView,
-  type RunView,
-} from "@freeorbit/plugin-client";
+import { commands, errorText, type GuidePick, type GuidesView, openSettings, type RunView, SETTINGS, unwrap, useAction, useHiddenHelp, useLive } from "@freeorbit/plugin-client";
 import { ErrorLine, HelpStrip, Segmented } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
@@ -371,7 +360,7 @@ function LastRun({
         act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)));
         onReview();
       }}
-      onSettings={() => (window.location.hash = "#/settings/assistant")}
+      onSettings={() => openSettings("assistant")}
       onBack={() => act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)))}
     />
   );

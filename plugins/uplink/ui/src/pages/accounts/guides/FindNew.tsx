@@ -1,8 +1,8 @@
-import { memo, useCallback, useMemo, useRef } from "react";
+import { memo, useCallback, useMemo } from "react";
 
 import type { RunTask, TaskPicks } from "@freeorbit/plugin-client";
 
-import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, Select, TextField, useShutGroups } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, runsBy, Select, TextField, useLatest, useShutGroups } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars } from "../../../text/format.ts";
@@ -12,13 +12,7 @@ import styles from "./Guides.module.css";
 
 /** Rows in their order, grouped by category, as the checklist groups them (GM-36.2). */
 function groups(rows: PickRow[]): { id: string; label: string; rows: PickRow[] }[] {
-  const out: { id: string; label: string; rows: PickRow[] }[] = [];
-  for (const row of rows) {
-    const last = out[out.length - 1];
-    if (last && last.id === row.categoryId) last.rows.push(row);
-    else out.push({ id: row.categoryId, label: row.category, rows: [row] });
-  }
-  return out;
+  return runsBy(rows, (row) => row.categoryId, (row) => row.category);
 }
 
 // gm-guides-find, gm-guides-check. Find new or Check existing, in the
@@ -64,8 +58,7 @@ export function FindNew({
   }, [rows, category, search]);
   const shownGroups = useMemo(() => groups(shown), [shown]);
   // One handler for every row, so a tick or a re-read redraws only the rows that changed (PERF-014).
-  const latest = useRef({ onTick, onAskDelete });
-  latest.current = { onTick, onAskDelete };
+  const latest = useLatest({ onTick, onAskDelete });
   const tickOne = useCallback(
     (organization: string, on: boolean) => latest.current.onTick([{ organization, ticked: on }]),
     [],

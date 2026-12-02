@@ -203,7 +203,7 @@ export function savedCount(item: MoveItem, n: number) {
 }
 
 /** The folders or calendars in the archive, each ticked in or left out. */
-export function Choices({
+export function IncludeTable({
   label,
   head,
   rows,
