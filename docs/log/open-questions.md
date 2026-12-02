@@ -22,18 +22,24 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
 
+## CH-82: Launch posts
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 |
+
+- **Q-162.** Ken wants a detailed research pass on where to post before drafting anything; the posts stay out of the repo. Drafts from 2026-12-03 sit outside the repo as a starting point.
+  - Revisit when: the research runs, before the posts go out.
+
 ## CH-53: Go public
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
-| Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 |
 
 
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
 
-- **Q-162.** Ken wants a detailed research pass on where to post before drafting anything; the posts stay out of the repo. Drafts from 2026-12-03 sit outside the repo as a starting point.
-  - Revisit when: the research runs, before the posts go out.
 
 ## CH-75
 

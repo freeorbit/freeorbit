@@ -49,14 +49,6 @@
   font-size: var(--font-size-small);
 }
 
-/* The pre-release line under the button, until launch (D-APP-133). */
-.prerelease {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
 .download-other a {
   color: inherit;
 }
@@ -179,7 +171,7 @@
   line-height: 1.4;
   font-weight: var(--font-weight-strong);
   text-align: center;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  text-shadow: var(--caption-shadow);
   pointer-events: none;
 }
 

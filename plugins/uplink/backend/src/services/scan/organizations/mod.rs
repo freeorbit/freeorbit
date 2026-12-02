@@ -36,6 +36,7 @@ const PERSONAL: &[&str] = &[
     "outlook.com",
     "proton.me",
     "protonmail.com",
+    "web.de",
     "yahoo.com",
     "ymail.com",
 ];
@@ -515,6 +516,9 @@ mod org_key_tests {
     fn personal_mail_under_a_country_domain_is_no_row() {
         assert_eq!(org_key("yahoo.co.uk"), None);
         assert_eq!(org_key("mail.hotmail.fr"), None);
+        // SEC-128: a WEB.DE or GMX mailbox is a person, not a service.
+        assert_eq!(org_key("web.de"), None);
+        assert_eq!(org_key("gmx.net"), None);
     }
 }
 

@@ -32,6 +32,7 @@
   --caption-glow:
     0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
     0 0 18px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --caption-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
 
   --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-display: clamp(2.25rem, 6vw, 3.5rem);

@@ -21,5 +21,3 @@ export const securityMail = "security@freeorbit.org";
 
 // Lines the site says in more than one place, kept once (MOD-382).
 export const trademark = "Gmail and Google are trademarks of Google LLC. Freeorbit is not made by, or affiliated with, Google.";
-/** Until CH-53 (D-APP-133): the app is a release candidate, and GitHub links open at launch. Remove at CH-53. */
-export const prerelease = "A release candidate. The source and the downloads open to everyone at launch.";
