@@ -92,8 +92,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-72
 
-- From the Windows pass (2026-12-01): Apps, Freeorbit, Uninstall left `claude_api_key.freeorbit.app` in Credential Manager, and on Linux deleting the AppImage leaves GNOME Keyring as it was.
-- D-APP-153: one Settings action removes every entry `keychain_entry` lists, app and plugins, so it works on both systems. Its story and frame come first (Step 1 and 2).
+- Done 2026-12-02: APP-49, Remove all in Settings, Data, with the `app-sign-ins` scenario; a manifest names its secrets (D-APP-159); the screen run deferred (Ken).
 
 ### CH-53
 

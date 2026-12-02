@@ -40,6 +40,20 @@ pub struct Manifest {
     /// The lists it can take from another plugin (APP-37).
     #[serde(default)]
     pub takes: Vec<HandoverKind>,
+    /// The secrets it saves in the keychain, named for Remove all (D-APP-159).
+    #[serde(default)]
+    pub secrets: Vec<SecretName>,
+}
+
+/// One secret a plugin may save in the keychain, by its key, in plain words
+/// (APP-49). `used_for` says what stops until the user signs in again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct SecretName {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub used_for: Option<String>,
 }
 
 /// The model a plugin suggests, by its id on the app's list (APP-30).
@@ -131,6 +145,11 @@ impl Manifest {
     }
 
     /// What this plugin declares it takes of `kind`.
+    /// The plain name of a secret the plugin declared, by its key.
+    pub fn secret(&self, id: &str) -> Option<&SecretName> {
+        self.secrets.iter().find(|secret| secret.id == id)
+    }
+
     pub fn takes(&self, kind: &str) -> Option<&HandoverKind> {
         self.takes.iter().find(|k| k.kind == kind)
     }

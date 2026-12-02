@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-confirm-sign-ins</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="settings">
+<main class="content">
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Data</span></span></nav>
+<h1 class="fo-PageHeader-title">Data</h1>
+<p class="fo-PageHeader-barLead">Where your data is kept, and its backups.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-hard-drive md"></span>Storage and backup</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Data folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span class="app-Settings-path"><span class="i i-folder"></span>/tmp/freeorbit-agent/data/org.freeorbit.desktop</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Change</button></div>
+</div>
+<div class="fo-FormRow-note">659 KB used.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-database-backup"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div>
+</div>
+<div class="fo-FormRow-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-lock md"></span>Sign-ins</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Saved sign-ins:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>3 in this computer's keychain</span><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove all</button></div>
+</div>
+<div class="fo-FormRow-note">Remove them before you uninstall Freeorbit. Your data and settings stay.</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Remove 3 sign-ins?</h2>
+</div>
+<p class="app-DialogText-lead app-Catalog-dialogLead">Freeorbit removes what it saved in this computer's keychain. Nothing else there changes.</p>
+<p class="app-DialogText-removedLabel app-Catalog-removedLabel">Removed from the keychain</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Uplink: the Gmail app password</li>
+<li>Uplink: your new mailbox's password</li>
+<li>Assistant: the Claude key</li>
+</ul>
+<p class="app-DialogText-plainLabel app-Catalog-keptLabel">Until you sign in again</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Uplink cannot read Gmail or copy to your new mailbox</li>
+<li>The assistant cannot use Claude</li>
+</ul>
+<p class="app-DialogText-keptLabel app-Catalog-keptLabel">Kept</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Your data folder, your progress, and your settings</li>
+</ul>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-dangerSolid">Remove sign-ins</button></div>
+</div>
+</div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

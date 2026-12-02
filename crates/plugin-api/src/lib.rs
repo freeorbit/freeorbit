@@ -35,7 +35,7 @@ pub use journey::JourneyStatus;
 pub use manifest::RESERVED_ID;
 pub use manifest::{
     AccountAccess, AccountRequest, AiAction, Capability, HostRequest, Manifest, RecommendedModel,
-    ToolKind, ToolUse,
+    SecretName, ToolKind, ToolUse,
 };
 pub use migrations::{assert_released_migrations, Migration};
 pub use rusqlite;

@@ -117,3 +117,19 @@ pub async fn move_data_folder(app: AppHandle, path: String) -> Result<(), Comman
     .await?;
     restart(&app);
 }
+
+/// Every sign-in the app saved in the keychain, named (APP-49).
+#[tauri::command]
+#[specta::specta]
+pub async fn sign_ins(app: AppHandle) -> Result<freeorbit_core::SignIns, CommandError> {
+    blocking(app, move |core| Ok(core.sign_ins()?)).await
+}
+
+/// Remove every sign-in the app saved; one the keychain keeps is named (APP-49).
+#[tauri::command]
+#[specta::specta]
+pub async fn remove_sign_ins(
+    app: AppHandle,
+) -> Result<freeorbit_core::SignInsRemoved, CommandError> {
+    blocking(app, move |core| Ok(core.remove_sign_ins()?)).await
+}

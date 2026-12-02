@@ -1,7 +1,7 @@
 # App test data: settings
 
-Flows: Move the data folder
-Covers: APP-18, high risk, APP-19, APP-45, which needs no data of its own: each section opens on `gmail-fresh`, and APP-48, whose tests make their own temporary home folder and AppImage path, as only an AppImage shows its row.
+Flows: Move the data folder, Remove saved sign-ins
+Covers: APP-18, high risk; APP-19; APP-45, on `gmail-fresh`; APP-48, whose tests make their own home folder and AppImage path; APP-49, high risk, its refusing keychain in a core test.
 Shared rules used: R-APP-06, R-APP-17, R-APP-40, R-APP-42.
 
 ## Datasets
@@ -23,6 +23,7 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 | `app-large` | `app-medium` at large size, for the copy (D-APP-068) |
 | `app-moving` | `app-large`, a move to the second disk under way |
 | `app-folder-missing` | `app-small` moved to the second disk, then unplugged |
+| `app-sign-ins` | `app-small` with Uplink's Gmail app password, its new mailbox's password, and the Claude key saved, test keys only (APP-49) |
 
 ## Input classes
 

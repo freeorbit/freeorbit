@@ -29,7 +29,7 @@ use client::{send, Failure};
 use messages::{read_usage, test_body};
 use price::cost_micros;
 
-const KEY_NAME: &str = "claude_api_key";
+pub(crate) const KEY_NAME: &str = "claude_api_key";
 /// Claude's id in the Model list.
 const CHAT_ID: &str = "claude";
 /// The setting that says the user confirmed sending to Anthropic.

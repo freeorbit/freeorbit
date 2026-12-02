@@ -24,7 +24,7 @@ use freeorbit_plugin_api::RESERVED_ID;
 
 /// Marks a model id as the cloud model, so it never meets an Ollama name.
 const CLOUD_PREFIX: &str = "cloud:";
-const KEY_NAME: &str = "cloud_api_key";
+pub(crate) const KEY_NAME: &str = "cloud_api_key";
 const CHECK_LIMIT: Duration = Duration::from_secs(30);
 /// How a client names itself. Some services require it.
 pub(crate) const APP_NAME: &str = concat!("Freeorbit/", env!("CARGO_PKG_VERSION"));

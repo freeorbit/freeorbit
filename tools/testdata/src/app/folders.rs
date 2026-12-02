@@ -29,6 +29,12 @@ pub const KEYS: [&str; 2] = ["APPCANARY-key-0001", "APPCANARY-key-0002"];
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
+            name: "app-sign-ins",
+            about: "app-small with Uplink's Gmail app password, its new mailbox's password, and the Claude key saved in the keychain, for Remove all (APP-49).",
+            states: &["app-sign-ins"],
+            build: sign_ins,
+        },
+        Scenario {
             name: "app-large",
             about: "app-medium with 2,700 more services and 540 more companies, for the move's copy.",
             states: &["app-large"],
@@ -180,6 +186,18 @@ fn copy_data_to(core: &Core, target: &Path) -> Result<(), CoreError> {
             fs::copy(from, target.join(name))?;
         }
     }
+    Ok(())
+}
+
+/// `app-sign-ins`: Uplink's two passwords and the Claude key saved, for
+/// Remove all (APP-49). Test keys only.
+fn sign_ins(core: &Core) -> Result<(), CoreError> {
+    small(core)?;
+    let uplink = core.context(UPLINK)?;
+    uplink.set_secret("gmail-imap-password", KEYS[0])?;
+    uplink.set_secret("new-mailbox-password", KEYS[1])?;
+    crate::stand_in::use_claude(core)?;
+    core.connect_claude(super::models::CLAUDE_KEY)?;
     Ok(())
 }
 

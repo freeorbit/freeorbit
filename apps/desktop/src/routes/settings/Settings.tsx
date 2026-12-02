@@ -24,6 +24,7 @@ import { BackupDialog, MoveFolderDialog, RestoreDialog } from "../../parts/DataD
 import type { SaveGroupProps } from "./saveGroup.ts";
 import { SECTIONS, sectionOf, settingsLink, type SectionId } from "./sections.ts";
 import styles from "./Settings.module.css";
+import { SignInsGroup } from "./SignInsGroup.tsx";
 import { StorageGroup } from "./StorageGroup.tsx";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
 
@@ -161,6 +162,7 @@ function DataSection() {
         onBackup={() => setDialog("backup")}
         onRestore={() => setDialog("restore")}
       />
+      <SignInsGroup />
       <ErrorLine text={error} />
       {dialog === "backup" && (
         <BackupDialog

@@ -654,6 +654,20 @@ Acceptance:
 - The app's update address and public key are set for that host. It waits on the host, and on the repo going public.
 - A copy built before the address was set cannot update itself, and is installed again by hand.
 
+### APP-49. Remove my saved sign-ins
+
+As an everyday user leaving Freeorbit, I want to remove every sign-in it saved in my system's keychain, so that nothing of mine stays behind when I uninstall it.
+
+Acceptance:
+
+- Settings, Data has a Sign-ins row: how many sign-ins Freeorbit saved in this computer's keychain, with Remove all. With none saved, it says so, and Remove all is off.
+- Remove all first lists what goes by name, such as Uplink's Gmail app password and the Claude key, and what stops working until I sign in again. Nothing is removed until I confirm. Risk: high (irreversible)
+- Only the entries Freeorbit saved go, from the list it keeps of them. Nothing else in the keychain is touched. Risk: high (privacy)
+- My data folder, my progress, and my settings stay. Only the sign-ins go.
+- A sign-in the keychain will not remove, as when it is locked, is named with what to do, and the others are still removed.
+- The site's uninstall note says to remove sign-ins first, on Windows and Linux.
+- The step finishes with AI off.
+
 ## Support
 
 ### APP-47. Support Freeorbit
