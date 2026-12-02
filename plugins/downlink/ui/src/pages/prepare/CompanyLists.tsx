@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
+import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap, useAfterPause } from "@freeorbit/plugin-client";
 import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass, RowText, SectionLabel, WindowedList } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
@@ -16,31 +16,28 @@ const SEARCH_PAUSE_MS = 150;
 export function useListSearch(query: string): { found: ListSearch | null; failed: string | null } {
   const [found, setFound] = useState<ListSearch | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const empty = !query.trim();
+  // An empty box clears at once; a search waits for typing to pause.
   useEffect(() => {
-    if (!query.trim()) {
+    if (empty) {
       setFound(null);
       setFailed(null);
-      return;
     }
-    let gone = false;
-    const wait = setTimeout(() => {
-      unwrap(commands.downlinkSearchCompanies(query))
-        .then((next) => {
-          if (gone) return;
-          setFound(next);
-          setFailed(null);
-        })
-        .catch((err) => {
-          if (gone) return;
-          setFound(null);
-          setFailed(errorText(err));
-        });
-    }, SEARCH_PAUSE_MS);
-    return () => {
-      gone = true;
-      clearTimeout(wait);
-    };
-  }, [query]);
+  }, [empty]);
+  useAfterPause(query, SEARCH_PAUSE_MS, (value, current) => {
+    if (!value.trim()) return;
+    unwrap(commands.downlinkSearchCompanies(value))
+      .then((next) => {
+        if (!current()) return;
+        setFound(next);
+        setFailed(null);
+      })
+      .catch((err) => {
+        if (!current()) return;
+        setFound(null);
+        setFailed(errorText(err));
+      });
+  });
   return { found, failed };
 }
 
@@ -61,13 +58,15 @@ export function CompanyLists({
   onEdit: (company: MyCompany) => void;
   onRemove: (company: MyCompany) => void;
 }) {
+  // Worked out once a list, for both parts below (PERF-102).
+  const groups = useMemo(() => uplinkGroups(companies), [companies]);
   if (!handover) {
     return <YourList companies={companies} hasUplink={false} busy={busy} onEdit={onEdit} onRemove={onRemove} />;
   }
   return (
     <div className={styles.lists}>
-      <FromUplink handover={handover} companies={companies} busy={busy} onEdit={onEdit} />
-      <YourList companies={uplinkGroups(companies).rest} hasUplink busy={busy} onEdit={onEdit} onRemove={onRemove} />
+      <FromUplink handover={handover} groups={groups} busy={busy} onEdit={onEdit} />
+      <YourList companies={groups.rest} hasUplink busy={busy} onEdit={onEdit} onRemove={onRemove} />
     </div>
   );
 }
@@ -138,18 +137,18 @@ const MATCHED_SHOWN = 3;
  */
 function FromUplink({
   handover,
-  companies,
+  groups,
   busy,
   onEdit,
 }: {
   handover: Handover;
-  companies: MyCompany[];
+  groups: { matched: MyCompany[]; needContact: MyCompany[] };
   busy: boolean;
   onEdit: (company: MyCompany) => void;
 }) {
   const [allMatched, setAllMatched] = useState(false);
-  const { matched, needContact } = uplinkGroups(companies);
-  const shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN);
+  const { matched, needContact } = groups;
+  const shown = matched.slice(0, MATCHED_SHOWN);
   return (
     <>
       <Inset className={styles.arrived} role="status">
@@ -160,21 +159,31 @@ function FromUplink({
       {matched.length > 0 && (
         <>
           <SectionLabel className={styles.label}>Matched to the company list</SectionLabel>
-          <ul className={`${rowsClass()} ${styles.rows}`}>
-            {shown.map((company) => (
-              <li key={company.id} className={rowClass(false, true)}>
-                <RowText title={company.name} detail={uplinkLine(company)} />
-                <span className={styles.muted}>From Uplink</span>
-              </li>
-            ))}
-            {matched.length > shown.length && (
-              <li className={rowClass(false, true)}>
-                <Button variant="text" size="small" onClick={() => setAllMatched(true)}>
-                  {matched.length - shown.length} more matched
-                </Button>
-              </li>
-            )}
-          </ul>
+          {allMatched ? (
+            // Every matched one, up to 600: only the rows in view are built (PERF-101).
+            <WindowedList
+              as="ul"
+              className={`${rowsClass()} ${styles.rows}`}
+              aria-label="Matched to the company list"
+              items={matched}
+              rowKey={(company) => company.id}
+              estimate={52}
+              renderRow={(company) => <MatchedRow company={company} />}
+            />
+          ) : (
+            <ul className={`${rowsClass()} ${styles.rows}`}>
+              {shown.map((company) => (
+                <MatchedRow key={company.id} company={company} />
+              ))}
+              {matched.length > shown.length && (
+                <li className={rowClass(false, true)}>
+                  <Button variant="text" size="small" onClick={() => setAllMatched(true)}>
+                    {matched.length - shown.length} more matched
+                  </Button>
+                </li>
+              )}
+            </ul>
+          )}
         </>
       )}
       {needContact.length > 0 && (
@@ -258,5 +267,15 @@ function YourList({
         )}
       />
     </>
+  );
+}
+
+/** One company from Uplink that the shipped list matched. */
+function MatchedRow({ company }: { company: MyCompany }) {
+  return (
+    <li className={rowClass(false, true)}>
+      <RowText title={company.name} detail={uplinkLine(company)} />
+      <span className={styles.muted}>From Uplink</span>
+    </li>
   );
 }

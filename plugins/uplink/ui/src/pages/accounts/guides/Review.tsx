@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import {
   commands,
@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, GuideTabs, ListGroup, Panel, Placeholder, Row, SectionLabel, useShutGroups } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, GuideTabs, ListGroup, Panel, Placeholder, Row, runsBy, SectionLabel, useShutGroups, useStableCallback } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -29,17 +29,6 @@ function named(rows: FoundReviewRow[]): string {
   const names = rows.slice(0, 3).map((row) => `${row.name}'s ${row.label}`);
   const more = rows.length - names.length;
   return more > 0 ? `${names.join(", ")}, and ${more} more,` : names.join(", ");
-}
-
-/** Review's services by run, newest first, as GM-40.1 groups them. */
-function byRun(rows: ReviewService[]): { run: number; found: string; rows: ReviewService[] }[] {
-  const out: { run: number; found: string; rows: ReviewService[] }[] = [];
-  for (const row of rows) {
-    const last = out[out.length - 1];
-    if (last && last.run === row.run) last.rows.push(row);
-    else out.push({ run: row.run, found: row.found, rows: [row] });
-  }
-  return out;
 }
 
 /** The found guide on a service's tab, as the editor and the detail take it. */
@@ -305,6 +294,11 @@ function ReviewList({
   onDiscard: () => void;
 }) {
   const [closed, toggleRun] = useShutGroups();
+  // Grouped once a list, and each row drawn again only when it changes: a tick
+  // redraws its own row, not all 600 (PERF-068).
+  const runs = useMemo(() => runsBy(rows, (row) => String(row.run), (row) => `Run of ${shortDate(row.found)}`), [rows]);
+  const toggle = useStableCallback(onToggle);
+  const openRow = useStableCallback(onOpen);
   return (
     <div className={`${styles.listPanel} ${styles.reviewList}`}>
       {/* One frame, a tinted head per run (D-DS-145). Up to 600 services' found
@@ -316,9 +310,10 @@ function ReviewList({
         indent
         collapsed={closed}
         onToggleGroup={toggleRun}
-        groups={byRun(rows).map((group) => ({
-          id: String(group.run),
-          label: `Run of ${shortDate(group.found)}`,
+        // Review's services by run, newest first, as GM-40.1 groups them.
+        groups={runs.map((group) => ({
+          id: group.id,
+          label: group.label,
           head: (
             <Checkbox
               className={styles.groupTick}
@@ -326,7 +321,7 @@ function ReviewList({
               onChange={(event) => onToggle(group.rows, event.target.checked)}
             >
               <span className={text.strong}>
-                Run of {shortDate(group.found)} · {services(group.rows.length)}
+                {group.label} · {services(group.rows.length)}
               </span>
             </Checkbox>
           ),
@@ -340,8 +335,8 @@ function ReviewList({
             row={row}
             open={shown === row.organization}
             ticked={ticks.has(row.organization)}
-            onTick={(on) => onToggle([row], on)}
-            onOpen={() => onOpen(row.organization)}
+            onToggle={toggle}
+            onOpen={openRow}
           />
         )}
       />
@@ -363,19 +358,21 @@ function ReviewList({
 
 // gm-guides-review. One service: clicking the row opens it, and only the box
 // ticks (D-GM-224).
-function ServiceItem({
+const ServiceItem = memo(function ServiceItem({
   row,
   open,
   ticked,
-  onTick,
-  onOpen,
+  onToggle,
+  onOpen: openRow,
 }: {
   row: ReviewService;
   open: boolean;
   ticked: boolean;
-  onTick: (on: boolean) => void;
-  onOpen: () => void;
+  onToggle: (list: ReviewService[], on: boolean) => void;
+  onOpen: (rowKey: string) => void;
 }) {
+  const onTick = (on: boolean) => onToggle([row], on);
+  const onOpen = () => openRow(row.organization);
   const { tasks, warnings } = serviceLine(row);
   return (
     // The name is the row's button and the box its sibling, so neither sits
@@ -409,7 +406,7 @@ function ServiceItem({
       </div>
     </Row>
   );
-}
+});
 
 // gm-guides-discard. Asks before the ticked found guides go (GM-40).
 function DiscardDialog({

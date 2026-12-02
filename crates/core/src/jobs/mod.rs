@@ -227,7 +227,7 @@ pub struct JobEnv {
     pub files: Arc<FileStore>,
     pub data_dir: std::path::PathBuf,
     pub gate: Arc<Gate>,
-    pub claude_tasks: Arc<crate::ai::claude::ClaudeTasks>,
+    pub web_tasks: Arc<crate::ai::claude::WebTaskRunner>,
     /// The app's fixed day, if it has one (37g).
     pub today: freeorbit_plugin_api::AppDay,
     /// Hears every write, so pages refetch then (D-APP-081).
@@ -368,7 +368,7 @@ fn job_context(
         env.files.clone(),
         env.files.clone(),
         progress,
-        env.claude_tasks.clone(),
+        env.web_tasks.clone(),
     )
     .with_today(env.today.clone()))
 }

@@ -26,16 +26,16 @@ use crate::ai::tool_uses::{saved_use, ToolPermission};
 use crate::storage::settings;
 
 /// At most this many tasks run at once for one plugin.
-const MAX_RUNNING: u32 = 3;
+const MAX_WEB_TASKS: u32 = 3;
 /// A paused tool turn is sent back at most this many times.
 const MAX_ROUNDS: usize = 4;
-const TASK_LIMIT: Duration = Duration::from_secs(300);
+const WEB_TASK_LIMIT: Duration = Duration::from_secs(300);
 /// The reply room a task asks for, for an estimate.
 const MAX_TOKENS: u32 = 16_000;
 
 /// Core's side of every plugin's web tasks. Made once, and shared by core and
 /// the job thread.
-pub struct ClaudeTasks {
+pub struct WebTaskRunner {
     app_db: Arc<Mutex<Connection>>,
     secrets: Arc<dyn SecretStore>,
     /// Each plugin's tool lines for Claude's web tools, from its manifest.
@@ -48,7 +48,7 @@ pub struct ClaudeTasks {
 
 /// Frees a plugin's place among its running tasks when a task ends.
 struct Running<'a> {
-    tasks: &'a ClaudeTasks,
+    tasks: &'a WebTaskRunner,
     plugin_id: String,
 }
 
@@ -83,7 +83,7 @@ fn said(account: bool, words: String) -> WebTaskError {
     }
 }
 
-impl ClaudeTasks {
+impl WebTaskRunner {
     /// `manifests` is each plugin's id and tool lines.
     pub fn new(
         app_db: Arc<Mutex<Connection>>,
@@ -175,7 +175,7 @@ impl ClaudeTasks {
     fn start(&self, plugin_id: &str) -> Result<Running<'_>, WebTaskError> {
         let mut running = self.running.lock().map_err(|_| unavailable(LOCKED))?;
         let count = running.entry(plugin_id.to_owned()).or_default();
-        if *count >= MAX_RUNNING {
+        if *count >= MAX_WEB_TASKS {
             return Err(failed(
                 "Three Claude tasks are already running. Try again when one ends.",
             ));
@@ -197,7 +197,7 @@ impl ClaudeTasks {
     }
 }
 
-impl WebTasks for ClaudeTasks {
+impl WebTasks for WebTaskRunner {
     fn run(
         &self,
         plugin_id: &str,
@@ -270,7 +270,7 @@ fn fit_to_budget(
     Ok(())
 }
 
-impl ClaudeTasks {
+impl WebTaskRunner {
     /// A round whose cost is not known, with no reply, stopped, or with no
     /// readable usage, counts all that was left of the task's share, so a
     /// run's cap holds (SEC-104, SEC-107, PERF-044).
@@ -297,7 +297,7 @@ impl ClaudeTasks {
             if stop.load(Ordering::Relaxed) {
                 return Err(failed(STOPPED));
             }
-            let Some(sent) = send_until(key, &body, TASK_LIMIT, stop) else {
+            let Some(sent) = send_until(key, &body, WEB_TASK_LIMIT, stop) else {
                 // Stopped mid-round, which may have read pages already: count
                 // all that was left of the share, as with no reply (PERF-044).
                 self.count_rest_of_share(task, cost);

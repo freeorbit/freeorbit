@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-
 import {
   commands,
-  errorText,
   unwrap,
-  useLive,
   pluginData,
-  type DownlinkOverview,
-  type RequestRow,
+  useJourneyLive,
 } from "@freeorbit/plugin-client";
 import { ErrorLine, LoadFailed, PageHeader, Placeholder } from "@freeorbit/ui-kit";
 
@@ -20,36 +15,16 @@ import { companiesLine, dueSoon, lateRows } from "../requests/rows.ts";
 import { today } from "../../text/today.ts";
 import styles from "./Overview.module.css";
 
-/** The overview's data: start the journey once, then poll the overview and the requests. */
+/** The overview's data: the overview and the requests, read live once the journey starts (MOD-375). */
 function useOverviewData() {
-  const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<{ overview: DownlinkOverview; rows: RequestRow[] } | null>(null);
-  const [journeyOpen, setJourneyOpen] = useState(false);
-
-  const openJourney = useCallback(() => {
-    void unwrap(commands.downlinkStartJourney())
-      .then(() => setJourneyOpen(true))
-      .catch((err) => setError(errorText(err)));
-  }, []);
-  useEffect(openJourney, [openJourney]);
-
-  const reload = useLive(
+  return useJourneyLive(
+    () => unwrap(commands.downlinkStartJourney()),
     async () => {
       const [overview, rows] = await Promise.all([unwrap(commands.downlinkOverview()), unwrap(commands.downlinkRequests(today()))]);
       return { overview, rows };
     },
     pluginData(PLUGIN),
-    {
-      onData: (next) => {
-        setError(null);
-        setView(next);
-      },
-      onError: (err) => setError(errorText(err)),
-    },
-    journeyOpen,
   );
-  // A first read that failed runs again from where it stopped (UI-043).
-  return { view, error, retry: journeyOpen ? reload : openJourney };
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, counted, grouped, Icon, Pill, Progress as ProgressBar, SectionLabel, Status, Table, TableRow } from "@freeorbit/ui-kit";
+import { Button, counted, grouped, Icon, Pill, Progress, SectionLabel, Status, Table, TableRow } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
@@ -70,7 +70,7 @@ export function CopyMail({
       </StepHelp>
       {!copy.connected && started ? (
         <>
-          <Progress copy={copy} address={address} busy={busy} run={run} />
+          <CopyRunning copy={copy} address={address} busy={busy} run={run} />
           <p className={styles.lead}>Connect again to copy what is missing. Folders already copied are kept.</p>
           <Connect provider={provider} address={address} busy={busy} run={run} />
         </>
@@ -79,7 +79,7 @@ export function CopyMail({
       ) : !started ? (
         <Ready copy={copy} site={site} busy={busy} run={run} />
       ) : (
-        <Progress copy={copy} address={address} busy={busy} run={run} />
+        <CopyRunning copy={copy} address={address} busy={busy} run={run} />
       )}
     </div>
   );
@@ -187,7 +187,7 @@ function destination(folder: CopyFolder) {
   return folder.newFolder ? `→ ${name}, new` : `→ ${name}`;
 }
 
-function Progress({
+function CopyRunning({
   copy,
   address,
   busy,
@@ -214,7 +214,7 @@ function Progress({
           </span>
           {copy.phase === "running" && <span className={styles.done}>{percent(copy.done, total)}</span>}
         </div>
-        <ProgressBar className={styles.track} label="Copied so far" value={copied} max={copy.copies} tone="progress" />
+        <Progress className={styles.track} label="Copied so far" value={copied} max={copy.copies} tone="progress" />
       </div>
       <Table className={styles.folders}>
         <thead>

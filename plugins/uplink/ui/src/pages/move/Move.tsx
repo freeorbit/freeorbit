@@ -1,18 +1,6 @@
 import { useEffect, useState, type ComponentProps } from "react";
 
-import {
-  commands,
-  openPart,
-  pickFolder,
-  pickSaveTarget,
-  unwrap,
-  useAction,
-  useLiveLoad,
-  pluginJobs,
-  type CopyView,
-  type MoveItem,
-  type MoveView,
-} from "@freeorbit/plugin-client";
+import { commands, type CopyView, type MoveItem, type MoveView, openPart, pickFolder, pickSaveTarget, pluginHref, pluginJobs, unwrap, useAction, useLiveLoad } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, LoadFailed, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -180,7 +168,7 @@ function MoveHeader({ checked, lead }: { checked: boolean | undefined; lead?: st
   return (
     <PartHeader
       plugin="Uplink"
-      pluginHref={`#/plugins/${PLUGIN}`}
+      pluginHref={pluginHref(PLUGIN)}
       title="Move"
       pill={<Pill tone={checked ? "done" : "progress"}>{checked ? "Checked" : "In progress"}</Pill>}
       lead={lead}

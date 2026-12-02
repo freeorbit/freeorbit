@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { onHandoverSent, openHandover, useHandoverTargets, type HandoverDone } from "@freeorbit/plugin-client";
+import { type HandoverDone, onHandoverSent, openHandover, openPlugin, useHandoverTargets } from "@freeorbit/plugin-client";
 import { Button, counted, Icon, Inset } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -54,7 +54,7 @@ function SentLine({ sent }: { sent: HandoverDone }) {
       <Button
         size="small"
         onClick={() => {
-          window.location.hash = `#/plugins/${sent.to}`;
+          openPlugin(sent.to);
         }}
       >
         Open {sent.toName}

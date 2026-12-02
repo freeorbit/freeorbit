@@ -4,6 +4,7 @@ import { commands, unwrap, useAction, type SignIns, type SignInsRemoved } from "
 import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Status } from "@freeorbit/ui-kit";
 
 import text from "../../parts/DialogText.module.css";
+import { TryAgainRow } from "./TryAgainRow.tsx";
 import { removeTitle, savedCount, signInLine, signInsNote } from "./signInsText.ts";
 import styles from "./Settings.module.css";
 
@@ -36,7 +37,8 @@ export function SignInsGroup() {
           {kept > 0 ? (
             <Status state="failed">{`${kept} not removed`}</Status>
           ) : (
-            <span>{signIns ? savedCount(count) : "Reading the keychain list…"}</span>
+            // "Reading" only while it reads; a read that failed says so below, with Try again (UI-055).
+            <span>{signIns ? savedCount(count) : busy ? "Reading the keychain list…" : null}</span>
           )}
           <Button size="small" variant="danger" disabled={busy || count === 0} onClick={() => setConfirming(true)}>
             Remove all
@@ -44,6 +46,7 @@ export function SignInsGroup() {
         </div>
         {!confirming && <ErrorLine text={error} />}
       </FormRow>
+      {!signIns && error && !busy && <TryAgainRow onRetry={load} />}
       {confirming && signIns && (
         <ConfirmDialog
           title={removeTitle(count)}

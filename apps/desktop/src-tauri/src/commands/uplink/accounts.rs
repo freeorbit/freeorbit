@@ -189,7 +189,7 @@ pub async fn uplink_suggest_categories(
                 });
             }
             let requests = freeorbit_uplink::start_suggest(&ctx, &services)?;
-            core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
+            core.allow_web_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
             core.start_job(UPLINK, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, "accounts")?;
         }
         scan_view(core)

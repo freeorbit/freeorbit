@@ -4,6 +4,7 @@ import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, typ
 import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@freeorbit/ui-kit";
 
 import text from "../../parts/DialogText.module.css";
+import { TryAgainRow } from "./TryAgainRow.tsx";
 import styles from "./Settings.module.css";
 
 /** What the Version row says under the number. */
@@ -62,10 +63,12 @@ export function UpdatesGroup() {
       setNewest((await unwrap(commands.checkForUpdate())) === null);
     });
 
+  // A read that failed says why, with Try again, as Support does (UI-055).
   if (!state) {
     return error ? (
       <GroupBox title="Updates" icon="update">
         <ErrorLine text={error} />
+        <TryAgainRow onRetry={load} />
       </GroupBox>
     ) : null;
   }

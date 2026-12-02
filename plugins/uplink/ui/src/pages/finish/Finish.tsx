@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import {
-  commands,
-  openPart,
-  pickFile,
-  unwrap,
-  useAction,
-  useLiveLoad,
-  pluginJobs,
-  type Finish as FinishState,
-  type RetireChoice,
-} from "@freeorbit/plugin-client";
+import { commands, type Finish as FinishState, openPart, pickFile, pluginHref, pluginJobs, type RetireChoice, unwrap, useAction, useLiveLoad } from "@freeorbit/plugin-client";
 import { ErrorLine, LoadFailed, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -76,7 +66,7 @@ export function Finish() {
     <div className={styles.page}>
       <PartHeader
         plugin="Uplink"
-        pluginHref={`#/plugins/${PLUGIN}`}
+        pluginHref={pluginHref(PLUGIN)}
         title="Finish"
         pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
         lead="Catch services you missed, take a final Google backup, then decide what happens to Gmail."

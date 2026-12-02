@@ -1,11 +1,11 @@
-import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useMemo, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, SearchField, SelectableRow, SuggestedMark, TextField, Tooltip, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, SearchField, SelectableRow, SuggestedMark, TextField, Tooltip, useScrollFade, useStableCallback } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
 import { sameRow } from "../../../parts/sameRow.ts";
-import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
+import { Arrows, ChecklistCounts, FilterMenu, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { type ServiceGroup } from "./checklistRows.ts";
 import { type Mark, rowMarks } from "./rowMarks.ts";
 import { SuggestedStrip } from "./SuggestedStrip.tsx";
@@ -43,13 +43,13 @@ export function Checklist({
 }) {
   const view = useChecklistView(rows, order, categories);
   const { statusFilter, removing, setRemoving, selected, next, open } = view;
-  const move = useStable(onMove);
-  const moveGroup = useStable(onMoveGroup);
+  const move = useStableCallback(onMove);
+  const moveGroup = useStableCallback(onMoveGroup);
   const listFade = useScrollFade<HTMLDivElement>();
 
   return (
     <>
-      <Progress rows={rows} active={statusFilter} note={progressNote} />
+      <ChecklistCounts rows={rows} active={statusFilter} note={progressNote} />
       {view.suggestedCount > 0 && (
         <SuggestedStrip
           count={view.suggestedCount}
@@ -103,15 +103,6 @@ export function Checklist({
       )}
     </>
   );
-}
-
-/** A function that keeps its identity while always calling the latest one given, for memoized rows (PERF-011). */
-function useStable<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
-  const latest = useRef(fn);
-  useLayoutEffect(() => {
-    latest.current = fn;
-  });
-  return useCallback((...args: A) => latest.current(...args), []);
 }
 
 /** The list panel: the toolbar, what an empty list says, the groups of services, and the add link. */
@@ -355,18 +346,11 @@ function ServiceGroups({
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
 }) {
-  return (
-    <ListGroup
-      className={styles.groups}
-      role="listbox"
-      aria-label="Services"
-      indent={!reordering}
-      collapsed={reordering ? undefined : collapsed}
-      onToggleGroup={reordering ? undefined : onToggle}
-      estimate={52}
-      reveal={selected}
-      rowKey={(entry) => entry.row.organization}
-      groups={groups.map((group, position) => {
+  // Built again only when the groups or the reorder mode change, not on each
+  // tick, open, or keystroke: about 650 small objects at 600 rows (PERF-081).
+  const listGroups = useMemo(
+    () =>
+      groups.map((group, position) => {
         // One mark for both heads, so the reorder head shows the lightbulb too (MOD-328).
         const mark =
           group.id === leadId ? (
@@ -397,7 +381,21 @@ function ServiceGroups({
           ) : undefined,
           items: group.rows.map((row, rowIndex) => ({ row, rowIndex, last: rowIndex === group.rows.length - 1 })),
         };
-      })}
+      }),
+    [groups, leadId, reordering, busy, onMoveGroup],
+  );
+  return (
+    <ListGroup
+      className={styles.groups}
+      role="listbox"
+      aria-label="Services"
+      indent={!reordering}
+      collapsed={reordering ? undefined : collapsed}
+      onToggleGroup={reordering ? undefined : onToggle}
+      estimate={52}
+      reveal={selected}
+      rowKey={(entry) => entry.row.organization}
+      groups={listGroups}
       renderRow={({ row, rowIndex, last }) => {
         const isSelected = row.organization === selected;
         const item = <ServiceRow row={row} reordering={reordering} showStatus={showStatus} selected={isSelected} onSelect={onSelect} />;

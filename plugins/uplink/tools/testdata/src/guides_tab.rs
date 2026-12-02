@@ -63,7 +63,7 @@ fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     on_day(core, today, || {
         let ctx = core.context(UPLINK)?;
         let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, cap_cents)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
+        core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
         Ok(())
     })
@@ -274,7 +274,7 @@ fn found_beside_ours(core: &Core) -> Result<(), CoreError> {
     uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Check, &ticks)?;
     on_day(core, "2026-11-09", || {
         let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
+        core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
         Ok::<(), CoreError>(())
     })
@@ -460,7 +460,7 @@ mod tests {
             .collect();
         uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
         let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+        core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
             .unwrap();
         let begun = std::time::Instant::now();
         let pause_at = std::time::Duration::from_millis(400);
@@ -623,7 +623,7 @@ mod tests {
         on_day(&core, CHECK_TODAY, || {
             let started =
                 uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+            core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || true).unwrap();
         });
@@ -677,7 +677,7 @@ mod tests {
         on_day(&core, CHECK_TODAY, || {
             let started =
                 uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+            core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
@@ -759,7 +759,7 @@ mod tests {
         on_day(&core, "2026-11-13", || {
             let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
             assert_eq!(started.web_tasks, 2);
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+            core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
@@ -814,7 +814,7 @@ mod tests {
         uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
         on_day(&core, "2026-11-13", || {
             let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+            core.allow_web_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)

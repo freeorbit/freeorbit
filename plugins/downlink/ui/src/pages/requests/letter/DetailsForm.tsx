@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { commands, type Details, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, type Details, type RequestView, unwrap, useAction, useAfterPause } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Letter.module.css";
+
+/** How long typing pauses before the details are kept. */
+const SAVE_PAUSE_MS = 500;
 
 /**
  * What the company needs to find the user: name, the address they use with
@@ -19,15 +22,12 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
   const name = view.company.name;
 
   // Keep the details shortly after typing stops, so the letter fills in as you go.
-  useEffect(() => {
-    const same = (Object.keys(details) as (keyof Details)[]).every((key) => details[key] === saved.current[key]);
+  useAfterPause(details, SAVE_PAUSE_MS, (value) => {
+    const same = (Object.keys(value) as (keyof Details)[]).every((key) => value[key] === saved.current[key]);
     if (same) return;
-    const wait = setTimeout(() => {
-      saved.current = details;
-      void run(async () => onSaved(await unwrap(commands.downlinkSetDetails(view.id, details, today()))));
-    }, 500);
-    return () => clearTimeout(wait);
-  }, [details]);
+    saved.current = value;
+    void run(async () => onSaved(await unwrap(commands.downlinkSetDetails(view.id, value, today()))));
+  });
 
   function field(key: keyof Details, label: string, placeholder: string, note?: string) {
     const id = `letter-${key}`;

@@ -27,6 +27,9 @@ Every question the app and its plugins have not settled, in one table under the 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
+| Q-161 | CH-77's deep screen run held 37 flagged screens: fix each before going public, or accept it? | designer | developer | none | 2026-12-02 |
+
+- **Q-161.** The held screens are in `.cache/view/s77-held.txt`. Most likely real: the guide editor's sideways scroll (gm-guides-edit), Tell's shorter message box (gm-accounts-tell*), long folder paths breaking mid-word (app-move-folder, app-use-folder), and Support's screens on the wrong state (app-support-card, app-support-rail). Two faults: gmail-updates-catalog-v2, dr-requests-letter-ai. The rest are dialog backdrops and gallery spacing to confirm.
 
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
 

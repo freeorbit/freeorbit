@@ -47,10 +47,18 @@ export function uplinkGroups(companies: MyCompany[]): {
   needContact: MyCompany[];
   rest: MyCompany[];
 } {
-  const fromUplink = (company: MyCompany) => company.origin === "uplink";
-  const matched = companies.filter((company) => fromUplink(company) && company.matched);
-  const needContact = companies.filter((company) => fromUplink(company) && !hasContact(company));
-  const rest = companies.filter((company) => !matched.includes(company) && !needContact.includes(company));
+  // One pass, each company sorted once, not looked up in the other lists (PERF-102).
+  const matched: MyCompany[] = [];
+  const needContact: MyCompany[] = [];
+  const rest: MyCompany[] = [];
+  for (const company of companies) {
+    const fromUplink = company.origin === "uplink";
+    const isMatched = fromUplink && company.matched;
+    const noContact = fromUplink && !hasContact(company);
+    if (isMatched) matched.push(company);
+    if (noContact) needContact.push(company);
+    if (!isMatched && !noContact) rest.push(company);
+  }
   return { matched, needContact, rest };
 }
 

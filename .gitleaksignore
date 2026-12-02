@@ -1,2 +1,5 @@
 # The AUTH PLAIN test token, base64 of a DLPH canary, before it was built at run time (SEC-085).
 de79e661d7399e4468460a52d94f76dc3cd101a9:tools/testdata/src/stand_in/mailbox/tests.rs:generic-api-key:151
+# The synthetic Claude key in the restore test, before it took the APPCANARY form (CH-77).
+04432d31d7fcdc7a68fbdaada2759188e12a0e53:crates/core/tests/data_folder.rs:generic-api-key:155
+e99abed54c136838ea1bd8ad0e0c42d1a3fea397:crates/core/tests/data_folder.rs:generic-api-key:155

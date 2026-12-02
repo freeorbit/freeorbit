@@ -59,7 +59,7 @@ pub(crate) fn run(core: &Core) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     let shown = uplink::suggest_preview(&ctx)?.services;
     let requests = uplink::start_suggest(&ctx, &shown)?;
-    core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
+    core.allow_web_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
     Uplink.run_job(&ctx, SUGGEST_JOB_KIND, &mut || false)?;
     Ok(())
 }
@@ -153,8 +153,7 @@ mod tests {
         core.set_assistant_on(false).unwrap();
         assert_eq!(marked(&core), before);
         let ctx = core.context(UPLINK).unwrap();
-        core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, 1)
-            .unwrap();
+        core.allow_web_tasks(UPLINK, SUGGEST_TOOL_LINE, 1).unwrap();
         let _ = Uplink.run_job(&ctx, SUGGEST_JOB_KIND, &mut || false);
         assert_eq!(marked(&core), before);
     }

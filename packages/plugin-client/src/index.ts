@@ -31,8 +31,10 @@ export {
 } from "./handover";
 export { useHiddenHelp } from "./help";
 export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
-export { openPart, partHref } from "./parts";
+export { openPart, openPlugin, openSettings, partHref, pluginHref } from "./parts";
 export { PartLink } from "./PartLink";
+export { useAfterPause } from "./afterPause";
+export { useJourneyLive } from "./journeyLive";
 export { useLive, useLiveLoad, DATA_CHANGED, type PollHandlers } from "./live";
 export { touches, JOBS, SETTINGS, pluginData, pluginJobs, pluginChat, type Changed, type Watch } from "./changes";
 

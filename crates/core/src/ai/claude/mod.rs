@@ -18,7 +18,7 @@ use specta::Type;
 
 pub(crate) use client::ADDRESS;
 pub use spend::MonthSpend;
-pub use task::ClaudeTasks;
+pub use task::WebTaskRunner;
 
 use crate::ai::assistant::ModelChoice;
 use crate::ai::types::Target;
@@ -142,20 +142,20 @@ impl Core {
         let key = saved_key(self.secrets.as_ref())?.ok_or_else(not_connected)?;
         Ok(Target::Claude {
             key,
-            spend: self.claude_tasks.spend(),
+            spend: self.web_tasks.spend(),
         })
     }
 
     /// The user said yes on Ask each time for a plugin's Claude line, for one
     /// run of this many tasks (D-GM-119).
-    pub fn allow_claude_tasks(
+    pub fn allow_web_tasks(
         &self,
         plugin_id: &str,
         line: &str,
         tasks: u32,
     ) -> Result<(), CoreError> {
         self.plugin(plugin_id)?;
-        self.claude_tasks.allow(plugin_id, line, tasks);
+        self.web_tasks.allow(plugin_id, line, tasks);
         Ok(())
     }
 }

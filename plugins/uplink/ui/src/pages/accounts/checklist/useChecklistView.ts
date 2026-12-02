@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useShutGroups } from "@freeorbit/ui-kit";
 
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
@@ -19,7 +20,8 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   const [onlySuggested, setOnlySuggested] = useState(false);
   const suggestedCount = useMemo(() => rows.filter((row) => row.categorySource === "assistant").length, [rows]);
   const suggestedOnly = onlySuggested && suggestedCount > 0;
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  // The ui-kit's shut groups: a toggle, and open for the row gone to (MOD-324).
+  const [collapsed, toggle, openGroup] = useShutGroups();
   const [removing, setRemoving] = useState<FoundService | null>(null);
   // Sorted once per change of rows, and filtered and grouped once per change
   // of the filters, not on every redraw, such as opening a row (PERF-011).
@@ -47,24 +49,8 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
 
   function open(row: FoundService) {
     setSelectedId(row.organization);
-    if (collapsed.has(row.categoryId)) {
-      setCollapsed((before) => {
-        const after = new Set(before);
-        after.delete(row.categoryId);
-        return after;
-      });
-    }
+    openGroup(row.categoryId);
   }
-
-  // Stable, so a memoized group does not redraw for a new function (PERF-011).
-  const toggle = useCallback((groupId: string) => {
-    setCollapsed((before) => {
-      const after = new Set(before);
-      if (after.has(groupId)) after.delete(groupId);
-      else after.add(groupId);
-      return after;
-    });
-  }, []);
 
   function searchAll() {
     setCategoryFilter("all");

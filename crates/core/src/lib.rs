@@ -86,7 +86,7 @@ pub struct Core {
     download: Arc<ai::local::models::DownloadControl>,
     runner: Arc<ai::local::runner::Runner>,
     chats: Arc<ai::chat::Chats>,
-    claude_tasks: Arc<ai::claude::ClaudeTasks>,
+    web_tasks: Arc<ai::claude::WebTaskRunner>,
     /// The plugins commands are using now, so a delete waits (SEC-101).
     in_use: Arc<plugin_host::in_use::InUse>,
     /// Hears every write, so pages refetch then (D-APP-081).
@@ -154,7 +154,7 @@ impl Core {
         let files = Arc::new(files::FileStore::new(app_db.clone()));
         let plugin_dbs = Arc::new(Mutex::new(HashMap::new()));
         let gate = Arc::new(jobs::Gate::new());
-        let claude_tasks = Arc::new(ai::claude::ClaudeTasks::new(
+        let web_tasks = Arc::new(ai::claude::WebTaskRunner::new(
             app_db.clone(),
             secrets.clone(),
             plugins.iter().map(|plugin| {
@@ -172,7 +172,7 @@ impl Core {
             files: files.clone(),
             data_dir: data_dir.to_owned(),
             gate: gate.clone(),
-            claude_tasks: claude_tasks.clone(),
+            web_tasks: web_tasks.clone(),
             today: today.clone(),
             changes: changes.clone(),
         });
@@ -195,7 +195,7 @@ impl Core {
                 chats.set_changes(&changes);
                 chats
             },
-            claude_tasks,
+            web_tasks,
             ticked: Mutex::new(HashMap::new()),
             today,
         };
@@ -346,7 +346,7 @@ impl Core {
             self.files.clone(),
             self.files.clone(),
             Arc::new(SilentProgress),
-            self.claude_tasks.clone(),
+            self.web_tasks.clone(),
         )
         .with_today(self.today.clone())
         .holding(Arc::new(in_use)))
