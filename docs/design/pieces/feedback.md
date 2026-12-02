@@ -125,3 +125,14 @@ A confirmation over the screen, with the consequence written in its body.
 - **Busy.** `busy` makes Confirm a busy button, disables the others, and stops Escape.
 - **A look sets** `--dialog-border`, `--dialog-radius` (default `--radius-dialog`), `--dialog-padding`, `--dialog-fill`, `--dialog-shadow`, and `--dialog-width`.
 - **Keyboard.** Escape and a click outside dismiss it, as Cancel does unless `onDismiss` is given. It is read as an `alertdialog`.
+
+## ConsequenceList
+
+What a confirm's action does, as a label over a list in the Inset well (D-DS-144, UI-037). Every confirm that lists what goes, stays, or happens draws it.
+
+| Part | Drawn as |
+| --- | --- |
+| Label | `--font-size-small`, uppercase, `--letter-spacing-label`; `--space-4` above it and `--space-2` below |
+| List | An `Inset` well, its items in `--color-text-secondary`, `--space-1` apart |
+
+- **Tone** colors the label: `danger` in `--color-danger` for what goes or cannot be undone, `kept` in `--color-accent` for what stays, and `plain` in `--color-text-secondary` for what simply happens.

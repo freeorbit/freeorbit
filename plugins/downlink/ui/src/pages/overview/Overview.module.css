@@ -6,35 +6,17 @@
   min-height: 0;
 }
 
+/* Late and due soon's place above the blocks; the Rows frame draws it (UI-038). */
 .soon {
   margin-bottom: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
 }
 
-.soonHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.soonHead > div {
-  margin: 0;
-}
-
-.soonRows {  margin-top: var(--space-1);
-}
-
-.soonRow {
+/* A late request's when and what, side by side in its row. */
+.soonLine {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-1) var(--space-3);
 }
-
 
 .soonWhen {
   flex: none;
@@ -53,10 +35,5 @@
 
 .secondary {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.muted {
-  color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

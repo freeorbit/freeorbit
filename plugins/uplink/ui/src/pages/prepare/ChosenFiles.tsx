@@ -88,4 +88,3 @@ export function RefusedFile({ text }: { text: string }) {
   return <RefusedLine className={styles.refused}>{text}</RefusedLine>;
 }
 
-export { styles as chosenStyles };

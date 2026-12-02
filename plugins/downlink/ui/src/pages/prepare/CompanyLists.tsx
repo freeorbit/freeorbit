@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass, WindowedList } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass, RowText, SectionLabel, WindowedList } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
@@ -99,7 +99,7 @@ export function Results({
           const on = match.onList || picked.includes(match.slug);
           return (
             <li key={match.slug}>
-              <label className={match.onList ? `${rowClass()} ${styles.row} ${styles.off}` : `${rowClass()} ${styles.row}`}>
+              <label className={match.onList ? `${rowClass(false, true)} ${styles.pick} ${styles.off}` : `${rowClass(false, true)} ${styles.pick}`}>
                 <Checkbox
                   checked={on}
                   disabled={match.onList}
@@ -107,10 +107,7 @@ export function Results({
                     onPicked(on ? picked.filter((slug) => slug !== match.slug) : [...picked, match.slug])
                   }
                 />
-                <span className={styles.grow}>
-                  <span className={styles.name}>{match.name}</span>
-                  <span className={styles.detail}>{matchLine(match)}</span>
-                </span>
+                <RowText title={match.name} detail={matchLine(match)} />
                 {match.onList ? (
                   <Button variant="text" size="small" onClick={() => onListed(match.name)}>
                     On your list
@@ -162,19 +159,16 @@ function FromUplink({
       </Inset>
       {matched.length > 0 && (
         <>
-          <div className={styles.label}>Matched to the company list</div>
+          <SectionLabel className={styles.label}>Matched to the company list</SectionLabel>
           <ul className={`${rowsClass()} ${styles.rows}`}>
             {shown.map((company) => (
-              <li key={company.id} className={`${rowClass()} ${styles.row}`}>
-                <span className={styles.grow}>
-                  <span className={styles.name}>{company.name}</span>
-                  <span className={styles.detail}>{uplinkLine(company)}</span>
-                </span>
+              <li key={company.id} className={rowClass(false, true)}>
+                <RowText title={company.name} detail={uplinkLine(company)} />
                 <span className={styles.muted}>From Uplink</span>
               </li>
             ))}
             {matched.length > shown.length && (
-              <li className={`${rowClass()} ${styles.row}`}>
+              <li className={rowClass(false, true)}>
                 <Button variant="text" size="small" onClick={() => setAllMatched(true)}>
                   {matched.length - shown.length} more matched
                 </Button>
@@ -185,7 +179,7 @@ function FromUplink({
       )}
       {needContact.length > 0 && (
         <>
-          <div className={styles.label}>No contact yet</div>
+          <SectionLabel className={styles.label}>No contact yet</SectionLabel>
           {/* A hand-over can bring up to 600: only the rows in view are built (PERF-WINDOW, PERF-082). */}
           <WindowedList
             as="ul"
@@ -195,11 +189,8 @@ function FromUplink({
             rowKey={(company) => company.id}
             estimate={52}
             renderRow={(company) => (
-              <li className={`${rowClass()} ${styles.row}`}>
-                <span className={styles.grow}>
-                  <span className={styles.name}>{company.name}</span>
-                  <span className={styles.detail}>{uplinkLine(company)}</span>
-                </span>
+              <li className={rowClass(false, true)}>
+                <RowText title={company.name} detail={uplinkLine(company)} />
                 <Button size="small" disabled={busy} onClick={() => onEdit(company)}>
                   Add a contact
                 </Button>
@@ -241,7 +232,7 @@ function YourList({
   }
   return (
     <>
-      <div className={styles.label}>Your list</div>
+      <SectionLabel className={styles.label}>Your list</SectionLabel>
       {/* With a hand-over this list can pass 500: only the rows in view are built (PERF-WINDOW, PERF-082). */}
       <WindowedList
         as="ul"
@@ -251,11 +242,8 @@ function YourList({
         rowKey={(company) => company.id}
         estimate={52}
         renderRow={(company) => (
-          <li className={`${rowClass()} ${styles.row}`}>
-            <span className={styles.grow}>
-              <span className={styles.name}>{company.name}</span>
-              <span className={styles.detail}>{mineLine(company)}</span>
-            </span>
+          <li className={rowClass(false, true)}>
+            <RowText title={company.name} detail={mineLine(company)} />
             {company.editable && (
               <span className={styles.buttons}>
                 <Button size="small" disabled={busy} onClick={() => onEdit(company)}>

@@ -1,18 +1,4 @@
-import {
-  Button,
-  ConfirmDialog,
-  ErrorLine,
-  HelpStrip,
-  Icon,
-  LoadFailed,
-  Pill,
-  Placeholder,
-  Progress,
-  type ProgressTone,
-  RefusedLine,
-  Status,
-  type StatusState,
-} from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, ErrorLine, HelpStrip, Icon, LoadFailed, Pill, Placeholder, Progress, type ProgressTone, RefusedLine, Status, type StatusState } from "@freeorbit/ui-kit";
 
 import { nothing, type PieceSamples, states } from "../types.ts";
 
@@ -228,6 +214,38 @@ export const confirmDialog: PieceSamples = {
         <ConfirmDialog title="Send a list" tone="primary" confirmDisabled cancelLabel={null} confirmLabel="Send" onConfirm={nothing} onCancel={nothing}>
           <p>Tick at least one service.</p>
         </ConfirmDialog>
+      ),
+    },
+  ],
+};
+
+// UI-037: what a confirm's action does, in each tone.
+export const consequenceList: PieceSamples = {
+  piece: "ConsequenceList",
+  samples: [
+    {
+      title: "danger, what goes",
+      node: (
+        <ConsequenceList tone="danger" label="Deleted from this computer">
+          <li>Your checklist and guides</li>
+          <li>What Uplink read from your archive</li>
+        </ConsequenceList>
+      ),
+    },
+    {
+      title: "kept",
+      node: (
+        <ConsequenceList tone="kept" label="Kept">
+          <li>Your data folder, your progress, and your settings</li>
+        </ConsequenceList>
+      ),
+    },
+    {
+      title: "plain, what happens",
+      node: (
+        <ConsequenceList tone="plain" label="What happens">
+          <li>The app restarts.</li>
+        </ConsequenceList>
       ),
     },
   ],

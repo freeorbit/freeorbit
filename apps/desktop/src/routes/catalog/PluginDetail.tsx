@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
-import { Button, counted, InfoList, InfoRow, Inset, insetClass, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, ConsequenceList, counted, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { permissionLines } from "./permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";
@@ -141,7 +141,6 @@ function WhatItUses({
               <span className={styles.lineMeta}>
                 {!plugin.installed && (
                   <Button size="small"
-                    className={styles.decline}
                     aria-pressed={declined.has(line.id)}
                     aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
                     onClick={() => onToggleLine(line.id)}
@@ -254,12 +253,11 @@ function NewLines({
       <p className={styles.keptDetail}>
         The app updated, and {name} stays off until you decide. Your data is kept either way.
       </p>
-      <p className={styles.keptLabel}>New</p>
-      <ul className={insetClass(false, styles.consequence)}>
+      <ConsequenceList tone="kept" label="New">
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}
-      </ul>
+      </ConsequenceList>
       <div className={styles.newLinesActions}>
         <Button variant="primary" onClick={onAccept} disabled={busy}>
           Accept and turn on

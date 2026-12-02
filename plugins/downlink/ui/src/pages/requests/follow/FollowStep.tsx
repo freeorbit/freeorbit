@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestView, unwrap, useAction, copyText } from "@freeorbit/plugin-client";
-import { Button, DateField, ErrorLine, Icon, Panel, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Icon, Panel, SectionLabel, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -242,7 +242,7 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
       </StepHelp>
       <RightsAsk id={view.id} step="follow" />
       <LetterBox view={view} mode="complaint" letter={letter} />
-      <div className={styles.label}>What the regulator usually wants with it</div>
+      <SectionLabel flush>What the regulator usually wants with it</SectionLabel>
       <ul className={followStyles.attachments}>
         {view.follow.attachments.map((item) => (
           <li key={item.what} className={item.kept ? followStyles.kept : undefined}>

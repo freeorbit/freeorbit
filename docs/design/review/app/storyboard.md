@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) · [Settings](#settings) (8) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (13) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (37)
+Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) · [Settings](#settings) (8) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (13) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (38)
 
 ## Catalog
 
@@ -371,47 +371,48 @@ Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) ·
 <td width="50%" valign="top"><a href="gallery/app-gallery-dialog.png"><img src="gallery/app-gallery-dialog.png" alt="app-gallery-dialog" width="100%"></a><br><b>76. app-gallery-dialog</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-icons.png"><img src="gallery/app-gallery-icons.png" alt="app-gallery-icons" width="100%"></a><br><b>77. app-gallery-icons</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-links.png"><img src="gallery/app-gallery-links.png" alt="app-gallery-links" width="100%"></a><br><b>78. app-gallery-links</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-steps.png"><img src="gallery/app-gallery-steps.png" alt="app-gallery-steps" width="100%"></a><br><b>77. app-gallery-steps</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-icons.png"><img src="gallery/app-gallery-icons.png" alt="app-gallery-icons" width="100%"></a><br><b>78. app-gallery-icons</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-rows.png"><img src="gallery/app-gallery-rows.png" alt="app-gallery-rows" width="100%"></a><br><b>79. app-gallery-rows</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-groups.png"><img src="gallery/app-gallery-groups.png" alt="app-gallery-groups" width="100%"></a><br><b>80. app-gallery-groups</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-links.png"><img src="gallery/app-gallery-links.png" alt="app-gallery-links" width="100%"></a><br><b>79. app-gallery-links</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-rows.png"><img src="gallery/app-gallery-rows.png" alt="app-gallery-rows" width="100%"></a><br><b>80. app-gallery-rows</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-info-lists.png"><img src="gallery/app-gallery-info-lists.png" alt="app-gallery-info-lists" width="100%"></a><br><b>81. app-gallery-info-lists</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-tables.png"><img src="gallery/app-gallery-tables.png" alt="app-gallery-tables" width="100%"></a><br><b>82. app-gallery-tables</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-groups.png"><img src="gallery/app-gallery-groups.png" alt="app-gallery-groups" width="100%"></a><br><b>81. app-gallery-groups</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-info-lists.png"><img src="gallery/app-gallery-info-lists.png" alt="app-gallery-info-lists" width="100%"></a><br><b>82. app-gallery-info-lists</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-guide.png"><img src="gallery/app-gallery-guide.png" alt="app-gallery-guide" width="100%"></a><br><b>83. app-gallery-guide</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-guide-tabs.png"><img src="gallery/app-gallery-guide-tabs.png" alt="app-gallery-guide-tabs" width="100%"></a><br><b>84. app-gallery-guide-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-tables.png"><img src="gallery/app-gallery-tables.png" alt="app-gallery-tables" width="100%"></a><br><b>83. app-gallery-tables</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-guide.png"><img src="gallery/app-gallery-guide.png" alt="app-gallery-guide" width="100%"></a><br><b>84. app-gallery-guide</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-overview.png"><img src="gallery/app-gallery-overview.png" alt="app-gallery-overview" width="100%"></a><br><b>85. app-gallery-overview</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-reply.png"><img src="gallery/app-gallery-reply.png" alt="app-gallery-reply" width="100%"></a><br><b>86. app-gallery-reply</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-guide-tabs.png"><img src="gallery/app-gallery-guide-tabs.png" alt="app-gallery-guide-tabs" width="100%"></a><br><b>85. app-gallery-guide-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-overview.png"><img src="gallery/app-gallery-overview.png" alt="app-gallery-overview" width="100%"></a><br><b>86. app-gallery-overview</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-boxes.png"><img src="gallery/app-gallery-boxes.png" alt="app-gallery-boxes" width="100%"></a><br><b>87. app-gallery-boxes</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-group-boxes.png"><img src="gallery/app-gallery-group-boxes.png" alt="app-gallery-group-boxes" width="100%"></a><br><b>88. app-gallery-group-boxes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-reply.png"><img src="gallery/app-gallery-reply.png" alt="app-gallery-reply" width="100%"></a><br><b>87. app-gallery-reply</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-boxes.png"><img src="gallery/app-gallery-boxes.png" alt="app-gallery-boxes" width="100%"></a><br><b>88. app-gallery-boxes</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>89. app-gallery-headers</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>90. app-gallery-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-group-boxes.png"><img src="gallery/app-gallery-group-boxes.png" alt="app-gallery-group-boxes" width="100%"></a><br><b>89. app-gallery-group-boxes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>90. app-gallery-headers</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>91. app-gallery-part</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>92. app-gallery-panes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>91. app-gallery-tabs</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>92. app-gallery-part</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>93. app-gallery-frames</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>94. app-gallery-assistant</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>93. app-gallery-panes</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>94. app-gallery-frames</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>95. app-gallery-assistant-proposal</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>96. app-gallery-assistant-parts</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>95. app-gallery-assistant</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>96. app-gallery-assistant-proposal</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>97. app-gallery-assistant-ask</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>97. app-gallery-assistant-parts</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>98. app-gallery-assistant-ask</b><br>none</td>
 </tr>
 </table>
 
@@ -431,24 +432,25 @@ Contents: [Catalog](#catalog) (14) · [First-run setup](#first-run-setup) (6) ·
 74. **app-gallery-lines** (none). Help and lines, in every form and state.
 75. **app-gallery-placeholder** (none). Placeholder, in every form and state.
 76. **app-gallery-dialog** (none). Confirm dialog, in every form and state.
-77. **app-gallery-icons** (none). Icons and small parts, in every form and state.
-78. **app-gallery-links** (none). Links and tooltips, in every form and state.
-79. **app-gallery-rows** (none). Selectable rows, in every form and state.
-80. **app-gallery-groups** (none). List groups, in every form and state.
-81. **app-gallery-info-lists** (none). Info lists, in every form and state.
-82. **app-gallery-tables** (none). Tables, in every form and state.
-83. **app-gallery-guide** (none). Guide, in every form and state.
-84. **app-gallery-guide-tabs** (none). Guide tabs, in every form and state.
-85. **app-gallery-overview** (none). Overview blocks, in every form and state.
-86. **app-gallery-reply** (none). Reply, in every form and state.
-87. **app-gallery-boxes** (none). Boxes, in every form and state.
-88. **app-gallery-group-boxes** (none). Group boxes, in every form and state.
-89. **app-gallery-headers** (none). Headers, in every form and state.
-90. **app-gallery-tabs** (none). Page tabs, in every form and state.
-91. **app-gallery-part** (none). Part page, in every form and state.
-92. **app-gallery-panes** (none). Panes, in every form and state.
-93. **app-gallery-frames** (none). Grids and feet, in every form and state.
-94. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
-95. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
-96. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
-97. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.
+77. **app-gallery-steps** (none). Numbered steps and consequence lists, in every form.
+78. **app-gallery-icons** (none). Icons and small parts, in every form and state.
+79. **app-gallery-links** (none). Links and tooltips, in every form and state.
+80. **app-gallery-rows** (none). Selectable rows, in every form and state.
+81. **app-gallery-groups** (none). List groups, in every form and state.
+82. **app-gallery-info-lists** (none). Info lists, in every form and state.
+83. **app-gallery-tables** (none). Tables, in every form and state.
+84. **app-gallery-guide** (none). Guide, in every form and state.
+85. **app-gallery-guide-tabs** (none). Guide tabs, in every form and state.
+86. **app-gallery-overview** (none). Overview blocks, in every form and state.
+87. **app-gallery-reply** (none). Reply, in every form and state.
+88. **app-gallery-boxes** (none). Boxes, in every form and state.
+89. **app-gallery-group-boxes** (none). Group boxes, in every form and state.
+90. **app-gallery-headers** (none). Headers, in every form and state.
+91. **app-gallery-tabs** (none). Page tabs, in every form and state.
+92. **app-gallery-part** (none). Part page, in every form and state.
+93. **app-gallery-panes** (none). Panes, in every form and state.
+94. **app-gallery-frames** (none). Grids and feet, in every form and state.
+95. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
+96. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
+97. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
+98. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.

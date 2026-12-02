@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, insetClass, Switch } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@freeorbit/ui-kit";
 
-import accountsText from "../../parts/DialogText.module.css";
+import text from "../../parts/DialogText.module.css";
 import styles from "./Settings.module.css";
 
 /** What the Version row says under the number. */
@@ -126,17 +126,16 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
       onConfirm={() => void run(() => unwrap(commands.installUpdate()))}
       onCancel={onCancel}
     >
-      <p className={accountsText.lead}>Your progress and settings are kept.</p>
-      <p className={accountsText.plainLabel}>What happens</p>
-      <ul className={insetClass(false, accountsText.consequence)}>
+      <p className={text.lead}>Your progress and settings are kept.</p>
+      <ConsequenceList tone="plain" label="What happens">
         {running.length > 0 && (
           <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: {running.join(", ")}.</li>
         )}
         <li>The update is checked against our signature.</li>
         <li>The app restarts.</li>
         <li>A plugin that asks for something new stays off until you accept it.</li>
-      </ul>
-      <ErrorLine text={error} className={accountsText.error} />
+      </ConsequenceList>
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }

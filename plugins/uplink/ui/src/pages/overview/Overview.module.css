@@ -6,26 +6,15 @@
   min-height: 0;
 }
 
+/* The summary is a Panel tight; this lays out what it holds (UI-050). */
 .summary {
   display: flex;
   gap: var(--space-6);
   margin-bottom: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
 
 .summary > div:first-child {
   flex: 1;
-}
-
-.summaryLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .summaryValue {
@@ -52,7 +41,8 @@
 }
 
 /* Parts done: the progress bar, a little below the line above it. */
-.track {  margin-top: var(--space-2);
+.track {
+  margin-top: var(--space-2);
 }
 
 .running {
@@ -81,10 +71,6 @@
 .progressLine .track {
   flex-basis: 100%;
   margin-top: var(--space-1);
-}
-
-.progressLine .track > span {
-  background: var(--color-status-progress);
 }
 
 .error {

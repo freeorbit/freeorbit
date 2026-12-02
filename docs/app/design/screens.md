@@ -116,6 +116,7 @@ Every piece in every form and state, on a screen only a debug build has (D-DS-11
 | `app-gallery-lines` | none | `gmail-fresh › go #/gallery/lines` | Help and lines, in every form and state. |
 | `app-gallery-placeholder` | none | `gmail-fresh › go #/gallery/placeholder` | Placeholder, in every form and state. |
 | `app-gallery-dialog` | none | `gmail-fresh › go #/gallery/dialog` | Confirm dialog, in every form and state. |
+| `app-gallery-steps` | none | `gmail-fresh › go #/gallery/steps` | Numbered steps and consequence lists, in every form. |
 | `app-gallery-icons` | none | `gmail-fresh › go #/gallery/icons` | Icons and small parts, in every form and state. |
 | `app-gallery-links` | none | `gmail-fresh › go #/gallery/links` | Links and tooltips, in every form and state. |
 | `app-gallery-rows` | none | `gmail-fresh › go #/gallery/rows` | Selectable rows, in every form and state. |

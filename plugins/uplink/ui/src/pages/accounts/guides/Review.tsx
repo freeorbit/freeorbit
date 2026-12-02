@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, GuideTabs, ListGroup, Panel, Placeholder, Row, useShutGroups } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, GuideTabs, ListGroup, Panel, Placeholder, Row, SectionLabel, useShutGroups } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -94,7 +94,7 @@ function ReviewTab({ row, tab }: { row: FoundReviewRow; tab: GuideTab | undefine
       )}
       {tab && tab.ours === "covered" ? (
         <>
-          <p className={text.label}>Our guide</p>
+          <SectionLabel className={text.label}>Our guide</SectionLabel>
           <Guide sections={tab.shipped} onOpenLink={openLink} />
         </>
       ) : (

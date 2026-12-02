@@ -154,6 +154,14 @@
   cursor: pointer;
 }
 
+/* Quiet: no frame until picked, then the accent line with no tint (UI-048). */
+.quietCard {
+  --card-border: var(--border-width) solid transparent;
+  --card-fill: var(--color-bg);
+  --card-picked-line: var(--color-accent);
+  --card-picked-fill: var(--color-bg);
+}
+
 .card:hover:not(.disabled) {
   border-color: var(--color-line-input);
 }

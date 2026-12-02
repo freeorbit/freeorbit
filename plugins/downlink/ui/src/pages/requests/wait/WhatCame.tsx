@@ -1,9 +1,8 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Checkbox, ErrorLine } from "@freeorbit/ui-kit";
+import { Checkbox, ErrorLine, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import { ReplyAsk } from "../assistant.tsx";
-import styles from "../Requests.module.css";
 import stepStyles from "./Wait.module.css";
 
 /** "What came": the things a full answer has, ticked as they came. A change is kept as a new answer, today (DR-10). */
@@ -24,7 +23,7 @@ export function WhatCame({ view, onView }: { view: RequestView; onView: (next: R
   return (
     <div>
       <div className={stepStyles.whatCameHead}>
-        <div className={styles.label}>What came</div>
+        <SectionLabel flush>What came</SectionLabel>
         <ReplyAsk id={view.id} />
       </div>
       <div className={stepStyles.whatCame}>

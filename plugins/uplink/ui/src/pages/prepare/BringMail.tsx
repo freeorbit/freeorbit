@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill, Table } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill, SectionLabel, Table } from "@freeorbit/ui-kit";
 
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -126,7 +126,7 @@ export function BringMail({
             <Extras status={status} busy={busy} onChoose={onChoose} onRead={onRead} onForget={onForget} />
           </GroupBox>
           <Inset className={styles.after}>
-            <div className={styles.afterLabel}>After this step</div>
+            <SectionLabel className={styles.afterLabel}>After this step</SectionLabel>
             <p className={styles.quiet}>
               The size of the job, the Accounts scan, and copying mail on Move read from Gmail. Contacts and calendars
               are not in IMAP: bring in a Takeout for them, or skip them on Move.

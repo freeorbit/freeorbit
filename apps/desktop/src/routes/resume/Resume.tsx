@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { commands, unwrap, useAction, type JourneyPlace, type PausedJourney } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, PageHeader, linkClass } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, linkClass, PageHeader, SectionLabel } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
 import { findPlugin } from "../../plugins.ts";
@@ -68,7 +68,7 @@ export function Resume() {
       </p>
       {others.length > 0 && (
         <div className={styles.others}>
-          <p className={styles.othersLabel}>Also paused</p>
+          <SectionLabel flush>Also paused</SectionLabel>
           {others.map((journey) => (
             <Other key={journey.place.pluginId} journey={journey} busy={busy} onOpen={(place) => void open(place, false)} />
           ))}

@@ -36,16 +36,6 @@
   min-width: 0;
 }
 
-/* The model list fills its row. */
-.grow > div,
-.grow button {
-  display: flex;
-  width: 100%;
-}
-
-.grow button {
-  justify-content: space-between;
-}
 
 .note,
 .faint {
@@ -161,14 +151,6 @@
   }
 }
 
-/* Same as a frame's small heading: gm-prepare-ai, gm-accounts-ai-why. */
-.topic {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .topicContext {
   white-space: pre-line;
 }
@@ -184,11 +166,9 @@
   justify-content: flex-start;
 }
 
+/* A note in the Inset well (UI-049). */
 .fresh {
   margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }

@@ -4,7 +4,7 @@ import { Button, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { archiveLine, gapLine, missingArchiveLine, movedFile } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
-import { ChosenFiles, OfferLine, RefusedFile, chosenStyles } from "./ChosenFiles.tsx";
+import { ChosenFiles, OfferLine, RefusedFile } from "./ChosenFiles.tsx";
 import styles from "./Prepare.module.css";
 import { counted } from "@freeorbit/ui-kit/format";
 
@@ -106,14 +106,14 @@ function ReadState({
   );
   if (phase === "running") {
     return (
-      <p role="status" className={chosenStyles.buttons}>
+      <p role="status" className={styles.buttons}>
         {status.total > 0 ? `Reading the archive… ${percent(status.done, status.total)}` : "Reading the archive…"}
       </p>
     );
   }
   if (phase === "paused") {
     return (
-      <div className={chosenStyles.buttons}>
+      <div className={styles.buttons}>
         <p>Reading paused. Resume continues from the messages already counted.</p>
         <Button variant="primary" onClick={actions.onResume} disabled={busy}>
           Resume
@@ -125,7 +125,7 @@ function ReadState({
     return (
       <>
         <ErrorLine text={status.message} className={styles.error} />
-        <div className={`${styles.useRow} ${chosenStyles.buttons}`}>
+        <div className={`${styles.useRow} ${styles.buttons}`}>
           <Button variant="primary" onClick={actions.onRead} disabled={busy}>
             Try again
           </Button>
@@ -139,11 +139,11 @@ function ReadState({
     return (
       <>
         {(status.readingNew || status.replace?.reading) && (
-          <p role="status" className={chosenStyles.foot}>
+          <p role="status" className={styles.foot}>
             {status.replace?.reading ? "Reading every file again, for the new mail…" : "Reading the new files…"}
           </p>
         )}
-        <div className={`${styles.useRow} ${chosenStyles.buttons}`}>
+        <div className={`${styles.useRow} ${styles.buttons}`}>
           {add}
           {forget}
         </div>
@@ -153,14 +153,14 @@ function ReadState({
   const count = status.files.length;
   return (
     <>
-      <div className={`${styles.useRow} ${chosenStyles.buttons}`}>
+      <div className={`${styles.useRow} ${styles.buttons}`}>
         <Button variant="primary" onClick={actions.onRead} disabled={busy || moved}>
           {status.gaps.length > 0 ? "Read anyway" : count === 1 ? "Read this file" : `Read ${count} files`}
         </Button>
         {add}
         <TakeoutLink />
       </div>
-      <p className={chosenStyles.foot}>Read-only. Nothing is read until you press Read, and the files are not changed.</p>
+      <p className={styles.foot}>Read-only. Nothing is read until you press Read, and the files are not changed.</p>
     </>
   );
 }
@@ -197,7 +197,7 @@ export function ReplaceMailDialog({
         {replace.name} holds mail from another export. Mail comes from one export, so its mail would replace the{" "}
         {counted(replace.messages, "message", "messages")} read from {replace.export}, and every file is read again.
       </p>
-      <p className={chosenStyles.foot}>The files and Gmail are not changed.</p>
+      <p className={styles.foot}>The files and Gmail are not changed.</p>
     </ConfirmDialog>
   );
 }

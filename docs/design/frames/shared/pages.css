@@ -133,182 +133,15 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
-.app-Catalog-page {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}.app-Catalog-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}.app-Catalog-group + .app-Catalog-group {
-  margin-top: var(--space-4);
-}.app-Catalog-choices {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}.app-Catalog-later {
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-shell);
-}.app-Catalog-laterTitle {
-  color: var(--color-text-secondary);
-}.app-Catalog-laterDetail {
-  margin-top: 0;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-small);
-}.app-Catalog-name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-strong);
-  line-height: var(--line-height-tight);
-}.app-Catalog-about {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-}.app-Catalog-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}.app-Catalog-move {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-}.app-Catalog-moveText {
-  flex: 1;
-}.app-Catalog-moveTitle {
-  font-weight: var(--font-weight-strong);
-}.app-Catalog-moveDetail {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}.app-Catalog-uses {
-  flex: 1;
-  min-height: 0;
-  margin-top: var(--space-5);
-  overflow: auto;
-}.app-Catalog-lineMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}.app-Catalog-decline {
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-small);
-}.app-Catalog-tag {
-  color: var(--color-accent);
-  font-size: var(--font-size-small);
-  white-space: nowrap;
-}.app-Catalog-declinedTag {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  white-space: nowrap;
-}.app-Catalog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-5);
-}.app-Catalog-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-5);
-}.app-Catalog-barActions {
-  display: flex;
-  gap: var(--space-3);
-  margin-left: auto;
-}.app-Catalog-kept {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-5);
-}.app-Catalog-kept button {
-  flex: none;
-  white-space: nowrap;
-}.app-Catalog-keptTitle {
-  font-weight: var(--font-weight-strong);
-}.app-Catalog-keptDetail {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}.app-Catalog-newLines {
-  margin-top: var(--space-5);
-  border: var(--border-width) solid var(--color-accent-soft);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-}.app-Catalog-newLinesActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}.app-Catalog-dialogLead {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-}.app-Catalog-options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}.app-Catalog-choiceDetail {
-  display: block;
-  margin-top: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}.app-Catalog-removedLabel,
-.app-Catalog-keptLabel {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}.app-Catalog-removedLabel {
-  color: var(--color-danger);
-}.app-Catalog-keptLabel {
-  color: var(--color-accent);
-}/* What a dialog's action does, in the Inset well (D-DS-144). */.app-Catalog-consequence {
-  margin: 0;
-  list-style: none;
-  color: var(--color-text-secondary);
-}.app-Catalog-consequence li + li {
-  margin-top: var(--space-1);
-}.app-Catalog-hint {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}.app-Catalog-error {
-  margin: var(--space-3) 0 0;
-}/* Narrow, the detail sits under the list and the page scrolls as one, so
-   "What it will use" does not scroll inside it (decided 2026-11-05). */@media (max-width: 1100px) {
-  .app-Catalog-uses {
-    flex: none;
-    overflow: visible;
-  }
-}
-/* The text of a confirmation: a lead, and labelled lists of what happens. */
+/* The text of a confirmation: a lead and an error line. Its lists of what
+   happens are the ui-kit's ConsequenceList (UI-037). */
 .app-DialogText-lead {
-}
-
-.app-DialogText-keptLabel {
-}
-
-.app-DialogText-removedLabel {
-}
-
-/* The same label with no color, for a list that is neither kept nor removed. */
-.app-DialogText-plainLabel {
+  margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
-}
-
-.app-DialogText-consequence {
 }
 
 .app-DialogText-error {
+  margin: var(--space-3) 0 0;
 }
 .app-Catalog-page {
   display: flex;
@@ -405,11 +238,6 @@
   gap: var(--space-3);
 }
 
-.app-Catalog-decline {
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-small);
-}
-
 .app-Catalog-tag {
   color: var(--color-accent);
   font-size: var(--font-size-small);
@@ -482,11 +310,6 @@
   margin-top: var(--space-3);
 }
 
-.app-Catalog-dialogLead {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .app-Catalog-options {
   display: flex;
   flex-direction: column;
@@ -499,33 +322,6 @@
   margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.app-Catalog-removedLabel,
-.app-Catalog-keptLabel {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.app-Catalog-removedLabel {
-  color: var(--color-danger);
-}
-
-.app-Catalog-keptLabel {
-  color: var(--color-accent);
-}
-
-/* What a dialog's action does, in the Inset well (D-DS-144). */
-.app-Catalog-consequence {
-  margin: 0;
-  list-style: none;
-  color: var(--color-text-secondary);
-}
-
-.app-Catalog-consequence li + li {
-  margin-top: var(--space-1);
 }
 
 .app-Catalog-hint {
@@ -668,14 +464,6 @@
   gap: var(--space-2);
   max-width: 640px;
   margin-top: var(--space-5);
-}
-
-.app-Resume-othersLabel {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .app-Resume-other {
@@ -891,35 +679,17 @@
   min-height: 0;
 }
 
+/* Late and due soon's place above the blocks; the Rows frame draws it (UI-038). */
 .dr-Overview-soon {
   margin-bottom: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
 }
 
-.dr-Overview-soonHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.dr-Overview-soonHead > div {
-  margin: 0;
-}
-
-.dr-Overview-soonRows {  margin-top: var(--space-1);
-}
-
-.dr-Overview-soonRow {
+/* A late request's when and what, side by side in its row. */
+.dr-Overview-soonLine {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-1) var(--space-3);
 }
-
 
 .dr-Overview-soonWhen {
   flex: none;
@@ -938,11 +708,6 @@
 
 .dr-Overview-secondary {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.dr-Overview-muted {
-  color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 .dr-Companies-head {
@@ -980,49 +745,27 @@
   margin-top: var(--space-3);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .dr-Companies-label {
-  margin: var(--space-4) 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-4) 0 var(--space-2);
 }
 
 /* A company list is the Rows frame (D-DS-140); this is its place under its label. */
 .dr-Companies-rows {
   margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
 }
 
 .dr-Companies-label + .dr-Companies-rows {
   margin-top: 0;
 }
 
-/* A company's row: the Row piece's frame row, with a tighter gap. */
-.dr-Companies-row {
-  gap: var(--space-3);
-}
-
-label.dr-Companies-row {
+/* A company's row that ticks it. */
+.dr-Companies-pick {
   cursor: pointer;
 }
 
 .dr-Companies-off {
   cursor: default;
-}
-
-.dr-Companies-grow {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.dr-Companies-name {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  overflow-wrap: anywhere;
 }
 
 .dr-Companies-detail {
@@ -1059,36 +802,22 @@ label.dr-Companies-row {
   max-width: 640px;
 }
 
-.dr-Companies-formRow {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.dr-Companies-formLabel {
-  padding-top: var(--space-2);
-  text-align: right;
-}
-
-.dr-Companies-formField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
 .dr-Companies-input {
   resize: vertical;
 }
 
-.dr-Companies-contactNeeded {
-  margin: 0 0 0 152px;
-  color: var(--color-text-secondary);
+.dr-Companies-contactNeeded,
+.dr-Companies-formNote {
+  margin: 0;
   font-size: var(--font-size-small);
 }
 
-.dr-Companies-form > .dr-Companies-muted {
-  margin: 0 0 0 152px;
+.dr-Companies-contactNeeded {
+  color: var(--color-text-secondary);
+}
+
+.dr-Companies-formNote {
+  color: var(--color-text-muted);
 }
 
 /* The heading, help, and search stay in place; only the list scrolls (decided 2026-11-05). */
@@ -1334,8 +1063,6 @@ label.dr-Companies-row {
 /* How a company takes requests: the Rows frame (D-DS-140). */
 .dr-Requests-ways {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* The Ask choices are a plain list, as in dr-requests-ask. */
@@ -1356,7 +1083,8 @@ label.dr-Companies-row {
   margin-top: var(--space-4);
 }
 
-.dr-Requests-sendBox .dr-Requests-formRow {
+/* Sent on keeps to a line's width in the send box. */
+.dr-Requests-sentRow {
   max-width: 560px;
 }
 
@@ -1404,25 +1132,6 @@ label.dr-Requests-choice {
   flex-direction: column;
   gap: var(--space-3);
   max-width: 640px;
-}
-
-.dr-Requests-formRow {
-  display: grid;
-  /* The field keeps room for an address; in a narrow panel the label wraps instead. */
-  grid-template-columns: minmax(96px, 200px) minmax(200px, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.dr-Requests-formLabel {
-  padding-top: var(--space-2);
-  text-align: right;
-}
-
-.dr-Requests-formField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 .dr-Requests-letterHead {
@@ -1496,13 +1205,6 @@ label.dr-Requests-choice {
   flex-direction: column;
   min-height: 0;
   gap: var(--space-3);
-}
-
-.dr-Requests-label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .dr-Requests-box {
@@ -1732,7 +1434,6 @@ label.dr-Requests-choice {
 /* A way is the Row piece's frame row (D-DS-140), its buttons wrapping under it when narrow. */
 .dr-Send-way {
   flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 /* Beside the assistant panel a way's buttons go under its address rather than squeeze it. */
@@ -1740,6 +1441,13 @@ label.dr-Requests-choice {
   .dr-Send-way > .dr-Send-wayText {
     min-width: 160px;
   }
+}
+
+/* A way's name and line grow to the buttons. */
+.dr-Send-wayText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
 }
 
 .dr-Send-wayIcon {
@@ -1865,13 +1573,6 @@ label.dr-Requests-choice {
   gap: var(--space-5);
 }
 
-.dr-Wait-dueLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .dr-Wait-dueValue,
 .dr-Wait-dueLeft,
 .dr-Wait-dueLate {
@@ -1927,8 +1628,6 @@ label.dr-Requests-choice {
   align-items: center;
   gap: var(--space-2);
 }
-
-/* A compact button, as the frames draw the marks. */
 
 .dr-Wait-duePreview {
   margin: 0;
@@ -2262,11 +1961,7 @@ label.dr-Requests-choice {
 }
 /* The text of the Accounts step's Guides tab and of a Claude run's confirmation: Fetch guides', Suggest categories', and the sent list (GM-37.1, GM-42.3). */
 .gm-accountsText-label {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-2) 0 0;
 }
 
 .gm-accountsText-strong {
@@ -2597,6 +2292,12 @@ label.dr-Requests-choice {
   resize: vertical;
 }
 
+/* A step's field grows beside its number on one line, not under it. */
+.gm-GuideEditor-stepField {
+  flex: 1;
+  width: auto;
+}
+
 .gm-GuideEditor-heading {
   flex: 0 1 236px;
 }
@@ -2613,19 +2314,9 @@ label.dr-Requests-choice {
   padding: 0 var(--space-4) var(--space-4) var(--space-7);
 }
 
+/* The steps are NumberedSteps, nearer together (MOD-394). */
 .gm-GuideEditor-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gm-GuideEditor-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  --steps-gap: var(--space-2);
 }
 
 .gm-GuideEditor-linkRow {
@@ -2921,22 +2612,11 @@ label.dr-Requests-choice {
   margin-top: var(--space-3);
 }
 
-.gm-Ship-label {
-  margin-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 .gm-Ship-code {
   margin: 0;
   max-height: 40vh;
   overflow: auto;
   white-space: pre-wrap;
-  border-radius: var(--inset-radius, var(--radius));
-  padding: var(--inset-padding, var(--space-3));
-  background: var(--inset-fill, var(--color-tint));
   font-size: var(--font-size-small);
 }
 
@@ -3312,11 +2992,6 @@ label.dr-Requests-choice {
   .gm-TellContacts-layout .gm-TellContacts-rows {
     max-height: 46vh;
   }
-
-  .gm-TellContacts-messageMiddle {
-    overflow-y: visible;
-  }
-
 }
 
 .gm-TellContacts-people,
@@ -3327,15 +3002,8 @@ label.dr-Requests-choice {
   min-width: 0;
 }
 
-/* The message sits in a panel, as the frames' `.panel`. The results are the
-   framed Table alone (D-DS-142). */
-.gm-TellContacts-message {
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--radius-large);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  box-shadow: var(--panel-shadow, var(--shadow-card));
-}
+/* The message is a Panel (UI-048); the results are the framed Table alone
+   (D-DS-142). */
 
 .gm-TellContacts-listHead {
   display: flex;
@@ -3343,19 +3011,10 @@ label.dr-Requests-choice {
   gap: var(--space-2);
 }
 
-.gm-TellContacts-listHead > :nth-child(2) {
-  margin-left: auto;
-}
-
+/* What goes to the head's end: the picked count, or the results' button. The
+   failed count stays beside the sent count (UI-025). */
 .gm-TellContacts-push {
   margin-left: auto;
-}
-
-.gm-TellContacts-label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .gm-TellContacts-fieldLabel {
@@ -3369,14 +3028,14 @@ label.dr-Requests-choice {
 }
 
 /* The message and its fields, between the panel's head and its pinned send
-   buttons: it scrolls on its own when the window is short (Q-149). */
+   buttons. PinnedFoot's middle scrolls them when the window is short (Q-149,
+   MOD-374); this only spaces them and lets the message grow. */
 .gm-TellContacts-messageMiddle {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-2);
   min-height: 0;
-  overflow-y: auto;
 }
 
 /* The message grows into the column, and gives way so the steps under it stay
@@ -3411,7 +3070,6 @@ label.dr-Requests-choice {
   padding: var(--space-2) var(--space-3);
   cursor: pointer;
 }
-
 
 .gm-TellContacts-off {
   color: var(--color-text-muted);
@@ -3459,19 +3117,8 @@ label.dr-Requests-choice {
 }
 
 .gm-TellContacts-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gm-TellContacts-steps li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  --steps-gap: var(--space-2);
+  --steps-margin: var(--space-2) 0 0;
 }
 
 .gm-TellContacts-namesBox {
@@ -3562,47 +3209,28 @@ label.dr-Requests-choice {
   min-width: 0;
 }
 
+/* The dismissed services, a list in the Inset well (UI-054). */
 .gm-Finish-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  margin: 0;
+  list-style: none;
   font-size: var(--font-size-body);
 }
 
-.gm-Finish-label {
+/* A label with its count at the end (MOD-322). */
+.gm-Finish-labelRow {
   display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   margin: var(--space-4) 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
-.gm-Finish-label > span + span {
+.gm-Finish-count {
   margin-left: auto;
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: var(--font-size-small);
-}
-
-.gm-Finish-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-}
-
-
-.gm-Finish-name {
-  font-weight: var(--font-weight-strong);
-}
-
-.gm-Finish-meta {
-  display: block;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  overflow-wrap: anywhere;
 }
 
 .gm-Finish-acts {
@@ -3618,22 +3246,8 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-.gm-Finish-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gm-Finish-step {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.gm-Finish-step p {
+/* A step's words keep room above its button. */
+.gm-Finish-steps p {
   margin: 0 0 var(--space-2);
 }
 
@@ -3642,11 +3256,6 @@ label.dr-Requests-choice {
   flex-direction: column;
   gap: var(--space-3);
   margin-top: var(--space-3);
-  /* The gm-finish frame's choices: no line until picked, then the accent line, no tint. */
-  --card-border: var(--border-width) solid transparent;
-  --card-fill: var(--color-bg);
-  --card-picked-line: var(--color-accent);
-  --card-picked-fill: var(--color-bg);
 }
 
 .gm-Finish-optionBody {
@@ -3683,30 +3292,6 @@ label.dr-Requests-choice {
 .gm-Finish-error {
   margin: var(--space-3) 0 0;
   font-size: var(--font-size-small);
-}
-
-.gm-Finish-dialogList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
-  font-size: var(--font-size-body);
-}
-
-.gm-Finish-dangerLabel,
-.gm-Finish-keptLabel {
-  margin: var(--space-3) 0 var(--space-2);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.gm-Finish-dangerLabel {
-  color: var(--color-danger);
-}
-
-.gm-Finish-keptLabel {
-  color: var(--color-accent);
 }
 
 /* The part fills the window, so its step panel reaches the foot as the frames draw it. */
@@ -3769,12 +3354,9 @@ label.dr-Requests-choice {
   color: var(--color-text-faint);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .gm-MoveSteps-label {
-  margin: var(--space-3) 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-3) 0 var(--space-2);
 }
 
 /* A ticked table's name labels its checkbox (ChoiceTable). */
@@ -3784,23 +3366,7 @@ label.dr-Requests-choice {
 
 /* The bottom margin keeps a gap above a box pinned to the bottom of the pane. */
 .gm-MoveSteps-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-4) 0 var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-
-.gm-MoveSteps-step {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.gm-MoveSteps-body {
-  flex: 1;
-  min-width: 0;
+  --steps-margin: var(--space-4) 0 var(--space-5);
 }
 
 .gm-MoveSteps-line {
@@ -3899,7 +3465,8 @@ label.dr-Requests-choice {
   justify-content: space-between;
 }
 
-.gm-MoveSteps-track {  margin-top: var(--space-2);
+.gm-MoveSteps-track {
+  margin-top: var(--space-2);
 }
 
 .gm-MoveSteps-waiting {
@@ -3932,15 +3499,6 @@ label.dr-Requests-choice {
   flex: none;
 }
 
-.gm-MoveSteps-markRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
-}
-
-
 .gm-MoveSteps-after {
   margin-top: auto;
   border-radius: var(--radius);
@@ -3955,12 +3513,9 @@ label.dr-Requests-choice {
   line-height: var(--line-height-body);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .gm-MoveSteps-afterLabel {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: 0 0 var(--space-1);
 }
 
 .gm-MoveSteps-intro {
@@ -3981,26 +3536,15 @@ label.dr-Requests-choice {
   min-height: 0;
 }
 
+/* The summary is a Panel tight; this lays out what it holds (UI-050). */
 .gm-Overview-summary {
   display: flex;
   gap: var(--space-6);
   margin-bottom: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
 
 .gm-Overview-summary > div:first-child {
   flex: 1;
-}
-
-.gm-Overview-summaryLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .gm-Overview-summaryValue {
@@ -4027,7 +3571,8 @@ label.dr-Requests-choice {
 }
 
 /* Parts done: the progress bar, a little below the line above it. */
-.gm-Overview-track {  margin-top: var(--space-2);
+.gm-Overview-track {
+  margin-top: var(--space-2);
 }
 
 .gm-Overview-running {
@@ -4056,10 +3601,6 @@ label.dr-Requests-choice {
 .gm-Overview-progressLine .gm-Overview-track {
   flex-basis: 100%;
   margin-top: var(--space-1);
-}
-
-.gm-Overview-progressLine .gm-Overview-track > span {
-  background: var(--color-status-progress);
 }
 
 .gm-Overview-error {
@@ -4117,12 +3658,9 @@ label.dr-Requests-choice {
   width: 120px;
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .gm-BringMail-afterLabel {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: 0 0 var(--space-1);
 }
 /* gm-prepare-files: the chosen Takeout files. */
 /* The framed Table's fixed columns (D-DS-141). */
@@ -4174,28 +3712,9 @@ label.dr-Requests-choice {
   flex: 1;
 }
 
-.gm-ChosenFiles-foot {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.gm-ChosenFiles-buttons {
-  margin-top: var(--space-3);
-}
-
 /* Where the RefusedLine sits under what was refused. */
 .gm-ChosenFiles-refused {
   margin-top: var(--space-3);
-}
-
-/* Add more files and Forget this archive, one under the other beside the steps. */
-.gm-ChosenFiles-asideActions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
 }
 /* The part fills the window, so its step panel reaches the foot as the frames draw it. */
 .gm-Prepare-page {
@@ -4238,13 +3757,6 @@ label.dr-Requests-choice {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2) var(--space-3);
   margin: 0;
-}
-
-.gm-Prepare-facts dt {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .gm-Prepare-facts dd {
@@ -4300,6 +3812,26 @@ label.dr-Requests-choice {
   display: flex;
   flex-direction: column;
 }
+
+/* Under the chosen files: the buttons row and the note below it (MOD-295). */
+.gm-Prepare-foot {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.gm-Prepare-buttons {
+  margin-top: var(--space-3);
+}
+
+/* Add more files and Forget this archive, one under the other beside the steps. */
+.gm-Prepare-asideActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
 /* The "After this step" box sits at the bottom of the pane. */
 .gm-Setup-pane {
   display: flex;
@@ -4327,23 +3859,8 @@ label.dr-Requests-choice {
 }
 
 .gm-Setup-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-
-.gm-Setup-step {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.gm-Setup-body {
-  flex: 1;
-  min-width: 0;
+  --steps-gap: var(--space-4);
+  --steps-margin: var(--space-4) 0 var(--space-5);
 }
 
 .gm-Setup-line {
@@ -4413,12 +3930,9 @@ label.dr-Requests-choice {
   line-height: var(--line-height-body);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .gm-Setup-afterLabel {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: 0 0 var(--space-1);
 }
 
 /* With no provider picked, the Placeholder fills the step under its title. */
@@ -4428,28 +3942,12 @@ label.dr-Requests-choice {
 }
 /* The sign-in form for a mail server: fields, the refused line, and the approval box. */
 .gm-ConnectForm-label {
-  margin: var(--space-3) 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-3) 0 var(--space-2);
 }
 
+/* The fields are FormRows (UI-053); this keeps them to a field's width. */
 .gm-ConnectForm-form {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 340px);
-  gap: var(--space-2) var(--space-3);
-  align-items: center;
-}
-
-.gm-ConnectForm-formLabel {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  text-align: right;
-}
-
-.gm-ConnectForm-formWide {
-  grid-column: 2;
+  max-width: 560px;
 }
 
 .gm-ConnectForm-approve {
@@ -4472,20 +3970,5 @@ label.dr-Requests-choice {
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-3);
-}
-
-/* Below the breakpoint each label sits above its field (APP-25). */
-@media (max-width: 1100px) {
-  .gm-ConnectForm-form {
-    grid-template-columns: 1fr;
-  }
-
-  .gm-ConnectForm-formLabel {
-    text-align: left;
-  }
-
-  .gm-ConnectForm-formWide {
-    grid-column: 1;
-  }
 }
 /*$vite$:1*/

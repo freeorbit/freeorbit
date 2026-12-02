@@ -3,7 +3,6 @@
 /* A way is the Row piece's frame row (D-DS-140), its buttons wrapping under it when narrow. */
 .way {
   flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 /* Beside the assistant panel a way's buttons go under its address rather than squeeze it. */
@@ -11,6 +10,13 @@
   .way > .wayText {
     min-width: 160px;
   }
+}
+
+/* A way's name and line grow to the buttons. */
+.wayText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
 }
 
 .wayIcon {

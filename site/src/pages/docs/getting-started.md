@@ -10,7 +10,7 @@ Freeorbit is free, needs no account, and works offline. It runs on 64-bit Linux 
 ## Install it
 
 - **Linux.** Download the `.AppImage` from the [Download page](/download/), make it executable, and open it. It needs glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, or later. To uninstall, remove your saved sign-ins in Settings, Data, and the app menu entry in Settings, General if you added it, then delete the AppImage. Your data stays in its folder until you delete it; Settings, Data shows where.
-- **Windows.** Download the `-setup.exe`, open it, and follow the installer. It is not code-signed yet, so Windows warns about an unknown publisher: choose **More info**, then **Run anyway**. To uninstall, remove your saved sign-ins in Settings, Data, then use Apps, Freeorbit, Uninstall. To remove your data too, tick **Delete the application data** in the uninstaller.
+- **Windows.** Download the `-setup.exe`, open it, and follow the installer. It is not code-signed yet, so Windows warns about an unknown publisher: choose **More info**, then **Run anyway**. To uninstall, remove your saved sign-ins in Settings, Data, then use Apps, Freeorbit, Uninstall. To remove your data too, tick **Delete the application data** in the uninstaller. A data folder you moved in Settings stays: delete it yourself, from where Settings, Data shows.
 
 ## The first screen
 

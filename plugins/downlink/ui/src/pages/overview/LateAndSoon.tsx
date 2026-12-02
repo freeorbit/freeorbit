@@ -1,5 +1,5 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
-import { Button, NoWrap, Rows, SectionLabel, Status } from "@freeorbit/ui-kit";
+import { Button, NoWrap, Row, Rows, RowsFoot, RowsHead, rowsEnd, SectionLabel, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { dayMonth, shortDate } from "../../text/dates.ts";
@@ -15,42 +15,54 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
   const { shown, rest } = soonShown(rows);
   return (
     <section className={styles.soon} aria-label="Late and due soon">
-      <div className={styles.soonHead}>
-        <SectionLabel>Late and due soon</SectionLabel>
-        <span className={styles.muted}>Today, {shortDate(today)}</span>
-      </div>
-      <Rows className={styles.soonRows}>
+      {/* The Rows frame with its head and foot strips, as every framed list draws them (UI-038, D-DS-146). */}
+      <Rows>
+        <RowsHead>
+          <SectionLabel as="span" flush>
+            Late and due soon
+          </SectionLabel>
+          <span className={rowsEnd}>Today, {shortDate(today)}</span>
+        </RowsHead>
         {shown.map((row) => (
-          <div key={row.request} className={styles.soonRow}>
-            <span className={styles.soonWhen}>
-              {row.closed ? (
-                <Status state="progress">Check due</Status>
-              ) : (
-                <Status state={row.lateDays ? "waiting" : "progress"}>
-                  {row.lateDays ? lateLine(row.lateDays) : inDaysLine(row.due ?? today, today)}
-                </Status>
-              )}
-            </span>
-            <span className={styles.soonWhat}>
-              <span className={styles.soonName}>{row.company.name}</span>{" "}
-              <span className={styles.secondary}>
-                {row.closed
-                  ? `· ask again what it still holds · from `
-                  : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} `}
-                <NoWrap>{dayMonth((row.closed ? row.checkOn : row.due) ?? today)}</NoWrap>
+          <Row
+            key={row.request}
+            compact
+            trail={
+              <Button variant="text" size="small" onClick={() => openRequests(PLUGIN, rowKey(row))}>
+                Open
+              </Button>
+            }
+          >
+            <span className={styles.soonLine}>
+              <span className={styles.soonWhen}>
+                {row.closed ? (
+                  <Status state="progress">Check due</Status>
+                ) : (
+                  <Status state={row.lateDays ? "waiting" : "progress"}>
+                    {row.lateDays ? lateLine(row.lateDays) : inDaysLine(row.due ?? today, today)}
+                  </Status>
+                )}
+              </span>
+              <span className={styles.soonWhat}>
+                <span className={styles.soonName}>{row.company.name}</span>{" "}
+                <span className={styles.secondary}>
+                  {row.closed
+                    ? `· ask again what it still holds · from `
+                    : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} `}
+                  <NoWrap>{dayMonth((row.closed ? row.checkOn : row.due) ?? today)}</NoWrap>
+                </span>
               </span>
             </span>
-            <Button variant="text" size="small" onClick={() => openRequests(PLUGIN, rowKey(row))}>
-              Open
-            </Button>
-          </div>
+          </Row>
         ))}
+        {rest && (
+          <RowsFoot>
+            <Button variant="text" size="small" onClick={() => openRequests(PLUGIN)}>
+              {rest}
+            </Button>
+          </RowsFoot>
+        )}
       </Rows>
-      {rest && (
-        <Button variant="text" size="small" onClick={() => openRequests(PLUGIN)}>
-          {rest}
-        </Button>
-      )}
     </section>
   );
 }

@@ -9,7 +9,7 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, RefusedLine, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, RefusedLine, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { today } from "../../text/today.ts";
@@ -73,34 +73,29 @@ export function AddCompany({
   function field(key: keyof OwnCompany, label: string, placeholder: string, problem: string | null | undefined) {
     const id = `own-${key}`;
     return (
-      <div className={styles.formRow}>
-        <label htmlFor={id} className={styles.formLabel}>
-          {label}:
-        </label>
-        <div className={styles.formField}>
-          {key === "postal" ? (
-            <TextArea
-              id={id}
-              className={styles.input}
-              rows={3}
-              value={input[key]}
-              placeholder={placeholder}
-              onChange={(event) => setInput({ ...input, [key]: event.target.value })}
-            />
-          ) : (
-            <TextField
-              id={id}
-              className={styles.input}
-              invalid={Boolean(problem)}
-              value={input[key]}
-              placeholder={placeholder}
-              aria-invalid={Boolean(problem)}
-              onChange={(event) => setInput({ ...input, [key]: event.target.value })}
-            />
-          )}
-          {problem && <RefusedLine announce={false}>{problem}</RefusedLine>}
-        </div>
-      </div>
+      <FormRow label={label} htmlFor={id} stack>
+        {key === "postal" ? (
+          <TextArea
+            id={id}
+            className={styles.input}
+            rows={3}
+            value={input[key]}
+            placeholder={placeholder}
+            onChange={(event) => setInput({ ...input, [key]: event.target.value })}
+          />
+        ) : (
+          <TextField
+            id={id}
+            className={styles.input}
+            invalid={Boolean(problem)}
+            value={input[key]}
+            placeholder={placeholder}
+            aria-invalid={Boolean(problem)}
+            onChange={(event) => setInput({ ...input, [key]: event.target.value })}
+          />
+        )}
+        {problem && <RefusedLine announce={false}>{problem}</RefusedLine>}
+      </FormRow>
     );
   }
 
@@ -118,7 +113,10 @@ export function AddCompany({
         {field("email", "Privacy email", "privacy@company.example", problems?.email)}
         {field("form", "Web form", "https://", problems?.form)}
         {field("postal", "Postal address", "For a letter by post", null)}
-        <p className={touched && problems?.contact ? styles.contactNeeded : styles.muted}>At least one of the three.</p>
+        {/* Under the fields, in FormRow's column, as Settings' lines are (UI-052). */}
+        <FormRow label="">
+          <p className={touched && problems?.contact ? styles.contactNeeded : styles.formNote}>At least one of the three.</p>
+        </FormRow>
       </div>
       <div className={styles.actions}>
         <Button variant="primary" disabled={busy || !ready} onClick={() => void save()}>

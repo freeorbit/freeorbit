@@ -9,66 +9,35 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
-    <h1 class="fo-PageHeader-title">Move</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-contact"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-calendar"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 3 calendars.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-list-checks"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready after an import.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-forward"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-filter"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 14 filters, 22 labels.</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <div class="gm-MoveSteps-pane" style="flex: 1">
-        <div class="gm-MoveSteps-head">
-          <h2 class="gm-MoveSteps-title">Contacts</h2>
-          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span>
-          <span class="gm-MoveSteps-headAction"><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">Skip contacts</button></span>
-        </div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About bringing contacts to Proton</div>
-            <p class="fo-HelpStrip-body">Your contacts are saved as one vCard file, and you import it in Proton's contacts. Skip this if you do not want them moved. You can still go on.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <p class="gm-MoveSteps-lead">412 contacts in the archive.</p>
-        <ol class="gm-MoveSteps-steps">
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">1</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Save your contacts as one file.</p>
-              <p class="gm-MoveSteps-done">Saved contacts.vcf in Documents. 412 contacts.</p>
-              <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Save again</button></div>
-            </div>
-          </li>
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">2</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Open Proton's contacts, and import the file you saved.</p>
-              <span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Proton's contacts<span class="i i-external-link"></span></button></span>
-            </div>
-          </li>
-          <li class="gm-MoveSteps-step">
-            <span class="fo-StepNumber-number" aria-hidden="true">3</span>
-            <div class="gm-MoveSteps-body">
-              <p class="gm-MoveSteps-line">Come back when the contacts show in Proton.</p>
-              <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">I imported them</button></div>
-            </div>
-          </li>
-        </ol>
-        <p class="gm-MoveSteps-footnote">If an import fails, save the file again and import it again. Contacts already in Proton stay.</p>
-      </div>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
+<h1 class="fo-PageHeader-title">Move</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Bring mail, contacts and calendar into mara.lindqvist@newmail.example.net with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-mail md"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Proton.</span></span></span></button><button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle"><span class="i i-contact md"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>File saved. Waiting on you.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-calendar md"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 2 calendars.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-list-checks md"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-forward md"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-filter md"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 0 labels.</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Contacts</h2>
+<span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span><span class="gm-MoveSteps-headAction"><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">Skip contacts</button></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About bringing contacts to Proton</div>
+<p class="fo-HelpStrip-body">Your contacts are saved as one vCard file, and you import it in Proton's contacts. Skip this if you do not want them moved. You can still go on.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<p class="gm-MoveSteps-lead">60 contacts in the archive.</p>
+<ol class="fo-NumberedSteps-steps gm-MoveSteps-steps"><li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Save your contacts as one file.</p>
+<p class="gm-MoveSteps-done">Saved contacts.vcf in /tmp/freeorbit-agent/data/org.freeorbit.desktop/DLPH-D32-SCRATCH-FILE. 60 contacts.</p>
+<div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Save again</button></div>
+</div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Open Proton's contacts, and import the file you saved.</p>
+<span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Proton's contacts<span class="i i-external-link"></span></button><span id="_r_6_" role="tooltip" class="fo-Tooltip-tip">https://mail.proton.me</span></span></div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">3</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Come back when the contacts show in Proton.</p>
+<div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">I imported them</button></div>
+</div>
+</li>
+</ol>
+<p class="gm-MoveSteps-footnote">If an import fails, save the file again and import it again. Contacts already in Proton stay.</p>
+</div>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

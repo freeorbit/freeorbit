@@ -24,6 +24,7 @@ import {
   RowsFoot,
   RowsHead,
   rowsEnd,
+  RowText,
   SelectableRow,
   WindowedList,
   WindowedRows,
@@ -96,6 +97,35 @@ export const boxes: PieceSamples = {
           <Row>Search the web</Row>
           <Row>Read a web page</Row>
           <RowsFoot>Left out: none</RowsFoot>
+        </Rows>
+      ),
+    },
+    {
+      // MOD-323: a ul drawn as the frame, its rows near, each a name and a line.
+      title: "a list of rows, near, a name and a line",
+      node: (
+        <ul className={rowsClass()}>
+          <li className={rowClass(false, true)}>
+            <Checkbox checked onChange={nothing} aria-label="Brightcart" />
+            <RowText title="Brightcart" detail="From Uplink, 14 messages" />
+          </li>
+          <li>
+            <label className={rowClass(false, true)}>
+              <Checkbox checked={false} onChange={nothing} />
+              <RowText title="Northwind Energy" detail="No contact yet" />
+            </label>
+          </li>
+        </ul>
+      ),
+    },
+    {
+      // MOD-323: a framed row, near, with a name and a line and its buttons.
+      title: "framed rows, near, a name and a line",
+      node: (
+        <Rows>
+          <Row near trail={<Button size="small">Add</Button>}>
+            <RowText title="Brightcart" detail="shop@brightcart.example · 14 messages" />
+          </Row>
         </Rows>
       ),
     },

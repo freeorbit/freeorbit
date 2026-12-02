@@ -9,56 +9,39 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
-    <h1 class="fo-PageHeader-title">Move</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-    <p class="fo-PageHeader-barLead">Copy mail, contacts and calendar to mara.lindqvist@newmail.example.net, check the copy, then forward new mail. Gmail is not changed.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Connect first.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-contact"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 412 contacts.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-calendar"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 3 calendars.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-list-checks"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready after a copy.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-forward"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-filter"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 14 filters, 22 labels.</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <div class="gm-MoveSteps-pane" style="flex: 1">
-        <div class="gm-MoveSteps-head">
-          <h2 class="gm-MoveSteps-title">Mail</h2>
-          <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
-        </div>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
-            <p class="fo-HelpStrip-body">This app signs in to your Fastmail mailbox and copies your mail into it. Fastmail may want an app password for this, which you make in Fastmail's settings. The password is kept in this computer's keychain. Nothing in Gmail changes.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <form>
-          <div class="gm-ConnectForm-label">Connect to your new mailbox</div>
-          <div class="gm-ConnectForm-form">
-            <span class="gm-ConnectForm-formLabel">Server</span><input type="text" class="fo-Field-field" style="width: 100%" aria-label="Server" spellcheck="false" placeholder="imap.example.com" value="imap.fastmail.com">
-            <span class="gm-ConnectForm-formLabel">Sign in as</span><input type="text" class="fo-Field-field" style="width: 100%" aria-label="Sign in as" spellcheck="false" value="mara.lindqvist@newmail.example.net">
-            <span class="gm-ConnectForm-formLabel">App password</span><input type="password" class="fo-Field-field" style="width: 100%" aria-label="App password" placeholder="Paste the app password">
-            <div class="gm-ConnectForm-formWide"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Fastmail<span class="i i-external-link"></span></button></div>
-          </div>
-          <div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve">
-            <div class="gm-ConnectForm-strong">This app will connect to imap.fastmail.com</div>
-            <p class="gm-ConnectForm-quiet">To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again.</p>
-            <div class="gm-ConnectForm-row">
-              <button type="submit" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button>
-              <span class="gm-ConnectForm-quiet">Signing in checks the password. Nothing is copied yet.</span>
-            </div>
-          </div>
-        </form>
-      </div>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
+<h1 class="fo-PageHeader-title">Move</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span><p class="fo-PageHeader-barLead">Copy mail, contacts and calendar to mara.lindqvist@newmail.example.net, check the copy, then forward new mail. Gmail is not changed.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i i-mail md"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Connect first.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-contact md"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 60 contacts.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-calendar md"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 2 calendars.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-list-checks md"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Ready after the copy.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-forward md"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-filter md"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 12 labels.</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Mail</h2>
+<span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
+<p class="fo-HelpStrip-body">This app signs in to your Fastmail mailbox and copies your mail into it. Fastmail may want an app password for this, which you make in Fastmail's settings. The password is kept in this computer's keychain. Nothing in Gmail changes.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<form><div class="fo-SectionLabel-label gm-ConnectForm-label">Connect to your new mailbox</div>
+<div class="gm-ConnectForm-form"><div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_1_" class="fo-FormRow-label">Server:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_1_" spellcheck="false" placeholder="imap.example.com" type="text" value="imap.fastmail.com"></div>
+</div>
+</div>
+<div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_2_" class="fo-FormRow-label">Sign in as:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_2_" spellcheck="false" type="text" value="mara.lindqvist@newmail.example.net"></div>
+</div>
+</div>
+<div class="fo-FormRow-row fo-FormRow-stack"><label for="_r_3_" class="fo-FormRow-label">App password:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field" id="_r_3_" placeholder="Paste the app password" type="password" value=""></div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" title="https://app.fastmail.com/settings/security/integrations">Make an app password at Fastmail<span class="i i-external-link"></span></button></div>
+</div>
+</div>
+</div>
+<div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve"><div class="gm-ConnectForm-strong">This app will connect to imap.fastmail.com</div>
+<p class="gm-ConnectForm-quiet">To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again.</p>
+<div class="gm-ConnectForm-row"><button type="submit" class="fo-Button-button fo-Button-primary" disabled="">Allow and connect</button><span class="gm-ConnectForm-quiet">Signing in checks the password. Nothing is copied yet.</span></div>
+</div>
+</form>
+</div>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

@@ -9,59 +9,35 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
-    <h1 class="fo-PageHeader-title">Accounts</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-  </header>
-  <div class="fo-PageTabs-row">
-    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
-    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </div>
-  <section class="gm-Guides-tab">
-    <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-      <div class="fo-HelpStrip-copy">
-        <div class="fo-HelpStrip-title">About finding guides</div>
-        <p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
-      </div>
-      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-    </aside>
-    <div class="gm-Guides-views">
-      <span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 29</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Review · 9</button></span>
-      <span class="gm-accountsText-muted">Review is a list, not a gate: these guides already show on their services.</span>
-    </div>
-    <div class="fo-Box-panel gm-Guides-listPanel">
-      <div class="gm-Guides-runHead"><span class="gm-accountsText-secondary">Editing 1 of 3 ticked</span><span class="gm-accountsText-strong">Northbank</span><span class="gm-accountsText-muted">Change email</span><span class="gm-accountsText-muted gm-Guides-push">Found by the assistant on 13 Nov 2026</span></div>
-      <!-- D-DS-060: the editor as built: numbered steps with ×, move arrows, a link-button row, and the found sources below. -->
-      <p class="gm-accountsText-secondary">Saving makes it your own guide, with the found sources kept.</p>
-      <div class="fo-PinnedFoot-column">
-        <div class="gm-GuideEditor-editor">
-          <div class="gm-GuideEditor-mode"><span class="fo-Choice-seg" role="group" aria-label="Kind of guide"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Sections</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">One note</button></span><span class="gm-GuideEditor-lead">Change, add, move, or remove sections.</span></div>
-          <div class="gm-GuideEditor-box">
-            <section class="gm-GuideEditor-section">
-              <div class="gm-GuideEditor-head gm-GuideEditor-headOpen"><button type="button" class="gm-GuideEditor-chevron" aria-expanded="true" aria-label="Close Steps"><span class="i i-chevron-down"></span></button><input type="text" class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-heading" aria-label="Heading" placeholder="Heading" value="Steps"><span class="fo-Choice-seg" role="group" aria-label="How the text shows"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Paragraph</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Steps</button></span><span class="gm-GuideEditor-grow"></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" aria-label="Move Steps up" disabled>↑</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" aria-label="Move Steps down" disabled>↓</button><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small gm-GuideEditor-centred">Remove</button></div>
-              <div class="gm-GuideEditor-body">
-                <ol class="gm-GuideEditor-steps">
-                  <li class="gm-GuideEditor-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><input type="text" class="fo-Field-field gm-GuideEditor-field" aria-label="Step 1" value="Sign in at northbank.test and open Settings."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 1">×</button></li>
-                  <li class="gm-GuideEditor-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><input type="text" class="fo-Field-field gm-GuideEditor-field" aria-label="Step 2" value="Choose Personal details, then Email."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 2">×</button></li>
-                  <li class="gm-GuideEditor-step"><span class="fo-StepNumber-number" aria-hidden="true">3</span><input type="text" class="fo-Field-field gm-GuideEditor-field" aria-label="Step 3" value="Enter your new address and choose Save."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 3">×</button></li>
-                  <li class="gm-GuideEditor-step"><span class="fo-StepNumber-number" aria-hidden="true">4</span><input type="text" class="fo-Field-field gm-GuideEditor-field" aria-label="Step 4" value="Open the link Northbank sends to the new address."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 4">×</button></li>
-                </ol>
-                <span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a step</button></span>
-                <div class="gm-GuideEditor-linkRow"><input type="text" class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-label" aria-label="Button label" placeholder="Button label" value="Contact details"><span class="gm-GuideEditor-address"><input type="text" class="fo-Field-field gm-GuideEditor-field" aria-label="Web address" placeholder="https://" value="https://www.northbank.test/settings/contact"></span><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove the button Contact details">×</button></div>
-                <span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a link button</button></span>
-              </div>
-            </section>
-          </div>
-          <span class="gm-GuideEditor-addRow"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a section</button><span class="gm-GuideEditor-sources"><span>Sources for the first version</span><span class="gm-GuideEditor-source">Update your contact details<button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove Update your contact details">×</button></span><span class="gm-GuideEditor-source">Online banking settings<button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove Online banking settings">×</button></span></span></span>
-        </div>
-        <div class="fo-PinnedFoot-foot"><div class="gm-GuideEditor-footer" style="flex-wrap: wrap"><button type="button" class="fo-Button-button fo-Button-quiet" disabled>Back</button><span class="gm-GuideEditor-footnote">The guide stays on this computer.</span><button type="button" class="fo-Button-button fo-Button-quiet">Stop editing</button><button type="button" class="fo-Button-button fo-Button-quiet">Skip</button><button type="button" class="fo-Button-button fo-Button-primary">Save and next: Northbank, Other emails</button></div></div>
-      </div>
-    </div>
-  </section>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+<h1 class="fo-PageHeader-title">Accounts</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></header>
+<div class="fo-PageTabs-row"><div class="fo-PageTabs-tabs" role="tablist" aria-label="Parts of this page"><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Scan<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Checklist<span class="fo-PageTabs-note">0 of 40</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="true">Guides<span class="fo-PageTabs-note">3 to find</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Tell your contacts<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+<div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-file-down"></span>Export</button></div>
+</div>
+<section class="gm-Guides-tab"><aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About finding guides</div>
+<p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="gm-Guides-views"><span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 3</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 0</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Review · 30</button></span><span class="gm-accountsText-muted">Review is a list, not a gate: these guides already show on their services.</span></div>
+<div class="fo-Box-panel gm-Guides-listPanel"><div class="gm-Guides-runHead"><span class="gm-accountsText-secondary">Editing 1 of 3 ticked</span><span class="gm-accountsText-strong">Amber Beacon</span><span class="gm-accountsText-muted">Change email</span><span class="gm-accountsText-muted gm-Guides-push">Found by the assistant on 13 Nov 2026</span></div>
+<p class="gm-accountsText-secondary">Saving makes it your own guide, with the found sources kept.</p>
+<div class="fo-PinnedFoot-column"><div class="fo-PinnedFoot-middle"><div class="gm-GuideEditor-editor"><div class="gm-GuideEditor-mode"><span class="fo-Choice-seg" role="group" aria-label="Kind of guide"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Sections</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">One note</button></span><span class="gm-GuideEditor-lead">Change, add, move, or remove sections.</span></div>
+<div class="gm-GuideEditor-box"><section class="gm-GuideEditor-section"><div class="gm-GuideEditor-head gm-GuideEditor-headOpen"><button type="button" class="gm-GuideEditor-chevron" aria-expanded="true" aria-label="Close Change your email"><span class="i i-chevron-down"></span></button><input class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-heading" aria-label="Heading" placeholder="Heading" type="text" value="Change your email"><span class="fo-Choice-seg" role="group" aria-label="How the text shows"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Paragraph</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Steps</button></span><span class="gm-GuideEditor-grow"></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" aria-label="Move Change your email up" disabled="">↑</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" aria-label="Move Change your email down" disabled="">↓</button><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small gm-GuideEditor-centred">Remove</button></div>
+<div class="gm-GuideEditor-body"><ol class="fo-NumberedSteps-steps gm-GuideEditor-steps"><li class="fo-NumberedSteps-step fo-NumberedSteps-inline"><span class="fo-StepNumber-number" aria-hidden="true">1</span><input class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-stepField" aria-label="Step 1" type="text" value="Sign in to Amber Beacon and open Settings."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 1">×</button></li>
+<li class="fo-NumberedSteps-step fo-NumberedSteps-inline"><span class="fo-StepNumber-number" aria-hidden="true">2</span><input class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-stepField" aria-label="Step 2" type="text" value="Choose Email, enter the new address, and confirm it."><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove step 2">×</button></li>
+</ol>
+<span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a step</button></span><div class="gm-GuideEditor-linkRow"><input class="fo-Field-field gm-GuideEditor-field gm-GuideEditor-label" aria-label="Button label" placeholder="Button label" type="text" value="Settings"><span class="gm-GuideEditor-address"><input class="fo-Field-field gm-GuideEditor-field" aria-label="Web address" placeholder="https://" type="text" value="https://help.amber-beacon.test/email"></span><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove the button Settings">×</button></div>
+<span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a link button</button></span></div>
+</section>
+</div>
+<span class="gm-GuideEditor-addRow"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">+ Add a section</button><span class="gm-GuideEditor-sources"><span>Sources for the first version</span><span class="fo-Tooltip-anchor"><span class="gm-GuideEditor-source">Email help<button type="button" class="fo-Button-button fo-Button-plain fo-Button-small" aria-label="Remove Email help">×</button></span><span id="_r_2d_" role="tooltip" class="fo-Tooltip-tip">https://help.amber-beacon.test/email</span></span></span></span></div>
+</div>
+<div class="fo-PinnedFoot-foot"><div class="gm-GuideEditor-footer"><button type="button" class="fo-Button-button fo-Button-quiet" disabled="">Back</button><span class="gm-GuideEditor-footnote">The guide stays on this computer.</span><button type="button" class="fo-Button-button fo-Button-quiet">Stop editing</button><button type="button" class="fo-Button-button fo-Button-quiet">Skip</button><button type="button" class="fo-Button-button fo-Button-primary">Save and next: Brisk Anchor, Change email</button></div>
+</div>
+</div>
+</div>
+</section>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

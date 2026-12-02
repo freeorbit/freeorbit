@@ -1,10 +1,6 @@
 /* The text of the Accounts step's Guides tab and of a Claude run's confirmation: Fetch guides', Suggest categories', and the sent list (GM-37.1, GM-42.3). */
 .label {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-2) 0 0;
 }
 
 .strong {

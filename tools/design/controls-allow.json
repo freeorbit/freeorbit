@@ -31,9 +31,6 @@
       ".path",
       ".swatch"
     ],
-    "plugins/downlink/ui/src/pages/overview/Overview.module.css": [
-      ".soon"
-    ],
     "plugins/downlink/ui/src/pages/requests/Requests.module.css": [
       ".path > li"
     ],
@@ -53,20 +50,13 @@
       ".none",
       ".fromMail"
     ],
-    "plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css": [
-      ".code"
-    ],
     "plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css": [
-      ".message",
       ".namesBox"
     ],
     "plugins/uplink/ui/src/pages/move/MoveSteps.module.css": [
       ".total",
       ".progressBox",
       ".after"
-    ],
-    "plugins/uplink/ui/src/pages/overview/Overview.module.css": [
-      ".summary"
     ],
     "plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css": [
       ".offer"

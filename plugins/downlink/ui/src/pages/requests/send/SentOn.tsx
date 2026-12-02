@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type Due, errorText, type RequestView, type SentBy, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, DateField, ErrorLine, Panel, Radio } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, FormRow, Panel, Radio } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
@@ -50,30 +50,24 @@ export function SentOn({
   return (
     <Panel inner className={styles.sendBox}>
       <div className={stepStyles.sendTitle}>Did you send it?</div>
-      <div className={styles.formRow}>
-        <label htmlFor="sent-on" className={styles.formLabel}>
-          Sent on:
-        </label>
-        <div className={styles.formField}>
-          <DateField
-            id="sent-on"
-            value={sentOn}
-            max={today()}
-            onChange={(day) => setSentOn(day)}
-          />
-          {view.ways.length > 1 && (
-            <div className={stepStyles.sentBy} role="radiogroup" aria-label="How you sent it">
-              {view.ways.map((way) => (
-                <label key={way}>
-                  <Radio name="sent-by" checked={by === way} onChange={() => onBy(way)} />
-                  {WAY_LABEL[way]}
-                </label>
-              ))}
-            </div>
-          )}
-          <p className={styles.muted}>{dueLine(view.law === null, due, by, sentOn === today())}</p>
-        </div>
-      </div>
+      <FormRow className={styles.sentRow} label="Sent on" htmlFor="sent-on" note={dueLine(view.law === null, due, by, sentOn === today())} stack>
+        <DateField
+          id="sent-on"
+          value={sentOn}
+          max={today()}
+          onChange={(day) => setSentOn(day)}
+        />
+        {view.ways.length > 1 && (
+          <div className={stepStyles.sentBy} role="radiogroup" aria-label="How you sent it">
+            {view.ways.map((way) => (
+              <label key={way}>
+                <Radio name="sent-by" checked={by === way} onChange={() => onBy(way)} />
+                {WAY_LABEL[way]}
+              </label>
+            ))}
+          </div>
+        )}
+      </FormRow>
       <div className={stepStyles.sendActions}>
         <Button variant="primary" disabled={busy} onClick={() => void markSent()}>
           Mark sent

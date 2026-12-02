@@ -27,12 +27,20 @@
 </div>
 </div>
 </section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-lock md"></span>Sign-ins</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Saved sign-ins:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>None saved</span><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small" disabled="">Remove all</button></div>
+</div>
+<div class="fo-FormRow-note">Freeorbit has nothing in this computer's keychain.</div>
+</div>
+</div>
+</section>
 </div>
 </div>
 </div>
 <div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Back up your data</h2>
 </div>
-<p class="app-DialogText-lead app-Catalog-dialogLead">Choose a passphrase of at least 12 characters. It locks the backup file, and you need it to restore.</p>
+<p class="app-DialogText-lead">Choose a passphrase of at least 12 characters. It locks the backup file, and you need it to restore.</p>
 <div class="app-DataDialogs-fields"><div class="fo-FormRow-row"><span class="fo-FormRow-label">Passphrase:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-DataDialogs-input" aria-label="Passphrase" autocomplete="off" spellcheck="false" type="password" value="dlph-test-passphrase"></div>
 </div>
 </div>
@@ -40,12 +48,12 @@
 </div>
 </div>
 </div>
-<p class="app-DialogText-keptLabel app-Catalog-keptLabel">In the backup</p>
-<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Your settings</li>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-kept">In the backup</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>Your settings</li>
 <li>What your plugins saved, and where your move stands</li>
 </ul>
-<p class="app-DialogText-plainLabel app-Catalog-keptLabel">Not in the backup</p>
-<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-plain">Not in the backup</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
 </ul>
 <p class="app-DataDialogs-note">The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
 <div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-primary"><span class="i i-database-backup"></span>Choose where to save</button></div>
@@ -64,13 +72,13 @@
     </div>
 
     <div class="fo-SectionLabel-label accent mt-4">In the backup</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>Your settings</li>
       <li>What your plugins saved, and where your move stands</li>
     </ul>
 
     <div class="fo-SectionLabel-label mt-4">Not in the backup</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
     </ul>
 

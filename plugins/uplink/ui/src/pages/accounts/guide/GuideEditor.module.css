@@ -93,6 +93,12 @@
   resize: vertical;
 }
 
+/* A step's field grows beside its number on one line, not under it. */
+.stepField {
+  flex: 1;
+  width: auto;
+}
+
 .heading {
   flex: 0 1 236px;
 }
@@ -109,19 +115,9 @@
   padding: 0 var(--space-4) var(--space-4) var(--space-7);
 }
 
+/* The steps are NumberedSteps, nearer together (MOD-394). */
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  --steps-gap: var(--space-2);
 }
 
 .linkRow {

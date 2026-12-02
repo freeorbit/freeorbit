@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, DateField, ErrorLine, Panel } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, FormRow, Panel } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../../text/dates.ts";
 import { today } from "../../../text/today.ts";
@@ -56,10 +56,7 @@ export function ChangeDates({
   return (
     <Panel inner className={styles.box}>
       <div className={styles.boxTitle}>Change the dates</div>
-      <div className={styles.formRow}>
-        <label htmlFor="dates-sent" className={styles.formLabel}>
-          Sent on:
-        </label>
+      <FormRow label="Sent on" htmlFor="dates-sent" stack>
         <DateField
           id="dates-sent"
           value={sent}
@@ -69,25 +66,19 @@ export function ChangeDates({
             if (!ownReceived) setReceived(day);
           }}
         />
-      </div>
-      <div className={styles.formRow}>
-        <label htmlFor="dates-received" className={styles.formLabel}>
-          They got it on:
-        </label>
-        <div className={styles.formField}>
-          <DateField
-            id="dates-received"
-            value={received}
-            min={sent}
-            max={today()}
-            onChange={(day) => {
-              setReceived(day);
-              setOwnReceived(true);
-            }}
-          />
-          <p className={styles.muted}>The same day for email and web forms. For post, the day it arrived, if you know it.</p>
-        </div>
-      </div>
+      </FormRow>
+      <FormRow label="They got it on" htmlFor="dates-received" note="The same day for email and web forms. For post, the day it arrived, if you know it." stack>
+        <DateField
+          id="dates-received"
+          value={received}
+          min={sent}
+          max={today()}
+          onChange={(day) => {
+            setReceived(day);
+            setOwnReceived(true);
+          }}
+        />
+      </FormRow>
       {plain && preview && <p className={stepStyles.duePreview}>{preview}</p>}
       <div className={styles.buttons}>
         <Button variant="primary" disabled={busy} onClick={() => void save()}>

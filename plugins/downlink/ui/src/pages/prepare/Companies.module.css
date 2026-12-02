@@ -33,49 +33,27 @@
   margin-top: var(--space-3);
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .label {
-  margin: var(--space-4) 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: var(--space-4) 0 var(--space-2);
 }
 
 /* A company list is the Rows frame (D-DS-140); this is its place under its label. */
 .rows {
   margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
 }
 
 .label + .rows {
   margin-top: 0;
 }
 
-/* A company's row: the Row piece's frame row, with a tighter gap. */
-.row {
-  gap: var(--space-3);
-}
-
-label.row {
+/* A company's row that ticks it. */
+.pick {
   cursor: pointer;
 }
 
 .off {
   cursor: default;
-}
-
-.grow {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.name {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  overflow-wrap: anywhere;
 }
 
 .detail {
@@ -112,36 +90,22 @@ label.row {
   max-width: 640px;
 }
 
-.formRow {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.formLabel {
-  padding-top: var(--space-2);
-  text-align: right;
-}
-
-.formField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
 .input {
   resize: vertical;
 }
 
-.contactNeeded {
-  margin: 0 0 0 152px;
-  color: var(--color-text-secondary);
+.contactNeeded,
+.formNote {
+  margin: 0;
   font-size: var(--font-size-small);
 }
 
-.form > .muted {
-  margin: 0 0 0 152px;
+.contactNeeded {
+  color: var(--color-text-secondary);
+}
+
+.formNote {
+  color: var(--color-text-muted);
 }
 
 /* The heading, help, and search stay in place; only the list scrolls (decided 2026-11-05). */

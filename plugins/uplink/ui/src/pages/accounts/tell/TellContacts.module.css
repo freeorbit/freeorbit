@@ -48,11 +48,6 @@
   .layout .rows {
     max-height: 46vh;
   }
-
-  .messageMiddle {
-    overflow-y: visible;
-  }
-
 }
 
 .people,
@@ -63,15 +58,8 @@
   min-width: 0;
 }
 
-/* The message sits in a panel, as the frames' `.panel`. The results are the
-   framed Table alone (D-DS-142). */
-.message {
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--radius-large);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  box-shadow: var(--panel-shadow, var(--shadow-card));
-}
+/* The message is a Panel (UI-048); the results are the framed Table alone
+   (D-DS-142). */
 
 .listHead {
   display: flex;
@@ -79,19 +67,10 @@
   gap: var(--space-2);
 }
 
-.listHead > :nth-child(2) {
-  margin-left: auto;
-}
-
+/* What goes to the head's end: the picked count, or the results' button. The
+   failed count stays beside the sent count (UI-025). */
 .push {
   margin-left: auto;
-}
-
-.label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .fieldLabel {
@@ -105,14 +84,14 @@
 }
 
 /* The message and its fields, between the panel's head and its pinned send
-   buttons: it scrolls on its own when the window is short (Q-149). */
+   buttons. PinnedFoot's middle scrolls them when the window is short (Q-149,
+   MOD-374); this only spaces them and lets the message grow. */
 .messageMiddle {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-2);
   min-height: 0;
-  overflow-y: auto;
 }
 
 /* The message grows into the column, and gives way so the steps under it stay
@@ -147,7 +126,6 @@
   padding: var(--space-2) var(--space-3);
   cursor: pointer;
 }
-
 
 .off {
   color: var(--color-text-muted);
@@ -195,19 +173,8 @@
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  --steps-gap: var(--space-2);
+  --steps-margin: var(--space-2) 0 0;
 }
 
 .namesBox {

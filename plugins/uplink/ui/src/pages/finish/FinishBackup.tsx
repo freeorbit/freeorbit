@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, Inset, Pill, StepNumber } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, Icon, NumberedStep, NumberedSteps, Pill } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -37,35 +37,28 @@ export function FinishBackup({
         and calendar only. That is not a full archive of the Google account.
       </StepHelp>
 
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <StepNumber>1</StepNumber>
-          <div>
-            <p>Open Google Takeout and keep every product ticked.</p>
-            <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
-              Open Google Takeout
-                <Icon name="external" />
-            </Button>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>2</StepNumber>
+      <NumberedSteps className={styles.steps}>
+        <NumberedStep number={1}>
+          <p>Open Google Takeout and keep every product ticked.</p>
+          <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+            Open Google Takeout
+              <Icon name="external" />
+          </Button>
+        </NumberedStep>
+        <NumberedStep number={2}>
           <p>Google mails a download link when the archive is ready. It can take hours or days.</p>
-        </li>
-        <li className={styles.step}>
-          <StepNumber>3</StepNumber>
+        </NumberedStep>
+        <NumberedStep number={3}>
           <p>Download every part, and keep them somewhere safe that is not this computer.</p>
-        </li>
-      </ol>
+        </NumberedStep>
+      </NumberedSteps>
 
-      <p className={styles.label}>
-        <span>Not backed up by this plugin</span>
-      </p>
-      <Inset className={styles.list}>
+      {/* A real list, as the confirms draw theirs (UI-054). */}
+      <ConsequenceList tone="plain" label="Not backed up by this plugin">
         {NOT_BACKED_UP.map((line) => (
-          <span key={line}>{line}</span>
+          <li key={line}>{line}</li>
         ))}
-      </Inset>
+      </ConsequenceList>
 
       <div className={styles.foot}>
         {state === "not-started" ? (
@@ -108,17 +101,15 @@ export function FinishBackup({
             The mail, contacts, and calendar this app copied are not a full Google account archive. Without Takeout, the
             rest of the account is not saved anywhere.
           </p>
-          <p className={styles.dangerLabel}>Not saved without Takeout</p>
-          <Inset className={styles.dialogList}>
+          <ConsequenceList tone="danger" label="Not saved without Takeout">
             {NOT_BACKED_UP.map((line) => (
-              <span key={line}>{line}</span>
+              <li key={line}>{line}</li>
             ))}
-          </Inset>
-          <p className={styles.keptLabel}>Kept</p>
-          <Inset className={styles.dialogList}>
-            <span>{newAddress ? `Mail copied to ${newAddress}` : "Mail copied to your new mailbox"}</span>
-            <span>The contacts and calendar files you saved</span>
-          </Inset>
+          </ConsequenceList>
+          <ConsequenceList tone="kept" label="Kept">
+            <li>{newAddress ? `Mail copied to ${newAddress}` : "Mail copied to your new mailbox"}</li>
+            <li>The contacts and calendar files you saved</li>
+          </ConsequenceList>
         </ConfirmDialog>
       )}
     </section>

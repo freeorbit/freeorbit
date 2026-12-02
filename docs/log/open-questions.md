@@ -30,6 +30,12 @@ Every question the app and its plugins have not settled, in one table under the 
 
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
 
+## CH-75
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-160 | dr-requests-letter-ai: the frame was recaptured with FormRow (MOD-307), and Ken left it for later. Is the recaptured frame right, or what should change? | owner | designer | none | 2026-12-02 |
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |

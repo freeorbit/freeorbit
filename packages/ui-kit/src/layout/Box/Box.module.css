@@ -33,6 +33,13 @@
   background: var(--rows-fill, var(--color-surface));
 }
 
+/* A list drawn as the frame, such as a `ul` of rows, loses its bullets and
+   indent here, not on each page (MOD-323). Its place is the page's. */
+ul.rows {
+  padding: 0;
+  list-style: none;
+}
+
 .plain {
   background: transparent;
 }
@@ -70,6 +77,31 @@
 
 .compact {
   padding-block: var(--space-1);
+}
+
+/* A row whose parts sit closer, such as a tick beside a name (MOD-323). */
+.near {
+  gap: var(--space-3);
+}
+
+/* A row's name with one line under it (MOD-323). */
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
 }
 
 /* The strips at the top and bottom of a framed list (D-DS-146). */

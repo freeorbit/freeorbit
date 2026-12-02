@@ -9,59 +9,58 @@
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
-    <h1 class="fo-PageHeader-title">Requests</h1>
-    <span class="small muted">5 not sent</span>
-    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </header>
-
-  <div class="fo-SplitPanes-split fo-ListDetail-split">
-    <div class="fo-ListDetail-list"><div class="dr-Requests-list">
-      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Which requests"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">5 companies</span></div>
-      <div class="fo-WindowedRows-windowed fo-Box-rows fo-ListGroup-group fo-ListGroup-indent dr-Requests-groups" role="listbox" aria-label="Requests">
-          <div data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Ask"><span class="i i-chevron-down"></span></button><span class="fo-ListGroup-label">Ask</span><span class="fo-ListGroup-count">5</span></div></div>
-          <div data-index="1"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
-          <div data-index="2"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
-          <div data-index="3"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
-          <div data-index="4"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
-          <div data-index="5"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
-      </div>
-      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-plus"></span>Add a company</button>
-    </div></div>
-    <div class="fo-PaneHandle-handle" role="separator" aria-orientation="vertical" aria-label="Resize the company list"></div>
-    <div class="fo-ListDetail-detail fo-ListDetail-tight">
-      <section class="dr-Requests-panel">
-        <div class="dr-Requests-titleRow">
-          <h2 class="dr-Requests-title">Quillon Bank</h2>
-          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-          <span class="dr-Requests-muted">A copy of my data</span>
-          <span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span>
-        </div>
-        <ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li></ol>
-        <div>
-          <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-            <div class="fo-HelpStrip-copy">
-              <div class="fo-HelpStrip-title">About sending</div>
-              <p class="fo-HelpStrip-body">Downlink never sends anything. Send the letter the way Quillon Bank takes it, then mark it sent so the deadline starts. Keep any receipt or reference they give you.</p>
-            </div>
-            <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-          </aside>
-          <div class="dr-Requests-sectionTop"><div class="fo-SectionLabel-label">How Quillon Bank takes requests</div></div>
-          <ul class="fo-Box-rows dr-Requests-ways">
-            <li class="fo-Box-row dr-Send-way"><span class="dr-Send-wayIcon"><span class="i md i-mail"></span></span><span class="dr-Requests-grow dr-Send-wayText"><span class="dr-Requests-choiceTitle">By email</span><span class="dr-Requests-detail">privacy@quillon.test</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-copy"></span>Copy the letter</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-mail-plus"></span>Open as a draft</button></li>
-            <li class="fo-Box-row dr-Send-way"><span class="dr-Send-wayIcon"><span class="i md i-external-link"></span></span><span class="dr-Requests-grow dr-Send-wayText"><span class="dr-Requests-choiceTitle">Web form</span><span class="dr-Requests-detail">https://quillon.test/privacy/request · paste the letter into it</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open the form<span class="i i-external-link"></span></button></li>
-            <li class="fo-Box-row dr-Send-way"><span class="dr-Send-wayIcon"><span class="i md i-printer"></span></span><span class="dr-Requests-grow dr-Send-wayText"><span class="dr-Requests-choiceTitle">By post</span><span class="dr-Requests-detail">Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-printer"></span>Save the letter</button></li>
-          </ul>
-          <div class="fo-Box-panel fo-Box-inner dr-Requests-sendBox">
-            <div class="dr-Send-sendTitle">Did you send it?</div>
-            <div class="dr-Requests-formRow"><label for="sent-on" class="dr-Requests-formLabel">Sent on:</label><div class="dr-Requests-formField"><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" id="sent-on" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="14 May 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div><div class="dr-Send-sentBy" role="radiogroup" aria-label="How you sent it"><label><span class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" name="sent-by" checked><span class="fo-Choice-dot" aria-hidden="true"></span></span>By email</label><label><span class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" name="sent-by"><span class="fo-Choice-dot" aria-hidden="true"></span></span>Web form</label><label><span class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" name="sent-by"><span class="fo-Choice-dot" aria-hidden="true"></span></span>By post</label></div><p class="dr-Requests-muted">Today. For email and web forms, the company gets it the same day, so it is due 15 Jun 2026.</p></div></div>
-            <div class="dr-Send-sendActions"><button type="button" class="fo-Button-button fo-Button-primary">Mark sent</button><span class="dr-Requests-muted">The letter is kept as it is now.</span><button type="button" class="fo-Button-button fo-Button-quiet dr-Requests-pushRight">Back</button></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/downlink">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+<h1 class="fo-PageHeader-title">Requests</h1>
+<p class="fo-PageHeader-barLead">5 not sent</p>
+<div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-file-down"></span>Export</button></div>
+</header>
+<div class="fo-SplitPanes-split fo-ListDetail-split"><div class="fo-ListDetail-list"><div class="dr-Requests-list"><div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Which requests"><span>All open</span><span class="i i-chevron-down"></span></button></div>
+<span class="dr-Requests-muted">5 companies</span></div>
+<div class="fo-WindowedRows-windowed fo-Box-rows fo-ListGroup-group fo-ListGroup-indent dr-Requests-groups" role="listbox" aria-label="Requests"><div data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Ask"><span class="i i-chevron-down"></span></button><span class="fo-ListGroup-label">Ask</span><span class="fo-ListGroup-count">5</span></div>
+</div>
+<div data-index="1"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
+<div data-index="2"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
+<div data-index="3"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
+<div data-index="4"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
+<div data-index="5"><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button></div>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-plus"></span>Add a company</button></div>
+</div>
+<div role="separator" aria-orientation="vertical" aria-label="Resize the company list" aria-valuemin="240" aria-valuemax="492" aria-valuenow="340" aria-valuetext="340 pixels wide" title="Drag to resize. Double-click to reset." class="fo-PaneHandle-handle"></div>
+<div class="fo-ListDetail-detail fo-ListDetail-tight"><section class="dr-Requests-panel"><div class="dr-Requests-titleRow"><h2 class="dr-Requests-title">Quillon Bank</h2>
+<span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span><span class="dr-Requests-muted">A copy of my data</span><span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span></div>
+<ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li>
+<li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li>
+<li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li>
+<li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li>
+<li><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li>
+<li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li>
+<li><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li>
+</ol>
+<div><aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About sending</div>
+<p class="fo-HelpStrip-body">Downlink never sends anything. Send the letter the way Quillon Bank takes it, then mark it sent so the deadline starts. Keep any receipt or reference they give you.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="dr-Requests-askRow"></div>
+<div class="dr-Requests-sectionTop"><div class="fo-SectionLabel-label">How Quillon Bank takes requests</div>
+</div>
+<ul class="fo-Box-rows dr-Requests-ways"><li class="fo-Box-row fo-Box-near dr-Send-way"><span class="dr-Send-wayIcon"><span class="i i-mail md"></span></span><span class="dr-Send-wayText"><span class="fo-Box-text"><span class="fo-Box-title">By email</span><span class="fo-Box-detail">privacy@quillon.test</span></span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-copy"></span>Copy the letter</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-mail-plus"></span>Open as a draft</button></li>
+<li class="fo-Box-row fo-Box-near dr-Send-way"><span class="dr-Send-wayIcon"><span class="i i-external-link md"></span></span><span class="dr-Send-wayText"><span class="fo-Box-text"><span class="fo-Box-title">Web form</span><span class="fo-Box-detail">https://quillon.test/privacy/request · paste the letter into it</span></span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open the form<span class="i i-external-link"></span></button></li>
+<li class="fo-Box-row fo-Box-near dr-Send-way"><span class="dr-Send-wayIcon"><span class="i i-printer md"></span></span><span class="dr-Send-wayText"><span class="fo-Box-text"><span class="fo-Box-title">By post</span><span class="fo-Box-detail">Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB</span></span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-printer"></span>Save the letter</button></li>
+</ul>
+<div class="fo-Box-panel fo-Box-inner dr-Requests-sendBox"><div class="dr-Send-sendTitle">Did you send it?</div>
+<div class="fo-FormRow-row fo-FormRow-stack dr-Requests-sentRow"><label for="sent-on" class="fo-FormRow-label">Sent on:</label><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input class="fo-Field-field fo-DateField-input" id="sent-on" placeholder="18 Oct 2026" type="text" value="14 May 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div>
+<div class="dr-Send-sentBy" role="radiogroup" aria-label="How you sent it"><label><span class="fo-Choice-choice"><input class="fo-Choice-native" type="radio" checked="" name="sent-by"><span class="fo-Choice-dot" aria-hidden="true"></span></span>By email</label><label><span class="fo-Choice-choice"><input class="fo-Choice-native" type="radio" name="sent-by"><span class="fo-Choice-dot" aria-hidden="true"></span></span>Web form</label><label><span class="fo-Choice-choice"><input class="fo-Choice-native" type="radio" name="sent-by"><span class="fo-Choice-dot" aria-hidden="true"></span></span>By post</label></div>
+</div>
+<div class="fo-FormRow-note">Today. For email and web forms, the company gets it the same day, so it is due 15 Jun 2026.</div>
+</div>
+</div>
+<div class="dr-Send-sendActions"><button type="button" class="fo-Button-button fo-Button-primary">Mark sent</button><span class="dr-Requests-muted">The letter is kept as it is now.</span><button type="button" class="fo-Button-button fo-Button-quiet dr-Requests-pushRight">Back</button></div>
+</div>
+</div>
+</section>
+</div>
+</div>
 </main>
 
 <script src="../../shared/shell.js"></script>

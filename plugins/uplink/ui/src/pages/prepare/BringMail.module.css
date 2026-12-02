@@ -50,10 +50,7 @@
   width: 120px;
 }
 
+/* Where this SectionLabel sits (MOD-322). */
 .afterLabel {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+  --section-label-margin: 0 0 var(--space-1);
 }

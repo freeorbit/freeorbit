@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, longDate, type Restored, pickedName, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, Icon, insetClass, NoWrap, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, Icon, NoWrap, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
 import { entriesDiffer, reconnectLines } from "./passphrase.ts";
@@ -76,15 +76,13 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
         <PassphraseRow label="Passphrase" value={passphrase} onChange={setPassphrase} />
         <PassphraseRow label="Again" value={again} onChange={setAgain} />
       </div>
-      <p className={text.keptLabel}>In the backup</p>
-      <ul className={insetClass(false, text.consequence)}>
+      <ConsequenceList tone="kept" label="In the backup">
         <li>Your settings</li>
         <li>What your plugins saved, and where your move stands</li>
-      </ul>
-      <p className={text.plainLabel}>Not in the backup</p>
-      <ul className={insetClass(false, text.consequence)}>
+      </ConsequenceList>
+      <ConsequenceList tone="plain" label="Not in the backup">
         <li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
-      </ul>
+      </ConsequenceList>
       <p className={styles.note}>The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
       <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
@@ -132,11 +130,10 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
       </div>
       {!fresh && (
         <>
-          <p className={text.removedLabel}>Replaced on this computer</p>
-          <ul className={insetClass(false, text.consequence)}>
+          <ConsequenceList tone="danger" label="Replaced on this computer">
             <li>All your settings and everything your plugins saved</li>
             <li>Any work since this backup was made</li>
-          </ul>
+          </ConsequenceList>
         </>
       )}
       <ErrorLine text={error} className={text.error} />
@@ -178,11 +175,10 @@ export function MoveFolderDialog({
             <span className={styles.value}>{to}</span>
           </FormRow>
         </div>
-        <p className={text.plainLabel}>What happens</p>
-        <ul className={insetClass(false, text.consequence)}>
+        <ConsequenceList tone="plain" label="What happens">
           <li>The app restarts on the data in that folder.</li>
           <li>Your data in {from} stays where it is, and is not shown.</li>
-        </ul>
+        </ConsequenceList>
         <ErrorLine text={error} className={text.error} />
       </ConfirmDialog>
     );
@@ -206,13 +202,12 @@ export function MoveFolderDialog({
           <span className={styles.value}>{to}</span>
         </FormRow>
       </div>
-      <p className={text.plainLabel}>What happens</p>
-      <ul className={insetClass(false, text.consequence)}>
+      <ConsequenceList tone="plain" label="What happens">
         <li>Anything running pauses, and offers to resume afterward.</li>
         <li>{usedLabel} is copied and checked.</li>
         <li>The app restarts.</li>
         <li>The old folder is deleted. If the copy fails, nothing changes.</li>
-      </ul>
+      </ConsequenceList>
       <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
@@ -234,13 +229,12 @@ export function RestoredNote() {
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
       <p className={text.lead}>Your settings and your progress are as they were on <NoWrap>{longDate(restored.made)}</NoWrap>.</p>
-      <p className={text.plainLabel}>Still to do</p>
-      <ul className={insetClass(false, text.consequence)}>
+      <ConsequenceList tone="plain" label="Still to do">
         {reconnectLines(restored).map((line) => (
           <li key={line}>{line}</li>
         ))}
         <li>Pick your files again if they are not where they were.</li>
-      </ul>
+      </ConsequenceList>
     </ConfirmDialog>
   );
 }

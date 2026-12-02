@@ -17,7 +17,7 @@ import {
   type Setup,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, LoadFailed, OverviewBlock, linkClass, PageHeader, Panel, Placeholder, Progress } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, linkClass, LoadFailed, OverviewBlock, PageHeader, Panel, Placeholder, Progress, SectionLabel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { jobMeta, watchState } from "../../text/format.ts";
@@ -140,16 +140,16 @@ export function Overview() {
         Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything
         in Gmail.
       </StepHelp>
-      <Panel inner className={styles.summary}>
+      <Panel tight className={styles.summary}>
         <div>
           <div className={styles.overallRow}>
-            <span className={styles.summaryLabel}>Overall</span>
+            <SectionLabel as="span" flush>Overall</SectionLabel>
             <span className={styles.summaryValue}>{overall}</span>
           </div>
           <Progress className={styles.track} label="Parts done" value={partsDone} max={PARTS} tone="done" />
         </div>
         <div className={styles.running}>
-          <div className={styles.summaryLabel}>Running</div>
+          <SectionLabel flush>Running</SectionLabel>
           <div className={styles.summaryValue}>
             {active ? `${active.title}. ${jobMeta(active)}` : "Nothing running"}
           </div>

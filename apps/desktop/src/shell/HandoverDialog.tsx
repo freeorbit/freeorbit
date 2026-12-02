@@ -1,4 +1,4 @@
-import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder, rowClass, rowsClass, WindowedList } from "@freeorbit/ui-kit";
+import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder, rowClass, rowsClass, RowText, SectionLabel, WindowedList } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
 import { fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
@@ -52,7 +52,7 @@ export function HandoverDialog() {
         {toName} gets a copy of what you tick, once. It cannot read {fromName}, and {fromName} cannot read {toName}.
       </p>
       <div className={styles.head}>
-        <span className={styles.label}>What goes</span>
+        <SectionLabel as="span" flush>What goes</SectionLabel>
         <span className={styles.muted}>
           {fieldsLine(offer.fields)} · {count} of {offer.items.length} ticked
         </span>
@@ -67,12 +67,9 @@ export function HandoverDialog() {
         estimate={44}
         renderRow={(item) => (
           <li>
-            <label className={`${rowClass()} ${styles.row}`}>
+            <label className={`${rowClass(false, true)} ${styles.row}`}>
               <Checkbox checked={ticked.has(item.key)} onChange={() => toggle(item.key)} />
-              <span className={styles.grow}>
-                <span className={styles.name}>{itemName(item)}</span>
-                <span className={styles.detail}>{itemDetail(item, offer.fields)}</span>
-              </span>
+              <RowText title={itemName(item)} detail={itemDetail(item, offer.fields)} />
             </label>
           </li>
         )}

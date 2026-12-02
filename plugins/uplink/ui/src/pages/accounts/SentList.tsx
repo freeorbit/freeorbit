@@ -1,6 +1,6 @@
 import { Fragment, useState, type Key, type ReactNode } from "react";
 
-import { Button, Row, Rows, WindowedRows } from "@freeorbit/ui-kit";
+import { Button, Row, Rows, SectionLabel, WindowedRows } from "@freeorbit/ui-kit";
 
 import text from "./accountsText.module.css";
 import styles from "./SentList.module.css";
@@ -36,7 +36,7 @@ export function SentList<T>({
   );
   return (
     <>
-      <p className={text.label}>What is sent, for each service</p>
+      <SectionLabel className={text.label}>What is sent, for each service</SectionLabel>
       {all ? (
         <WindowedRows
           className={`${styles.sentRows} ${styles.sentList}`}

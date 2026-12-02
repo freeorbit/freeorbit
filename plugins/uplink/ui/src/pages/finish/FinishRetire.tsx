@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, counted, Icon, Inset, OptionCard, Pill } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, counted, Icon, Inset, OptionCard, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { dayLabel } from "../../text/format.ts";
@@ -211,26 +211,23 @@ function RetireDialog({
         page.
       </p>
       {/* GM-23.10: forwarding and Move only when they hold; the sign-in always. */}
-      <p className={styles.dangerLabel}>Before you delete</p>
-      <Inset className={styles.dialogList}>
-        {finish.forwardingOn && <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>}
-        {!finish.moveChecked && <span>The copy in Move is not checked yet.</span>}
-        <span>
+      <ConsequenceList tone="danger" label="Before you delete">
+        {finish.forwardingOn && <li>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</li>}
+        {!finish.moveChecked && <li>The copy in Move is not checked yet.</li>}
+        <li>
           Google asks for a sign-in address that is not Gmail and checks it first. It can be {newAddress}.
-        </span>
-      </Inset>
-      <p className={styles.dangerLabel}>Still in your Google account. This plugin does not remove it.</p>
-      <Inset className={styles.dialogList}>
-        <span>Drive and Photos</span>
-        <span>Purchases and subscriptions on Google Play</span>
-        <span>Sign-in on your Android phone</span>
-      </Inset>
-      <p className={styles.keptLabel}>Kept</p>
-      <Inset className={styles.dialogList}>
-        <span>Mail copied to {newAddress}</span>
-        {finish.backup === "done" && finish.backupOn && <span>Your Takeout backup from {dayLabel(finish.backupOn)}</span>}
-        <span>Your checklist in Freeorbit</span>
-      </Inset>
+        </li>
+      </ConsequenceList>
+      <ConsequenceList tone="danger" label="Still in your Google account. This plugin does not remove it.">
+        <li>Drive and Photos</li>
+        <li>Purchases and subscriptions on Google Play</li>
+        <li>Sign-in on your Android phone</li>
+      </ConsequenceList>
+      <ConsequenceList tone="kept" label="Kept">
+        <li>Mail copied to {newAddress}</li>
+        {finish.backup === "done" && finish.backupOn && <li>Your Takeout backup from {dayLabel(finish.backupOn)}</li>}
+        <li>Your checklist in Freeorbit</li>
+      </ConsequenceList>
     </ConfirmDialog>
   );
 }
@@ -250,7 +247,7 @@ function Option({
   onPick: () => void;
 }) {
   return (
-    <OptionCard name="retire" value={title} checked={checked} disabled={disabled} title={title} onPick={onPick}>
+    <OptionCard name="retire" value={title} checked={checked} disabled={disabled} quiet title={title} onPick={onPick}>
       <span className={styles.optionBody}>{body}</span>
     </OptionCard>
   );

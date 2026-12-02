@@ -23,7 +23,15 @@
 </div>
 <div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-database-backup"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div>
 </div>
-<div class="fo-FormRow-note">Last backed up November 29, 2026. Saves what your plugins stored, to a file you pick.</div>
+<div class="fo-FormRow-note">Last backed up December 2, 2026. Saves what your plugins stored, to a file you pick.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-lock md"></span>Sign-ins</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Saved sign-ins:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>None saved</span><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small" disabled="">Remove all</button></div>
+</div>
+<div class="fo-FormRow-note">Freeorbit has nothing in this computer's keychain.</div>
 </div>
 </div>
 </section>
@@ -32,7 +40,7 @@
 </div>
 <div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Restore from a backup</h2>
 </div>
-<p class="app-DialogText-lead app-Catalog-dialogLead">The app restarts when the restore is done.</p>
+<p class="app-DialogText-lead">The app restarts when the restore is done.</p>
 <div class="app-DataDialogs-fields"><div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup file:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-DataDialogs-fileRow"><span class="app-DataDialogs-value">test-backup.age</span><button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-folder"></span>Choose</button></div>
 </div>
 </div>
@@ -41,8 +49,8 @@
 </div>
 </div>
 </div>
-<p class="app-DialogText-removedLabel app-Catalog-removedLabel">Replaced on this computer</p>
-<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>All your settings and everything your plugins saved</li>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-danger">Replaced on this computer</p>
+<ul class="fo-Box-inset fo-ConsequenceList-list"><li>All your settings and everything your plugins saved</li>
 <li>Any work since this backup was made</li>
 </ul>
 <div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-dangerSolid">Replace and restore</button></div>
@@ -61,7 +69,7 @@
     </div>
 
     <div class="fo-SectionLabel-label danger mt-4">Replaced on this computer</div>
-    <ul class="fo-Box-inset app-DialogText-consequence">
+    <ul class="fo-Box-inset fo-ConsequenceList-list">
       <li>All your settings and everything your plugins saved</li>
       <li>Any work since this backup was made</li>
     </ul>
