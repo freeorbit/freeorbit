@@ -1,5 +1,5 @@
 # A web search tool server for testing: SearXNG behind mcp-searxng.
-# Add http://127.0.0.1:3000/mcp in Settings. pnpm dev starts it; pnpm search:down stops it.
+# Add http://127.0.0.1:8889/mcp in Settings. pnpm dev starts it; pnpm search:down stops it.
 # Both images are pinned by digest (SEC-114): to bump one, read the new tag's digest from
 # the registry, replace it here with its tag and date, and run pnpm dev once to check it.
 name: freeorbit-search
@@ -19,7 +19,7 @@ services:
     image: docker.io/isokoliuk/mcp-searxng@sha256:75b5e1d71b2659b6f170bf2ffee7567a68d7d9f16c7ed122b35c29b0f291f330
     depends_on: [searxng]
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:8889:3000"
     environment:
       - SEARXNG_URL=http://searxng:8080
       - MCP_HTTP_PORT=3000
