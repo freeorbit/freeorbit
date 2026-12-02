@@ -245,6 +245,9 @@ pub fn mark(
     mark: &RequestMark,
     today: Date,
 ) -> Result<RequestView, PluginError> {
+    // Counted before the view, so a mark that lands after either read is seen
+    // in the write below, and refused rather than checked against an old view (ERR-082).
+    let seen = ctx.with_db(|conn| store::event_count(conn, id))?;
     let view = request(ctx, id, today)?;
     let sent = view
         .sent_on
@@ -276,6 +279,11 @@ pub fn mark(
     )
     .then(|| mark.letter.as_deref().unwrap_or_default().trim().to_owned());
     ctx.with_tx(|tx| {
+        if store::event_count(tx, id)? != seen {
+            return Err(PluginError::Other(
+                "This request changed while you marked it. Look at it again, then mark it.".into(),
+            ));
+        }
         insert_event(
             tx,
             id,

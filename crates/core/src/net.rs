@@ -41,6 +41,41 @@ pub(crate) fn no_redirect_client(
     builder.build().ok()
 }
 
+/// The longest any one request on a kept client may take; each request sets
+/// its own, shorter limit with `.timeout`.
+const KEPT_LIMIT: Duration = Duration::from_secs(600);
+
+/// How many kept clients there may be; the oldest goes first, so an address
+/// the user tried and left does not keep its connections (MOD-393).
+const KEPT_COUNT: usize = 4;
+
+/// One client per address, kept and shared, so repeated requests, as Claude's
+/// rounds and each chat question, reuse a connection and the TLS setup
+/// instead of building both each time (PERF-057). A new one is built outside
+/// the lock, so a slow build holds up no other request (MOD-393).
+pub(crate) fn kept_client(address: &str, connect: Duration) -> Option<reqwest::blocking::Client> {
+    type Kept = Vec<(String, Duration, reqwest::blocking::Client)>;
+    static KEPT: std::sync::Mutex<Kept> = std::sync::Mutex::new(Vec::new());
+    let find = |kept: &Kept| {
+        kept.iter()
+            .find(|(a, c, _)| a == address && *c == connect)
+            .map(|(_, _, client)| client.clone())
+    };
+    if let Some(client) = find(&*KEPT.lock().ok()?) {
+        return Some(client);
+    }
+    let built = no_redirect_client(address, KEPT_LIMIT, Some(connect))?;
+    let mut kept = KEPT.lock().ok()?;
+    if let Some(client) = find(&kept) {
+        return Some(client);
+    }
+    if kept.len() >= KEPT_COUNT {
+        kept.remove(0);
+    }
+    kept.push((address.to_owned(), connect, built.clone()));
+    Some(built)
+}
+
 /// The async form of `no_redirect_client`, with only a connect limit.
 pub(crate) fn no_redirect_async_client(
     address: &str,

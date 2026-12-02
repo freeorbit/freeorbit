@@ -23,6 +23,9 @@ function fromCompany(company: MyCompany | null): OwnCompany {
   return { name: company.name, email: email ?? "", form: form ?? "", postal: postal ?? "" };
 }
 
+/** As long as the list search waits for a pause (PERF-072). */
+const CHECK_PAUSE_MS = 150;
+
 // dr-prepare-add: a company the list does not have, or editing one the user
 // added (DR-04). Each field says what is wrong under it, and Save waits.
 export function AddCompany({
@@ -37,17 +40,22 @@ export function AddCompany({
   const [problems, setProblems] = useState<OwnProblems | null>(null);
   const { busy, error, setError, run } = useAction();
 
+  // Checked once typing pauses, not on each key (PERF-072). Save checks again
+  // in the backend, so a quick Save never stores what the check would refuse.
   useEffect(() => {
     let gone = false;
-    unwrap(commands.downlinkCheckOwn(input))
-      .then((next) => {
-        if (!gone) setProblems(next);
-      })
-      .catch((err) => {
-        if (!gone) setError(errorText(err));
-      });
+    const wait = setTimeout(() => {
+      unwrap(commands.downlinkCheckOwn(input))
+        .then((next) => {
+          if (!gone) setProblems(next);
+        })
+        .catch((err) => {
+          if (!gone) setError(errorText(err));
+        });
+    }, CHECK_PAUSE_MS);
     return () => {
       gone = true;
+      clearTimeout(wait);
     };
   }, [input]);
 

@@ -9,6 +9,7 @@ import {
   pinSettings,
   readPin,
   releaseTags,
+  restoreOnFailure,
 } from "./kit-bump.mjs";
 
 const repo = "freeorbit/freeorbit-workflow";
@@ -79,4 +80,27 @@ test("the change log gives each version in range, with its upgrade lines", () =>
     { heading: "v1.22.0: team sign-in by password", upgrade: ["**To upgrade:** send each person a new invite link."] },
     { heading: "v1.21.0: one page stays local", upgrade: [] },
   ]);
+});
+
+test("a failed install puts the pinned files back, so a re-run starts again (ERR-090)", () => {
+  const files = new Map([["package.json", "old pin"], ["settings.json", "old settings"], ["pnpm-lock.yaml", "old lock"]]);
+  const io = { read: (p) => files.get(p), write: (p, text) => files.set(p, text) };
+  assert.throws(
+    () =>
+      restoreOnFailure([...files.keys()], io, "v1.0.0", () => {
+        files.set("package.json", "new pin");
+        files.set("pnpm-lock.yaml", "half a lock");
+        throw new Error("pnpm install failed");
+      }),
+    /pnpm install failed\n.*are back at v1\.0\.0/,
+  );
+  assert.deepEqual([...files.values()], ["old pin", "old settings", "old lock"]);
+});
+
+test("a step that succeeds keeps its writes", () => {
+  const files = new Map([["package.json", "old pin"]]);
+  restoreOnFailure([...files.keys()], { read: (p) => files.get(p), write: (p, t) => files.set(p, t) }, "v1.0.0", () => {
+    files.set("package.json", "new pin");
+  });
+  assert.equal(files.get("package.json"), "new pin");
 });

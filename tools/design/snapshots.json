@@ -141,6 +141,30 @@
    "picture": "6a75a5a6152c5fb4",
    "decision": "D-DS-166"
   },
+  "Button: bare": {
+   "picture": "ba137364bb91a4b3",
+   "decision": "D-DS-193"
+  },
+  "Button: bare, busy": {
+   "picture": "8774a9de6ab5f2ea",
+   "decision": "D-DS-193"
+  },
+  "Button: bare, disabled": {
+   "picture": "eb49ba496d042d72",
+   "decision": "D-DS-193"
+  },
+  "Button: bare, focus": {
+   "picture": "55c61216b73f53d3",
+   "decision": "D-DS-193"
+  },
+  "Button: bare, hover": {
+   "picture": "ba137364bb91a4b3",
+   "decision": "D-DS-193"
+  },
+  "Button: bare, pressed": {
+   "picture": "ba137364bb91a4b3",
+   "decision": "D-DS-193"
+  },
   "Button: danger": {
    "picture": "46e3461a652cea2c",
    "decision": "D-DS-166"

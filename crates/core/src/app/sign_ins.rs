@@ -13,9 +13,9 @@ use crate::Core;
 
 /// The app's own keys, named as the plugins name theirs (D-APP-159).
 const APP_KEYS: &[(&str, &str, &str)] = &[
-    ("claude_api_key", "the Claude key", "use Claude"),
+    (crate::ai::claude::KEY_NAME, "the Claude key", "use Claude"),
     (
-        "cloud_api_key",
+        crate::ai::cloud::KEY_NAME,
         "the cloud service's key",
         "use the cloud service",
     ),

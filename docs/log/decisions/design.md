@@ -4,6 +4,9 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-193 | 2026-12-02 | The ui-kit's Button gains a bare form, drawn as the text around it with a focus ring; Review's service name uses it (UI-040). Its gallery samples are accepted. | Ken chose to add the bare Button, then accepted its gallery samples on the ask page, 2026-12-02 (CH-74). | active |
+| D-DS-192 | 2026-12-02 | The four loading and failed frames for Finish, the provider list, and the assistant panel are accepted as drawn (D-DS-191). | Ken's frame review on the ask page, 2026-12-02 (CH-74, UI-033). | active |
+| D-DS-191 | 2026-12-02 | Every pane that loads shows the loading Placeholder and LoadFailed with Try again, as Requests does: Finish, Prepare's provider list, and the assistant panel too. Gap 45 closes. | UI-033, Ken, 2026-12-02 (CH-74). | active |
 | D-DS-190 | 2026-12-02 | The ui-kit gains a signIns icon, Lucide's lock, for the Sign-ins group; the every-concept icon sheet's new picture is accepted. | Ken matched the before and after on the ask page, 2026-12-02 (CH-72). | active |
 | D-DS-189 | 2026-12-02 | APP-49's four Sign-ins frames are accepted as drawn: three saved, the Remove all confirm, none saved, and one refused, in Settings, Data. | Ken's frame review on the ask page, 2026-12-02 (CH-72). | active |
 | D-DS-188 | 2026-12-02 | APP-48's three App menu frames are accepted as drawn: not added, added, and the AppImage moved, in Settings, General under Opening the app. | Ken's frame review on the ask page, 2026-12-02 (CH-73). | active |

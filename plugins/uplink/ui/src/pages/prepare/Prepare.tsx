@@ -14,7 +14,7 @@ import {
   type ProviderChoice,
   type ProviderRow,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, LoadFailed, OptionCard, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -45,7 +45,8 @@ export function Prepare() {
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [step, setStep] = useState<StepId>("connect");
   const { busy, error, setError, run } = useAction();
-  const { choice, setup, setSetup, loaded, selected, setSelected, confirmPick } = useProviderChoice(setError, run);
+  const { choice, setup, setSetup, loaded, providersError, retryProviders, selected, setSelected, confirmPick } =
+    useProviderChoice(run);
   const opened = useRef(false);
 
   // A read's error stays apart from an action's, and leaves with the next good read (ERR-086).
@@ -148,12 +149,16 @@ export function Prepare() {
               onUse={() => void confirmPick()}
             />
           )}
-          {step === "choose" && !choice && !error && (
+          {step === "choose" && !choice && (
             <div className={styles.choose}>
               <div className={styles.titleRow}>
                 <h2 className={styles.detailTitle}>Choose a provider</h2>
               </div>
-              <Placeholder state="loading">Loading the providers…</Placeholder>
+              {providersError ? (
+                <LoadFailed title="Could not load the providers" error={providersError} onRetry={retryProviders} />
+              ) : (
+                <Placeholder state="loading">Loading the providers…</Placeholder>
+              )}
             </div>
           )}
           <ErrorLine text={error} className={styles.error} />

@@ -477,6 +477,16 @@ pub(super) fn first_event_day(
     )?)
 }
 
+/// How many events a request has, undone ones too: a mark compares it
+/// before and in its write, so two quick marks cannot both pass (ERR-082).
+pub(super) fn event_count(conn: &Connection, request: u32) -> Result<u32, PluginError> {
+    Ok(conn.query_row(
+        "SELECT count(*) FROM request_event WHERE request_id = ?1",
+        [request],
+        |row| row.get(0),
+    )?)
+}
+
 /// The events with each undone one left out. The Undone events stay, so the
 /// history shows the undo (DR-10).
 fn without_undone(events: Vec<Event>) -> Vec<Event> {

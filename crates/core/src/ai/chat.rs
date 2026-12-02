@@ -19,7 +19,7 @@ use crate::ai::marked::marked_data;
 use crate::ai::mask::Masks;
 use crate::ai::stream::{read_data_lines, MAX_REPLY_BYTES, REPLY_LIMIT, STOPPED};
 use crate::ai::types::{ChatLine, ChatState, DraftState, Held, Speaker, Target};
-use crate::net::{no_redirect_client, random_key};
+use crate::net::random_key;
 use crate::{Core, CoreError};
 
 /// Most text of a conversation sent with a question. Older lines drop off, so
@@ -274,7 +274,7 @@ impl ModelRequest {
             Target::Cloud { .. } => CLOUD_SILENT,
             _ => SILENT,
         };
-        let client = no_redirect_client(&base, REPLY_LIMIT, Some(Duration::from_secs(10)))
+        let client = crate::net::kept_client(&base, Duration::from_secs(10))
             .ok_or_else(|| SILENT.to_owned())?;
         let cloud = matches!(self.target, Target::Cloud { .. });
         let url = match cloud {
@@ -287,7 +287,10 @@ impl ModelRequest {
             if json_mode {
                 body["response_format"] = json!({ "type": "json_object" });
             }
-            let mut request = client.post(&url).header(CONTENT_TYPE, "application/json");
+            let mut request = client
+                .post(&url)
+                .timeout(REPLY_LIMIT)
+                .header(CONTENT_TYPE, "application/json");
             if let Some(key) = &key {
                 request = request.bearer_auth(key);
             }

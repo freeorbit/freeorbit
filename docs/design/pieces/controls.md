@@ -15,6 +15,7 @@ An action. One primary button per area is the expected action, and the rest are 
 | `outline` | A second action that should still stand out | An accent frame, no fill |
 | `text` | An action inside content, such as Edit guide | Accent words, no frame, no padding |
 | `plain` | A minor action beside a row, such as Remove | Muted words, no frame, no padding |
+| `bare` | Words that open what they name, such as a row's name (UI-040) | The words as they are, in their text's color and weight; no frame, no padding; the row shows hover |
 | `danger` | Delete, before it is confirmed | A danger frame and danger words |
 | `dangerSolid` | The confirm button of a delete dialog | A danger fill, words in `--color-on-accent` |
 

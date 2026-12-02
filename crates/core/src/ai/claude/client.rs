@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use super::messages::{error_words, API_VERSION, FALLBACK_BETA};
 use crate::ai::cloud::{scrub_key, APP_NAME};
-use crate::net::{no_redirect_async_client, no_redirect_client};
+use crate::net::no_redirect_async_client;
 
 /// Where Claude is, as the panel and Settings name it.
 pub(crate) const ADDRESS: &str = "https://api.anthropic.com";
@@ -59,9 +59,10 @@ pub(crate) fn post(
     timeout: Duration,
 ) -> Result<Response, Failure> {
     let base = address();
-    let client = no_redirect_client(&base, timeout, Some(CONNECT_LIMIT)).ok_or(Failure::NoReply)?;
+    let client = crate::net::kept_client(&base, CONNECT_LIMIT).ok_or(Failure::NoReply)?;
     let mut request = client
         .post(format!("{base}/v1/messages"))
+        .timeout(timeout)
         .header(USER_AGENT, APP_NAME)
         .header(CONTENT_TYPE, "application/json")
         .header("anthropic-version", API_VERSION)

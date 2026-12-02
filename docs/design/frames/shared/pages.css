@@ -4026,7 +4026,7 @@ label.dr-Requests-choice {
   font-weight: var(--font-weight-normal);
 }
 
-/* Parts done, as a framed bar in the done color. */
+/* Parts done: the progress bar, a little below the line above it. */
 .gm-Overview-track {  margin-top: var(--space-2);
 }
 

@@ -330,6 +330,22 @@
   min-height: 0;
   padding: 0;
 }
+
+/* Words that open what they name, as a row's name, drawn as the words around
+   them: no frame, and their text's own color and weight. The row around them
+   shows hover; focus keeps the ring (UI-040). */
+.fo-Button-bare,
+.fo-Button-bare.fo-Button-small {
+  align-self: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
 .fo-ConfirmDialog-overlay {
   position: fixed;
   inset: 0;

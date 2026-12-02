@@ -1,6 +1,7 @@
 import { cloneElement, type CSSProperties, type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { closesTip, tipSpot } from "./tipSpot.ts";
 import styles from "./Tooltip.module.css";
 
 /**
@@ -35,18 +36,11 @@ export function Tooltip({
   const anchor = useRef<HTMLSpanElement>(null);
   const [spot, setSpot] = useState<CSSProperties | null>(null);
 
-  // Place the line from its piece. A piece in the window's right half lines
-  // the line up with its right edge, so it stays in view.
+  // Place the line from its piece (tipSpot).
   function show() {
     const box = anchor.current?.getBoundingClientRect();
     if (!box) return;
-    const right = box.left > window.innerWidth / 2;
-    setSpot({
-      left: right ? "auto" : box.left,
-      right: right ? window.innerWidth - box.right : "auto",
-      top: place === "below" ? `calc(${box.bottom}px + var(--space-1))` : "auto",
-      bottom: place === "below" ? "auto" : `calc(${window.innerHeight - box.top}px + var(--space-1))`,
-    });
+    setSpot(tipSpot(box, { width: window.innerWidth, height: window.innerHeight }, place));
   }
 
   // A shown line is placed once, so it closes when anything under it moves,
@@ -55,7 +49,7 @@ export function Tooltip({
     if (!spot) return;
     const close = () => setSpot(null);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (closesTip(event.key)) close();
     };
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);

@@ -144,12 +144,12 @@ impl Manifest {
         self.hands_over.iter().find(|k| k.kind == kind)
     }
 
-    /// What this plugin declares it takes of `kind`.
     /// The plain name of a secret the plugin declared, by its key.
     pub fn secret(&self, id: &str) -> Option<&SecretName> {
         self.secrets.iter().find(|secret| secret.id == id)
     }
 
+    /// What this plugin declares it takes of `kind`.
     pub fn takes(&self, kind: &str) -> Option<&HandoverKind> {
         self.takes.iter().find(|k| k.kind == kind)
     }

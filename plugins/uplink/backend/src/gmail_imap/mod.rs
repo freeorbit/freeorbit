@@ -531,11 +531,17 @@ fn save_read(
     let mut bytes = 0u64;
     ctx.with_tx(|tx| {
         for message in seen.values() {
-            let mut labels = message.labels.clone();
-            if !message.read {
-                labels.insert("Unread".into());
-            }
-            let list = label_list(&labels);
+            // Only an unread message's labels are copied, to add Unread (PERF-062).
+            let unread;
+            let labels = if message.read {
+                &message.labels
+            } else {
+                let mut with = message.labels.clone();
+                with.insert("Unread".into());
+                unread = with;
+                &unread
+            };
+            let list = label_list(labels);
             *sets
                 .entry(mbox::folder_key(&mbox::folders_of(&list)))
                 .or_default() += 1;
@@ -544,7 +550,7 @@ fn save_read(
             }
             bytes += message.bytes;
         }
-        store::save_messages(tx, seen)?;
+        store::save_messages_from_read(tx)?;
         let contacts = crate::takeout::store::contacts_count(tx)?;
         let calendars = crate::takeout::store::calendars(tx)?.len() as u64;
         let extras = crate::takeout::archive_extras_read(tx)?;
