@@ -978,10 +978,12 @@ The disk check: when it cleans, and what.
 
 ```jsonc
 "disk": {
-  // Below this much free space, the check cleans the leftovers.
-  // Why: 10 GB holds one more Rust debug build and its tests; below it a build can fail midway with
-  //      No space left on device.
-  "minimumGb": 10,
+  // 0 cleans each time the check runs, incremental data only when short; a number of GB cleans only
+  // below that much free space.
+  // Why: Cleaning only below 10 GB let 19 GB of old build units sit on a disk with room to spare,
+  //      and forcing a clean took npx wf disk 10000; the owner chose to clean each time the check
+  //      runs (Freeorbit, 2026-12-01). A project that wants the old gate sets a number.
+  "minimumGb": 0,
 
   // Step 1: test output nothing uses again.
   "leftovers": [".cache/view", "target/tmp"],
@@ -989,18 +991,36 @@ The disk check: when it cleans, and what.
   // Leftover folders made again, empty, after step 1.
   "recreate": [".cache/view"],
 
-  // Step 2: incremental build data.
+  // Step 3: incremental build data, only when space is short.
   "incremental": ["target/debug/incremental", "target/release/incremental"],
 
-  // Step 3: build files untouched for a while.
-  "stale": {
-    // The folders step 3 looks in.
-    "dirs": ["target/debug/deps"],
+  // With no minimum, step 3 runs only below this much free space.
+  // Why: Removing incremental data makes the next build slower, so with no minimum the check runs
+  //      it only when space is short; the owner chose to clean each time, not to slow every build
+  //      after it (Freeorbit, 2026-12-02).
+  "incrementalBelowGb": 10,
 
-    // A file untouched this many days is stale.
+  // Step 2: build output untouched for a while.
+  "stale": {
+    // A unit or file untouched this many days is stale.
     // Why: A dependency change leaves old binaries behind under new names; a week keeps what any
-    //      current branch still links, and cargo rebuilds the rest from local sources.
-    "days": 7
+    //      current branch still links, judged by when a file was last read or written, since cargo
+    //      reads a unit it reuses without writing it, and cargo rebuilds the rest from local
+    //      sources.
+    "days": 7,
+
+    // Build unit folders step 2 removes whole, as paths whose segments may hold * and ?; cargo
+    // 1.100 keeps each unit in target/<profile>/build/<crate>/<hash>/.
+    "units": [
+      "target/debug/build/*/????????????????",
+      "target/release/build/*/????????????????"
+    ],
+
+    // Folders whose loose files step 2 removes one by one, as cargo laid them out before 1.100.
+    "files": ["target/debug/deps", "target/release/deps"],
+
+    // The old name of disk.stale.files, still read.
+    "dirs": []
   },
 
   // Processes that mean a build is running, so steps 2 and 3 wait.

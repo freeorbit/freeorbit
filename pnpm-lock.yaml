@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       freeorbit-workflow:
-        specifier: github:freeorbit/freeorbit-workflow#v1.25.0
-        version: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/1ef142821dc73d67ac005e094fc3cd92a208e6c5
+        specifier: github:freeorbit/freeorbit-workflow#v1.29.0
+        version: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/9e06f760f3dd366e18b1256fed85c60d2cc6f3e8
 
   apps/desktop:
     dependencies:
@@ -208,13 +208,13 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       '@vitejs/plugin-react':
         specifier: ^6.3.0
-        version: 6.3.0(vite@8.3.8)
+        version: 6.3.0(vite@8.3.8(yaml@2.9.1))
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
         specifier: ^8.3.8
-        version: 8.3.8
+        version: 8.3.8(yaml@2.9.1)
 
   packages/plugin-client:
     dependencies:
@@ -1420,9 +1420,9 @@ packages:
     resolution: {integrity: sha512-Wp1zXWPVUPBmfoa3Cqc9ctaKuzKAV6uLstRqlR56kSjplf5uAce+qeyYym7F+PHbGTk+tCEdkCW6RD7DX/gBZw==}
     engines: {node: '>=20'}
 
-  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/1ef142821dc73d67ac005e094fc3cd92a208e6c5:
-    resolution: {gitHosted: true, integrity: sha512-GuJr59Ro694W0kR2QKKWP8Cd1qVK/jPzsOHhKgYBhUmO1x2ITuoU4TwQUvct+u9AWJY3tXibNzDv7wYdybZP7Q==, tarball: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/1ef142821dc73d67ac005e094fc3cd92a208e6c5}
-    version: 1.25.0
+  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/9e06f760f3dd366e18b1256fed85c60d2cc6f3e8:
+    resolution: {gitHosted: true, integrity: sha512-LR6t03//wW9MEWQ74x8gLvkbqhEdhU6Z3y06jDcEQze7bIYJKdvUBBKvBze3DlWeQ9UIzO1VACJAkCE6bd6umQ==, tarball: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/9e06f760f3dd366e18b1256fed85c60d2cc6f3e8}
+    version: 1.29.0
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2679,10 +2679,10 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@6.3.0(vite@8.3.8)':
+  '@vitejs/plugin-react@6.3.0(vite@8.3.8(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.3.8
+      vite: 8.3.8(yaml@2.9.1)
 
   am-i-vibing@0.5.0:
     dependencies:
@@ -2914,7 +2914,7 @@ snapshots:
     dependencies:
       tiny-inflate: 1.0.3
 
-  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/1ef142821dc73d67ac005e094fc3cd92a208e6c5: {}
+  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/9e06f760f3dd366e18b1256fed85c60d2cc6f3e8: {}
 
   fsevents@2.3.3:
     optional: true
@@ -3428,16 +3428,6 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
-
-  vite@8.3.8:
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.2.19
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      fsevents: 2.3.3
 
   vite@8.3.8(yaml@2.9.1):
     dependencies:
