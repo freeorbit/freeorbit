@@ -1,0 +1,26 @@
+id = "barclays"
+name = "Barclays"
+category = "finance"
+domains = ["barclays.co.uk"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I change my address, phone number and email address?"
+address = "https://www.barclays.co.uk/help/your-details/changeaddress/"
+
+[[section]]
+heading = "In the Barclays app"
+steps = ["Log in to the Barclays app.", "Select the profile icon on the home page.", "Choose your email address and follow the on-screen instructions."]
+
+[[section]]
+heading = "In Online Banking"
+steps = ["Log in to Online Banking.", "Open your contact details and change your email address."]
+
+[[section]]
+heading = "Good to know"
+text = "An email change made in the app or Online Banking is also made on your Barclaycard, if you have one."
+
+[[task]]
+id = "other-emails"
+covered = false

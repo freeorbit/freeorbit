@@ -1,0 +1,30 @@
+id = "bankofamerica"
+name = "Bank of America"
+category = "finance"
+domains = ["bankofamerica.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Credit Card Account Information FAQ from Bank of America"
+address = "https://www.bankofamerica.com/credit-cards/credit-card-account-information-faq/"
+
+[[source]]
+label = "Bank of America Account Frequently Asked Questions"
+address = "https://www.bankofamerica.com/help/account-information-faqs/"
+
+[[section]]
+heading = "In Online Banking"
+steps = ["Sign in to Online Banking.", "Open the page for updating your contact information.", "Change your email address there."]
+
+[[section]]
+heading = "In the Mobile Banking app"
+steps = ["Log in to the Mobile Banking app.", "Select the Menu icon.", "Scroll to the Settings & Alerts section.", "Select Profile & Settings.", "Select Contact Info and change your email."]
+
+[[section]]
+heading = "Good to know"
+text = "If you are not enrolled in Online Banking, you need to enroll before you can update your contact information there."
+
+[[task]]
+id = "other-emails"
+covered = false

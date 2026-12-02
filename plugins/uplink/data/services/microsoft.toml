@@ -1,0 +1,26 @@
+id = "microsoft"
+name = "Microsoft account"
+category = "subscriptions"
+domains = ["microsoft.com", "outlook.com", "live.com", "xbox.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Change the email address for your Microsoft account"
+address = "https://support.microsoft.com/en-us/accounts-billing/manage/change-the-email-address-or-phone-number-for-your-microsoft-account"
+
+[[section]]
+heading = "Add the new address"
+steps = [
+  "Sign in to your Microsoft account and open the Your info page.",
+  'Select "Add email" and follow the instructions to add the new address.',
+  "Next to an address you no longer want, select Remove.",
+]
+
+[[section]]
+heading = "Good to know"
+text = "You can sign in with any address on the account. Verification codes go only to your primary address or to another email you added as a verification method, and your organization may restrict adding some addresses."
+
+[[task]]
+id = "other-emails"
+covered = false

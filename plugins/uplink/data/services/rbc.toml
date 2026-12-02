@@ -1,0 +1,18 @@
+id = "rbc"
+name = "RBC Royal Bank"
+category = "finance"
+domains = ["rbcroyalbank.com", "rbc.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Manage my Banking Accounts - RBC Royal Bank"
+address = "https://www.rbcroyalbank.com/onlinebanking/bankingusertips/accounts/index.html"
+
+[[section]]
+heading = "In RBC Online Banking"
+steps = ["Sign in to RBC Online Banking.", 'Go to "Update Profile".', 'Select "E-mail Address & Preferences".', "Enter your new email address and follow the prompts."]
+
+[[task]]
+id = "other-emails"
+covered = false

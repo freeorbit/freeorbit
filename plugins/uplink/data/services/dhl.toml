@@ -1,0 +1,18 @@
+id = "dhl"
+name = "DHL (Post & DHL account)"
+category = "shopping"
+domains = ["dhl.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Help customer account - usage"
+address = "https://www.dhl.de/en/privatkunden/hilfe-kundenservice/themen/kundenkonto/nutzung.html"
+
+[[section]]
+heading = "On dhl.de"
+steps = ["Go to dhl.de and log in to your customer account.", "Click your name at the top right.", 'Choose "My Data and Services".', "Enter the new e-mail address.", "Confirm the change using access to your previous e-mail address."]
+
+[[section]]
+heading = "Good to know"
+text = "The page says you need access to the e-mail address you entered before, to confirm the change."

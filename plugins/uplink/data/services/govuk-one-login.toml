@@ -1,0 +1,22 @@
+id = "govuk-one-login"
+name = "GOV.UK One Login"
+category = "government"
+domains = ["account.gov.uk", "www.gov.uk"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Changing the sign in details for your GOV.UK One Login"
+address = "https://www.gov.uk/guidance/changing-the-sign-in-details-for-your-govuk-one-login"
+
+[[section]]
+heading = "Change your sign-in email"
+steps = ["Sign in to your GOV.UK One Login.", "Go to Security.", "Under 'Sign in details', select 'Manage your sign in details'.", "Under 'Email', select 'Change email address'.", "Enter your password and select Continue.", "Enter the new email address and select Continue.", "Check the new inbox for a security code, enter it and select Continue."]
+
+[[section]]
+heading = "Good to know"
+text = "You need your current password, and access to the new inbox to get the security code."
+
+[[task]]
+id = "other-emails"
+covered = false

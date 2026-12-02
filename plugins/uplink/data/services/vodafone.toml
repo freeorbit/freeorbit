@@ -1,0 +1,18 @@
+id = "vodafone"
+name = "Vodafone Deutschland"
+category = "subscriptions"
+domains = ["vodafone.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Unser Service-Portal MeinVodafone"
+address = "https://www.vodafone.de/hilfe/meinvodafone.html"
+
+[[section]]
+heading = "In MeinVodafone"
+steps = ["Log in to MeinVodafone.", 'Open "Mein Konto".', 'Click "Login-Daten ändern".', "Change your e-mail address there."]
+
+[[task]]
+id = "other-emails"
+covered = false

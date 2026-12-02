@@ -1,0 +1,18 @@
+id = "otto"
+name = "Otto"
+category = "shopping"
+domains = ["otto.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Bestätigung E-Mail-Adresse"
+address = "https://www.otto.de/shoppages/email_adresse_verifizierung"
+
+[[section]]
+heading = "In your Otto account"
+steps = ['Log in and open "Mein Konto".', "Change your e-mail address there.", "Otto sends an e-mail to the new address.", 'Open it and click "Anmeldung bestätigen".']
+
+[[section]]
+heading = "Good to know"
+text = 'If the confirmation e-mail does not arrive, check your spam folder or ask for a new one under "Mein Konto".'

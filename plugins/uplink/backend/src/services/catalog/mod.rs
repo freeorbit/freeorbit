@@ -266,6 +266,58 @@ mod tests {
         }
     }
 
+    /// Every link and source a shipped guide holds is https on the site of
+    /// one of its domains, so a hand-written guide (D-GM-231) can point
+    /// nowhere else (GM-16, SEC-112).
+    #[test]
+    fn every_shipped_address_is_https_on_its_services_site() {
+        use crate::services::web_address::site;
+        use psl::Psl;
+        for service in &shipped().services {
+            // A suffix such as gov.uk would match every sender under it.
+            for domain in &service.domains {
+                let suffix = psl::List.suffix(domain.as_bytes());
+                assert!(
+                    suffix.is_none_or(|s| s.as_bytes() != domain.as_bytes()),
+                    "{}: {domain} is a public suffix",
+                    service.id
+                );
+            }
+            let sites: Vec<String> = service.domains.iter().map(|d| site(d)).collect();
+            let mut sections: Vec<&GuideSection> = service.sections.iter().collect();
+            let mut sources: Vec<&GuideSource> = service.sources.iter().collect();
+            for (_, guide) in &service.tasks {
+                if let TaskGuide::Covered {
+                    sections: more,
+                    sources: also,
+                    ..
+                } = guide
+                {
+                    sections.extend(more);
+                    sources.extend(also);
+                }
+            }
+            let addresses = sections
+                .iter()
+                .flat_map(|s| s.links.iter().map(|l| &l.address))
+                .chain(sources.iter().map(|s| &s.address));
+            for address in addresses {
+                let host = url::Url::parse(address)
+                    .ok()
+                    .filter(|url| url.scheme() == "https")
+                    .and_then(|url| url.host_str().map(str::to_owned));
+                let Some(host) = host else {
+                    panic!("{}: {address} is not an https address", service.id);
+                };
+                assert!(
+                    sites.contains(&site(&host)),
+                    "{}: {address} is off its sites {sites:?}",
+                    service.id
+                );
+            }
+        }
+    }
+
     #[test]
     fn netflix_ships_the_enumerated_guide() {
         let netflix = shipped().get("netflix").unwrap();

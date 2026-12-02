@@ -1,0 +1,30 @@
+id = "capitalone"
+name = "Capital One"
+category = "finance"
+domains = ["capitalone.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Update address & contact info"
+address = "https://www.capitalone.com/help-center/checking-savings/update-your-contact-info/"
+
+[[source]]
+label = "Updating personal credit card account information"
+address = "https://www.capitalone.com/help-center/credit-cards/updating-personal-account-information/"
+
+[[section]]
+heading = "On the website"
+steps = ["Sign in at capitalone.com.", "Click your name or icon in the top-right corner.", "Click the profile option.", "Edit your email in your contact information."]
+
+[[section]]
+heading = "In the Capital One app"
+steps = ["Sign in to the Capital One mobile app.", "Select Profile from the bottom navigation.", "Select Personal Information.", "Edit your email in your contact information."]
+
+[[section]]
+heading = "Good to know"
+text = "If you have a Capital One branch account, the help page says to update your contact information by phone or through the branch."
+
+[[task]]
+id = "other-emails"
+covered = false

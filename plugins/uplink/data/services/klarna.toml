@@ -1,0 +1,22 @@
+id = "klarna"
+name = "Klarna"
+category = "finance"
+domains = ["klarna.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How can I change my email address?"
+address = "https://www.klarna.com/us/customer-service/how-can-i-change-my-email-address/"
+
+[[section]]
+heading = "In the Klarna app"
+steps = ["Open the Klarna app.", "On the Home screen, tap your Profile in the top-left corner.", "Go to Account info and address.", "Select Email and enter your new address."]
+
+[[section]]
+heading = "Good to know"
+text = "Paid or processing purchases can't be changed. If you have a membership or subscription with a store, tell that store about the new address too."
+
+[[task]]
+id = "other-emails"
+covered = false

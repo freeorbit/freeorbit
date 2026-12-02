@@ -1,0 +1,22 @@
+id = "anz"
+name = "ANZ"
+category = "finance"
+domains = ["anz.com.au", "anz.com"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Update your details"
+address = "https://www.anz.com.au/support/online-banking/account-management/update-details/"
+
+[[section]]
+heading = "In the ANZ App"
+steps = ["Log in to the ANZ App.", 'Tap "Profile", then tap your name.', 'Tap "Email", then follow the prompts.']
+
+[[section]]
+heading = "In ANZ Internet Banking"
+steps = ["Log in to Internet Banking.", 'In the header, select "Profile", then "Profile and Security".', 'Choose "Email", then follow the prompts.']
+
+[[task]]
+id = "other-emails"
+covered = false

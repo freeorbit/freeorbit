@@ -1,6 +1,31 @@
-# Health. Matched on the public sender domain.
-
 id = "kaiser"
 name = "Kaiser Permanente"
 category = "health"
 domains = ["kaiserpermanente.org"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Terms and Conditions for our Websites, Mobile Applications and Other Communication Channels"
+address = "https://healthy.kaiserpermanente.org/termsconditions"
+
+[[section]]
+heading = "On kp.org"
+steps = [
+  "Sign on to kp.org.",
+  'Open the drop-down arrow next to "My Account".',
+  'Choose "Profile and Preferences", then "Account & Security".',
+  "Follow the instructions to update your primary email address.",
+]
+
+[[section]]
+heading = "In the KP app"
+steps = [
+  "Select the profile and settings icon in the upper right-hand corner.",
+  'Choose "Contact Information" from the drop-down menu.',
+  "Follow the instructions to update your email address.",
+]
+
+[[task]]
+id = "other-emails"
+covered = false

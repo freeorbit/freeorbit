@@ -1,0 +1,18 @@
+id = "doordash"
+name = "DoorDash"
+category = "shopping"
+domains = ["doordash.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I update my account information?"
+address = "https://help.doordash.com/en-us/consumers/article/how-do-i-update-my-account-information"
+
+[[section]]
+heading = "In the DoorDash app"
+steps = ["Open the DoorDash app.", "Tap the account icon at the top left.", 'Tap "Profile".', "Tap the Email Address field and enter the new address.", "Tap the check mark in the upper right corner.", "Verify through 2-Factor Authentication by following the on-screen instructions."]
+
+[[section]]
+heading = "On the DoorDash website"
+steps = ["Log in on the DoorDash website.", "Open the menu in the upper left corner.", 'Select "Account".', "Edit the email field.", 'Select "Save".', "Verify through 2-Factor Authentication by following the on-screen instructions."]

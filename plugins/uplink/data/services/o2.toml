@@ -1,0 +1,22 @@
+id = "o2"
+name = "O2 (Telefónica Germany)"
+category = "subscriptions"
+domains = ["o2online.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "So aktualisierst du deine persönlichen Daten im Mein O₂ oder in der Mein O₂ App"
+address = "https://hilfe.o2online.de/mein-o2-o2-services-130/so-aktualisierst-du-deine-persoenlichen-daten-im-mein-o2-oder-in-der-mein-o2-app-616160"
+
+[[section]]
+heading = "In Mein O₂ (website)"
+steps = ['Open "persönliche Daten" in Mein O₂.', 'Under the contact details, click "Ändern".', "Enter your new e-mail address.", 'Click "Jetzt ändern".']
+
+[[section]]
+heading = "In the Mein O₂ app"
+steps = ["Tap the profile icon.", 'Tap "Persönliche Daten", then "Kontaktdaten".', "Choose the e-mail option and enter the new address."]
+
+[[task]]
+id = "other-emails"
+covered = false

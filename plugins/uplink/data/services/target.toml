@@ -1,0 +1,22 @@
+id = "target"
+name = "Target"
+category = "shopping"
+domains = ["target.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I change information on my Target account?"
+address = "https://www.target.com/help/article/000062297"
+
+[[section]]
+heading = "On Target.com"
+steps = ["Sign in to your Target account on Target.com.", "Select Manage Account, then Settings.", "Open About me and edit your contact preferences.", "Follow the 'Update and verify the email address' link to complete the change."]
+
+[[section]]
+heading = "In the Target app"
+steps = ["Open My Target.", "Tap the gear icon in the upper right corner.", "Under Profile, update your contact information.", "Follow the 'Update and verify the email address' link to complete the change."]
+
+[[section]]
+heading = "Good to know"
+text = "The new email address is not saved until you verify it."

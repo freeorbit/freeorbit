@@ -1,0 +1,22 @@
+id = "deutsche-bank"
+name = "Deutsche Bank"
+category = "finance"
+domains = ["deutsche-bank.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Anträge und Formulare"
+address = "https://www.deutsche-bank.de/pk/service-und-kontakt/services/antraege-und-formulare.html"
+
+[[section]]
+heading = "In Online Banking"
+steps = ['Open the Deutsche Bank page "Anträge und Formulare".', 'Under "Online-, Mobile & TelefonBanking", find the entry for changing an e-mail address ("Adress-/Kontaktdaten ändern").', 'Choose "für Online-Banking Kunden".', "Follow the form."]
+
+[[section]]
+heading = "Good to know"
+text = 'Without Online Banking, the same page offers "für Kunden ohne Online-Banking (PDF)".'
+
+[[task]]
+id = "other-emails"
+covered = false

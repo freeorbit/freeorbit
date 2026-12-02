@@ -1,0 +1,38 @@
+id = "nhs-app"
+name = "NHS App"
+category = "health"
+domains = ["www.nhs.uk"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Managing your login settings in the NHS App"
+address = "https://www.nhs.uk/nhs-app/help/profile/login-settings/"
+
+[[source]]
+label = "Changing your contact details"
+address = "https://www.nhs.uk/nhs-app/help/profile/contact-details/"
+
+[[section]]
+heading = "Change your login email"
+steps = ["Open Profile.", "Go to 'Contact and login details'.", "Choose 'Login and security'.", "Select the option to change your login email address."]
+
+[[section]]
+heading = "Change your contact email"
+steps = ["Select Profile.", "Select 'Contact and login details'.", "Select 'Contact details' and change your email address."]
+
+[[section]]
+heading = "Good to know"
+text = "Your login email and your contact email are separate. Changing one does not change the other."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Changing your contact details"
+address = "https://www.nhs.uk/nhs-app/help/profile/contact-details/"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "The contact email the NHS uses is changed under Profile, then 'Contact and login details', then 'Contact details'. The login email is changed under 'Login and security'."

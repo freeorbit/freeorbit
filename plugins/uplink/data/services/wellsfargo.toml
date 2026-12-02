@@ -1,0 +1,26 @@
+id = "wellsfargo"
+name = "Wells Fargo"
+category = "finance"
+domains = ["wellsfargo.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Profile Questions"
+address = "https://www.wellsfargo.com/help/online-banking/profile-faqs/"
+
+[[section]]
+heading = "In Wells Fargo Online"
+steps = ["Sign on to Wells Fargo Online.", "Open Update Contact Information.", "Review your email addresses and change the one you want."]
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Profile Questions"
+address = "https://www.wellsfargo.com/help/online-banking/profile-faqs/"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "For brokerage statement and document notifications, sign on, click the Brokerage tab, and open Document Delivery Preferences under Customer Service."

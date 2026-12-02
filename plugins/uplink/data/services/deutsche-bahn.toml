@@ -1,0 +1,22 @@
+id = "deutsche-bahn"
+name = "Deutsche Bahn (DB Navigator / bahn.de account)"
+category = "shopping"
+domains = ["bahn.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Wie kann ich meine E-Mail-Adresse im DB Kundenkonto ändern?"
+address = "https://www.bahn.de/faq/pk/service/kundenkonto/login"
+
+[[section]]
+heading = "On bahn.de"
+steps = ["Log in with your current e-mail address and password.", 'Open "Kundenkonto verwalten".', 'Choose "Login & Sicherheit".', "Update your e-mail address there."]
+
+[[section]]
+heading = "In the DB Navigator app"
+steps = ["Log in with your current e-mail address and password.", 'In the menu area "Profil", go to "Login & Sicherheit".', "Update your e-mail address there."]
+
+[[section]]
+heading = "Good to know"
+text = "This address is used both to log in and to send booked services such as tickets."

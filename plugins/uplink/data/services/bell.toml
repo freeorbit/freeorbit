@@ -1,0 +1,18 @@
+id = "bell"
+name = "Bell"
+category = "subscriptions"
+domains = ["bell.ca"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How to update your email address"
+address = "https://support.bell.ca/billing-and-accounts/mybell.how_to_update_your_email_address"
+
+[[section]]
+heading = "In MyBell"
+steps = ['Go to bell.ca and choose "Log in / Register", then "Log in".', "Sign in with your MyBell username and password.", 'Open "My profile".', 'Next to "Contact email", select "Edit".', "Pick an address from the list or create a new one, then type the new address twice.", 'Select "Save".']
+
+[[task]]
+id = "other-emails"
+covered = false

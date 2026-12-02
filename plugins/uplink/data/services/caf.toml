@@ -1,0 +1,22 @@
+id = "caf"
+name = "CAF"
+category = "government"
+domains = ["caf.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Je change de coordonnées"
+address = "https://www.caf.fr/allocataires/aides-et-demarches/ma-situation/vie-personnelle/je-change-de-coordonnees"
+
+[[section]]
+heading = "In Mon Compte"
+steps = ['On the page, choose "Je suis allocataire" if you receive, or are about to receive, Caf benefits.', 'Log in to Mon Compte through the "Modifier mes coordonnées" link under "Déclarer mes changements".', "Click the pencil next to the \"adresse mail\" field.", "Enter the new address and confirm."]
+
+[[section]]
+heading = "Good to know"
+text = 'You can change only one field at a time, so repeat the steps to change several. If you are not a benefit recipient but belong to a household with a file, the page says to create your personal space first.'
+
+[[task]]
+id = "other-emails"
+covered = false

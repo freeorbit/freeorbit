@@ -1,0 +1,22 @@
+id = "virgin-media"
+name = "Virgin Media"
+category = "subscriptions"
+domains = ["virginmedia.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Change my Virgin Media email address"
+address = "https://www.virginmedia.com/help/change-my-virgin-media-email-address"
+
+[[section]]
+heading = "In My Virgin Media"
+steps = ["Sign in to My Virgin Media with your current details.", "Select Account settings.", "Tap Account details.", "Next to your email address, select Edit."]
+
+[[section]]
+heading = "Good to know"
+text = "If your sign-in ends in @virginmedia.com, @ntlworld.com, @virgin.net or @blueyonder.co.uk, you are asked to switch to an address from another provider. After the change, use the new address to sign in everywhere, including the Virgin Media apps."
+
+[[task]]
+id = "other-emails"
+covered = false

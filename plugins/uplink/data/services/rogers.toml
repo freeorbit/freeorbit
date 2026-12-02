@@ -1,0 +1,30 @@
+id = "rogers"
+name = "Rogers"
+category = "subscriptions"
+domains = ["rogers.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How to update your MyRogers profile & settings"
+address = "https://www.rogers.com/support/billing-accounts/how-to-update-your-myrogers-profile-and-settings"
+
+[[section]]
+heading = "Your contact email in MyRogers"
+steps = ['Sign in to your MyRogers account and select "Settings".', 'In "Settings Overview", select "Contact & Billing".', 'Beside "Email Address", select "Update email address".', 'Enter the new email address and select "Continue".', 'Select "Submit", then "Done".']
+
+[[section]]
+heading = "Good to know"
+text = "Your contact email and your sign-in (username) email are separate, and changing one does not change the other. The sign-in email is changed with the 'Update username' link."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "How to update your MyRogers profile & settings"
+address = "https://www.rogers.com/support/billing-accounts/how-to-update-your-myrogers-profile-and-settings"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "The sign-in (username) email is changed separately from the contact email, using the 'Update username' link in MyRogers."
