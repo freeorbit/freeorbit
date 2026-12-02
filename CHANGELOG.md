@@ -84,4 +84,4 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 
 ### Known issues
 - A Google Takeout made in a language other than English is read as having no mail.
-- The Windows installer has not been tried on Windows yet.
+- Windows warns that the setup comes from an unknown publisher, because it is not code-signed yet. Choose More info, then Run anyway.

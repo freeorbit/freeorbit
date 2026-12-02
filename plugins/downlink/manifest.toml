@@ -1,6 +1,6 @@
 id = "downlink"
 name = "Downlink"
-version = "0.1.0-rc.6"
+version = "0.1.0-rc.7"
 story_prefix = "DR"
 summary = "Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself."
 
