@@ -1,0 +1,22 @@
+id = "n26"
+name = "N26"
+category = "finance"
+domains = ["n26.com"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Persönliche Daten aktualisieren"
+address = "https://support.n26.com/de-de/konto-und-personliche-informationen/personliche-informationen-und-daten/wie-kann-ich-meine-handynummer-e-mail-anschrift-oder-steuerinformationen-aktualisieren"
+
+[[section]]
+heading = "In the N26 app"
+steps = ["Log in to the N26 app.", "On the Home tab, tap your initials at the top right.", 'Choose "Persönliche Details".', 'Choose "Persönliche Daten" and change your e-mail address.']
+
+[[section]]
+heading = "Good to know"
+text = "The e-mail address is changed in the app. The web app only lets you edit the delivery address."
+
+[[task]]
+id = "other-emails"
+covered = false

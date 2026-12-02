@@ -1,0 +1,18 @@
+id = "telstra"
+name = "Telstra"
+category = "subscriptions"
+domains = ["telstra.com.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "How do I change my address and personal details?"
+address = "https://www.telstra.com.au/support/account-payment/change-billing-address"
+
+[[section]]
+heading = "In My Telstra"
+steps = ["Sign in to My Telstra and go to your Profile.", "Select your account name at the top.", 'Choose "Personal details".', "Select the edit icon next to your email address and update it.", 'Check the details are correct, then select "Next".']
+
+[[task]]
+id = "other-emails"
+covered = false

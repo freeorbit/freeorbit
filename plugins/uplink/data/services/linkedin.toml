@@ -1,6 +1,39 @@
-# Social. Matched on the sender domain.
-
 id = "linkedin"
 name = "LinkedIn"
 category = "social"
 domains = ["linkedin.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Manage your email address"
+address = "https://www.linkedin.com/help/linkedin/answer/a519904"
+
+[[section]]
+heading = "On the website"
+steps = [
+  "Click the Me icon at the top of your LinkedIn homepage, then click Settings & Privacy.",
+  'In the left pane, click "Sign in & security", then click "Email addresses" under "Account access".',
+  'Click "Add email address". You may be asked for a code sent to your current primary email, or to approve in the LinkedIn app.',
+  'Enter the new address and your LinkedIn password, then click "Submit".',
+  "Open the email LinkedIn sends to the new address and follow its prompts to validate it.",
+  'Back on the Email addresses page, click "Make primary" next to the new address.',
+]
+
+[[section]]
+heading = "In the LinkedIn app"
+steps = [
+  'Tap your profile photo, then tap "Settings & Privacy" (or "Settings", depending on your app version).',
+  'Tap "Sign in & security", then tap "Email addresses".',
+  'Tap "Add email address", enter the new address and your password, then tap "Submit".',
+  "Validate the address from the email LinkedIn sends you.",
+  'Tap "Make primary" next to the new address.',
+]
+
+[[section]]
+heading = "Good to know"
+text = "Only a verified address can become your primary one, so you need to open the new inbox first."
+
+[[task]]
+id = "other-emails"
+covered = false

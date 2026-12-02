@@ -1,0 +1,26 @@
+id = "westpac"
+name = "Westpac"
+category = "finance"
+domains = ["westpac.com.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Update your contact details"
+address = "https://www.westpac.com.au/personal-banking/online-banking/making-the-most/update-details/"
+
+[[section]]
+heading = "In the Westpac App"
+steps = ["Make sure you have the latest version of the app.", 'Search for "Update contact details" in the Smart Search bar.', "Change your email address in the email field.", "Save your changes."]
+
+[[section]]
+heading = "In Online Banking"
+steps = ['Go to "Services", then "Preferences", then "Personal details".', 'Select "Personal", then "Contact Details".', 'Enter the SMS code sent to your registered mobile and select "Next".', "Edit your email address.", "Save your changes."]
+
+[[section]]
+heading = "Good to know"
+text = "You need to be registered for Westpac Protect Security Code, because the change asks for a one-time code sent to your registered mobile."
+
+[[task]]
+id = "other-emails"
+covered = false

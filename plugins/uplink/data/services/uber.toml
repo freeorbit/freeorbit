@@ -1,0 +1,18 @@
+id = "uber"
+name = "Uber"
+category = "shopping"
+domains = ["uber.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Update personal information"
+address = "https://help.uber.com/riders/article/update-personal-information?nodeId=8a661c77-fd7a-4016-857a-531a50084d42"
+
+[[section]]
+heading = "In the Uber app (rider account)"
+steps = ['Open the app menu and tap "Settings".', "Tap the bar that shows your name, phone number, and email.", "Tap the email field and enter the new address.", 'Tap "Save".', "On iOS, enter the verification code Uber emails to your new address."]
+
+[[section]]
+heading = "Good to know"
+text = "If you also have a driver or delivery account, the two may be linked, so a change can apply to both."

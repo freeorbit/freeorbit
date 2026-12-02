@@ -1,0 +1,18 @@
+id = "leboncoin"
+name = "Leboncoin"
+category = "shopping"
+domains = ["leboncoin.fr", "leboncoin.info"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Comment modifier mon adresse email ?"
+address = "https://assistance.leboncoin.info/hc/fr/articles/360018125799-Comment-modifier-mon-adresse-email"
+
+[[section]]
+heading = "On leboncoin"
+steps = ["Log in to your leboncoin account.", 'Go to "Paramètres", then "Informations personnelles".', 'In the "E-mail" section, click "Modifier".', "Enter the verification code sent to your current email address.", 'Enter your new email address and click "Enregistrer mon email".', "Enter the validation code sent to your new email address."]
+
+[[section]]
+heading = "Good to know"
+text = "The change does not apply to ads that were already online when you changed your address. If you no longer have access to the old address, the page says to use \"Envoyer une demande\" at the bottom of the article."

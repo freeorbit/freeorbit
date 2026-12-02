@@ -97,3 +97,17 @@ The steps for non-English services stay in English. A label the user clicks is q
 - [Tranco](https://tranco-list.eu/): a research top-sites list. Its licence was not confirmed.
 - [service-importance.md](service-importance.md): the one-mailbox counts behind the empty feel.
 - [data-requests.md](data-requests.md#other-countries-for-later-passes): the other countries' laws, for Downlink.
+
+## Wave 2, 2026-12-03 (CH-81)
+
+Hand-written by agents from each service's own help pages (D-GM-231), then a test that every link and source is https on its service's site and no domain is a public suffix, a check that each address opens, a cross-check of every guide against its pages, and Ken's spot check of 21. The catalog went from 32 guides with steps to 90.
+
+Skipped, with why, for a later wave. A browser, rather than a script, may reach the blocked ones.
+
+| Why | Services |
+| --- | --- |
+| Help pages refuse scripts (403, 429, 503, bot check) | Amazon, Discord, Epic Games, Revolut, Upwork, Fiverr, Walmart, Expedia, Social Security, T-Mobile, Tesco, Argos, ATO, Medibank, Optus, Woolworths, AGL, Telus, Ameli, SFR, Fnac, BNP Paribas |
+| Pages drawn by script, or a login wall | Instagram, TikTok, Hulu, Audible, Temu, Best Buy, Bouygues Telecom, Telekom, Zalando, AOK, ING Deutschland, BMO, Lloyds |
+| No email steps on the service's own pages | Citi, Discover, USPS, HMRC, DVLA, Nationwide, BT, Sky, EE, Deliveroo, Royal Mail, Australia Post, Coles, Origin Energy, ING Australia, TD, Canada Post, Canadian Tire, PC Optimum, ELSTER, Deutsche Rentenversicherung, Sparkasse, Crédit Agricole, Doctolib, SNCF Connect, France Travail, AliExpress, Booking.com, Medicare |
+| Personal steps not found | American Express |
+| A shared government domain | CRA and My Service Canada (both on canada.ca, which would name every Canadian government sender) |

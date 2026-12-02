@@ -1,0 +1,18 @@
+id = "la-poste"
+name = "La Poste"
+category = "shopping"
+domains = ["laposte.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Comment modifier mon identifiant de connexion (adresse e-mail) et mon mot de passe ?"
+address = "https://aide.laposte.fr/contenu/comment-modifier-mon-identifiant-de-connexion-adresse-e-mail-et-mon-mot-de-passe"
+
+[[section]]
+heading = "In your Espace client"
+steps = ["Log in to your Espace client.", 'Click your initials at the top right, then "Gérer mon Compte La Poste".', 'Under "Sécurité et connexion", click "Identifiant et mot de passe", then "Modifier".', "Confirm your identity when asked.", "Enter the code sent to your current login email.", "Enter your new email address as your identifier."]
+
+[[section]]
+heading = "Good to know"
+text = "One email address can be linked to only one La Poste Account. The change applies to every service that uses your La Poste Account."

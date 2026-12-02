@@ -1,0 +1,18 @@
+id = "costco"
+name = "Costco"
+category = "shopping"
+domains = ["costco.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How can I update my email address that I use to log in to Costco.com?"
+address = "https://customerservice.costco.com/app/answers/detail/a_id/751/~/how-can-i-update-my-email-address-that-i-use-to-log-in-to-costco.com"
+
+[[section]]
+heading = "On Costco.com"
+steps = ["On the Costco.com home page, click Sign In / Register in the upper right corner and sign in.", "Open Account Details.", 'In "Sign In Information", click Edit next to Sign In Email.', "Request a code under Send Verification Code and enter it from your current email, then click Verify Code.", "Enter your new email and click Update."]
+
+[[section]]
+heading = "Good to know"
+text = "This changes your sign-in email only, not where you get offers and member benefits. Costco agents can't change it for you, and without access to your current sign-in email you would need to register a new Costco.com account."

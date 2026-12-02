@@ -1,0 +1,22 @@
+id = "tk"
+name = "Techniker Krankenkasse (TK)"
+category = "health"
+domains = ["tk.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Wo kann ich meine neue Mail-Adresse angeben?"
+address = "https://www.tk.de/techniker/versicherung/krankenkasse-anliegen-online-erledigen/meine-tk/meine-daten/neue-e-mail-adresse-aendern-2012320"
+
+[[section]]
+heading = "In Meine TK"
+steps = ['Open the TK page and click "Login" at the top.', 'Sign in to "Meine TK".', 'Open the quick link "E-Mail-Adresse verwalten".', "Enter your new e-mail address there."]
+
+[[section]]
+heading = "Good to know"
+text = 'TK stores a new e-mail address only when you enter it online in "Meine TK".'
+
+[[task]]
+id = "other-emails"
+covered = false

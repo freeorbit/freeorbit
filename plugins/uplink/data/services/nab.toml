@@ -1,0 +1,22 @@
+id = "nab"
+name = "NAB"
+category = "finance"
+domains = ["nab.com.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Update your personal contact details"
+address = "https://www.nab.com.au/help-support/personal-banking/manage-online-banking/update-contact-details"
+
+[[section]]
+heading = "In the NAB app"
+steps = ["Log in to the NAB app.", 'Tap "More" on iOS, or the "Menu" icon on Android.', 'Tap "Profile", then "My details".', "Tap the email address you want to change and enter the new one.", 'Tap "Continue", then "Confirm" on the review screen.', 'Read the declaration and tap "Confirm" if it applies.', "Enter the security code sent to you by SMS."]
+
+[[section]]
+heading = "In NAB Internet Banking"
+steps = ["Log in to NAB Internet Banking.", 'Select "Profile & Settings", then "My details".', 'Select "Edit" in the email section.', 'Enter the new email address and select "Submit".', 'Enter the security code sent by SMS and select "Submit".']
+
+[[task]]
+id = "other-emails"
+covered = false

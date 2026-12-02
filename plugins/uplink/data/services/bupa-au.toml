@@ -1,0 +1,22 @@
+id = "bupa-au"
+name = "Bupa Australia"
+category = "health"
+domains = ["bupa.com.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Update Your Details"
+address = "https://www.bupa.com.au/help/membership/changes/change-member-details"
+
+[[section]]
+heading = "In myBupa online"
+steps = ["Log in to myBupa.", 'On the home screen, click "Update my personal details".', "Click the pencil icon next to the detail you want to change, such as your email.", 'Click "Update".']
+
+[[section]]
+heading = "In the myBupa app"
+steps = ["Log in to the myBupa app.", 'Tap the three dots in the upper right corner, then tap "Settings".', 'Tap "Update contact details".', "Tap the email field and make your change.", "Tap the back arrow to save."]
+
+[[task]]
+id = "other-emails"
+covered = false

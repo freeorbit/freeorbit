@@ -1,0 +1,22 @@
+id = "commerzbank"
+name = "Commerzbank"
+category = "finance"
+domains = ["commerzbank.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Persönliche Daten einsehen und verwalten"
+address = "https://www.commerzbank.de/service/wie-aendere-ich-meine-kontaktdaten/"
+
+[[section]]
+heading = "In the Banking App"
+steps = ["Log in to the Commerzbank Banking App.", 'Tap "Service" in the bottom bar.', 'In the quick access area, choose "Kontaktdaten ändern".', 'Enter the new e-mail address and tap "Weiter".', "Confirm the change with photoTAN."]
+
+[[section]]
+heading = "In Online Banking"
+steps = ["Log in to Online Banking.", 'Open the "Kontaktdaten ändern" page.', "Enter the new e-mail address."]
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,26 @@
+id = "natwest"
+name = "NatWest"
+category = "finance"
+domains = ["natwest.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Change of Personal Details Hub"
+address = "https://www.natwest.com/banking-with-natwest/how-to/change-my-details.html"
+
+[[section]]
+heading = "In the Mobile App"
+steps = ["Log in to the app.", "Tap your initials or picture at the top left to open your profile.", "Select 'Personal details'.", "Select the arrow next to 'Email address' and follow the on-screen instructions."]
+
+[[section]]
+heading = "In Online Banking"
+steps = ["Log in to Online Banking.", "Select 'Your Details' from the menu.", "Select 'Update email address' and follow the on-screen instructions."]
+
+[[section]]
+heading = "Good to know"
+text = "The app route needs biometric approval set up. Online Banking needs a card reader, or your phone if biometric approval is set up in the app. If you only have a credit card with NatWest, the page says to use the number on the back of your card instead."
+
+[[task]]
+id = "other-emails"
+covered = false

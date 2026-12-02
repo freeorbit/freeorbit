@@ -1,0 +1,30 @@
+id = "free"
+name = "Free"
+category = "subscriptions"
+domains = ["free.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Comment modifier mon email de contact Freebox ?"
+address = "https://assistance.free.fr/articles/modifier-mon-email-de-contact-293"
+
+[[source]]
+label = "Comment modifier mon email de contact mobile Free ?"
+address = "https://assistance.free.fr/articles/1783"
+
+[[section]]
+heading = "Freebox, in the Free app"
+steps = ["Open the Free app and go to your Espace Abonné Freebox.", 'Tap your initials at the top right, then "Informations personnelles".', 'On the "Email" line, enter the new address.', 'Tap "Valider".']
+
+[[section]]
+heading = "Freebox, on a computer"
+steps = ["Log in to your Espace Abonné Freebox.", 'Open "Mon abonnement", then "Mes informations personnelles".', 'Click "Modifier mes informations de contact".', "Enter the new email address.", 'Click "Modifier".']
+
+[[section]]
+heading = "Free Mobile"
+steps = ["Log in to your Espace Abonné Mobile on a computer.", 'Go to "Mon compte", then "Mes infos personnelles".', 'Click "Modifier" next to "Mon adresse email".', "Enter and confirm the new address.", 'Click "Valider".']
+
+[[task]]
+id = "other-emails"
+covered = false

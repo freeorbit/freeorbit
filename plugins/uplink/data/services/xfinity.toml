@@ -1,0 +1,34 @@
+id = "xfinity"
+name = "Xfinity"
+category = "subscriptions"
+domains = ["xfinity.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Update your Xfinity account contact information and preferences online"
+address = "https://www.xfinity.com/support/articles/update-account-preferences"
+
+[[source]]
+label = "Manage preferred contact email addresses in the Xfinity app"
+address = "https://www.xfinity.com/support/articles/add-modify-alternate-email-address"
+
+[[section]]
+heading = "On the website"
+steps = ["Go to Account Communications, or click the Account Icon and select Update Contact Info.", "Sign in with your Xfinity ID and password.", "In Contact Methods, select Add personal email, or select an existing address and click Manage email.", "Verify your identity with an app notification or a code sent by email or text.", "Enter your email address, select Continue, then enter the six-digit code sent to that address and select Verify."]
+
+[[section]]
+heading = "In the Xfinity app"
+steps = ["Tap the Account tab.", "Tap Account settings, then Xfinity ID and security.", "Tap the email address you want to change.", "Choose Change email and verify your identity.", "Enter the code sent to the new address."]
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Update your Xfinity account contact information and preferences online"
+address = "https://www.xfinity.com/support/articles/update-account-preferences"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "A preferred email can be set with Make this preferred, but only when the account has a comcast.net address and a non-Xfinity address on file."

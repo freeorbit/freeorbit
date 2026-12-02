@@ -1,0 +1,22 @@
+id = "verizon"
+name = "Verizon"
+category = "subscriptions"
+domains = ["verizon.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "My Verizon app - Manage Profile Settings"
+address = "https://www.verizon.com/support/knowledge-base-205584/"
+
+[[section]]
+heading = "In the My Verizon app (standard layout)"
+steps = ["Open the My Verizon app and go to the Me tab.", "Tap Profile & settings.", "In the Account section, tap Contact info.", "Edit your email address, tap Update, then tap OK."]
+
+[[section]]
+heading = "In the My Verizon app (updated layout)"
+steps = ["Open the app and go to the Me tab.", "Tap Profile & settings.", "Go to Mobile, then Contact & billing, then Contact information.", "Add or edit your email and tap Save changes."]
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,30 @@
+id = "orange"
+name = "Orange"
+category = "subscriptions"
+domains = ["orange.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Espace client : Comment mettre à jour vos moyens de contact"
+address = "https://assistance.orange.fr/article/espace-client-comment-mettre-a-jour-vos-moyens-de-contact_68776"
+
+[[section]]
+heading = "In your Espace client"
+steps = ["Log in to your Espace client with your Orange account details.", "Open \"vos infos personnelles\".", 'In the "Pour vous contacter" section, click "Modifier vos coordonnées".', "Enter the new email address.", 'Click "Validez".']
+
+[[section]]
+heading = "Good to know"
+text = 'If you see "Pour continuer, vous devez être identifié comme titulaire", you need to be signed in as the contract holder. Any valid email address is accepted, and it may also be used to reset your Orange account password.'
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Facture électronique : modifier vos coordonnées de notification"
+address = "https://assistance.orange.fr/oid/42900"
+
+[[task.section]]
+heading = "Other email addresses"
+text = 'The email for invoice notifications is changed separately, in "Paramètres de vos factures" under "Notifications".'

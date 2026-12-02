@@ -1,0 +1,38 @@
+id = "att"
+name = "AT&T"
+category = "subscriptions"
+domains = ["att.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Update Contact Info for Your AT&T Account"
+address = "https://www.att.com/support/article/my-account/KM1031540/"
+
+[[source]]
+label = "Update Contact Email for Your AT&T ID"
+address = "https://www.att.com/support/article/my-account/KM1134008/"
+
+[[section]]
+heading = "Billing contact email"
+steps = ["Go to your account profile and sign in if asked.", "Select Account info, then Edit.", "Update your email address and follow the prompts.", "Check your inbox for the email from AT&T that confirms the address."]
+
+[[section]]
+heading = "AT&T ID email"
+steps = ["Open your account profile and sign in if asked.", "Select Account info, then choose Edit next to your email.", "Follow the on-screen prompts.", "Check your inbox for the verification email."]
+
+[[section]]
+heading = "Good to know"
+text = "If Wireless Account Lock is on, you can't update your email until you turn it off."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Update Contact Email for Your AT&T ID"
+address = "https://www.att.com/support/article/my-account/KM1134008/"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "Payment receipts go to your AT&T ID email, while paperless bills and other billing information go to a separate billing contact email, so update each one on its own."

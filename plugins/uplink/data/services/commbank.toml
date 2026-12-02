@@ -1,0 +1,22 @@
+id = "commbank"
+name = "CommBank"
+category = "finance"
+domains = ["commbank.com.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "How do I update my contact details in NetBank or the CommBank app?"
+address = "https://www.commbank.com.au/support/update-contact-details.html"
+
+[[section]]
+heading = "In the CommBank app"
+steps = ["Log on to the CommBank app.", "Tap the Profile icon in the top left corner.", 'Select "Personal details".', "If you logged on with biometrics, enter your app PIN.", 'Update your email address and tap "Save".']
+
+[[section]]
+heading = "In NetBank"
+steps = ["Log on to NetBank.", 'Go to "Profile", then select "Contact details".', 'Enter the NetCode sent to your phone and select "Verify".', 'Update your email address and select "Save".']
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,26 @@
+id = "hsbc-uk"
+name = "HSBC UK"
+category = "finance"
+domains = ["hsbc.co.uk"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Update Your Phone Number | Change Contact Details"
+address = "https://www.hsbc.co.uk/help/banking-made-easy/update-your-details/change-contact-details/"
+
+[[section]]
+heading = "In the Mobile Banking app"
+steps = ["Log on to the app.", "Tap the menu icon in the top-right corner.", "Tap the profile icon, then choose 'Update personal details'.", "Select 'Contact details', then choose the email option and follow the prompts."]
+
+[[section]]
+heading = "In online banking"
+steps = ["Log on to online banking with your Secure Key.", "Open the 'Account services' menu and select 'Personal and address details'.", "Select 'Contact details' and find your email address.", "Select 'Edit' and follow the instructions."]
+
+[[section]]
+heading = "Good to know"
+text = "Marketing preferences are changed separately, under 'Communication preferences', so updating your contact details does not change them."
+
+[[task]]
+id = "other-emails"
+covered = false

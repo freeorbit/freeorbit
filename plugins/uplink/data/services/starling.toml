@@ -1,0 +1,18 @@
+id = "starling"
+name = "Starling Bank"
+category = "finance"
+domains = ["starlingbank.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Updating your personal details in the Starling app"
+address = "https://www.starlingbank.com/blog/how-to-update-your-personal-details-in-the-starling-app/"
+
+[[section]]
+heading = "In the Starling app"
+steps = ["On Apple, open the main menu and tap Settings. On Android, tap the cogwheel in the top right.", "Choose the option to update your email address.", "Enter your password to confirm the change."]
+
+[[task]]
+id = "other-emails"
+covered = false

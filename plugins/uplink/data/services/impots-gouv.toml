@@ -1,0 +1,26 @@
+id = "impots-gouv"
+name = "impots.gouv.fr"
+category = "government"
+domains = ["impots.gouv.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Comment mettre à jour mon adresse mail ou mon numéro de téléphone dans mon espace particulier ?"
+address = "https://www.impots.gouv.fr/particulier/questions/comment-signaler-un-changement-de-mon-adresse-de-messagerie-ou-de-mon-numero"
+
+[[section]]
+heading = "On the website"
+steps = ["Log in to your Espace Finances publiques.", 'In your personal space, click the "Mon Profil" icon at the top right of the screen.', "Edit your personal information and enter the new email address."]
+
+[[section]]
+heading = "In the mobile app"
+steps = ['Open the impots.gouv mobile app.', 'Open the "Profil" service.', "Change your email address there."]
+
+[[section]]
+heading = "Good to know"
+text = "After you change the address, a verification email is sent to the new address. You need to confirm it from the new inbox."
+
+[[task]]
+id = "other-emails"
+covered = false

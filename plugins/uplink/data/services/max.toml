@@ -1,0 +1,28 @@
+id = "max"
+name = "Max"
+category = "subscriptions"
+domains = ["max.com", "hbomax.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Change Your HBO Max Email Address"
+address = "https://help.hbomax.com/bz-en/answer/detail/000002508"
+
+[[section]]
+heading = "On a phone, tablet, or computer"
+steps = [
+  "Log in, select your profile, then open Account.",
+  'Click the pencil icon beside "Email Address".',
+  'Enter the new address and select "Save".',
+  'Open the email with the subject "Please Confirm Email Address Change" that is sent to your current address.',
+  'Select "Confirm Change" in that email.',
+]
+
+[[section]]
+heading = "Good to know"
+text = "After the change, sign in on all your devices with the new address. An address already linked to another account is refused."
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,28 @@
+id = "snapchat"
+name = "Snapchat"
+category = "social"
+domains = ["snapchat.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I change or verify my email address on Snapchat?"
+address = "https://help.snapchat.com/hc/en-us/articles/7012350653460-How-do-I-change-or-verify-my-email-address-on-Snapchat"
+
+[[section]]
+heading = "In the Snapchat app"
+steps = [
+  "Tap the gear icon on your profile to open Settings.",
+  'Under "Shortcuts", tap "My Account".',
+  'Under "Change My Info", tap "Email".',
+  "Enter the new email address.",
+  'Tap "Continue", then confirm the address belongs to you.',
+]
+
+[[section]]
+heading = "Good to know"
+text = "Verifying an email works only in the app, not on the web. In Settings, tap an unverified address (shown in red) and follow the instructions in the email Snapchat sends."
+
+[[task]]
+id = "other-emails"
+covered = false

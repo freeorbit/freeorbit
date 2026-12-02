@@ -1,0 +1,18 @@
+id = "societe-generale"
+name = "Société Générale"
+category = "finance"
+domains = ["sg.fr", "societegenerale.fr"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "L'e-mail, pour une information directe et personnalisée"
+address = "https://particuliers.sg.fr/securite/mesures-de-securite"
+
+[[section]]
+heading = "In your client space"
+steps = ["Log in to your client space.", "Go to the \"Mon profil\" section.", "Choose \"Accéder à Mon profil\".", "Enter or update your personal email address there."]
+
+[[task]]
+id = "other-emails"
+covered = false

@@ -1,0 +1,18 @@
+id = "scotiabank"
+name = "Scotiabank"
+category = "finance"
+domains = ["scotiabank.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I update my email address?"
+address = "https://help.scotiabank.com/article/how-do-i-update-my-email-address"
+
+[[section]]
+heading = "In the Scotia app or online banking"
+steps = ["Sign in to the Scotia mobile app or to online banking.", "Open your Accounts page.", 'Choose "Manage My Accounts".', 'Under "Personal Profile", find "Email" and select "Update".', "Enter your new email address and follow the prompts."]
+
+[[task]]
+id = "other-emails"
+covered = false

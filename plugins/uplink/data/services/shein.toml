@@ -1,0 +1,18 @@
+id = "shein"
+name = "Shein"
+category = "shopping"
+domains = ["shein.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Women's & Men's Clothing, Shop Online Fashion"
+address = "https://us.shein.com/faq/detail?id=77920"
+
+[[section]]
+heading = "In your Shein account"
+steps = ["Open My Account.", "Select Manage My Account.", "Next to your email, select Change.", "Enter the verification code when asked.", "Enter your new email address."]
+
+[[section]]
+heading = "Good to know"
+text = "The Change option does not appear if the account was registered with only a phone number."

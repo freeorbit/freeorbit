@@ -1,0 +1,22 @@
+id = "mygov"
+name = "myGov"
+category = "government"
+domains = ["my.gov.au"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "How to update your details in myGov"
+address = "https://my.gov.au/en/about/help/mygov-website/help-using-your-account/how-to-update-your-personal-and-contact-details-in-mygov"
+
+[[section]]
+heading = "On the myGov website"
+steps = ["Sign in to your myGov account.", 'Select "My account" or "Menu", then select "Profile".', 'Select "Contact details".', 'Find your email address and select "Edit".', "Follow the prompts."]
+
+[[section]]
+heading = "Good to know"
+text = "You can choose to send the updated details to linked services such as the ATO, Centrelink and Medicare. For other services, update through their own online account or contact them."
+
+[[task]]
+id = "other-emails"
+covered = false

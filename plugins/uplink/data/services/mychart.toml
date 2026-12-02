@@ -1,0 +1,22 @@
+id = "mychart"
+name = "MyChart"
+category = "health"
+domains = ["mychart.com", "mychart.org"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How do I change my email address or phone number on file?"
+address = "https://www.mychart.org/help/change-email-phone/"
+
+[[section]]
+heading = "In MyChart"
+steps = ["Log in to your health system's MyChart.", "Open the MyChart menu.", "Open Personal Information.", "Change your email address."]
+
+[[section]]
+heading = "Good to know"
+text = "Each health system runs its own MyChart, so the menu may look a little different. If you can't make the change yourself, contact your health system's MyChart help desk, usually listed on the FAQ page linked at the bottom of its MyChart site."
+
+[[task]]
+id = "other-emails"
+covered = false

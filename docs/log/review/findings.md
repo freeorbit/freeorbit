@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: d7f12a5e on 2026-12-02, diff, plus uncommitted changes.
+Last reviewed: 3d8d006c on 2026-12-03, diff, plus uncommitted changes.
 Deep reviewed: ded6a385 on 2026-12-02, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `d7f12a5e..3d8d006c` and uncommitted | 2026-12-03 | diff |
 | `6552b002..d7f12a5e` and uncommitted | 2026-12-02 | diff |
 | `5585a88d..6552b002` and uncommitted, then Prepare and Move | 2026-12-02 | diff |
 | `8cfb3687..04432d31` and uncommitted | 2026-12-02 | diff |

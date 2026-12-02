@@ -1,0 +1,22 @@
+id = "boursobank"
+name = "BoursoBank"
+category = "finance"
+domains = ["boursobank.com", "boursorama.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Comment mettre à jour mes coordonnées ?"
+address = "https://www.boursobank.com/aide-en-ligne/mon-espace-client/mes-coordonnees/question/comment-mettre-a-jour-mes-coordonnees-492"
+
+[[section]]
+heading = "In the BoursoBank app"
+steps = ["Open the menu in the app.", 'Tap "Paramètres".', 'Tap "Profil".', 'Tap "Informations personnelles" and update your email address there.']
+
+[[section]]
+heading = "Good to know"
+text = "On a joint account, each holder changes their own details from their own app, with their own login."
+
+[[task]]
+id = "other-emails"
+covered = false

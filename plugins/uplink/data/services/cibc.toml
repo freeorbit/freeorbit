@@ -1,0 +1,18 @@
+id = "cibc"
+name = "CIBC"
+category = "finance"
+domains = ["cibc.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "How to Update Your Contact Information"
+address = "https://www.cibc.com/en/personal-banking/ways-to-bank/digital-banking-tutorials/how-to-update-your-information.html"
+
+[[section]]
+heading = "In CIBC Online Banking"
+steps = ["Sign on to CIBC Online Banking.", 'From the homepage, select "Profile".', 'In the "Contact information" section, select "Edit".', "Update your email address.", 'Select "Save changes".']
+
+[[task]]
+id = "other-emails"
+covered = false

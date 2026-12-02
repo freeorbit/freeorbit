@@ -1,0 +1,18 @@
+id = "monzo"
+name = "Monzo"
+category = "finance"
+domains = ["monzo.com"]
+checked = "2026-12-02"
+suggested = "change-email"
+
+[[source]]
+label = "Updating your email address"
+address = "https://monzo.com/help/account-and-profile/update-email"
+
+[[section]]
+heading = "In the Monzo app"
+steps = ["Open Home from the menu bar in the Monzo app.", "Open your Profile. If you can't see it, swipe down on your card.", "Open the Settings cog if needed.", "Tap your name, then scroll down to your email address and change it."]
+
+[[task]]
+id = "other-emails"
+covered = false

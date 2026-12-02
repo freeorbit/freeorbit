@@ -1,0 +1,18 @@
+id = "dkb"
+name = "DKB"
+category = "finance"
+domains = ["dkb.de"]
+checked = "2026-12-03"
+suggested = "change-email"
+
+[[source]]
+label = "Wie kann ich meine persönlichen Daten und Kontaktdaten ändern?"
+address = "https://www.dkb.de/fragen-antworten/wie-kann-ich-meine-persoenlichen-daten-und-kontaktdaten-aendern"
+
+[[section]]
+heading = "In web banking or the DKB app"
+steps = ["Log in to web banking or the DKB app.", 'Go to "Profil" and then "Mein Profil".', 'In the contact data, click "bearbeiten" next to your e-mail address.', "Enter the new e-mail address.", "Confirm the order."]
+
+[[task]]
+id = "other-emails"
+covered = false
