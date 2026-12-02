@@ -7,6 +7,7 @@
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 pub use freeorbit_plugin_api::{SecretError, SecretStore};
 use keyring::v1::{Entry, Error as KeyringError};
@@ -27,8 +28,49 @@ fn plugin_id_from_service(service: &str) -> &str {
     service.strip_prefix("freeorbit.").unwrap_or(service)
 }
 
+/// The OS keychain. After it refuses (off, locked, or the unlock was
+/// cancelled), it is not asked again for [`REFUSAL_HOLD`], so one page that
+/// reads several keys brings the desktop's unlock prompt up once, not once
+/// per read (CH-73).
 #[derive(Debug, Default)]
-pub struct KeyringSecrets;
+pub struct KeyringSecrets {
+    refused: Mutex<Option<(Instant, String)>>,
+}
+
+/// How long a refusal answers for the keychain without asking it again.
+const REFUSAL_HOLD: Duration = Duration::from_secs(10);
+
+impl KeyringSecrets {
+    /// Run `call` unless the keychain refused within the hold, and remember
+    /// a refusal it gives.
+    fn gate<T>(
+        &self,
+        now: Instant,
+        call: impl FnOnce() -> Result<T, SecretError>,
+    ) -> Result<T, SecretError> {
+        if let Ok(slot) = self.refused.lock() {
+            if let Some((at, text)) = slot.as_ref() {
+                if now.duration_since(*at) < REFUSAL_HOLD {
+                    return Err(SecretError::Unavailable(text.clone()));
+                }
+            }
+        }
+        let result = call();
+        if let Ok(mut slot) = self.refused.lock() {
+            *slot = match &result {
+                Err(SecretError::Unavailable(text)) => Some((now, text.clone())),
+                _ => None,
+            };
+        }
+        result
+    }
+}
+
+/// A keychain failure as the refusal the user sees: the store's own sentence,
+/// which says what to do (MOD-391).
+pub(crate) fn keychain_refused(err: SecretError) -> crate::CoreError {
+    crate::CoreError::Refused(err.to_string())
+}
 
 /// A keychain that is off, locked, or has no default keyring is Unavailable,
 /// with a sentence that says what to do; the Secret Service reports a
@@ -50,24 +92,30 @@ impl KeyringSecrets {
 
 impl SecretStore for KeyringSecrets {
     fn get(&self, service: &str, key: &str) -> Result<Option<String>, SecretError> {
-        match Self::entry(service, key)?.get_password() {
-            Ok(value) => Ok(Some(value)),
-            Err(KeyringError::NoEntry) => Ok(None),
-            Err(err) => Err(keychain_error(err)),
-        }
+        self.gate(Instant::now(), || {
+            match Self::entry(service, key)?.get_password() {
+                Ok(value) => Ok(Some(value)),
+                Err(KeyringError::NoEntry) => Ok(None),
+                Err(err) => Err(keychain_error(err)),
+            }
+        })
     }
 
     fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
-        Self::entry(service, key)?
-            .set_password(value)
-            .map_err(keychain_error)
+        self.gate(Instant::now(), || {
+            Self::entry(service, key)?
+                .set_password(value)
+                .map_err(keychain_error)
+        })
     }
 
     fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
-        match Self::entry(service, key)?.delete_credential() {
-            Ok(()) | Err(KeyringError::NoEntry) => Ok(()),
-            Err(err) => Err(keychain_error(err)),
-        }
+        self.gate(Instant::now(), || {
+            match Self::entry(service, key)?.delete_credential() {
+                Ok(()) | Err(KeyringError::NoEntry) => Ok(()),
+                Err(err) => Err(keychain_error(err)),
+            }
+        })
     }
 }
 
@@ -270,6 +318,29 @@ impl SecretStore for TestFolderSecrets {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn after_a_refusal_the_keychain_is_not_asked_again_until_the_hold_ends() {
+        let store = KeyringSecrets::default();
+        let start = Instant::now();
+        let refused =
+            || -> Result<(), SecretError> { Err(SecretError::Unavailable("locked".into())) };
+        assert!(store.gate(start, refused).is_err());
+
+        let mut asked = false;
+        let held = store.gate(start + Duration::from_secs(2), || {
+            asked = true;
+            Ok(())
+        });
+        assert!(!asked, "a second read in the hold does not prompt again");
+        assert!(matches!(held, Err(SecretError::Unavailable(text)) if text == "locked"));
+
+        let later = store.gate(start + REFUSAL_HOLD + Duration::from_secs(1), || Ok(()));
+        assert!(later.is_ok(), "after the hold the keychain is asked again");
+        assert!(store
+            .gate(start + REFUSAL_HOLD + Duration::from_secs(2), || Ok(()))
+            .is_ok());
+    }
 
     #[test]
     fn a_file_store_keeps_secrets_between_opens_and_forgets_a_deleted_one() {

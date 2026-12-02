@@ -286,12 +286,20 @@ fn run(env: JobEnv) {
             Ok(JobRun::Finished) => {
                 let _ = set_state(&env, &job.id, JobState::Done);
                 // APP-47: a job that ran to its end lets the support card come, once 30 days have passed.
-                if let Ok(db) = env.app_db.lock() {
-                    let _ = crate::app::support::stamp_once(
-                        &db,
-                        crate::storage::settings::FIRST_JOB_DONE,
-                        crate::storage::settings::now_seconds(),
-                    );
+                // A failure is said, not hidden; the next finished job tries again (ERR-099).
+                let stamped = env
+                    .app_db
+                    .lock()
+                    .map_err(|_| CoreError::StorageLock)
+                    .and_then(|db| {
+                        crate::app::support::stamp_once(
+                            &db,
+                            crate::storage::settings::FIRST_JOB_DONE,
+                            crate::storage::settings::now_seconds(),
+                        )
+                    });
+                if let Err(err) = stamped {
+                    eprintln!("Could not note the first finished job, for the support card: {err}");
                 }
             }
             Ok(JobRun::Paused) => {

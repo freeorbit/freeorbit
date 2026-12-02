@@ -17,7 +17,7 @@ use specta::Type;
 use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
 use crate::ai::claude::{is_claude, ADDRESS as CLAUDE_ADDRESS};
 use crate::ai::types::Target;
-use crate::app::secrets::service_name;
+use crate::app::secrets::{keychain_refused, service_name};
 use crate::net::{no_redirect_client, random_key};
 use crate::{storage::settings, Core, CoreError};
 use freeorbit_plugin_api::RESERVED_ID;
@@ -154,7 +154,7 @@ impl Core {
         let saved = self
             .secrets
             .get(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|err| CoreError::Refused(err.to_string()))?;
+            .map_err(keychain_refused)?;
         Ok(saved.and_then(|saved| {
             let (for_address, key) = saved.split_once('\n')?;
             (for_address == address).then(|| key.to_owned())
@@ -210,7 +210,7 @@ impl Core {
                 KEY_NAME,
                 &format!("{address}\n{key}"),
             )
-            .map_err(|err| CoreError::Refused(err.to_string()))?;
+            .map_err(keychain_refused)?;
         let db = self.app_db()?;
         settings::set_cloud(&db, Some((address, model)))?;
         drop(db);
@@ -243,7 +243,7 @@ impl Core {
     pub fn remove_cloud_key(&self) -> Result<CloudService, CoreError> {
         self.secrets
             .delete(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|err| CoreError::Refused(err.to_string()))?;
+            .map_err(keychain_refused)?;
         if let Some(model) = self.cloud_service()?.model {
             let id = cloud_id(&model);
             let was_default = settings::get(&*self.app_db()?, settings::DEFAULT_MODEL)?

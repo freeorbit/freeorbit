@@ -1,5 +1,7 @@
 //! Add the running AppImage to the desktop's app menu, only when asked
-//! (APP-48, D-APP-155). The entry and its icons go in the home folder's
+//! (APP-48, D-APP-155). Its rules live here, not in core, as they read the
+//! AppImage's own environment and touch only the desktop (ARCH-016); the
+//! commands run off the UI thread, as they write files (PERF-098). The entry and its icons go in the home folder's
 //! standard places, named after the window's class, so the desktop shows
 //! Freeorbit's icon for the open window. A marker line names the AppImage it
 //! starts, so the row can tell an entry it wrote, and only removes its own.
@@ -196,21 +198,21 @@ const UNAVAILABLE: AppMenu = AppMenu {
 };
 
 /// Whether the app is in the app menu, for Settings, General (APP-48).
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn app_menu() -> AppMenu {
     Places::current().map_or(UNAVAILABLE, |places| status(&places))
 }
 
 /// Add the app to the app menu, or point a moved entry at this AppImage.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn add_app_menu() -> Result<AppMenu, CommandError> {
     Places::current().map_or(Ok(UNAVAILABLE), |places| add(&places))
 }
 
 /// Take the app's own entry and icons out of the app menu.
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn remove_app_menu() -> Result<AppMenu, CommandError> {
     Places::current().map_or(Ok(UNAVAILABLE), |places| remove(&places))
@@ -233,6 +235,7 @@ mod tests {
         }
     }
 
+    // APP-48.2: nothing is written before Add.
     #[test]
     fn nothing_is_written_until_added() {
         let root = tempfile::tempdir().unwrap();
@@ -241,6 +244,7 @@ mod tests {
         assert!(!places.data_home.exists());
     }
 
+    // APP-48.2, APP-48.3: one entry and the icon, in the home folder's places, and Remove takes both.
     #[test]
     fn add_writes_the_entry_and_icon_then_remove_takes_both_away() {
         let root = tempfile::tempdir().unwrap();
@@ -258,6 +262,7 @@ mod tests {
         assert!(!icon.exists());
     }
 
+    // APP-48.4
     #[test]
     fn a_moved_appimage_shows_the_old_place_and_add_updates_it() {
         let root = tempfile::tempdir().unwrap();

@@ -22,7 +22,7 @@ pub use task::ClaudeTasks;
 
 use crate::ai::assistant::ModelChoice;
 use crate::ai::types::Target;
-use crate::app::secrets::service_name;
+use crate::app::secrets::{keychain_refused, service_name};
 use crate::storage::settings;
 use crate::{Core, CoreError};
 use client::{send, Failure};
@@ -56,7 +56,7 @@ pub(crate) fn is_claude(model: &str) -> bool {
 pub(crate) fn saved_key(secrets: &dyn SecretStore) -> Result<Option<String>, CoreError> {
     secrets
         .get(&service_name(RESERVED_ID), KEY_NAME)
-        .map_err(|err| CoreError::Refused(err.to_string()))
+        .map_err(keychain_refused)
 }
 
 impl Core {
@@ -109,7 +109,7 @@ impl Core {
         }
         self.secrets
             .set(&service_name(RESERVED_ID), KEY_NAME, key)
-            .map_err(|err| CoreError::Refused(err.to_string()))?;
+            .map_err(keychain_refused)?;
         settings::set_flag(&*self.app_db()?, CONFIRMED, true)?;
         self.claude()
     }
@@ -119,7 +119,7 @@ impl Core {
     pub fn remove_claude_key(&self) -> Result<ClaudeState, CoreError> {
         self.secrets
             .delete(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|err| CoreError::Refused(err.to_string()))?;
+            .map_err(keychain_refused)?;
         settings::set_flag(&*self.app_db()?, CONFIRMED, false)?;
         self.forget_cloud_model(CHAT_ID)?;
         self.claude()

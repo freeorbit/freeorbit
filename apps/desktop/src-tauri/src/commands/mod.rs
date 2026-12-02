@@ -1,6 +1,7 @@
 //! Commands the UI calls. Each one that touches a plugin goes through
 //! `Core::context` or `Core::check`, so the permission check cannot be skipped.
-//! Each command only maps to a core or plugin call. The rules live there.
+//! Each command only maps to a core or plugin call. The rules live there,
+//! but for `app_menu`, which is desktop-only (ARCH-016).
 
 pub mod app;
 pub mod app_menu;

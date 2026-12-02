@@ -469,12 +469,12 @@ fn test_window_size(app: &tauri::App) {
 fn secrets_for(app: &tauri::App, default_dir: &std::path::Path) -> Arc<dyn SecretStore> {
     let real = real_data_dir(app);
     if real.as_deref() == Some(default_dir) {
-        Arc::new(KeyringSecrets)
+        Arc::new(KeyringSecrets::default())
     } else if let Some(file) = test_secrets_file(default_dir) {
         Arc::new(FileSecrets::new(file))
     } else {
         Arc::new(TestFolderSecrets::new(
-            Arc::new(KeyringSecrets),
+            Arc::new(KeyringSecrets::default()),
             default_dir,
         ))
     }

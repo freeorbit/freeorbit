@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: d5522418 on 2026-11-30, diff, plus uncommitted changes.
+Last reviewed: 52987536 on 2026-12-02, diff, plus uncommitted changes.
 Deep reviewed: d5522418 on 2026-11-30, plus uncommitted changes.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `d5522418..52987536` and uncommitted | 2026-12-02 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -91,6 +93,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-099](#err-099) | Low | fixed | A failed first-job stamp is dropped without a trace | crates/core/src/jobs/mod.rs:288 |
+| [MOD-391](#mod-391) | Low | fixed | The keychain refusal mapping is repeated seven times | crates/core/src/ai/cloud.rs:157 |
+| [ARCH-016](#arch-016) | Low | fixed | The app-menu rules live in the command file | apps/desktop/src-tauri/src/commands/app_menu.rs:1 |
+| [PERF-098](#perf-098) | Low | fixed | App menu commands do file I/O in synchronous Tauri commands | apps/desktop/src-tauri/src/commands/app_menu.rs:283 |
 | [UI-046](#ui-046) | Low | fixed | The sidebar's link icon colour overrides Icon's tone, so the accent is set twice | apps/desktop/src/shell/Shell.module.css:93 |
 | [CMT-105](#cmt-105) | Low | fixed | The structure doc's row for core's app/ omits the support card | docs/app/project-structure.md:117 |
 | [CMT-104](#cmt-104) | Low | fixed | A setup rule test's message names Run setup again, which never calls the rule | apps/desktop/src/app/setupRules.test.ts:10 |
@@ -1094,6 +1100,74 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### ERR-099
+
+**A failed first-job stamp is dropped without a trace**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in CH-73, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | if let Ok(db) = env.app_db.lock() { let _ = stamp_once(...) } ignores a poisoned lock or a failed write. |
+| Why it matters | If the stamp fails, first_job_done_at stays empty and the support card never becomes due, with nothing recording why. stamp_once is retried on the next finished job. |
+| Suggestion | Log the failure; the retry on the next job already exists. |
+| Decision | Accept, fix now: log the failure, 2026-12-02. |
+
+### MOD-391
+
+**The keychain refusal mapping is repeated seven times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-73, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | .map_err(\|err\| CoreError::Refused(err.to_string())) at ai/claude/mod.rs:59, 112, 122, ai/cloud.rs:157, 213, 246, and a variant at ai/claude/task.rs:170. |
+| Why it matters | A change to how a keychain failure reaches the user must touch seven places. |
+| Suggestion | One From<SecretError> for CoreError, or one keychain_refused helper in app/secrets.rs, used at all seven. |
+| Decision | Accept, fix now: one helper, 2026-12-02. |
+
+### ARCH-016
+
+**The app-menu rules live in the command file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ADD |
+| Note | Fixed in CH-73, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | The file holds the .desktop text, Exec quoting, the marker ownership check, icon copy and removal, and write-then-rename; commands/mod.rs:3 says each command only maps to a core or plugin call. |
+| Why it matters | The first command file that owns rules and writes outside the data folder; a reader auditing D-APP-155 has no core module to open. |
+| Suggestion | Move the logic into a core module with thin commands, or say in project-structure.md why desktop-environment code stays in the desktop crate. |
+| Decision | Accept, document it: desktop-only, in the desktop crate, 2026-12-02. |
+
+### PERF-098
+
+**App menu commands do file I/O in synchronous Tauri commands**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-BLOCK |
+| Note | Fixed in CH-73, 2026-12-02. |
+| Found | 2026-12-02 |
+| Evidence | app_menu, add_app_menu and remove_app_menu are plain sync commands; add does create_dir_all, up to 7 fs::copy calls, a write and a rename; app_menu reads the entry each time Settings, General opens. |
+| Why it matters | A sync command runs on the main thread, so a slow home folder (a network mount) could block the UI. Small PNGs on a local disk stay well inside 200 ms. |
+| Suggestion | Time add on a slow home folder; if near 100 ms, make the commands async or run them on the blocking pool. |
+| Decision | Accept, fix now: async commands, 2026-12-02. |
 
 ### UI-046
 

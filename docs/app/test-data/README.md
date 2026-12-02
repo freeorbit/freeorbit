@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-30
+Updated: 2026-12-02
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -23,7 +23,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [launch.md](launch.md) | First run, Resume a paused journey | DS-APP-1 | APP-01, APP-02, APP-10, APP-11, APP-46, APP-47 |
 | [plugins.md](plugins.md) | Install a plugin; Turn off, uninstall, or delete data | DS-APP-2 | APP-03, APP-04, APP-06, APP-07, APP-08, APP-09, APP-28 |
 | [release.md](release.md) | Release a version | DS-APP-12 | APP-27, APP-34, APP-35, APP-36, APP-38 |
-| [settings.md](settings.md) | Move the data folder | DS-APP-10 | APP-18, APP-19, APP-45 |
+| [settings.md](settings.md) | Move the data folder | DS-APP-10 | APP-18, APP-19, APP-45, APP-48 |
 | [shared/](shared/README.md) | Every area | none | none |
 | [tools.md](tools.md) | none | DS-APP-7 | APP-32, APP-33 |
 | [updates.md](updates.md) | Update the app | DS-APP-8 | APP-05, APP-20 |

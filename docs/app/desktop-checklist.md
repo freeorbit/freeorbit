@@ -101,7 +101,7 @@ rc.6 (`test-installers-15f54e7d`) on Windows 11 Pro 10.0.26200 in a VM. Every ch
 
 ### GNOME, 2026-12-01
 
-rc.6 (`Freeorbit_0.1.0-rc.6_amd64.AppImage`) on Ubuntu 24.04.5.1, GNOME on Wayland, in the Try Ubuntu live session. The VM ran nested inside the development VM under KVM, with 4 cores and 6 GB, and was driven through QEMU's control socket. Every check passed but these:
+rc.6 (`Freeorbit_0.1.0-rc.6_amd64.AppImage`) on Ubuntu 24.04.5.1, GNOME on X11, in the Try Ubuntu live session; with no GPU, Ubuntu falls back to Xorg, so Wayland is unchecked. It ran nested in the development VM under KVM, with 4 cores and 6 GB, driven through QEMU's control socket. Every check passed but these:
 
 | Check | What happened | Where it went |
 | --- | --- | --- |
@@ -119,4 +119,17 @@ rc.6 (`Freeorbit_0.1.0-rc.6_amd64.AppImage`) on Ubuntu 24.04.5.1, GNOME on Wayla
 - **Network.** With update checks off, the app had no open connection after setup.
 - **Leave.** Deleting the AppImage is the whole uninstall: no menu entry and no mount stays. The data stays, in the moved folder and in `~/.local/share/org.freeorbit.desktop`, and nothing says so. After a clean close, `app.sqlite-wal` and `app.sqlite-shm` were still in the data folder.
 - **A crash dialog.** Ubuntu reported WebKitNetworkProcess and WebKitWebProcess crashing with SIGBUS once, after the app's AppImage process was killed from a terminal. Restart now, a restore, a folder move, and a clean close did not bring it back. The troubleshooting log has it.
-- **Nested GNOME.** A GNOME pass runs inside the development VM, unlike Windows: the live session needs no disk image, only the 6.5 GB ISO.
+- **Nested GNOME.** A GNOME pass runs inside the development VM, unlike Windows: the live session needs no disk image, only the 6.5 GB ISO. It runs GNOME on X11, so a Wayland check needs a real install or a VM with a GPU.
+
+### GNOME, CH-73 recheck, 2026-12-02
+
+A test build of CH-73 (`test-installers-52987536`) in the same live session, on X11.
+
+| Check | What happened |
+| --- | --- |
+| Back up | The save dialog opens in Documents. Saving in `/usr` says the backup could not be saved there, and to choose a folder you can write to |
+| A password | With a login keyring unlocked, as an installed Ubuntu has, the key is saved as `keyring:cloud_api_key@freeorbit.app`. Locked, GNOME asks to unlock once, and the app says what to do (Q-159) |
+| App menu (APP-48) | Add, Update after moving the AppImage, and Remove each did what its frame shows. While added, GNOME's search and dock show Freeorbit's icon |
+| Reduce motion | Ubuntu's own Yelp also keeps GTK's Animations on with GNOME's off, so on X11 the setting reaches no GTK3 app (Q-158) |
+| Quit | No `app.sqlite-wal` or `-shm` is left after a clean close |
+

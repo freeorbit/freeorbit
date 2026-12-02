@@ -10,6 +10,7 @@ Verified and superseded findings are not kept here; git history has them. Highes
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-027](closed/2026-W49.md#dep-027) | Low | accepted-risk | curve25519-dalek 4.1.3 has RUSTSEC-2026-0620, with no fix on the age path | RUSTSEC-2026-0620 |
 | [SEC-123](closed/2026-W49.md#sec-123) | Low | rejected | The setup's Updates note says the app makes no connection of its own, untrue on Run setup again with Uplink's watch on | apps/desktop/src/routes/setup/Setup.tsx:122 |
 | [MOD-387](closed/2026-W48.md#mod-387) | Info | rejected | The setup step's stored words are written three times | crates/core/src/storage/settings.rs:452 |
 | [MOD-385](closed/2026-W48.md#mod-385) | Low | rejected | The setup page imports the first-run page's CSS module | apps/desktop/src/routes/setup/Setup.tsx:21 |
