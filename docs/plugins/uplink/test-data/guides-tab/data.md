@@ -48,6 +48,22 @@ The generator gives DS-GM-23's services these roles. Each one has mail that carr
 
 A passing run's stub log holds, for each service, only its name, its own domains, and its task names. Each found guide is still there after a restart, matched by its marker (R-GM-235).
 
+### DS-GM-41. Catalog authoring over the target list
+
+Covers: GM-35, GM-36, GM-37, GM-40, GM-41
+Starts from: `gmail-catalog-authoring`
+
+This is not a test of the tab. It is the developer's starting point for shipping guides to the catalog (D-GM-229), in a developer build.
+
+| Part | Value |
+| --- | --- |
+| Seed and archive | Seed 20261202. One Takeout holding 3 account mails from each target in `plugins/uplink/tools/testdata/catalog-targets.toml`, sent from that target's `domain` to DS-GM-23's persona |
+| Services | Public service names and domains only, never `.test`. Each target is placed in its listed category. A target with `flag` has our guide flagged with that reason |
+| Fixed today | None: the app's own day, so a shipped guide's checked date is the day it was checked |
+| Stand-ins | None. Claude is not connected and no key is seeded, so the developer's key goes to the keychain. Each run is real and paid, and is confirmed at Fetch |
+| Markers and canaries | DS-GM-23's mail markers. No canary, since nothing here is a check |
+| Checked in | The crate's tests: the file parses, each domain is listed once, and each target waits in Find new in its category or has a shipped guide |
+
 ## Journey states
 
 | State | What is already done |
@@ -63,3 +79,4 @@ A passing run's stub log holds, for each service, only its name, its own domains
 | `gmail-gtab-check-open` | DS-GM-40 imported and scanned on 2026-11-13, AI on, Claude connected to the stub:<br>• GT12 to GT17's guides and checked dates in place<br>• GT15 and GT17 flagged with the flag-reason canary<br>• Check existing open, ticks untouched |
 | `gmail-gtab-check-confirm` | `gmail-gtab-check-open`, default ticks, Fetch pressed; the confirmation is open with the cap last used, $5.00 if none |
 | `gmail-gtab-ship-list` | A developer build, from `gmail-gtab-review`, then on 2026-11-12:<br>• GT10's found guide and two GT1s with no own guide marked checked<br>• One GT1 is a service the fixture catalog lacks<br>• It also has found Delete account and added-task guides<br>• I moved the other GT1 to another category<br>• GT18's found guides marked checked; GT19 and GT20 as their roles say<br>• The catalog copy picked; today fixed at 2026-11-13 in Sydney<br>• The Shipping list open, ticks untouched |
+| `gmail-catalog-authoring` | DS-GM-41 imported and scanned on the app's day; AI on; Claude not connected; every target in its category; Netflix's guide flagged; on the checklist |

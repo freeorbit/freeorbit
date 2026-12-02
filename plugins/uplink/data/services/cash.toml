@@ -1,0 +1,41 @@
+id = "cash"
+name = "Cash App"
+category = "finance"
+domains = ["cash.app"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Edit Personal Info"
+address = "https://cash.app/help/us/en-us/3064-edit-contact-info"
+
+[[source]]
+label = "Accessing Your Account"
+address = "https://cash.app/help/3130-accessing-your-account"
+
+[[section]]
+heading = "Change your email in the app"
+steps = ["Go to the Your account tab in the top right of your home screen.", "Continue to the Personal Info section.", "Choose Add for any new info, or choose the existing info to update it."]
+
+[[section]]
+heading = "Change your email online"
+steps = ["Log into your Cash App account at cash.app/account.", "At the bottom of the left toolbar, go to Account to open your settings.", "Under Basic Info, locate the info you want to change.", "Continue to Edit or Add to update and confirm your new info."]
+
+[[section]]
+heading = "Good to know"
+text = "Your Cash App account can be associated with multiple phone numbers and email addresses. If an email is associated with another account, Cash App may need additional confirmation before it can move it to your current account."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "Edit Personal Info"
+address = "https://cash.app/help/us/en-us/3064-edit-contact-info"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "Your Cash App account can have several email addresses, and you add or change each of them in the same Personal Info settings described on the Edit Personal Info page."
+
+[[task.section.link]]
+label = "Edit Personal Info"
+address = "https://cash.app/help/us/en-us/3064-edit-contact-info"

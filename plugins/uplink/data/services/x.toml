@@ -1,0 +1,29 @@
+id = "x"
+name = "X"
+category = "social"
+domains = ["help.x.com", "twitter.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "How to update your email address"
+address = "https://help.x.com/en/managing-your-account/how-to-update-your-email-address"
+
+[[section]]
+heading = "On the web"
+steps = ["Log in to x.com and go to your Account settings page by clicking the more icon and then Settings and privacy.", "Click Your account.", "Click Account information and enter your password.", "Click Email.", "Type your email address into the Email field.", "Click the Save button at the bottom of the page."]
+
+[[section]]
+heading = "In the mobile app"
+steps = ["Tap the navigation menu icon (or your profile icon, if that is what you see in the top menu), then tap Settings and privacy.", "Tap Account.", "Tap Email.", "Insert your email address and tap Done. In one version of the app the button is Next."]
+
+[[section]]
+heading = "Confirm the new address"
+steps = ["Log in to the inbox for the address you just entered.", "Open the email from X and click the Confirm now button."]
+
+[[section]]
+heading = "Good to know"
+text = "An email address can only be associated with one X account at a time. If you do not confirm the new address, it stays unconfirmed, and you can't request your post archive or use security features like login verification."
+
+[[task]]
+id = "other-emails"
+covered = false

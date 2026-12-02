@@ -1,0 +1,29 @@
+id = "indeed"
+name = "Indeed"
+category = "work"
+domains = ["indeed.com", "secure.indeed.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Changing Your Account Email Address and Phone Number"
+address = "https://www.indeed.com/help/job-seekers/articles/39462136433677-changing-your-account-email-address-and-phone-number?hl=en&co=US"
+
+[[section]]
+heading = "Change email on desktop"
+steps = ["Sign in to your Indeed account.", "Go to your account settings.", "Click Change email.", "Enter your new email address.", "Click Update email.", "Type the passcode Indeed sends to the new email's inbox into the Enter code box.", "Select Continue to confirm the email address change."]
+
+[[section.link]]
+label = "Indeed account settings"
+address = "https://secure.indeed.com/settings"
+
+[[section]]
+heading = "Change email on mobile"
+steps = ["In your Profile, tap the menu bar and select Settings.", "Tap Account settings.", "Under Email, tap the Change email button.", "Enter your New email address and tap Update email.", "Check your new email's inbox for a code and type it in the Enter code box.", "Tap Continue."]
+
+[[section]]
+heading = "Good to know"
+text = "You may encounter 2FA while changing your email address, so make sure your phone number is up to date first. If you get an error, the new address is likely already tied to another Indeed account, and accounts can't be merged."
+
+[[task]]
+id = "other-emails"
+covered = false

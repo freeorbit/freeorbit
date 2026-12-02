@@ -1,0 +1,17 @@
+id = "ebay"
+name = "eBay"
+category = "shopping"
+domains = ["accountsettings.ebay.com", "ebay.ca", "ebay.co.uk", "ebay.com", "ebay.com.au", "ebay.de", "ebay.fr"]
+checked = "2026-12-02"
+
+[[source]]
+label = "eBay Help: Updating your personal information"
+address = "https://www.ebay.com/help/account/changing-account-settings/updating-personal-information?id=4797"
+
+[[section]]
+heading = "Change your email address"
+steps = ["Go to the Account section of My eBay.", "Select Personal information.", "Find the section you need to update, and select Edit.", "Enter your new details.", "When prompted, select Save, Submit, or Confirm, depending on what you're updating."]
+
+[[section.link]]
+label = "Account section of My eBay"
+address = "https://accountsettings.ebay.com/uas"

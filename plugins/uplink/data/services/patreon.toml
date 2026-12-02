@@ -1,0 +1,25 @@
+id = "patreon"
+name = "Patreon"
+category = "subscriptions"
+domains = ["support.patreon.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "How do I change my email address?"
+address = "https://support.patreon.com/hc/en-us/articles/203913339-How-do-I-change-my-email-address"
+
+[[source]]
+label = "How to make changes to your account (desktop)"
+address = "https://support.patreon.com/hc/en-us/articles/360051215432-How-to-make-changes-to-your-account-desktop"
+
+[[section]]
+heading = "Change your Patreon account email"
+steps = ["While logged in, go to your member profile.", "Click Settings in the left navigation menu. This takes you to the Profile basics page.", "Enter your new email address.", "Scroll down and click the Save button.", "Patreon sends a confirmation email to the new address. Click the link in that email to confirm the change.", "Once you have confirmed, the email is changed. You can then log in with the new address."]
+
+[[section]]
+heading = "Good to know"
+text = "You can only use an email that isn't already on an existing Patreon account. If you don't confirm the change, it won't go through, and your previous email stays on the account and is the one to use for login."
+
+[[task]]
+id = "other-emails"
+covered = false

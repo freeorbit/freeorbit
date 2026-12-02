@@ -16,7 +16,7 @@ use serde_json::json;
 
 use super::takeout::{Built, Manifest};
 use crate::Rng;
-pub(crate) use messages::{render, Message};
+pub(crate) use messages::{for_service, render, Message};
 pub use services::{Service, Style, EXTRA_TASK, LOYALTY_TASK, SPOTIFY};
 pub(crate) use stamp::Stamp;
 
@@ -51,12 +51,14 @@ impl Profile {
         Profile::Huge,
     ];
 
+    /// The profile with this name, such as `small`, or none.
     pub fn parse(name: &str) -> Option<Self> {
         Self::EVERY
             .into_iter()
             .find(|profile| profile.name() == name)
     }
 
+    /// The profile's name, as the CLI and the file names use it.
     pub fn name(self) -> &'static str {
         match self {
             Self::Tiny => "tiny",

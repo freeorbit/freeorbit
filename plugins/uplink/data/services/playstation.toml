@@ -1,0 +1,29 @@
+id = "playstation"
+name = "PlayStation Network"
+category = "subscriptions"
+domains = ["playstation.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "How to change your PlayStation sign-in ID (email address)"
+address = "https://www.playstation.com/en-us/support/account/change-sign-in-id-email/"
+
+[[section]]
+heading = "Change it on the web"
+steps = ["Sign in to Account Management.", "Select Security from the sidebar.", "Click Edit next to Sign-In ID (Email Address). You may need to sign in.", "Enter your new email address.", "Click Save.", "Select Verify Now in the email from PlayStation in your new email inbox."]
+
+[[section]]
+heading = "Change it on a PS5 console"
+steps = ["Go to Settings > Users and Accounts > Account.", "Select Sign-in ID (Email address). You may need to sign in.", "Enter your new email address and click Confirm.", "Select Verify Now in the email from PlayStation in your new email inbox."]
+
+[[section]]
+heading = "Change it on a PS4 console"
+steps = ["Go to Settings > Account Management > Account Information > Sign-In ID (Email Address).", "Sign in.", "Enter your new sign-in ID (email address) and select Confirm.", "Select Verify Now in the email from PlayStation in your new email inbox."]
+
+[[section]]
+heading = "Good to know"
+text = "You're signed out from all devices when you change your sign-in ID, and PlayStation also emails your old address to confirm the change. If you don't remember your email address or can't access it anymore, you need to contact PlayStation using the Online Assistant."
+
+[[task]]
+id = "other-emails"
+covered = false

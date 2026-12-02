@@ -1,0 +1,25 @@
+id = "steampowered"
+name = "Steam"
+category = "subscriptions"
+domains = ["help.steampowered.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Steam Support: Changing the Contact E-mail for a Steam Account"
+address = "https://help.steampowered.com/en/faqs/view/6FD5-F2C7-B4B9-1713"
+
+[[section]]
+heading = "Change the contact email in Steam"
+steps = ["In Steam, open the Account tab.", "Select Change contact email.", "Enter your Steam Account password and your new email address, then click Next.", "Open the email from Steam Support right away and click the link to verify the new address. Keep the Steam dialogue box open while you do this.", "Check that the Steam dialogue box confirms the email change."]
+
+[[section]]
+heading = "Change it from a web browser"
+text = "You can reset your email address from a browser if you've added a phone number to your account. Steam sends an SMS to your phone to confirm the change."
+
+[[section]]
+heading = "Good to know"
+text = "If the verification email doesn't arrive, try an email address with a different email provider."
+
+[[task]]
+id = "other-emails"
+covered = false

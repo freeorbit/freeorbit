@@ -458,7 +458,7 @@ mod tests {
         crate::services::checklist::add_service(&ctx, " spotify ").unwrap();
 
         let md = export_checklist(&ctx, "markdown").unwrap();
-        assert!(md.contains("| Netflix | Subscriptions | To do | Change email | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
+        assert!(md.contains("| Netflix | Subscriptions | To do | Change email | Change email: Yes; Other emails: Yes; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | Change email | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| Lumen Ferry | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
         assert!(md.contains("| spotify | Unsorted | To do | None | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
@@ -493,7 +493,7 @@ mod tests {
         let ctx = core.context(crate::ID).unwrap();
         crate::services::checklist::add_service(&ctx, " NETFLIX ").unwrap();
         let csv = export_checklist(&ctx, "csv").unwrap();
-        assert!(csv.contains("NETFLIX,Unsorted,To do,None,Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,,\r\n"));
+        assert!(csv.contains("NETFLIX,Unsorted,To do,None,Change email: Yes; Other emails: Yes; Unsubscribe: No; Delete account: No,No,Yes,,\r\n"));
     }
 
     #[test]

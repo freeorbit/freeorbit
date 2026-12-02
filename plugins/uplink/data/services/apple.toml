@@ -1,0 +1,45 @@
+id = "apple"
+name = "Apple Account"
+category = "subscriptions"
+domains = ["account.apple.com", "support.apple.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Change your Apple Account primary email address"
+address = "https://support.apple.com/en-us/109353"
+
+[[section]]
+heading = "On an iPhone, iPad, or Mac"
+steps = ["Go to Settings or System Settings, then choose your name.", "Tap or click Sign-In & Security.", "Tap or click your primary email address to make changes.", "To keep the current address on your account but use a different primary address, turn off Primary Email. To remove the address from your account, select Remove from Account.", "When you are prompted to choose another primary email address, choose one of your other email addresses on the account, or add a new one.", "Follow the onscreen steps to enter and verify your new primary email address."]
+
+[[section]]
+heading = "On the web"
+steps = ["Go to account.apple.com and sign in to your Apple Account.", "Go to Sign-In and Security.", "Choose Email & Phone Numbers."]
+
+[[section.link]]
+label = "Apple Account"
+address = "https://account.apple.com/"
+
+[[section]]
+heading = "If you only have an iCloud email address on the account"
+steps = ["Use a device with iOS 18.1 or later, iPadOS 18.1 or later, or macOS 26.4 or later.", "Follow the iPhone, iPad, or Mac steps above. You won't see Remove from Account, so choose Change Email Address instead."]
+
+[[section]]
+heading = "Good to know"
+text = "You can't use an email address that is already in use by another Apple Account. After 30 days, another user might be able to associate your old address with a different Apple Account."
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "About your Apple Account email addresses"
+address = "https://support.apple.com/en-us/102529"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "Additional email addresses on your Apple Account are added or deleted on Apple's page About your Apple Account email addresses."
+
+[[task.section.link]]
+label = "About your Apple Account email addresses"
+address = "https://support.apple.com/en-us/102529"

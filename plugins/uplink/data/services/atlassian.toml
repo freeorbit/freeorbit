@@ -1,0 +1,25 @@
+id = "atlassian"
+name = "Atlassian"
+category = "work"
+domains = ["atlassian.net", "support.atlassian.com"]
+checked = "2026-12-02"
+
+[[source]]
+label = "Update your Atlassian account email addresses"
+address = "https://support.atlassian.com/atlassian-cloud/kb/change-atlassian-account-email-addresses/"
+
+[[section]]
+heading = "Change your email (unmanaged account)"
+steps = ["Go to id.atlassian.com/manage-profile/email.", "If you can see the field to update your email, your account is unmanaged. Enter the new email address.", "Select Save changes.", "Check the inbox of the new email address for the verification message.", "Select Verify your email and follow the instructions to complete the update."]
+
+[[section]]
+heading = "If your account is managed"
+text = "If id.atlassian.com/manage-profile/email shows a pop-up saying your account is managed, only your organization's admin can change your email address. Contact your administrator."
+
+[[section]]
+heading = "Good to know"
+text = "If you signed up with a third-party account such as Google or Microsoft, set a password on your Atlassian account before you change the email. If the new address is already used by another Atlassian account, you are told it can't be changed. That other account has to change its address first."
+
+[[task]]
+id = "other-emails"
+covered = false

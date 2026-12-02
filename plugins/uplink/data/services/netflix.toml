@@ -17,3 +17,19 @@ text = "Open the membership page."
 [[section.link]]
 label = "Membership"
 address = "https://help.netflix.com"
+
+[[task]]
+id = "other-emails"
+checked = "2026-12-02"
+
+[[task.source]]
+label = "How to update Netflix account information"
+address = "https://help.netflix.com/en/node/244"
+
+[[task.section]]
+heading = "Other email addresses on the account"
+text = "An email address added to a profile is changed in the Manage Profiles section of your Account page."
+
+[[task.section.link]]
+label = "How to update Netflix account information"
+address = "https://help.netflix.com/en/node/244"

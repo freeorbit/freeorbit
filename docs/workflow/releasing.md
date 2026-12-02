@@ -35,9 +35,16 @@ The steps stay here for a release by hand.
    pnpm release:version set 0.2.0
    ```
 
-2. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
-3. Run `pnpm release:check check 0.2.0` and `pnpm check --all`. The first checks the tree, the tag and its draft, the notes template, the repo secrets, the review ledger, and for a stable version, its pre-release. The second includes the version check.
-4. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
+2. Check Uplink's shipped guides first, in a developer build:
+
+   ```bash
+   pnpm try gmail-catalog-authoring
+   ```
+
+   Run Check existing over the guides it lists, which are those older than 12 months or flagged. Fix or remove each one that changed, through Review and Ship many, so no stale guide ships (D-GM-229). Land the fixes in their own pull request.
+3. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
+4. Run `pnpm release:check check 0.2.0` and `pnpm check --all`. The first checks the tree, the tag and its draft, the notes template, the repo secrets, the review ledger, and for a stable version, its pre-release. The second includes the version check.
+5. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
 
    ```bash
    git switch main && git pull --ff-only
@@ -51,8 +58,8 @@ The steps stay here for a release by hand.
    git push origin v0.2.0
    ```
 
-5. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup, and keeps them as the artifact `installers-v0.2.0` for 30 days.
-6. When Build has passed, start Sign and stage from the Actions tab with the tag, or:
+6. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup, and keeps them as the artifact `installers-v0.2.0` for 30 days.
+7. When Build has passed, start Sign and stage from the Actions tab with the tag, or:
 
    ```bash
    gh workflow run release.yml -f tag=v0.2.0
@@ -61,7 +68,7 @@ The steps stay here for a release by hand.
    It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
 
    The notes are the changelog section, then the supported systems from `README.md`. While `UPDATE_ADDRESS` in `update.rs` is unset, they also say this version does not update itself.
-7. Try the draft's installers. Then start Publish from the Actions tab with the tag, or:
+8. Try the draft's installers. Then start Publish from the Actions tab with the tag, or:
 
    ```bash
    gh workflow run publish.yml -f tag=v0.2.0

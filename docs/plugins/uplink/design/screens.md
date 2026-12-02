@@ -179,6 +179,7 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-updates-catalog-v2` | `gmail-updates-catalog-v2 › go #/plugins/uplink/accounts` | DS-GM-23 own guides after the catalog update (38c). |
 | `gmail-updates-downlink-on` | `gmail-updates-downlink-on › go #/plugins/uplink/accounts` | DS-GM-23 midway with Downlink on, nothing sent (38c). |
 | `gmail-gtab-first-open` | `gmail-gtab-first-open › go #/plugins/uplink/accounts` | DS-GM-40 checklist with AI on and Claude connected, before the Guides tab exists (37b1; the tab comes in 37b2). |
+| `gmail-catalog-authoring` | `gmail-catalog-authoring › go #/plugins/uplink/accounts` | DS-GM-41: the catalog targets on the checklist, AI on and Claude not connected, on the app's own day (CH-79, D-GM-229). |
 | `gmail-gtab-no-claude` | `gmail-gtab-no-claude › go #/plugins/uplink/accounts` | DS-GM-40 checklist with AI on and Claude not connected (37b1). |
 | `gmail-gtab-stopped` | `gmail-gtab-stopped › go #/plugins/uplink/accounts` | DS-GM-40 checklist after a Guides run the app's exit cut off (37b1). |
 | `gmail-gtab-refused` | `gmail-gtab-refused › go #/plugins/uplink/accounts` | DS-GM-40 checklist after a run Claude refused for no credit (37b1). |

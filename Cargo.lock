@@ -1725,9 +1725,11 @@ dependencies = [
  "freeorbit-plugin-api",
  "freeorbit-testdata-base",
  "freeorbit-uplink",
+ "serde",
  "serde_json",
  "tar",
  "tempfile",
+ "toml 1.2.1+spec-1.1.0",
  "zip",
 ]
 
