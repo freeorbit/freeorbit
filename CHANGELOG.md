@@ -46,6 +46,7 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 - **Uplink:** Scan your mail for the services still tied to your Gmail address, sort them, and work through them as a checklist with a guide for each. Export the checklist to Markdown or CSV.
 - **Uplink:** Within each category, services are ordered by how much they matter, with the reasons shown, and each row says where its category came from. A company that mails you from two domains shows as one row, and Split keeps them apart.
 - **Uplink:** Search the checklist by name or domain.
+- **Uplink:** Step-by-step guides for about 90 services, including banks, phone companies, and government accounts in the US, UK, Australia, Canada, Germany, and France, each from the service's own help pages.
 - **Uplink:** With Claude connected, Suggest categories sorts the services you have not placed. Only each service's name and domains are sent, and each suggestion stays marked as the assistant's until you confirm or move it.
 - **Uplink:** With Claude connected, the Guides tab finds guides for many services in one run. You see what is sent, the estimated cost, and where it stops before it starts, then review, check, edit, or discard each guide found. It can also look for the tasks you added yourself and for Delete account.
 - **Uplink:** Check existing guides that are over a year old for newer steps, and flag a guide as wrong, with an optional reason.
