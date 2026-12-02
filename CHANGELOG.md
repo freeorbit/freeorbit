@@ -31,6 +31,8 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-03)
+
 The first release of Freeorbit, a desktop app that puts you in control of your data, one plugin at a time. It comes with two plugins: Uplink moves your email away from Gmail, and Downlink asks companies what they hold about you. The assistant is optional throughout.
 
 ### Before you update
