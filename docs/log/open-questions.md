@@ -27,9 +27,13 @@ Every question the app and its plugins have not settled, in one table under the 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
+| Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 |
 
 
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
+
+- **Q-162.** Ken wants a detailed research pass on where to post before drafting anything; the posts stay out of the repo. Drafts from 2026-12-03 sit outside the repo as a starting point.
+  - Revisit when: the research runs, before the posts go out.
 
 ## CH-75
 
@@ -85,7 +89,7 @@ None.
   - Q-094: Are the SMTP servers right? `smtp_host` in `data/providers.toml` (on port 465) was written from memory on 2026-10-30, and the tab cannot change it yet. Check each against the provider's help.
   - Q-095: Does Gmail over IMAP match the Takeout and leave Gmail unchanged? Sign in to real Gmail with an app password. Check that the special-use folders come back as Sent, Spam, Trash, Drafts, Starred, and Important, that a message in several labels is one message, that the counts match the Takeout's, and that nothing in Gmail is marked read or moved. Gmail's `X-GM-LABELS` is not used; the folders are.
   - Q-096: Is the forwarding steps' Gmail wording right? The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
-  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011). Not a launch blocker (D-APP-162).
 - **Q-049.** DS-APP-12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other DS-APP-12 snapshots are in Q-074. From chunk 13.
   - Revisit when: a chunk touches the setup step or the DS-APP-12 snapshots.
 - **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and DS-GM-05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
@@ -107,11 +111,11 @@ None.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
   - Revisit when: Q-076 is resolved.
 - **Q-079.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
-  - Revisit when: a chunk prepares Downlink's first public release.
+  - Revisit when: the legal reading is done, or 0.2.0 is prepared. Not a launch blocker (D-APP-162).
 - **Q-080.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
   - Revisit when: the app's Step 3 reopens, or a background helper is designed.
 - **Q-081.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading (Q-079) still confirms how they count it.
-  - Revisit when: a chunk prepares Downlink's first public release.
+  - Revisit when: the legal reading (Q-079) is done. Not a launch blocker (D-APP-162).
 - **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-144.** Revisit when: the next chunk that changes the Requests detail pane

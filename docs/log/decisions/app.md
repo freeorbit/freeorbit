@@ -4,6 +4,9 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-162 | 2026-12-03 | Q-047, Q-079, and Q-081 stay open after launch; the site keeps saying Downlink's letters await a legal reading. | Ken chose not to block going public on the real-provider and legal checks, 2026-12-03. | active |
+| D-APP-161 | 2026-12-03 | Going public ships 0.1.0, the first final release, and the site drops its release-candidate note (D-APP-133); Downlink keeps its legal-reading note. | A final release lets Q-056's update test start once a second one ships. Ken, 2026-12-03. | active |
+| D-APP-160 | 2026-12-03 | freeorbit/freeorbit goes public as it is, with its full history, including old commits that hold Ken's personal email and catalog-state.toml. | Ken chose it over a cleaned or squashed new repo, knowing PR refs keep old commits visible, 2026-12-03. | active |
 | D-APP-159 | 2026-12-02 | A plugin's manifest may list the secrets it saves, each with an id and a label, so Remove all names them; an undeclared one reads as a saved sign-in. | APP-49's confirm names each sign-in, and plugins named none; an optional table keeps every manifest valid (Ken, 2026-12-02, CH-72). | active |
 | D-APP-158 | 2026-12-02 | Save dialogs given only a file name start in Documents, or home, through the shared dialog helper; the app never changes its working folder. | D-APP-154's start in Home crashed the AppImage: its WebKit starts helper processes by paths relative to the working folder (Ken, 2026-12-02, CH-73). | active |
 | D-APP-157 | 2026-12-02 | CH-73 closes the database cleanly at exit, and checks GNOME Keyring in the live VM by unlocking a login keyring with a throwaway password. | The GNOME pass left app.sqlite-wal after a clean close; installing Ubuntu in the VM costs about 25 GB and 30 minutes for the same answer (Ken, 2026-12-02). | active |
