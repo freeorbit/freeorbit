@@ -1092,7 +1092,8 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
     // The command the check workflow runs, such as npx wf check --all.
     "command": "",
 
-    // Shell steps before it, such as installing a toolchain.
+    // Shell steps before it, such as installing a toolchain; another Node goes in a folder of its
+    // own, added to $GITHUB_PATH, not over the runner's.
     "setup": [],
 
     // Minutes each job of the check workflow may run before GitHub stops it, when check groups are
