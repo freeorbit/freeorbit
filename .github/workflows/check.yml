@@ -52,8 +52,8 @@ jobs:
           fetch-depth: 2
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
-      - run: "curl -fsSLo /tmp/node.tar.xz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  /tmp/node.tar.xz\" | sha256sum -c - && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1"
-      - run: "sudo corepack enable && pnpm install --frozen-lockfile"
+      - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
+      - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
       - name: Install the system packages
         run: |
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get update
@@ -72,8 +72,8 @@ jobs:
           fetch-depth: 2
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
-      - run: "curl -fsSLo /tmp/node.tar.xz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  /tmp/node.tar.xz\" | sha256sum -c - && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1"
-      - run: "sudo corepack enable && pnpm install --frozen-lockfile"
+      - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
+      - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
       - name: Install the system packages
         run: |
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get update
@@ -92,8 +92,8 @@ jobs:
           fetch-depth: 2
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
-      - run: "curl -fsSLo /tmp/node.tar.xz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  /tmp/node.tar.xz\" | sha256sum -c - && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1"
-      - run: "sudo corepack enable && pnpm install --frozen-lockfile"
+      - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
+      - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
       - run: "npx wf check --group screens"
   group-design:
     name: check (design)
@@ -108,8 +108,8 @@ jobs:
           fetch-depth: 2
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
-      - run: "curl -fsSLo /tmp/node.tar.xz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  /tmp/node.tar.xz\" | sha256sum -c - && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1"
-      - run: "sudo corepack enable && pnpm install --frozen-lockfile"
+      - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
+      - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
       - run: "npx wf check --group design"
   group-rest:
     name: check (rest)
@@ -120,8 +120,8 @@ jobs:
         with:
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
-      - run: "curl -fsSLo /tmp/node.tar.xz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  /tmp/node.tar.xz\" | sha256sum -c - && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1"
-      - run: "sudo corepack enable && pnpm install --frozen-lockfile"
+      - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
+      - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
       - run: "npx wf check --group rest"
   check:
     needs: [changes, group-rust-lint, group-rust-tests, group-screens, group-design, group-rest]

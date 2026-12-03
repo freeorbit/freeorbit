@@ -499,6 +499,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** A dependency change gives dependent binaries a new filename and leaves the old ones behind. `cargo test -p <crate>` and `cargo test --workspace` also turn on different dependency features, so each test binary exists twice. The stale copies are newer than the week `disk-check` waits for. This comes from replaying cargo's unit graph at the 21 dependency-changing commits, because `cargo clean` had already removed the files.
 - **Fix.** `debug = "line-tables-only"` in `[profile.dev]` cut the `freeorbit-core` test binary from 145 MB to 44 MB. Backtraces keep file and line numbers, but a debugger cannot show local variables. To debug with one, build with `CARGO_PROFILE_DEV_DEBUG=true`. The copies still build up, so run `cargo clean` when `target/` is large. It needs a full rebuild and no download. `CARGO_RESOLVER_FEATURE_UNIFICATION=workspace` did not remove the `-p` split.
 
+### The Check workflow's first run failed every group at npx
+
+2026-12-03. Fixed: Node goes into its own folder.
+
+- **Symptom.** Each group's `npx wf check --group <name>` stopped at once with `npm error Class extends value undefined is not a constructor or null`. `pnpm install` before it had passed.
+- **Cause.** The setup unpacked Node 24 over `/usr/local`, where the runner's own Node and npm live. The new npm's files mixed with the old one's, so npm failed to load. pnpm comes through corepack, not npm, so it still worked.
+- **Fix.** Unpack Node into `$RUNNER_TEMP/node` and add its `bin` to `$GITHUB_PATH`, so the next steps use it whole (D-APP-164).
+- **Check.** Every group's job gets past `npx wf check`.
+
 ## Agent environment
 
 ### A worktree session cannot sync with main after main changes `.claude/`
