@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-165 | 2026-12-03 | The Check workflow's rust-lint and rust-tests groups keep a cargo build cache. Each push to main runs every group and saves it. Pull requests only read it. | Dependencies were 78% of the Rust compile. A pull request's own cache serves only that pull request. The repo is public, so the run on main is free. | active |
 | D-APP-164 | 2026-12-03 | Pull requests run the kit's Check workflow in five groups: rust-lint, rust-tests, screens, design, rest. All but rest skip when untouched. Node 24 is a checksum-pinned download. | The repo is public, so Actions minutes are free; parallel groups keep a run short, and the kit's template has no setup-node step. | active |
 | D-APP-163 | 2026-12-03 | The README's hero WebP is made from a near-lossless copy of the loop at its full 1200 width, quality 75, 10 fps, inside its 5 MB budget. | Made from the site's CRF 32 MP4 and shrunk to 800 wide, it looked blurry on GitHub. Ken picked it on a side-by-side, 2026-12-03. | active |
 | D-APP-162 | 2026-12-03 | Q-047, Q-079, and Q-081 stay open after launch; the site keeps saying Downlink's letters await a legal reading. | Ken chose not to block going public on the real-provider and legal checks, 2026-12-03. | active |
