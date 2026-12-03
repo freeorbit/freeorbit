@@ -1,7 +1,8 @@
 # Builds the Linux AppImage and the Windows NSIS setup on one Linux runner
 # (APP-34). A v* tag makes a release build. A run started by hand makes a test
 # build from any branch, which the sign-and-stage run never accepts. This job
-# holds no secrets, and the checks stay local with `pnpm check`.
+# holds no secrets, and does not repeat the checks: `pnpm check` and the Check
+# workflow run them on each pull request.
 name: Build
 
 on:
