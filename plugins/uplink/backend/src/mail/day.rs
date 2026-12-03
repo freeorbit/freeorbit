@@ -71,7 +71,7 @@ impl Clock {
 /// Years a Date may name. Earlier or later is a broken clock, not a mail.
 const YEARS: std::ops::RangeInclusive<i16> = 1970..=2100;
 
-/// An instant as it is kept, ISO 8601 UTC to the second (SQLITE-TIME), from
+/// An instant as it is kept, ISO 8601 UTC to the second (FREE-TIME), from
 /// Unix seconds. None for a second out of range.
 pub fn instant_text(second: i64) -> Option<String> {
     let at = jiff::Timestamp::from_second(second).ok()?;

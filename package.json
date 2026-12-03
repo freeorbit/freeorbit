@@ -47,6 +47,6 @@
     "tools:test": "node --test \"tools/**/*.test.mjs\""
   },
   "devDependencies": {
-    "freeorbit-workflow": "github:freeorbit/freeorbit-workflow#v1.31.0"
+    "freeorbit-workflow": "github:freeorbit/freeorbit-workflow#v1.33.0"
   }
 }

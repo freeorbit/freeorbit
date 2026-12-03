@@ -44,6 +44,36 @@
     }
   },
   "review": {
+    "dataEngines": ["sqlite"],
+    "languages": {
+      "rust": [
+        "apps/desktop/src-tauri/**/*.rs",
+        "crates/**/*.rs",
+        "plugins/*/backend/**/*.rs",
+        "plugins/*/tools/**/*.rs",
+        "tools/testdata/**/*.rs",
+        "tools/testdata-base/**/*.rs",
+        "fuzz/**/*.rs"
+      ],
+      "typescript": [
+        "apps/desktop/**/*.ts",
+        "apps/desktop/**/*.tsx",
+        "packages/**/*.ts",
+        "packages/**/*.tsx",
+        "plugins/*/ui/**/*.ts",
+        "plugins/*/ui/**/*.tsx",
+        "site/src/**/*.ts",
+        "site/*.mjs",
+        "site/public/**/*.js",
+        "tools/**/*.mjs",
+        "docs/design/frames/**/*.js"
+      ],
+      "react": [
+        "apps/desktop/src/**/*.tsx",
+        "packages/**/*.tsx",
+        "plugins/*/ui/**/*.tsx"
+      ]
+    },
     "threatModel": "docs/app/threat-model.md",
     "hotPaths": "docs/app/hot-paths.md",
     "reads": [

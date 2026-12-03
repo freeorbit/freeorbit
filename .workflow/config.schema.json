@@ -615,11 +615,13 @@
     },
     "review": {
       "type": "object",
-      "description": "The code review: its rubric, threat model, hot paths, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"performanceRubric\":\"docs/workflow/performance-standards.md\",\"dataRubric\":\"docs/workflow/data-standards.md\",\"threatModel\":\"\",\"hotPaths\":\"\",\"performance\":\"deep\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}}.",
+      "description": "The code review: its rubric, threat model, hot paths, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"performanceRubric\":\"docs/workflow/performance-standards.md\",\"dataRubric\":\"docs/workflow/data-standards.md\",\"dataEngines\":[],\"languages\":{},\"threatModel\":\"\",\"hotPaths\":\"\",\"performance\":\"deep\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}}.",
       "default": {
         "rubric": "docs/workflow/code-standards.md",
         "performanceRubric": "docs/workflow/performance-standards.md",
         "dataRubric": "docs/workflow/data-standards.md",
+        "dataEngines": [],
+        "languages": {},
         "threatModel": "",
         "hotPaths": "",
         "performance": "deep",
@@ -672,6 +674,17 @@
           "type": "string",
           "description": "The DATA- rules the structure pass checks schemas, migrations, and data models against: names, keys, types, integrity, and the project's own database's conventions. Default: \"docs/workflow/data-standards.md\". Why: Freeorbit and Atlas NX each made their schemas with no shared conventions: mixed singular and plural names, unchecked text dates and flags, no row times (2026-11-21). A model reads as data structure, so the structure pass checks it; injection and personal data stay with security, indexes and migrations' cost with performance.",
           "default": "docs/workflow/data-standards.md"
+        },
+        "dataEngines": {
+          "type": "array",
+          "description": "The databases the project uses, such as postgres or sqlite. wf docs sync writes each one's conventions from the kit into the data rubric, so a kit fix reaches the project. Default: [].",
+          "default": []
+        },
+        "languages": {
+          "type": "object",
+          "description": "Each language the code is in, such as rust, typescript, react, or bicep, with the globs of its files. wf docs sync writes each one's rubric; a review's passes read those its scope touches. wf docs languages suggests them. Default: {}.",
+          "default": {},
+          "additionalProperties": true
         },
         "threatModel": {
           "type": "string",

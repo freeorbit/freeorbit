@@ -5,8 +5,6 @@ The rules the `code-reviewer` agent checks, and that people and agents follow wh
 
 <!-- wf:local layout -->
 The repo layout and its dependency rules are in [project-structure.md](../app/project-structure.md). This file does not repeat them.
-
-- **CS-MODFILE.** A Rust module with child modules is `folder/mod.rs`, never `name.rs` beside a `name/` folder, and no module is declared as an inline `mod x { … }` block except a test module. Clippy's `self_named_module_files` enforces the first part (added 2026-11-11, D-APP-034).
 <!-- /wf:local layout -->
 
 The code is written by people and by agents. A rule here serves both: a person can read a file top to bottom, and an agent can find the right file from its name.
@@ -18,6 +16,8 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 1. The reviewer proposes a new rule or a change, as an `STD-` finding in [the ledger](../log/review/findings.md).
 2. The reviewer accepts, rejects, or defers it like any other finding.
 3. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again.
+
+A rule that holds in one language only goes in that language's rubric, in its project part, under that rubric's prefix.
 
 ## Severity
 
@@ -38,7 +38,6 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 - **CS-FUNC.** A guideline, not a hard rule (added 2026-11-02). The check asks whether a reader can hold a function at once.
   - Near 60 lines it gets a look. Above 100 it is flagged, with a suggested split along its steps.
   - A long function that runs straight through one job may stay, when a split would only move lines.
-  - A React component counts its body.
 - **CS-FOLDER.** A guideline, not a hard rule (added 2026-10-31). A folder with more than 10 code files gets a look. The check asks whether a group helps. It is not a limit.
   - A component and its styles count as one file.
   - Group files that share a job or a name prefix into a subfolder, when at least three belong together.
@@ -48,31 +47,28 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 - **CS-NAME.** A file name says what is in it, and a function name says what it does. No `utils`, `helpers`, `misc`, or `common` without a word that says which. One word means one thing across the code, and the project's word list says which (changed 2026-11-02).
 - **CS-CMT.** A public function or component has a one-line comment that says what it is for (changed 2026-11-02).
   - So does a private one whose purpose its name does not make plain.
-  - Tests and their helpers, plain getters, and one-line trait methods are exempt.
+  - Tests and their helpers, plain getters, and one-line methods that fill in an interface are exempt.
   - Code that is hard to follow gets a longer comment on why. Comments do not retell the code line by line.
   - A comment or doc line that no longer holds is a finding too (changed 2026-11-02).
 - **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
 - **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
 - **CS-TEST.** A test proves an acceptance line, a bug fix, or a limit (added 2026-11-01). A test that repeats what another test already proves is flagged. Keep the one closest to the behavior. A fix, a limit, or logic in the UI with no test is a gap (changed 2026-11-02).
   - **A rule is tested where it lives** (added 2026-11-14). A caller gets one test that it uses the rule, never the rule's cases again.
-  - **Cases of one shape are one table.** Tests that differ only in their values become one test over rows, each row saying what it shows: rstest or test-case in Rust, a loop or `test.each` in JavaScript. A test-data spec's input classes are such a table. The structure scan lists tests of one shape.
-  - **A property for a rule that holds for every input**, such as a parser's round trip or a validator that never panics: one property test (proptest, fast-check) in place of many examples, keeping the examples of bugs it found.
-  - **A mutation tool prunes**, where the project runs one in `review.scans.full`, such as cargo-mutants or Stryker on the changed files. A test that kills no mutant another test leaves alive adds nothing.
+  - **Cases of one shape are one table.** Tests that differ only in their values become one test over rows, each row saying what it shows, with the tool the language's rubric names. A test-data spec's input classes are such a table. The structure scan lists tests of one shape.
+  - **A property for a rule that holds for every input**, such as a parser's round trip or a validator that never panics: one property test in place of many examples, keeping the examples of bugs it found.
+  - **A mutation tool prunes**, where the project runs one in `review.scans.full` on the changed files. A test that kills no mutant another test leaves alive adds nothing.
   - **The spec is the one copy** (added 2026-11-14). A test reads an input class's values, or a fixture's expectation, from the test-data spec or the file the generator writes, never retyped in the test. A test cites the acceptance line (`GM-07.3`), rule, or fixture it proves, so `npx wf testdata trace` finds it.
   - **Cite first, then write** (added 2026-11-14). To prove an acceptance line or rule, cite it in the test that already shows it; one test, or one table's rows, may cite several. Write a new test only where none shows it, and never a test only to carry a citation. Review flags a test that adds nothing but an ID.
   - **One test for a family** (added 2026-11-15). A `craft` rule is proven by one sweep or harness test in the generator, never by a test per feature; a `rare` check by its input class's one test.
   - **A skip is a failure in the full check.** A test that skips for a missing tool, such as a container, passes nothing. A smaller stand-in in the same process is better than a test that does not run.
-  - **Fast first.** The tests a change touches run with each change, and the whole suite in the full check before the commit. Changed-line coverage, such as cargo-llvm-cov with diff-cover, may report the risky lines a change left untested.
+  - **Fast first.** The tests a change touches run with each change, and the whole suite in the full check before the commit. Changed-line coverage may report the risky lines a change left untested.
 - **CS-PROOF.** A hash, a snapshot, or another recorded value becomes a check only once two fresh runs agree on it (added 2026-11-04). One run can record its own accident.
 - **CS-FMT.** Format only with what the project's check runs, and read a failing check's command before fixing it (added 2026-11-05). A formatter the check does not run rewrites files no one changed.
 <!-- wf:local structure-tests -->
-- **CS-TEST-IMPORT.** UI logic that a node test runs imports plugin-client's pure subpaths (`/format`, `/parts`), never its root, which loads the desktop bridge. A test is not dropped because its import fails (added 2026-11-05).
 <!-- /wf:local structure-tests -->
 
 - **CS-ERR.** A failure reaches the user as one plain sentence that says what to do, and a job ends in a state it can leave (added 2026-11-02).
 <!-- wf:local errors -->
-  - Across a module's public functions, an error is the crate's error type, not a bare `String`.
-  - `panic`, `unwrap`, and `expect` are for a programmer's mistake, such as a bad shipped file, never for input.
 - **CS-ONCE.** A command does its slow work once (added 2026-11-15, STD-016). It reuses what it already read from the network or the disk, rather than asking again to build its answer.
 - **CS-SAME-LIMIT.** A limit applied to what is sent, such as a name cut to a length, is applied the same way where the answer is matched to it (added 2026-11-17, STD-017).
 <!-- /wf:local errors -->
@@ -97,11 +93,19 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 - **CS-DEAD.** No unused code or dependency (added 2026-11-02). A feature that is removed takes its helpers, styles, docs, and tests with it.
 - **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind.
   - One used in one file stays at the top of that file.
-  - One used by two or more files in a feature, or more than about 8 definitions crowding the logic, goes in `types.rs` or `types.ts` in that feature's folder.
-  - One used across features goes in the crate that owns the idea.
+  - One used by two or more files in a feature, or more than about 8 definitions crowding the logic, goes in a `types` file in that feature's folder, such as `types.ts`.
+  - One used across features goes in the package or crate that owns the idea.
   - Constants are named by purpose, such as `limits.rs`, never `constants`, `enums`, or `interfaces`.
 - **CS-DATA.** The schema and its migrations match the area's `data-model.md`: its tables, keys, constraints, indexes, what a delete takes with it, and its Sensitive data table, a key inside JSON included. A change to either updates the other in the same chunk (added 2026-11-21).
 - **CS-LIST.** Data that grows is found automatically, not listed by hand, and a lookup over it does not scan everything (added 2026-11-02). A list fixed by a spec, such as a test dataset, may stay by hand. Work does not grow faster than the data: no step that repeats over everything so far for each new item (changed 2026-11-02).
+
+## Languages
+
+The rules above hold in every language. Each language the code is in has its own rubric as well, with rules that sharpen these for it: Rust's error handling, or React's effects.
+
+- **Which.** `review.languages` names each language and the globs of its files; `npx wf docs languages` suggests them from the project's files. `wf docs sync` writes each one's rubric from the kit into `languages/` beside this file, with a project part of its own.
+- **Read with these.** A review's scan lists the files in scope each rubric covers, and each pass reads only its own section of the rubrics its scope touches. A file can be under two, as a React file is under TypeScript too.
+- **The most specific rule.** A finding cites the language rule over the rule it sharpens, and one defect is one finding. A language rule never loosens one here; an exception is a decision, as for any rule.
 
 ## Data
 

@@ -3,7 +3,7 @@
 
 The rules a project's schemas, migrations, and area data models follow, in any database, and that the `code-reviewer` agent's structure pass checks. Each rule has an ID that a finding cites. The severity table is in [code-standards.md](code-standards.md), and this file grows the same way: by an accepted `STD-` finding or an owner decision.
 
-The rules below hold for any database. The conventions of the one a project uses, such as Postgres or SQLite, are in its own part at the end, copied from the kit's `templates/data-engines/` when Step 3 picks the store (added 2026-11-21).
+The rules below hold for any database. The conventions of the one a project uses, such as Postgres or SQLite, are under The database's own at the end. `review.dataEngines` names it when Step 3 picks the store, and `wf docs sync` writes its conventions there from the kit's `docs/data-engines/`, so a fix in the kit reaches the project.
 
 - **The engine's part wins.** An engine rule that names a `DATA-` rule, such as SQLITE-TIME for DATA-TYPE's instants, replaces it for that database.
 - **Consistency over taste.** Where good sources differ, such as singular or plural table names, a project picks one in its part and holds to it.
@@ -65,28 +65,39 @@ The rules below hold for any database. The conventions of the one a project uses
   - A schema dump the project keeps, such as `structure.sql`, changes in the same commit.
 - **The model.** CS-DATA, in [code-standards.md](code-standards.md), holds the schema to the area's `data-model.md`, and the model reads at a glance, as the kit's `templates/data-model.md` shows.
 
-## This project's
+## The database's own
 
-The conventions of the database this project uses, from the kit's `templates/data-engines/<engine>.md`, and any rule the project adds. Step 3 copies the engine's file here when the store is picked; the IDs keep their engine prefix, such as `PG-` or `SQLITE-`.
+The conventions of each database in `review.dataEngines`, from the kit, under their own prefix, such as `PG-` or `SQLITE-`. Change them in the kit; a project's own rule goes in its part below.
 
-<!-- wf:local data -->
 ### SQLite
 
-The project's database is SQLite, through rusqlite with bundled SQLite: core's `app.sqlite`, and one `plugin.sqlite` per plugin. These hold beside the general data rules (from the kit's templates/data-engines/sqlite.md, added 2026-11-21).
+The project's database is SQLite. These hold beside the general data rules (from the kit's docs/data-engines/sqlite.md).
 
-- **Table names.** Singular, such as `company` and `request`.
 - **SQLITE-FK.** Every connection runs `PRAGMA foreign_keys = ON` before its first query, since SQLite leaves foreign keys off by default on each connection.
 - **SQLITE-STRICT.** A guideline, not a hard rule. A new table is `STRICT`, so a column holds only its type.
   - A table that is not strict uses SQLite's own type names, `INTEGER`, `REAL`, `TEXT`, `BLOB`, and a check such as `check (typeof(x) = 'integer')` where the type matters.
 - **SQLITE-KEY.** A primary key that is not an `INTEGER PRIMARY KEY` is declared `not null`, since SQLite lets such a key hold null.
   - `AUTOINCREMENT` where an id is held outside its table, as DATA-KEY says, since a plain `INTEGER PRIMARY KEY` may give a deleted row's id again.
   - `WITHOUT ROWID` only for a small table with a composite or text key.
-- **SQLITE-TIME.** In place of DATA-TYPE's types, an instant is ISO 8601 text in UTC to the second, such as `2026-11-21T10:00:00Z`, with `check (x like '____-__-__T__:__:__Z')`. A day is `YYYY-MM-DD` text, the user's local day, with `check (x like '____-__-__')`. A month is `YYYY-MM`. A duration is an integer with its unit in the name, such as `_ms`.
+- **SQLITE-TIME.** In place of DATA-TYPE's types, each date and instant column uses one stated form: ISO 8601 text in UTC, such as `2026-11-21T10:00:00Z`, or Unix seconds. A day is `YYYY-MM-DD` text.
 - **SQLITE-BOOL.** A flag is `integer not null check (x in (0, 1))`, with a default.
 - **SQLITE-QUOTE.** A string is in single quotes, such as `default 'active'`; double quotes name a column, and a missing one silently becomes a string.
 
+## This project's
+
+The project's choices and rules for its data: whether table or collection names are singular or plural, as `**Table names.** Singular.`, and any rule it adds. One here never repeats a kit rule's ID.
+
+<!-- wf:local data -->
+The databases are core's `app.sqlite` and one `plugin.sqlite` per plugin, reached through rusqlite with bundled SQLite.
+
+- **Table names.** Singular, such as `company` and `request`.
+
 This project adds:
 
+- **FREE-TIME.** Narrows the kit's SQLITE-TIME to one form, so every instant reads and sorts alike (added 2026-11-21 as SQLITE-TIME, renamed 2026-12-03).
+  - An instant is ISO 8601 text in UTC to the second, such as `2026-11-21T10:00:00Z`, with `check (x like '____-__-__T__:__:__Z')`, never Unix seconds.
+  - A day is `YYYY-MM-DD` text, the user's local day, with `check (x like '____-__-__')`. A month is `YYYY-MM`.
+  - A duration is an integer with its unit in the name, such as `_ms`.
 - **FREE-FILE.** Each database is its own file, so a row that refers to another file's row, such as a plugin's note on one of core's chosen files, cannot have a foreign key. Its data model lists it under Exceptions, against DATA-FK, and says what clears it when the other row goes.
 - **FREE-JSON.** A JSON column has `check (json_valid(x))`, and `json_type(x) = 'array'` or `'object'` for its shape. A list the app filters or matches on is a child table instead (D-APP-085).
 - **FREE-START.** Each crate's schema starts from one migration, `0001-schema.sql`, made before the first release (D-APP-084). After it, DATA-MIGRATE holds in full.
