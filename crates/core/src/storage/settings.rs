@@ -142,7 +142,7 @@ pub fn get_instant(conn: &Connection, setting: Setting) -> Result<Option<u64>, C
         .and_then(|seconds| u64::try_from(seconds).ok()))
 }
 
-/// Save an instant, given as Unix seconds, as ISO 8601 UTC text (SQLITE-TIME).
+/// Save an instant, given as Unix seconds, as ISO 8601 UTC text (FREE-TIME).
 pub fn set_instant(conn: &Connection, setting: Setting, seconds: u64) -> Result<(), CoreError> {
     let sql = format!(
         "UPDATE {} SET {} = strftime('%Y-%m-%dT%H:%M:%SZ', ?1, 'unixepoch') WHERE id = 1",

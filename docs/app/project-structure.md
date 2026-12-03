@@ -182,7 +182,7 @@ Everything one plugin needs, in one folder.
 
 - `manifest.toml` is what the permission prompt shows.
 - `backend/migrations/` holds the plugin database's schema, as in [Migrations](#migrations).
-- `backend` is a Rust crate that implements the plugin trait. A module with child modules is a folder with its `mod.rs` (CS-MODFILE). `shell.rs` holds what the app's commands call. Uplink groups the rest by job:
+- `backend` is a Rust crate that implements the plugin trait. A module with child modules is a folder with its `mod.rs` (RS-MODFILE). `shell.rs` holds what the app's commands call. Uplink groups the rest by job:
 
   | Folder | Job |
   | --- | --- |

@@ -9,7 +9,7 @@ What Downlink keeps in its `plugin.sqlite`, how it is shaped, and what removes i
 - **Main things kept.** Where the user lives, their companies with each one's contact and domains, the companies they removed, and each request with its letter and what happened to it.
 - **Who else reads it.** Nobody. Uplink hands services over through core and never reads this file, and Downlink never reads Uplink's (DR-05).
 - **Deleting.** Removing a company or a request (DR-17) deletes its rows, and every row under them by cascade. Delete data (APP-08) deletes the whole file.
-- **Exceptions.** `test_company_list` holds a test company list that only a debug build reads (D-DR-060). Days, such as `sent_on`, are the user's local day, which the page passes in, as SQLITE-TIME says; nothing here needs the time of day.
+- **Exceptions.** `test_company_list` holds a test company list that only a debug build reads (D-DR-060). Days, such as `sent_on`, are the user's local day, which the page passes in, as FREE-TIME says; nothing here needs the time of day.
 
 ## Parts
 

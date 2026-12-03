@@ -459,6 +459,15 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   //      security, indexes and migrations' cost with performance.
   "dataRubric": "docs/workflow/data-standards.md",
 
+  // The databases the project uses, such as postgres or sqlite. wf docs sync writes each one's
+  // conventions from the kit into the data rubric, so a kit fix reaches the project.
+  "dataEngines": [],
+
+  // Each language the code is in, such as rust, typescript, react, or bicep, with the globs of its
+  // files. wf docs sync writes each one's rubric; a review's passes read those its scope touches.
+  // wf docs languages suggests them.
+  "languages": {},
+
   // The threat model a security review starts from; drafted at the first area's Step 3.
   "threatModel": "",
 

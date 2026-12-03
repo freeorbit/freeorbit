@@ -39,7 +39,7 @@ What is not in the file:
 - **Keys.** A table whose rows the code names has `id integer primary key`; `AUTOINCREMENT` where the id is held outside its table: `service`, `own_task`, and `guide_run`, whose ids running jobs and open tabs hold. A list's order is its id order, never `max(n) + 1` (DATA-KEY, MOD-258).
 - **The page's key.** The page and the commands still name a service by its `organization`, which is unique. The store modules look up `service.id` from it; no id leaves the backend.
 - **A task.** An own or found guide names its task by `task`, a built-in task's id (`change-email`, `other-emails`, `unsubscribe`, `delete-account`), or by `own_task_id`, a task the user added, exactly one of the two. A flag and a checked guide name a built-in task only. An own task's tab id is `own-<own_task.id>`.
-- **Time.** An instant is ISO 8601 UTC text to the second, ending `_at`; a day is the user's local day, `YYYY-MM-DD`, ending `_on` (SQLITE-TIME). A flag is `is_` or `has_`, 0 or 1, with a default (SQLITE-BOOL).
+- **Time.** An instant is ISO 8601 UTC text to the second, ending `_at`; a day is the user's local day, `YYYY-MM-DD`, ending `_on` (FREE-TIME). A flag is `is_` or `has_`, 0 or 1, with a default (SQLITE-BOOL).
 - **Sets.** Every state or kind column has a check on its values (DATA-SET), and the code reads it through one enum.
 - **Changed rows.** `service`, `own_task`, `own_guide`, `provider_pick`, `new_address`, and `tell_message` have `updated_at`, set by a trigger on each change (DATA-TIME).
 
