@@ -42,7 +42,7 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
 | The shipping list, a developer build's | 20 services (guess) | 600, every checked found guide with Show them on (PERF-080) |
 | A picture or clip on freeorbit.org | A shot at 600, 900, or 1200 px WebP, 8 to 40 KB; a clip about 150 KB; the hero loop under 1 MB | `pnpm media:capture` prints each clip's size and warns over 150 KB (STD-024). The largest in `media/`: a 1200 px shot, 41 KB as WebP, and `uplink-copying-light`, 140 KB |
-| The README's hero loop, on the repo's GitHub page | Under 5 MB as an animated WebP, half GitHub's 10 MB limit (STD-025) | `media/hero-loop.webp`, about 3.9 MB at 800 px, 15 frames a second; `pnpm media:video` warns over 5 MB |
+| The README's hero loop, on the repo's GitHub page | Under 5 MB as an animated WebP, half GitHub's 10 MB limit (STD-025) | `media/hero-loop.webp`, about 4.7 MB at 1200 px, 10 frames a second, from a near-lossless copy (D-APP-163); `pnpm media:video` warns over 5 MB |
 
 ## Hot paths
 
