@@ -1834,7 +1834,7 @@
             },
             "setup": {
               "type": "array",
-              "description": "Shell steps before it, such as installing a toolchain. Default: [].",
+              "description": "Shell steps before it, such as installing a toolchain; another Node goes in a folder of its own, added to $GITHUB_PATH, not over the runner's. Default: [].",
               "default": []
             },
             "timeout": {
