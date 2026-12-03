@@ -315,7 +315,42 @@
   "github": {
     "plan": "free",
     "public": true,
-    "prTemplate": true
+    "prTemplate": true,
+    "checkWorkflow": true,
+    "check": {
+      "command": "npx wf check",
+      "setup": [
+        "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\"",
+        "node --version && corepack enable && pnpm install --frozen-lockfile"
+      ],
+      "groups": {
+        "rust-lint": {
+          "apt": [
+            "libwebkit2gtk-4.1-dev",
+            "libayatana-appindicator3-dev",
+            "librsvg2-dev",
+            "libxdo-dev",
+            "libssl-dev",
+            "libdbus-1-dev"
+          ],
+          "timeout": 30
+        },
+        "rust-tests": {
+          "apt": [
+            "libwebkit2gtk-4.1-dev",
+            "libayatana-appindicator3-dev",
+            "librsvg2-dev",
+            "libxdo-dev",
+            "libssl-dev",
+            "libdbus-1-dev"
+          ],
+          "timeout": 40
+        },
+        "screens": {
+          "timeout": 30
+        }
+      }
+    }
   },
   "tracks": {
     "check": "pnpm check",
@@ -325,14 +360,37 @@
     "steps": [
       {
         "name": "format",
-        "command": "cargo fmt --check"
+        "group": "rust-lint",
+        "command": "cargo fmt --check",
+        "paths": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "apps/desktop/src-tauri/**",
+          "crates/**",
+          "plugins/*/backend/**",
+          "plugins/*/tools/**",
+          "tools/testdata/**",
+          "tools/testdata-base/**"
+        ]
       },
       {
         "name": "lint",
-        "command": "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p freeorbit-desktop --features dev-catalog --all-targets -- -D warnings"
+        "group": "rust-lint",
+        "command": "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p freeorbit-desktop --features dev-catalog --all-targets -- -D warnings",
+        "paths": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "apps/desktop/src-tauri/**",
+          "crates/**",
+          "plugins/*/backend/**",
+          "plugins/*/tools/**",
+          "tools/testdata/**",
+          "tools/testdata-base/**"
+        ]
       },
       {
         "name": "rust tests (changed)",
+        "group": "rust-tests",
         "command": "node tools/check/rust-changed.mjs",
         "paths": [
           "Cargo.toml",
@@ -347,6 +405,7 @@
       },
       {
         "name": "sql schema",
+        "group": "rust-tests",
         "command": "node --no-warnings tools/check/sql-schema.mjs",
         "paths": [
           "crates/**",
@@ -356,6 +415,7 @@
       },
       {
         "name": "rust tests",
+        "group": "rust-tests",
         "command": "node tools/check/rust-tests.mjs",
         "slow": true
       },
@@ -385,7 +445,20 @@
       },
       {
         "name": "screen list",
-        "command": "pnpm --silent screens --check"
+        "group": "screens",
+        "command": "pnpm --silent screens --check",
+        "paths": [
+          "**/screens.md",
+          "docs/log/build-order.md",
+          "docs/log/chunks-done.md",
+          "**/user-stories.md",
+          "docs/design/frames/**",
+          "tools/design/screen-scope.mjs",
+          "crates/**",
+          "plugins/*/tools/**",
+          "tools/testdata/**",
+          "tools/testdata-base/**"
+        ]
       },
       {
         "name": "github files",
@@ -393,14 +466,31 @@
       },
       {
         "name": "controls",
-        "command": "pnpm --silent design:controls"
+        "group": "design",
+        "command": "pnpm --silent design:controls",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/**",
+          "tools/design/**"
+        ]
       },
       {
         "name": "look values",
-        "command": "pnpm --silent design:looks"
+        "group": "design",
+        "command": "pnpm --silent design:looks",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/**",
+          "tools/design/**"
+        ]
       },
       {
         "name": "kit styles",
+        "group": "design",
         "command": "pnpm --silent design:kit --check && pnpm --silent design:pieces --check",
         "paths": [
           "apps/desktop/src/**",
@@ -414,18 +504,43 @@
       },
       {
         "name": "frames",
-        "command": "pnpm --silent design:frames"
+        "group": "design",
+        "command": "pnpm --silent design:frames",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/**",
+          "tools/design/**"
+        ]
       },
       {
         "name": "stale frames",
-        "command": "pnpm --silent design:stale"
+        "group": "design",
+        "command": "pnpm --silent design:stale",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/**",
+          "tools/design/**"
+        ]
       },
       {
         "name": "icon set",
-        "command": "pnpm --silent design:icons"
+        "group": "design",
+        "command": "pnpm --silent design:icons",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/**",
+          "tools/design/**"
+        ]
       },
       {
         "name": "gallery pictures",
+        "group": "design",
         "command": "pnpm --silent design:snapshots",
         "paths": [
           "apps/desktop/src/**",

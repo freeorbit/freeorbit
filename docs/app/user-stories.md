@@ -608,7 +608,7 @@ Acceptance:
 
 - A tag `vX.Y.Z` on `main` builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build. Risk: high (irreversible)
 - The version is kept in one place. A version bump updates every copy, and the build stops when a copy or the tag disagrees. Risk: high (irreversible)
-- The checks stay local with `pnpm check`. The build does not repeat them.
+- The checks run with `pnpm check` before a pull request, and again on GitHub for each pull request, in the Check workflow. The build does not repeat them.
 - Releases are cut from `main`. A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on.
 
 ### APP-35. Sign and stage a release
