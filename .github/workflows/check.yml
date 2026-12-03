@@ -2,10 +2,12 @@
 name: Check
 on:
   pull_request:
+  push:
+    branches: ["main"]
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
   changes:
@@ -28,7 +30,8 @@ jobs:
           changed="$RUNNER_TEMP/changed"
           # Untouched only when grep finds nothing; an error in it runs the group.
           touched() { grep -qzE "$@" "$changed" && return 0; [ $? -eq 1 ] && return 1; return 0; }
-          if ! git -c core.quotePath=false diff --name-only --no-renames -z HEAD^1 HEAD > "$changed" || touched -e '^[.]workflow/config[.]json$' -e '^[.]github/workflows/check[.]yml$' -e '^package[.]json$' -e '^package-lock[.]json$' -e '^npm-shrinkwrap[.]json$' -e '^pnpm-lock[.]yaml$' -e '^yarn[.]lock$' -e '^Cargo[.]lock$' -e '^uv[.]lock$' -e '^poetry[.]lock$'; then
+          # A push to the base branch saves each group's cache, so every group runs.
+          if [ "$GITHUB_EVENT_NAME" = push ] || ! git -c core.quotePath=false diff --name-only --no-renames -z HEAD^1 HEAD > "$changed" || touched -e '^[.]workflow/config[.]json$' -e '^[.]github/workflows/check[.]yml$' -e '^package[.]json$' -e '^package-lock[.]json$' -e '^npm-shrinkwrap[.]json$' -e '^pnpm-lock[.]yaml$' -e '^yarn[.]lock$' -e '^Cargo[.]lock$' -e '^uv[.]lock$' -e '^poetry[.]lock$'; then
             echo "rust-lint=true" >> "$GITHUB_OUTPUT"
             echo "rust-tests=true" >> "$GITHUB_OUTPUT"
             echo "screens=true" >> "$GITHUB_OUTPUT"
@@ -58,6 +61,13 @@ jobs:
         run: |
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get update
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get install --yes --no-install-recommends libayatana-appindicator3-dev libdbus-1-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev
+      - name: Bring back the Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Saved by a push to the base branch only: a pull request's cache would serve that pull request alone.
+          save-if: ${{ github.event_name == 'push' }}
+          # The group's setup ran before it, so a tool that setup installed is not swapped for the base's.
+          cache-bin: false
       - run: "npx wf check --group rust-lint"
   group-rust-tests:
     name: check (rust-tests)
@@ -78,6 +88,13 @@ jobs:
         run: |
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get update
           sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get install --yes --no-install-recommends libayatana-appindicator3-dev libdbus-1-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev libxdo-dev
+      - name: Bring back the Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Saved by a push to the base branch only: a pull request's cache would serve that pull request alone.
+          save-if: ${{ github.event_name == 'push' }}
+          # The group's setup ran before it, so a tool that setup installed is not swapped for the base's.
+          cache-bin: false
       - run: "npx wf check --group rust-tests"
   group-screens:
     name: check (screens)

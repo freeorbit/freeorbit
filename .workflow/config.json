@@ -333,6 +333,7 @@
             "libssl-dev",
             "libdbus-1-dev"
           ],
+          "cache": ["cargo"],
           "timeout": 30
         },
         "rust-tests": {
@@ -344,6 +345,7 @@
             "libssl-dev",
             "libdbus-1-dev"
           ],
+          "cache": ["cargo"],
           "timeout": 40
         },
         "screens": {

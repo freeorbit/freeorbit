@@ -1102,7 +1102,8 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
 
     // Each check group's own settings, by the name its steps give as group: setup (shell steps only
     // its job runs), apt (system packages its job installs), aptCache (true keeps their downloads
-    // in a cache), and timeout (minutes).
+    // in a cache), cache (build caches, such as ["cargo"], saved by a push to design.base and read
+    // by each pull request), and timeout (minutes).
     "groups": {}
   },
 
