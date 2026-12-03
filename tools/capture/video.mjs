@@ -25,6 +25,8 @@ const HEIGHT = 760;
 const FPS = 30;
 /** How far a shot zooms in over its scene, so a still never looks stuck (D-APP-130). */
 const ZOOM = 0.04;
+/** The README loop's source quality: near lossless, so its WebP is encoded once (D-APP-163). */
+const WEBP_SOURCE_CRF = 10;
 
 /** Each scene's start in the joined video: every fade overlaps the scene before it. */
 export function sceneStarts(scenes, fade) {
@@ -267,8 +269,12 @@ async function build(video, fade) {
     made.push(poster);
   }
   if (video.webp) {
+    // From a near-lossless copy at full width, not the budgeted MP4, so the
+    // README's loop is not compressed twice or shrunk (D-APP-163).
+    const source = join(work, "webp-source.mp4");
+    run("ffmpeg", ["-loglevel", "error", "-y", ...inputs, "-filter_complex", graph, "-map", "[out]", "-c:v", "libx264", "-preset", "slow", "-crf", String(WEBP_SOURCE_CRF), "-pix_fmt", "yuv420p", "-an", source]);
     const webp = join(ROOT, video.webp);
-    run("ffmpeg", ["-loglevel", "error", "-y", "-i", file, "-vf", "fps=15,scale=800:-1:flags=lanczos", "-c:v", "libwebp_anim", "-quality", "70", "-compression_level", "6", "-loop", "0", "-an", webp]);
+    run("ffmpeg", ["-loglevel", "error", "-y", "-i", source, "-vf", `fps=${video.webpFps ?? 10}`, "-c:v", "libwebp_anim", "-quality", String(video.webpQuality ?? 75), "-compression_level", "6", "-loop", "0", "-an", webp]);
     // The README's loop has its own budget (STD-025), under GitHub's 10 MB.
     if (video.webpBudgetKB && statSync(webp).size > video.webpBudgetKB * 1024) console.log(`  ${video.webp} is over its ${video.webpBudgetKB} KB budget (docs/app/hot-paths.md): shorten the loop or lower its quality`);
     made.push(webp);

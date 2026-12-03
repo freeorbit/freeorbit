@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-163 | 2026-12-03 | The README's hero WebP is made from a near-lossless copy of the loop at its full 1200 width, quality 75, 10 fps, inside its 5 MB budget. | Made from the site's CRF 32 MP4 and shrunk to 800 wide, it looked blurry on GitHub. Ken picked it on a side-by-side, 2026-12-03. | active |
 | D-APP-162 | 2026-12-03 | Q-047, Q-079, and Q-081 stay open after launch; the site keeps saying Downlink's letters await a legal reading. | Ken chose not to block going public on the real-provider and legal checks, 2026-12-03. | active |
 | D-APP-161 | 2026-12-03 | Going public ships 0.1.0, the first final release, and the site drops its release-candidate note (D-APP-133); Downlink keeps its legal-reading note. | A final release lets Q-056's update test start once a second one ships. Ken, 2026-12-03. | active |
 | D-APP-160 | 2026-12-03 | freeorbit/freeorbit goes public as it is, with its full history, including old commits that hold Ken's personal email and catalog-state.toml. | Ken chose it over a cleaned or squashed new repo, knowing PR refs keep old commits visible, 2026-12-03. | active |

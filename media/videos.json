@@ -8,6 +8,8 @@
       "budgetKB": 1024,
       "webp": "media/hero-loop.webp",
       "webpBudgetKB": 5120,
+      "webpFps": 10,
+      "webpQuality": 75,
       "scenes": [
         { "from": "uplink-archive", "seconds": 3.5, "words": "Your Gmail" },
         { "from": "uplink-copying", "seconds": 6.5, "words": "moves, every message" },
