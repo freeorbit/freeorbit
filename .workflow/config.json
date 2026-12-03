@@ -316,6 +316,7 @@
     "plan": "free",
     "public": true,
     "prTemplate": true,
+    "codeowners": true,
     "checkWorkflow": true,
     "check": {
       "command": "npx wf check",
