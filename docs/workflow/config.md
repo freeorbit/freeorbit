@@ -1093,7 +1093,16 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
     "command": "",
 
     // Shell steps before it, such as installing a toolchain.
-    "setup": []
+    "setup": [],
+
+    // Minutes each job of the check workflow may run before GitHub stops it, when check groups are
+    // on; a group may set its own.
+    "timeout": 20,
+
+    // Each check group's own settings, by the name its steps give as group: setup (shell steps only
+    // its job runs), apt (system packages its job installs), aptCache (true keeps their downloads
+    // in a cache), and timeout (minutes).
+    "groups": {}
   },
 
   // Let organization admins merge a pull request past the ruleset, never push, for a team whose
@@ -1145,10 +1154,11 @@ The project's checks for wf check.
 
 ```jsonc
 "check": {
-  // The checks, in order: { name, command, slow?, paths? }. A slow step runs only with --all. A
-  // step with paths, globs such as ["infra/**"], runs only when the branch changes a matching file
-  // since its merge-base with design.base, or prints SKIP. --all runs it, as does a clone with no
-  // base, saying why.
+  // The checks, in order: { name, command, slow?, paths?, group? }. A step's group puts it in one
+  // parallel job of the check workflow; a step with none is in rest. A slow step runs only with
+  // --all. A step with paths, globs such as ["infra/**"], runs only when the branch changes a
+  // matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a
+  // clone with no base, saying why.
   // Why: Each project's checks differ by stack, so the kit runs the list and the project names its
   //      steps; slow ones wait for --all so a check while working stays quick.
   "steps": [],

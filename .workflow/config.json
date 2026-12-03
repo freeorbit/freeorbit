@@ -314,7 +314,7 @@
   },
   "github": {
     "plan": "free",
-    "public": false,
+    "public": true,
     "prTemplate": true
   },
   "tracks": {
