@@ -29,6 +29,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 |
 
 - **Q-162.** Ken wants a detailed research pass on where to post before drafting anything; the posts stay out of the repo. Drafts from 2026-12-03 sit outside the repo as a starting point.
+  - The research is in [launch-channels.md](../research/launch-channels.md), 2026-12-04. Privacy Guides' forum and r/opensource are closed to Freeorbit, and Hacker News posts must be written by hand.
   - Revisit when: the research runs, before the posts go out.
 
 ## CH-53: Go public

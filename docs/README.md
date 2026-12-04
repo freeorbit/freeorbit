@@ -113,6 +113,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [research/guide-coverage.md](research/guide-coverage.md) | Guide coverage before going public, 2026-12-02: why the guides look empty, services by category and country, safe authoring, and the UI options (D-GM-227 to D-GM-230). |
 | [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
 | [research/launch-prep.md](research/launch-prep.md) | Going public, 2026-11-28: licence options, the README, funding platforms and grants, a scripted promo video, and the website and update host. |
+| [research/launch-channels.md](research/launch-channels.md) | Launch channels, 2026-12-04: where to show Freeorbit to users and contributors under 2026's AI rules, readiness for contributors, a posting order, and paid options kept for later. |
 | [research/launch-direction.md](research/launch-direction.md) | Launch direction, 2026-11-28: how comparable apps' websites and videos show the app, for the website and videos. |
 | [research/motion.md](research/motion.md) | Motion, 2026-11-29: what design systems, accessibility rules, and Tauri's webviews say about animation, with patterns and a scale for the Freeorbit look. |
 | [research/title-bar.md](research/title-bar.md) | Title bar, 2026-11-29: drawing the app's own title bar in Tauri 2, what Linux, Windows, and macOS keep or lose, and what other apps do. |
