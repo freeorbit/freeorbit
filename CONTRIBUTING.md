@@ -2,6 +2,17 @@
 
 Thank you for helping. Freeorbit is a desktop app that helps you move your digital life out of the services it sits in, on your own computer. Bug reports, fixes, provider and company data, and docs are all welcome.
 
+## How you can help
+
+Most help needs no Rust. Issues labelled [good first issue](https://github.com/freeorbit/freeorbit/labels/good%20first%20issue) are a good start, and questions go to [Discussions](https://github.com/freeorbit/freeorbit/discussions).
+
+- **Guides.** Each service in Uplink's checklist can have a step-by-step guide to change the email there. A guide is one TOML file in `plugins/uplink/data/services/`, written from the service's own help pages. Services from countries beyond the US, UK, Australia, Canada, Germany, and France are especially welcome.
+- **Mail providers.** The providers Uplink offers are in `plugins/uplink/data/providers.toml`. Add one, or check a fact against the provider's own pages.
+- **Companies.** Downlink's company list is in `plugins/downlink/data/companies.toml`. A missing company or a wrong privacy contact can be sent with the data issue form.
+- **Testing.** Try the app on your Linux system or on Windows, and say what broke.
+- **Law and letters.** Someone who knows data protection law can check Downlink's letters, or help add another country's law.
+- **Code.** Bugs and features, after agreeing the approach in an issue first.
+
 ## Before you start
 
 - **A bug.** Open an issue with the bug template, and say what you did, what you saw, and what you expected.
