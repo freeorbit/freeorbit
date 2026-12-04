@@ -17,7 +17,7 @@ Most developer and privacy communities tightened their rules this year, because 
 
 ## Before posting: is the repo ready for contributors?
 
-People who come to help find nothing to pick up today. On 2026-12-04 the repo had no open issues, no topics, and GitHub Discussions off. A post that asks for contributors works only if the first visit gives them a way in.
+People who come to help find nothing to pick up today. On 2026-12-04 the repo had no open issues, no topics, and GitHub Discussions off. The same day it got Discussions, ten topics, twelve starter issues, and a "How you can help" section (PR 385). A post that asks for contributors works only if the first visit gives them a way in.
 
 - **5 to 10 open issues labelled `good first issue`**, each self-contained, with pointers to the files. Up For Grabs and goodfirstissue.dev list a project only when it has such issues, and both take a pull request to add one.
 - **Repo topics**, such as `privacy`, `gmail`, `degoogle`, `gdpr`, `tauri`, `rust`, `desktop-app`, and `email-migration`, so GitHub search and topic pages find it.
@@ -41,8 +41,9 @@ Ordered by fit with the goal. Audience figures are a snapshot.
 | Mastodon, a Freeorbit account | FOSS and privacy people; Fosstodon is a hub | Medium, slow and steady | Instance rules. Hashtags are how posts are found: #FOSS, #degoogle, #privacy, #GDPR, #Linux, #RustLang, #Tauri | Instance by instance |
 | It's FOSS news, OMG! Ubuntu, LinuxLinks, OSnews, Linux Today | Linux desktop readers | Medium: one article reaches many | A tip form. No promise of coverage | Not stated |
 | AlternativeTo | People searching "Gmail alternative" and similar | Medium, long-lasting | Suggest an app after signing up; listed after review. Add it as an alternative to Gmail Takeout tools and to data-request tools | Not stated |
-| awesome-privacy (pluja, about 20,000 stars, active) | Privacy readers | Medium, long-lasting | A pull request editing one YAML file, ready when opened | Not found |
-| Up For Grabs, goodfirstissue.dev | New contributors looking for a first issue | High for contributors, after the issues exist | A pull request adding the project; needs labelled issues and a maintainer who guides newcomers | Not stated |
+| awesome-privacy (pluja, about 20,000 stars, active) | Privacy readers | Medium, long-lasting, from late April 2027 | A pull request editing one YAML file. An entry needs 6 months of steady work, counted from when the code started (2026-10-27), and real users; self-submissions are fine when disclosed | Not stated |
+| Up For Grabs | New contributors looking for a first issue | High for contributors | A pull request adding one YAML file; needs labelled issues and a maintainer who guides newcomers | Not stated |
+| goodfirstissue.dev | Same | Later | A form. Needs at least 3 labelled issues and at least 10 contributors | Not stated |
 | Rust users forum, "What's everyone working on this week" | Rust developers | Medium for contributors | A weekly thread; a short reply | Not stated |
 | This Week in Rust, Project/Tooling Updates | Rust developers | Low to medium | A pull request linking a post about the project, such as how it was built. Its "CFP - Projects" section for finding contributors was removed | Not stated |
 | Datenanfragen.de e.V. (datarequests.org) | The non-profit behind the open company database for GDPR requests | High for Downlink, a partner not a channel | Contact the association. Freeorbit's company list and theirs overlap, so sharing fixes back is a natural start | Not stated |
@@ -71,7 +72,7 @@ Ordered by fit with the goal. Audience figures are a snapshot.
 ## A possible order
 
 1. **Readiness:** issues, topics, Discussions or Matrix, and a "How you can help" section.
-2. **Lasting listings,** which need no launch day: AlternativeTo, awesome-privacy, Up For Grabs, goodfirstissue.dev, GitHub topics.
+2. **Lasting listings,** which need no launch day: AlternativeTo, Up For Grabs, and GitHub topics now; goodfirstissue.dev at 10 contributors, and awesome-privacy from late April 2027.
 3. **Lemmy:** degoogle@lemmy.ml, then privacy@lemmy.ml with the Downlink angle, a few days apart. Smaller and friendlier, so a good place to hear what people ask before the bigger posts.
 4. **Hacker News Show HN,** written by Ken, on a weekday when he can stay for the day.
 5. **Reddit,** only after modmail: r/degoogle's showcase, r/privacy if its mods agree, r/TrueOpenSource.
@@ -107,7 +108,7 @@ Not the message, but open now and dated:
 - Lobsters: [about](https://lobste.rs/about).
 - Flathub: [GamingOnLinux, May 2026](https://www.gamingonlinux.com/2026/05/flathub-moves-to-ban-nearly-all-apps-and-submissions-made-with-generative-ai/), [GamingOnLinux, October 2026](https://www.gamingonlinux.com/2026/10/flathub-walked-back-their-generative-ai-ban-replaced-with-a-disclosure-policy/).
 - Linux news: [It's FOSS news](https://news.itsfoss.com/contact-us), [OMG! Ubuntu tip](https://omgubuntu.co.uk/tip), [LinuxLinks](https://www.linuxlinks.com/submit-news/), [OSnews](https://www.osnews.com/submit/).
-- Listings: [AlternativeTo FAQ](https://alternativeto.net/faq), [awesome-privacy](https://github.com/pluja/awesome-privacy), [Up For Grabs](https://up-for-grabs.net/), [goodfirstissue.dev](https://github.com/deepsourcecorp/good-first-issue).
+- Listings: [AlternativeTo FAQ](https://alternativeto.net/faq), [awesome-privacy](https://github.com/pluja/awesome-privacy), [Up For Grabs](https://up-for-grabs.net/), [goodfirstissue.dev](https://github.com/deepsourcecorp/good-first-issue), [awesome-privacy entry rules](https://github.com/pluja/awesome-privacy/blob/main/misc/Contributing.md), [Up For Grabs listing guide](https://github.com/up-for-grabs/up-for-grabs.net/blob/gh-pages/docs/list-a-project.md).
 - Rust: [This Week in Rust README](https://github.com/rust-lang/this-week-in-rust), [What's everyone working on this week](https://users.rust-lang.org/t/whats-everyone-working-on-this-week-25-2026/140724).
 - Datenanfragen.de: [datarequests.org](https://www.datarequests.org/), [company data](https://github.com/datenanfragen/data).
 - Techlore: [podcasts](https://techlore.tech/podcasts/).
