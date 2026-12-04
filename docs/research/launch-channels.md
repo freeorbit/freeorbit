@@ -4,6 +4,26 @@ Research for CH-82 (Q-162): where Freeorbit can be shown to people who care abou
 
 The goal is like-minded people and contributors. Funding is welcome but not the message.
 
+## Checklist
+
+Where each step of [A possible order](#a-possible-order) stands. Updated 2026-12-04.
+
+| # | Step | Status | Next |
+| --- | --- | --- | --- |
+| 1 | Readiness: Discussions, ten repo topics, twelve starter issues (373 to 384), "How you can help" in CONTRIBUTING.md | Done 2026-12-04 (PR 385) | Answer the first questions and pull requests |
+| 2a | GitHub topics | Done 2026-12-04 | None |
+| 2b | Up For Grabs | Waiting: [up-for-grabs/up-for-grabs.net#6561](https://github.com/up-for-grabs/up-for-grabs.net/pull/6561) opened 2026-12-04, preview build passed | Their maintainers review and merge it |
+| 2c | AlternativeTo | Waiting: submitted by Ken 2026-12-04 | AlternativeTo reviews it; then suggest it as an alternative on the Gmail and Google Takeout pages |
+| 2d | goodfirstissue.dev | Not yet: needs at least 10 contributors (1 today) | Submit their form at 10 |
+| 2e | awesome-privacy | Not yet: open from late April 2027, with real users | A pull request then |
+| 3a | Lemmy account | Waiting: Ken's programming.dev sign-up application is pending | Once approved, comment on a few threads before posting |
+| 3b | Lemmy post: degoogle@lemmy.ml | To do, after 3a | Ken writes and posts it, with the AI line |
+| 3c | Lemmy post: privacy@lemmy.ml, the Downlink angle | To do, a few days after 3b | Ken writes and posts it |
+| 4 | Hacker News Show HN | To do, after Lemmy | Ken writes it by hand, on a weekday he can stay for |
+| 5 | Reddit: r/degoogle, r/privacy, r/TrueOpenSource | To do, after Show HN | Modmail each first |
+| 6 | Linux news tips and a Mastodon account | To do, after the first wave | Quote what people said |
+| 7 | Partners: Datenanfragen.de, mail providers' communities | To do | Contact Datenanfragen.de about sharing company data |
+
 ## What changed in 2026
 
 Most developer and privacy communities tightened their rules this year, because of a flood of AI-built projects. Freeorbit is AI-built and has one maintainer, and the README says so. That decides more than any other fact which channels are open.
@@ -73,7 +93,7 @@ Ordered by fit with the goal. Audience figures are a snapshot.
 
 1. **Readiness:** issues, topics, Discussions or Matrix, and a "How you can help" section.
 2. **Lasting listings,** which need no launch day: AlternativeTo, Up For Grabs, and GitHub topics now; goodfirstissue.dev at 10 contributors, and awesome-privacy from late April 2027.
-3. **Lemmy:** degoogle@lemmy.ml, then privacy@lemmy.ml with the Downlink angle, a few days apart. Smaller and friendlier, so a good place to hear what people ask before the bigger posts.
+3. **Lemmy:** degoogle@lemmy.ml, then privacy@lemmy.ml with the Downlink angle, a few days apart, from Ken's own account on programming.dev. That instance suits a developer showing their project, and it does not block lemmy.ml. Every large instance asks for a sign-up application. Smaller and friendlier, so a good place to hear what people ask before the bigger posts.
 4. **Hacker News Show HN,** written by Ken, on a weekday when he can stay for the day.
 5. **Reddit,** only after modmail: r/degoogle's showcase, r/privacy if its mods agree, r/TrueOpenSource.
 6. **Linux news tips and a Mastodon account,** after the first wave, quoting what people said.
