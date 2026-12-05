@@ -11,7 +11,8 @@
 }
 
 .dialog {
-  --legend-bg: var(--color-surface);
+  /* A box title in the dialog hides its line with the dialog's own fill. */
+  --legend-bg: var(--dialog-fill, var(--color-surface));
   box-sizing: border-box;
   width: min(var(--dialog-width), 100%);
   border: var(--dialog-border, var(--border-width) solid var(--color-border-strong));

@@ -69,8 +69,8 @@ A frame with its title set into the top edge, as Breeze draws a group box.
 | `end` | Words at the far end of that edge, such as Suggested next |
 | `accent` | The frame in `--color-accent-strong`, for the one box to look at next |
 
-- **The edge.** The title is lifted by `--group-title-lift` (11px) and hides the frame line behind it with `--legend-bg`, the color the box sits on.
-- **On a panel.** A list-detail's item, a part page's open step, and a dialog set `--legend-bg` to `--color-surface`.
+- **The edge.** The title is lifted by `--group-title-lift` (11px) and hides the frame line behind it with a patch that repeats what the window shows there: the page, the look's `--sky`, and `--legend-bg` over them, all fixed to the window (D-DS-202, D-DS-209). `--legend-bg` is the fill the box sits on: none on the page.
+- **On a panel.** A list-detail's item and a part page's open step set `--legend-bg` to `--color-surface`, and a dialog to its `--dialog-fill`. Over Nebula's glass, the patch is the same glass over the same sky, so it cannot be seen.
 - **A look sets** nothing of its own (gap 28).
 
 ## ListDetail

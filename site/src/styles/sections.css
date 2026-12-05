@@ -7,7 +7,9 @@
 .hero {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(70rem 32rem at 80% 40%, var(--color-page-raised), var(--color-page));
+  /* Nebula's sky behind the orbit (D-DS-207), fading into the page at its foot. */
+  background-color: var(--color-page);
+  background-image: linear-gradient(to bottom, transparent 70%, var(--color-page)), var(--sky);
   color: var(--color-text);
   padding-block: var(--space-8) var(--space-9);
 }

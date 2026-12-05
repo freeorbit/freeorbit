@@ -24,7 +24,7 @@ choice!(
 );
 choice!(
     /// The Breeze look's greys: Breeze is neutral, Sage is tinted green. The
-    /// Freeorbit look has one scheme, Deep orbit, so this waits while it is on.
+    /// Freeorbit look has one scheme, Nebula, so this waits while it is on.
     Scheme,
     "look_scheme",
     "'breeze'",

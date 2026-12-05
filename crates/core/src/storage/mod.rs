@@ -136,6 +136,8 @@ mod released_migrations {
         "d99f2f7a9a61bb5d",
         // Chunk CH-52: an earlier install's first run starts at the update (D-APP-149).
         "5923794d1059d7e3",
+        // Chunk CH-83: a new install's accent is Amber (D-DS-203).
+        "56be770fafb92517",
     ];
 
     #[test]
@@ -164,5 +166,38 @@ mod look_name_migration {
         settings::ensure_rows(&before).unwrap();
         drop(before);
         assert_eq!(look_name(dir.path()), "breeze");
+    }
+}
+
+#[cfg(test)]
+mod accent_migration {
+    use super::{app_db_path, open_app_db, open_with, settings, APP_MIGRATIONS};
+
+    fn accent(dir: &std::path::Path) -> String {
+        open_app_db(dir)
+            .unwrap()
+            .query_row("SELECT accent FROM app_setting", [], |row| row.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn an_install_from_before_amber_keeps_its_accent() {
+        // 0010 rebuilds app_setting; the row it copies keeps the accent it had.
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path()).unwrap();
+        let before = open_with(&app_db_path(dir.path()), &APP_MIGRATIONS[..9]).unwrap();
+        settings::ensure_rows(&before).unwrap();
+        before
+            .execute("UPDATE app_setting SET look_title_bar = 'system'", [])
+            .unwrap();
+        drop(before);
+        assert_eq!(accent(dir.path()), "blue");
+        let title_bar: String = open_app_db(dir.path())
+            .unwrap()
+            .query_row("SELECT look_title_bar FROM app_setting", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(title_bar, "system");
     }
 }

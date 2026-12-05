@@ -7,7 +7,7 @@ export function motionReduced(choice: Motion, systemReduced: boolean): boolean {
 }
 
 /** Whether a look offers a choice of schemes. Breeze has Breeze and Sage;
- *  Freeorbit has one, Deep orbit (D-DS-165). */
+ *  Freeorbit has one, Nebula (D-DS-165, D-DS-200). */
 export function hasSchemes(look: LookName): boolean {
   return look === "breeze";
 }

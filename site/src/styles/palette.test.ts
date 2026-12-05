@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-// The site and the app draw the same Freeorbit look (D-DS-163, D-DS-164): what
+// The site and the app draw the same Freeorbit look (D-DS-200, D-DS-164): what
 // people see before they download is what they get. This holds the colours
-// both name the same in step (MOD-362).
+// both name the same in step (MOD-362). Where the app's dark value is glass,
+// rgb() with an alpha over the sky, the site's is that glass over the plain
+// page, as the app's own opaque fills are (D-DS-204).
 
 const root = new URL("../../../", import.meta.url);
 const site = readFileSync(new URL("site/src/styles/tokens.css", root), "utf8");
@@ -19,12 +21,24 @@ function sitePairs(css: string): Map<string, [string, string]> {
   return pairs;
 }
 
-/** The app look's values in the rules that open with `head`. */
+/** The app look's values in the rules that open with `head`: a hex, or glass as `rgb(r g b / a%)`. */
 function appBlock(css: string, head: string): Map<string, string> {
   const start = css.indexOf(head);
   assert.ok(start >= 0, `freeorbit.css has no rule ${head}`);
   const body = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
-  return new Map([...body.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!.toLowerCase()]));
+  const values = [...body.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6}|rgb\(\d+ \d+ \d+ \/ \d+%\))/gi)];
+  return new Map(values.map((m) => [m[1]!, m[2]!.toLowerCase()]));
+}
+
+const hex = (rgb: number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+const channels = (value: string) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+
+/** An app value as the site draws it: a hex as it is, glass laid over the page. */
+function overPage(value: string | undefined, page: string): string | undefined {
+  const glass = value?.match(/^rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)$/);
+  if (!glass) return value;
+  const alpha = Number(glass[4]) / 100;
+  return hex(channels(page).map((under, i) => Math.round(Number(glass[i + 1]) * alpha + under * (1 - alpha))));
 }
 
 // The site's name, then the app's, for every colour both draw.
@@ -45,14 +59,29 @@ const SHARED: [string, string][] = [
   ["color-failed", "color-status-failed"],
 ];
 
+const LIGHT_ACCENT_WAITS = new Set(["color-accent", "color-on-accent"]);
+
 test("the site and the app hold the same Freeorbit colours, light and dark (MOD-362)", () => {
   const pairs = sitePairs(site);
-  const dark = appBlock(app, ':root[data-look="freeorbit"] {');
+  // A new install's dark: the look's rule, then its default accent, Amber (D-DS-203).
+  const dark = new Map([
+    ...appBlock(app, ':root[data-look="freeorbit"] {'),
+    ...appBlock(app, ':root[data-look="freeorbit"][data-accent="amber"] {'),
+  ]);
   const light = appBlock(app, ':root[data-look="freeorbit"][data-appearance="light"] {');
   for (const [siteName, appName] of SHARED) {
     const pair = pairs.get(siteName);
     assert.ok(pair, `the site names no ${siteName}`);
-    assert.equal(pair[1], dark.get(appName), `${siteName} dark differs from the app's ${appName}`);
+    assert.equal(pair[1], overPage(dark.get(appName), dark.get("color-bg")!), `${siteName} dark differs from the app's ${appName}`);
+    // A new install's light accent is Breeze's light amber until Nebula's light
+    // is drawn (Q-163), so the accent pair is not held in light yet (TEST-084).
+    if (LIGHT_ACCENT_WAITS.has(siteName)) continue;
     assert.equal(pair[0], light.get(appName), `${siteName} light differs from the app's ${appName}`);
   }
+});
+
+test("the site's hero sky is the app's (D-DS-207)", () => {
+  const sky = (css: string) => css.match(/^ {2}--sky: ([\s\S]*?\));$/m)?.[1];
+  assert.ok(sky(app), "freeorbit.css has no --sky");
+  assert.equal(sky(site), sky(app));
 });

@@ -7,7 +7,7 @@ const css = pathToFileURL(join(here, "nebula.css")).href;
 const grab = (withCss) => `(async () => {
   const r = document.documentElement; r.dataset.look = "freeorbit"; r.dataset.accent = "blue";
   if (${withCss}) { r.dataset.variant = "none"; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = ${JSON.stringify(css)}; document.head.append(l); await new Promise(x => l.onload = x); }
-  document.getAnimations().forEach(a => a.finish()); await document.fonts.ready; await new Promise(x => setTimeout(x, 300));
+  document.getAnimations().forEach(a => { try { a.finish(); } catch { a.cancel(); } }); await document.fonts.ready; await new Promise(x => setTimeout(x, 300));
   return JSON.stringify([...document.querySelectorAll("body *")].map((e, i) => { const b = e.getBoundingClientRect(); return [i, e.className && e.className.baseVal === undefined ? e.className : e.tagName, Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; }));
 })()`;
 await withBrowser(async ({ browser, open }) => {

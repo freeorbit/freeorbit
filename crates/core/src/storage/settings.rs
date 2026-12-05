@@ -42,7 +42,7 @@ impl Setting {
 pub const PRIVACY_ACCEPTED: Setting = Setting::choice("is_privacy_accepted", "0");
 pub const ASSISTANT_ON: Setting = Setting::choice("is_assistant_on", "0");
 pub const APPEARANCE: Setting = Setting::choice("appearance", "'dark'");
-pub const ACCENT: Setting = Setting::choice("accent", "'blue'");
+pub const ACCENT: Setting = Setting::choice("accent", "'amber'");
 pub const OLLAMA_ADDRESS: Setting = Setting::choice("ollama_address", "'http://127.0.0.1:11434'");
 pub const DEFAULT_MODEL: Setting = Setting::choice("default_model", "NULL");
 pub const UPDATE_CHECK: Setting = Setting::choice("is_update_check_on", "0");
@@ -272,13 +272,13 @@ choice!(
 );
 
 choice!(
-    /// A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30).
+    /// A built-in accent (APP-22). Amber until the user changes it (D-DS-203).
     Accent,
     key ACCENT,
+    Amber = "amber",
     Blue = "blue",
     Sage = "sage",
-    Violet = "violet",
-    Amber = "amber"
+    Violet = "violet"
 );
 
 choice!(
@@ -341,7 +341,7 @@ pub struct AppState {
     pub assistant_on: bool,
     /// Dark on a fresh install (APP-22).
     pub appearance: Appearance,
-    /// Blue on a fresh install (APP-22).
+    /// Amber on a fresh install (APP-22, D-DS-203).
     pub accent: Accent,
     /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
     pub look: crate::app::look::Look,
