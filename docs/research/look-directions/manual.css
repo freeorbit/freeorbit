@@ -1,0 +1,100 @@
+/* A. Mission Manual — NASA 1975 Graphics Standards Manual / Swiss modernism.
+   Warm paper, black ink, one signal red. Square, ruled, numbered. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800&family=Archivo+Narrow:wght@500;700&display=block");
+
+:root[data-look="manual"] {
+  color-scheme: light;
+  --font-sans: "Archivo", sans-serif;
+  --color-bg: #f1eee6;
+  --color-shell: #e6e1d5;
+  --color-surface: #f8f6f0;
+  --color-surface-raised: #ffffff;
+  --color-border: #d9d4c8;
+  --color-border-strong: #1b1b1b;
+  --color-line-input: #6e6a61;
+  --color-tint: rgb(20 20 20 / 4%);
+  --color-tint-strong: rgb(20 20 20 / 8%);
+  --color-text: #121212;
+  --color-text-secondary: #2f2f2d;
+  --color-text-muted: #55524b;
+  --color-text-faint: #9a958a;
+  --color-accent: #d6301f;
+  --color-accent-strong: #b02414;
+  --color-accent-soft: #f6dcd5;
+  --color-on-accent: #ffffff;
+  --color-info: #121212;
+  --color-danger: #b02414;
+  --color-status-done: #1d6b3c;
+  --color-status-progress: #1d4fb0;
+  --color-status-waiting: #8a5a00;
+  --color-status-failed: #b02414;
+  --color-pressed: #e4dfd3;
+  --shadow-card: none;
+  --shadow-dialog: 8px 8px 0 rgb(0 0 0 / 90%);
+  --shadow-menu: 4px 4px 0 rgb(0 0 0 / 85%);
+  --radius-small: 0; --radius: 0; --radius-large: 0; --radius-dialog: 0;
+  --check-radius: 0;
+  --letter-spacing-label: 0.06em;
+  --button-fill: transparent;
+  --button-border: var(--border-width) solid #1b1b1b;
+  --button-fill-primary: var(--color-accent);
+  --button-text-primary: #fff;
+  --button-fill-primary-hover: var(--color-accent-strong);
+  --select-fill: transparent;
+  --help-fill: transparent;
+  --help-border: 0;
+  --panel-shadow: none;
+  --panel-fill: var(--color-surface);
+  --progress-fill: transparent;
+  --progress-border: var(--border-width) solid #1b1b1b;
+  --progress-height: 10px;
+  --legend-bg: var(--color-bg);
+  --icon-star: #d6301f;
+  --font-size-title: 30px;
+}
+[data-look="manual"] .fo-ListDetail-detail { --legend-bg: var(--color-surface); }
+
+/* Black shell, like the manual's binder spine. */
+[data-look="manual"] .shell { color: #f1eee6; border-right: 0; background: #151515; }
+[data-look="manual"] .shell-link { color: #f1eee6; border: 0; border-left: 4px solid transparent; padding-left: 10px; }
+[data-look="manual"] .shell-link .i { color: #bdb8ac; }
+[data-look="manual"] .shell-link.active { background: transparent; border-left-color: #d6301f; font-weight: 700; }
+[data-look="manual"] .shell-link.active .i { color: #fff; }
+[data-look="manual"] .shell .label { color: #8f8a7f; font-family: "Archivo Narrow"; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; }
+[data-look="manual"] .shell-brand { font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; font-size: 17px; color: #fff; }
+[data-look="manual"] .statusbar { background: #151515; color: #e8e4da; border-top: 0; }
+[data-look="manual"] .statusbar .i { color: #bdb8ac; }
+[data-look="manual"] .window-buttons, [data-look="manual"] .wb { color: #121212; }
+
+/* Page header: big, tight, with a heavy rule. */
+[data-look="manual"] .fo-PageHeader-toolbar { border-bottom: 3px solid #121212; }
+[data-look="manual"] .fo-PageHeader-title { font-weight: 800; font-stretch: 108%; letter-spacing: -.025em; }
+[data-look="manual"] .fo-PageHeader-path { font-family: "Archivo Narrow"; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; }
+[data-look="manual"] .fo-SectionLabel-label, [data-look="manual"] .fo-Table-table th { font-family: "Archivo Narrow"; font-weight: 700; color: #121212; letter-spacing: .1em; }
+
+/* Group boxes become ruled sections: a heavy top rule, no frame, numbered. */
+[data-look="manual"] .fo-BlockGrid-grid { counter-reset: phase; }
+[data-look="manual"] .fo-GroupBox-box { border: 0; border-top: 3px solid #121212; padding: 44px 0 0; counter-increment: phase; }
+[data-look="manual"] .fo-GroupBox-accent { border-top-color: #d6301f; }
+[data-look="manual"] .fo-GroupBox-legend { left: 0; right: 0; top: 8px; }
+[data-look="manual"] .fo-GroupBox-title { font-weight: 800; font-stretch: 108%; font-size: 17px; letter-spacing: -.01em; }
+[data-look="manual"] .fo-GroupBox-title::before { content: counter(phase, decimal-leading-zero); font-family: "Archivo Narrow"; font-weight: 700; color: #d6301f; margin-right: 6px; }
+[data-look="manual"] .fo-GroupBox-end, [data-look="manual"] .fo-GroupBox-legend > * { background: transparent; }
+[data-look="manual"] .fo-GroupBox-legend::before, [data-look="manual"] .fo-GroupBox-legend::after { display: none; }
+[data-look="manual"] .fo-OverviewBlock-step { border-color: var(--color-border); }
+
+/* Help strip: a red side rule, like a caution note in a manual. */
+[data-look="manual"] .fo-HelpStrip-strip { border-left: 6px solid #d6301f; padding-left: 14px; }
+[data-look="manual"] .fo-HelpStrip-icon { display: none; }
+
+/* Panels & rows: hairline boxes. */
+[data-look="manual"] .fo-Box-panel, [data-look="manual"] .fo-ListDetail-detail { border-width: 1px; }
+[data-look="manual"] .fo-SelectableRow-row { border-color: var(--color-border); background: transparent; }
+[data-look="manual"] .fo-SelectableRow-selected { border: 0; border-left: 6px solid #d6301f; background: #fff; }
+[data-look="manual"] .fo-PartLayout-stepOpen { border: 0; border-left: 6px solid #d6301f; background: #fff; }
+[data-look="manual"] .fo-Pill-pill { border-color: #121212; font-family: "Archivo Narrow"; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+[data-look="manual"] .fo-Pill-accent { background: #d6301f; color: #fff; border-color: #d6301f; }
+[data-look="manual"] .fo-Button-button { font-weight: 600; }
+[data-look="manual"] .fo-Progress-progress { background: repeating-linear-gradient(90deg, #121212 0 6px, transparent 6px 8px); }
+[data-look="manual"] .fo-Table-table { border-width: 1px 0 3px; border-color: #121212; }
+[data-look="manual"] .fo-Table-table td { font-variant-numeric: tabular-nums; }

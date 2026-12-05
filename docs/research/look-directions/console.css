@@ -1,0 +1,87 @@
+/* B. Flight Console — mission control consoles, Apollo DSKY, telemetry.
+   Warm black, amber phosphor, mono labels, square hairline grid. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=block");
+
+:root[data-look="console"] {
+  color-scheme: dark;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --color-bg: #0f100d;
+  --color-shell: #0a0b09;
+  --color-surface: #151712;
+  --color-surface-raised: #1d2019;
+  --color-border: #262a20;
+  --color-border-strong: #3a3f31;
+  --color-line-input: #6c715f;
+  --color-overlay: rgb(0 0 0 / 70%);
+  --color-tint: rgb(255 181 71 / 4%);
+  --color-tint-strong: rgb(255 181 71 / 9%);
+  --color-text: #ece6d2;
+  --color-text-secondary: #c9c2aa;
+  --color-text-muted: #979079;
+  --color-text-faint: #5f5b4c;
+  --color-accent: #ffb547;
+  --color-accent-strong: #e79a26;
+  --color-accent-soft: #33280f;
+  --color-on-accent: #1a1204;
+  --color-info: #ffb547;
+  --color-danger: #ff7d5e;
+  --color-status-done: #8fdc8a;
+  --color-status-progress: #79cfe0;
+  --color-status-waiting: #f4d863;
+  --color-status-failed: #ff7d5e;
+  --color-pressed: #262a20;
+  --shadow-card: none;
+  --shadow-dialog: 0 0 0 1px #3a3f31, 0 20px 50px rgb(0 0 0 / 70%);
+  --radius-small: 0; --radius: 2px; --radius-large: 2px; --radius-dialog: 2px;
+  --check-radius: 0;
+  --letter-spacing-label: 0.12em;
+  --button-fill: transparent;
+  --button-fill-primary: var(--color-accent);
+  --button-text-primary: #1a1204;
+  --button-fill-primary-hover: var(--color-accent-strong);
+  --select-fill: transparent;
+  --help-fill: transparent;
+  --help-border: var(--border-width) dashed #3a3f31;
+  --panel-fill: #12140f;
+  --progress-fill: #0a0b09;
+  --progress-height: 12px;
+  --legend-bg: var(--color-bg);
+  --icon-star: #ffb547;
+}
+[data-look="console"] .fo-ListDetail-detail { --legend-bg: #12140f; }
+/* A faint plotting grid on the page, never under text boxes. */
+[data-look="console"] .content {
+  background-color: #0f100d;
+  background-image: linear-gradient(rgb(255 181 71 / 3.5%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 181 71 / 3.5%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+[data-look="console"] .fo-Box-panel, [data-look="console"] .fo-OverviewBlock-block, [data-look="console"] .fo-ListDetail-detail, [data-look="console"] .fo-PartLayout-detail { background-color: #12140f; }
+/* Mono for every label, number, status and path: the telemetry voice. */
+[data-look="console"] .fo-SectionLabel-label, [data-look="console"] .fo-Table-table th, [data-look="console"] .fo-PageHeader-path,
+[data-look="console"] .fo-Status-status, [data-look="console"] .fo-Pill-pill, [data-look="console"] .statusbar,
+[data-look="console"] .fo-OverviewBlock-suggestedLabel, [data-look="console"] .shell .label, [data-look="console"] .fo-Table-table td:not(:first-child),
+[data-look="console"] .gm-MoveSteps-progressHead, [data-look="console"] .dr-Overview-soonWhen, [data-look="console"] .fo-OverviewBlock-stepStatus, [data-look="console"] .fo-PartLayout-stepNote {
+  font-family: "IBM Plex Mono", monospace; font-size: 12px;
+}
+[data-look="console"] .fo-PageHeader-path, [data-look="console"] .shell .label, [data-look="console"] .fo-SectionLabel-label { text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: #979079; }
+[data-look="console"] .fo-PageHeader-title, [data-look="console"] .fo-GroupBox-title, [data-look="console"] .shell-brand { font-family: "IBM Plex Sans Condensed"; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+[data-look="console"] .fo-PageHeader-title { font-size: 22px; }
+[data-look="console"] .fo-PageHeader-toolbar { border-bottom: 1px solid #3a3f31; background: #0a0b09; }
+[data-look="console"] .shell-link { border: 0; border-radius: 0; }
+[data-look="console"] .shell-link.active { background: #1d2019; box-shadow: inset 3px 0 0 #ffb547; }
+[data-look="console"] .shell-link.active .i { color: #ffb547; }
+/* Group boxes as console panels: label tab cut into the top-left. */
+[data-look="console"] .fo-BlockGrid-grid { counter-reset: phase; }
+[data-look="console"] .fo-GroupBox-box { counter-increment: phase; border-color: #3a3f31; }
+[data-look="console"] .fo-GroupBox-accent { border-color: #ffb547; box-shadow: 0 0 0 1px rgb(255 181 71 / 25%), 0 0 24px -8px rgb(255 181 71 / 35%); }
+[data-look="console"] .fo-GroupBox-title { font-size: 14px; }
+[data-look="console"] .fo-GroupBox-title::before { content: "P" counter(phase, decimal-leading-zero) " "; font-family: "IBM Plex Mono"; color: #ffb547; font-weight: 500; letter-spacing: .05em; margin-right: 4px; }
+/* Segmented progress, like a bar-graph readout. */
+[data-look="console"] .fo-Progress-bar { border-color: #3a3f31; }
+[data-look="console"] .fo-Progress-progress { background: repeating-linear-gradient(90deg, #79cfe0 0 5px, transparent 5px 7px); }
+[data-look="console"] .fo-HelpStrip-icon { color: #ffb547; }
+[data-look="console"] .fo-HelpStrip-title { font-family: "IBM Plex Mono"; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: #ffb547; }
+[data-look="console"] .fo-SelectableRow-selected, [data-look="console"] .fo-PartLayout-stepOpen { box-shadow: inset 3px 0 0 #ffb547; border-color: #3a3f31; background: #1d2019; }
+[data-look="console"] .fo-Button-button { text-transform: uppercase; letter-spacing: .08em; font-family: "IBM Plex Sans Condensed"; font-weight: 600; font-size: 13px; }
+[data-look="console"] .fo-Table-table { border-color: #3a3f31; }
+[data-look="console"] .statusbar { color: #ffb547; }

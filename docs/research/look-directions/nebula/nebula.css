@@ -1,0 +1,41 @@
+/* Nebula: Deep orbit refined toward Ken's nebula picture (2026-12-05). Only the chosen changes;
+   everything else is the Freeorbit look as today. Layered on :root[data-look="freeorbit"]. */
+:root[data-variant] {
+  /* The one sky, as a value a look supplies. */
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(in oklab ellipse 60% 55% at 0% 100%, rgb(126 54 45 / 48%), rgb(126 54 45 / 24%) 30%, rgb(126 54 45 / 8%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 50% 45% at 100% 0%, rgb(87 176 167 / 26%), rgb(87 176 167 / 13%) 30%, rgb(87 176 167 / 4%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 30% at 70% 0%, rgb(197 187 156 / 14%), rgb(197 187 156 / 7%) 30%, rgb(197 187 156 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 30% 40% at 12% 70%, rgb(87 176 167 / 14%), rgb(87 176 167 / 7%) 30%, rgb(87 176 167 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 40% at 100% 100%, rgb(126 54 45 / 12%), rgb(126 54 45 / 6%) 30%, rgb(126 54 45 / 2%) 58%, transparent 85%);
+  /* Space: neutral blue-black. Panels are tinted glass over the one sky. */
+  --color-bg: #0b1119;
+  --color-shell: rgb(8 13 20 / 50%);
+  --color-surface: rgb(17 26 37 / 52%);
+  --color-surface-raised: rgb(23 34 47 / 62%);
+  --color-border: #1e2a37; --color-border-strong: #2d3b4b; --color-line-input: #74859a;
+  --color-tint: rgb(200 220 255 / 4%); --color-tint-strong: rgb(200 220 255 / 8%);
+  --color-overlay: rgb(3 8 12 / 72%);
+  --color-text: #ece9e3; --color-text-secondary: #cacdd1; --color-text-muted: #9aa3ad; --color-text-faint: #616b77;
+  /* Accent: amber. Sea-green, the picture's glow, for info and in progress. */
+  --color-accent: #eba24f; --color-accent-strong: #cf8e45; --button-fill-primary-hover: #edab61;
+  --color-on-accent: #181008; --button-text-primary: #181008; --color-accent-soft: #3a2e1e;
+  --color-info: #6cc6bb;
+  --color-status-done: #8fd3a8; --color-status-progress: #6cc6bb;
+  --color-status-waiting: #e59a6c; --color-status-failed: #f28b9a; --color-danger: #f28b9a;
+}
+[data-variant] body {
+  background-color: var(--color-bg);
+  background-image: var(--sky);
+}
+[data-variant] .shell { background: rgb(5 9 15 / 45%) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='420'%3E%3Cg fill='%23e8f2ef'%3E%3Ccircle cx='30' cy='40' r='.8' opacity='.7'/%3E%3Ccircle cx='160' cy='90' r='.6' opacity='.5'/%3E%3Ccircle cx='96' cy='170' r='1' opacity='.8'/%3E%3Ccircle cx='190' cy='240' r='.7' opacity='.6'/%3E%3Ccircle cx='54' cy='300' r='.6' opacity='.5'/%3E%3Ccircle cx='130' cy='360' r='.9' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") !important; }
+[data-variant] .content { background: transparent !important; }
+[data-variant] .fo-PageHeader-toolbar { background-color: transparent !important; background-image: none !important; }
+/* The status bar is part of the sky too: see-through like the sidebar, with a blur so content scrolling under it stays out of the way. */
+[data-variant] .statusbar { background: rgb(5 9 15 / 55%) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* Titles stay on the frame line exactly as today. The patch that hides the line behind them is
+   painted with the same sky, fixed to the window, so it lines up with the sky and cannot be seen. */
+[data-variant] .fo-GroupBox-title, [data-variant] .fo-GroupBox-tag, [data-variant] .fo-GroupBox-end {
+  background-color: var(--color-bg); background-image: var(--sky); background-attachment: fixed;
+}

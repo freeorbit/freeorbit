@@ -1,20 +1,23 @@
 # The Freeorbit look
 
-Freeorbit's own look, Deep orbit (D-DS-163). freeorbit.org uses it now (CH-50), and chunk 36 brings it into the app as a second look beside [Breeze](breeze.md), under the tiers in [theming.md](../theming.md). It changes how pieces are drawn, never what a screen holds.
+Freeorbit's own look, Nebula (D-DS-200), and the default for a new install (D-DS-164). It changes how pieces are drawn, never where they sit or what a screen holds, under the tiers in [theming.md](../theming.md).
 
-The site's values are in `site/src/styles/tokens.css`, with the app's semantic token names, so chunk 36 can lift them into `packages/ui-kit/src/looks/freeorbit.css`.
+Nebula refines Deep orbit (D-DS-163, superseded), after feedback that Deep orbit's navy, cyan accent, and glow read as generic and machine-made. The research and the rounds behind it are in [look-directions.md](../../research/look-directions.md).
+
+- **Not built yet.** The app (`packages/ui-kit/src/looks/freeorbit.css`) and freeorbit.org (`site/src/styles/tokens.css`) still draw Deep orbit. They change together in one chunk, since `site/src/styles/palette.test.ts` holds them to the same values.
+- **The draft.** [nebula.css](../../research/look-directions/nebula/nebula.css) is the look as one stylesheet over today's Freeorbit look, approved on four key screens on 2026-12-05.
 
 ## In one paragraph
 
-A calm night sky, calm and guiding, as [brand.md](../brand.md) asks.
+A night sky taken from a nebula picture Ken chose: calm and guiding, as [brand.md](../brand.md) asks.
 
-- **Colour.** Midnight navy surfaces, the icon's own sky blue as the accent, and its star yellow as a small highlight, so the icon sits in its own colours and is never recoloured.
-- **The orbit.** A thin orbit and a few faint stars behind a hero, never behind text people read.
-- **Shape.** Rounded but not soft: 12px cards, 10px buttons. Depth comes from lighter surfaces and a soft accent glow, not heavy shadows.
+- **Colour.** A neutral blue-black page, an amber accent, and the picture's sea-green glow for info and progress. The icon keeps its own colours and is never recoloured.
+- **The sky.** One nebula behind the whole window: rust, teal, and cream gradients, a few stars, and a faint grain. Every panel is tinted glass over it (D-DS-201).
+- **Shape.** As Deep orbit: 12px cards and 10px buttons, outlined boxes with their titles on the frame line (D-DS-202).
 
 ## Type
 
-Noto Sans throughout, in weights 400 and 600, as the brand sets it. No display face: headings get their character from weight 600 and tighter letter spacing (`-0.02em`). The site serves no font file: it names Noto Sans and falls back to the system's sans serif.
+Noto Sans throughout, titles and figures included, in weights 400 and 600, as the brand sets it. Capitals and sizes are as Breeze's in the app. Serif, display, and monospaced faces were tried for Nebula and declined.
 
 | Token | Site | Use |
 | --- | --- | --- |
@@ -25,53 +28,79 @@ Noto Sans throughout, in weights 400 and 600, as the brand sets it. No display f
 | `--font-size-body` | 16px | Everything else. |
 | `--font-size-small` | 14px | Captions and the trust line. |
 
-Body text has a line height of 1.6 on the site. The app keeps Breeze's sizes until chunk 36 decides its own.
+Body text has a line height of 1.6 on the site.
 
 ## Color
 
-Dark is the default, as in Breeze. The hero is always dark, as a band of night sky, in both themes. The site writes each colour once, as `light-dark(light, dark)`, and the theme is the `color-scheme`. Accents on dark are desaturated, so they do not vibrate.
+Dark is the default. Nebula's light appearance is not drawn yet (Q-163), so light keeps Deep orbit's values until it is. The app's token names are in [nebula.css](../../research/look-directions/nebula/nebula.css); the site's are below.
 
-| Role | Token | Dark | Light |
+| Role | Token | Dark | Light, Deep orbit's for now |
 | --- | --- | --- | --- |
-| Page background | `--color-page` | `#0b1222` | `#f3f6fb` |
-| Raised band | `--color-page-raised` | `#0f1830` | `#e8eef8` |
-| Card / panel | `--color-surface` | `#131d35` | `#ffffff` |
-| Line | `--color-line` | `#26345a` | `#d3dcea` |
-| Input border | `--color-line-input` | `#5d6e96` | `#7a869e` |
-| Text | `--color-text` | `#e8edf7` | `#111a2e` |
-| Secondary text | `--color-text-secondary` | `#c3cce0` | `#33405a` |
-| Muted text | `--color-text-muted` | `#9ba8c2` | `#4d5a73` |
-| Faint | `--color-text-faint` | `#66738f` | `#8a94a8` |
-| Accent | `--color-accent` | `#62c6f2` | `#1a6fb3` |
-| Text on accent | `--color-on-accent` | `#06121f` | `#ffffff` |
+| Page background | `--color-page` | `#0b1119` | `#f3f6fb` |
+| Raised band; in the app, the sidebar, page head, and status bar | `--color-page-raised` | clear: `rgb(8 13 20 / 50%)` over the sky | `#e8eef8` |
+| Card / panel | `--color-surface` | glass: `rgb(17 26 37 / 52%)` | `#ffffff` |
+| Raised panel | `--color-surface-raised` | glass: `rgb(23 34 47 / 62%)` | `#f6f8fc` |
+| Line | `--color-line` | `#1e2a37` | `#d3dcea` |
+| Input border | `--color-line-input` | `#74859a` | `#7a869e` |
+| Text | `--color-text` | `#ece9e3` | `#111a2e` |
+| Secondary text | `--color-text-secondary` | `#cacdd1` | `#33405a` |
+| Muted text | `--color-text-muted` | `#9aa3ad` | `#4d5a73` |
+| Faint | `--color-text-faint` | `#616b77` | `#8a94a8` |
+| Accent | `--color-accent` | `#eba24f` amber | `#1a6fb3` |
+| Text on accent | `--color-on-accent` | `#181008` | `#ffffff` |
+| Info | `--color-info` | `#6cc6bb` sea-green | `#1a6fb3` |
 | Star (highlight) | `--color-star` | `#fdbc4b` | `#946108` |
-| Done | `--color-done` | `#86d3a5` | `#1f7a49` |
-| In progress | `--color-progress` | `#b3a6f0` | `#6347c2` |
-| Waiting on you | `--color-waiting` | `#f2c46d` | `#8a5a08` |
-| Failed | `--color-failed` | `#f0958a` | `#b3412f` |
+| Done | `--color-done` | `#8fd3a8` | `#1f7a49` |
+| In progress | `--color-progress` | `#6cc6bb` | `#6347c2` |
+| Waiting on you | `--color-waiting` | `#e59a6c` copper | `#8a5a08` |
+| Failed | `--color-failed` | `#f28b9a` | `#b3412f` |
 
-- **Star** marks one small thing: a dot on the orbit, the separators in the trust line, the end of a progress bar. Never text that carries meaning on its own in light, and never a button.
-- **The glow** behind a window or a hero is the accent at 35% or less, blurred.
+- **Amber** is the accent for a new install (D-DS-203). The user's other accents still apply, Blue as the icon's sky blue.
+- **Waiting** is copper, not yellow, so it is never confused with the amber accent.
+- **Star** marks one small thing, such as the Assistant's star (D-DS-175). Never text that carries meaning on its own, and never a button.
+
+### The sky
+
+One background behind the whole window, painted on the page and seen through everything over it (D-DS-201).
+
+| Layer | Value | Where |
+| --- | --- | --- |
+| Rust dust | `#7e362d` at 48%, fading out | Lower left, under the sidebar's foot |
+| Teal glow | `#57b0a7` at 26% | Upper right, behind the page head |
+| Cream light | `#c5bb9c` at 14% | Top, toward the right |
+| Teal and rust | `#57b0a7` and `#7e362d` at 14% and 12% | Middle left and lower right |
+| Stars | A few dots, `#e8f2ef`, 0.5 to 1px | The sidebar only |
+| Grain | Fractal noise at 2% | Over the whole sky, so gradients do not band |
+
+- **Gradients** blend in oklab with eased stops. A 7% grain showed as noise, and none showed bands.
+- **Clear surfaces.** The sidebar and status bar are 50 to 55% tint over the sky; the status bar also blurs what scrolls under it, 14px.
+- **Box titles.** The patch that hides a frame line behind a title is painted with the same sky, fixed to the window, so it cannot be seen (D-DS-202).
+- **Where it comes from.** Colours sampled from Ken's reference picture. The picture itself is not used: its source and licence are unknown.
 
 ### Measured contrast
 
-By WCAG 2.2, against the card surface and the page, as for [Breeze](breeze.md#measured-contrast).
+By WCAG 2.2, in dark, against the page, a glass panel on the page, and the sky's brightest rust and teal points with a glass panel over each.
 
-| Token | Dark (card / page) | Light (card / page) |
-| --- | --- | --- |
-| Text | 14.3 / 15.9 | 17.3 / 16.0 |
-| Secondary text | 10.4 / 11.6 | 10.4 / 9.6 |
-| Muted text | 7.0 / 7.8 | 6.9 / 6.4 |
-| Faint | 3.5 / 3.9 | 3.1 / 2.8 |
-| Accent | 8.7 / 9.7 | 5.3 / 4.9 |
-| Star | 9.9 / 11.1 | 5.3 / 4.9 |
-| Done / In progress / Waiting / Failed | 9.5 / 7.7 / 10.3 / 7.5 on the card | 5.3 / 6.5 / 5.9 / 5.7 on the card |
-| Input border | 3.3 / 3.7 | 3.7 / 3.4 |
-| Text on accent | 9.8 | 5.3 |
+| Token | Page | Panel | Rust sky | Panel on rust | Teal sky | Panel on teal |
+| --- | --- | --- | --- | --- | --- | --- |
+| Text | 15.6 | 15.0 | 11.6 | 13.3 | 10.0 | 12.4 |
+| Secondary text | 11.9 | 11.4 | 8.8 | 10.1 | 7.6 | 9.4 |
+| Muted text | 7.4 | 7.1 | 5.5 | 6.3 | 4.7 | 5.9 |
+| Faint | 3.5 | 3.4 | 2.6 | 3.0 | 2.2 | 2.8 |
+| Accent | 8.9 | 8.5 | 6.6 | 7.5 | 5.7 | 7.0 |
+| Info, in progress | 9.4 | 9.0 | 7.0 | 8.0 | 6.0 | 7.5 |
+| Done | 10.9 | 10.4 | 8.1 | 9.2 | 7.0 | 8.6 |
+| Waiting | 8.3 | 8.0 | 6.1 | 7.0 | 5.3 | 6.5 |
+| Failed | 8.1 | 7.7 | 6.0 | 6.8 | 5.2 | 6.4 |
+| Input border | 5.0 | 4.8 | 3.7 | 4.3 | 3.2 | 4.0 |
 
-Faint fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
+- **Text on accent** is 8.8:1.
+- **Faint** fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
+- **Light** is not measured: it is not drawn yet.
 
 ## Shape and depth
+
+As Deep orbit: the radii below, and outlined boxes with their titles on the frame line.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -81,8 +110,8 @@ Faint fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
 | `--radius-large` | 12px | Cards, panels. |
 | `--radius-window` | 14px | A screenshot's window frame. |
 
-- A card is a 1px line on the surface, with no shadow. A window frame has the accent glow.
-- A step number sits in a 32px rounded square of the accent at 18%.
+- **Depth** comes from glass panels over the sky, not from shadows or a glow.
+- **A step number** sits in a 32px rounded square of the accent at 18%.
 
 ## Icons
 
@@ -97,7 +126,7 @@ The look draws the window's own title bar, its buttons in the page's header row 
 
 ## Motion
 
-In the app, the Freeorbit look moves as Breeze does, on the one scale of D-DS-167 ([states.md](../states.md#motion), D-DS-168).
+In the app, the Freeorbit look moves as Breeze does, on the one scale of D-DS-167 ([states.md](../states.md#motion), D-DS-168). The sky does not move.
 
 On the site, calm, and none at all with reduced motion (D-APP-125).
 

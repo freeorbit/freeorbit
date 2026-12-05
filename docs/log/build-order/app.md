@@ -100,6 +100,13 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 - The launch posts.
 - Once public, turn on private vulnerability reporting (Settings, then Security), which SECURITY.md points to. GitHub refuses it on a private repo.
 
+### CH-83
+
+- Nebula's dark values, the sky, glass panels, and the clear sidebar, page head, and status bar, in `packages/ui-kit/src/looks/freeorbit.css`, from [nebula.css](../../research/look-directions/nebula/nebula.css). The site's `tokens.css` follows, as palette.test.ts asks.
+- The sky as one token, `--sky`, and the GroupBox title patch painted with it, fixed to the window (D-DS-202). Light keeps Deep orbit's values until Q-163.
+- A new install's accent is Amber (D-DS-203); existing installs keep the accent they chose.
+- Checks: `design:looks` and contrast on the brightest sky, the element-by-element layout check against today (nebula/rects.mjs), every frame redrawn, and a deep screen run.
+
 ### CH-70
 
 - A PKGBUILD in the AUR that builds from the tagged release's source, so Arch users update with their package manager (D-APP-152).

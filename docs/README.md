@@ -72,7 +72,7 @@ This project's own:
 | [design/brand.md](design/brand.md) | The name, the plugin family, the app icon, the voice, and what the brand has not decided. |
 | [design/icons.md](design/icons.md) | Every icon the app draws, by concept, with its meaning and color: the set, and what is open before it is locked. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
-| [design/looks/freeorbit.md](design/looks/freeorbit.md) | The Freeorbit look, Deep orbit: the site's now and the app's from chunk 36, with its colors and measured contrast, type, shape, and motion. |
+| [design/looks/freeorbit.md](design/looks/freeorbit.md) | The Freeorbit look, Nebula (D-DS-200): colours, the sky, glass panels, contrast, type, shape, icons, and motion. Not built yet: the app and site draw Deep orbit until then. |
 | [design/theming.md](design/theming.md) | Looks, themes, and preferences: the token tiers, who reads what, and which values must be tokens. |
 
 ## Logs
@@ -115,6 +115,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [research/launch-prep.md](research/launch-prep.md) | Going public, 2026-11-28: licence options, the README, funding platforms and grants, a scripted promo video, and the website and update host. |
 | [research/launch-channels.md](research/launch-channels.md) | Launch channels, 2026-12-04: where to show Freeorbit to users and contributors under 2026's AI rules, readiness for contributors, a posting order, and paid options kept for later. |
 | [research/launch-direction.md](research/launch-direction.md) | Launch direction, 2026-11-28: how comparable apps' websites and videos show the app, for the website and videos. |
+| [research/look-directions.md](research/look-directions.md) | Look directions, 2026-12-05: why Deep orbit read as generated, five space-inspired options declined, and the Nebula refinement Ken approved, with its stylesheet and checks. |
 | [research/motion.md](research/motion.md) | Motion, 2026-11-29: what design systems, accessibility rules, and Tauri's webviews say about animation, with patterns and a scale for the Freeorbit look. |
 | [research/title-bar.md](research/title-bar.md) | Title bar, 2026-11-29: drawing the app's own title bar in Tauri 2, what Linux, Windows, and macOS keep or lose, and what other apps do. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |

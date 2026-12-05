@@ -1,0 +1,88 @@
+/* C. Star Atlas — 17th–19th c. celestial charts, engraved plates.
+   Parchment, iron-gall ink, vermilion, a serif voice, double rules. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Alegreya+Sans+SC:wght@500;700&display=block");
+
+:root[data-look="atlas"] {
+  color-scheme: light;
+  --font-sans: "Newsreader", serif;
+  --font-size-body: 14.5px; --font-size-small: 12.5px; --font-size-heading: 16px; --font-size-title: 28px;
+  --color-bg: #efe6d3;
+  --color-shell: #e5d9c0;
+  --color-surface: #f6efe0;
+  --color-surface-raised: #fbf6ea;
+  --color-border: #d8c9a8;
+  --color-border-strong: #6e5c43;
+  --color-line-input: #7d6b50;
+  --color-tint: rgb(60 40 10 / 4%);
+  --color-tint-strong: rgb(60 40 10 / 8%);
+  --color-text: #22190f;
+  --color-text-secondary: #3b2f20;
+  --color-text-muted: #5c4e3a;
+  --color-text-faint: #9c8c70;
+  --color-accent: #a6361c;
+  --color-accent-strong: #8a2a14;
+  --color-accent-soft: #ecd3c0;
+  --color-on-accent: #fbf3e6;
+  --color-info: #2c4a74;
+  --color-danger: #8f1f2c;
+  --color-status-done: #3c6635;
+  --color-status-progress: #2c4a74;
+  --color-status-waiting: #87570a;
+  --color-status-failed: #8f1f2c;
+  --color-pressed: #e3d6ba;
+  --shadow-card: none;
+  --shadow-dialog: 0 18px 40px rgb(60 40 10 / 25%);
+  --radius-small: 1px; --radius: 2px; --radius-large: 2px; --radius-dialog: 2px;
+  --check-radius: 1px;
+  --letter-spacing-label: 0.08em;
+  --button-fill: transparent;
+  --button-fill-primary: var(--color-accent);
+  --button-text-primary: #fbf3e6;
+  --select-fill: transparent;
+  --help-fill: transparent;
+  --help-border: 0;
+  --panel-fill: var(--color-surface);
+  --progress-fill: transparent;
+  --progress-height: 7px;
+  --legend-bg: var(--color-bg);
+  --icon-star: #a6361c;
+}
+[data-look="atlas"] .fo-ListDetail-detail { --legend-bg: var(--color-surface); }
+/* The shell: a chart margin with a faint graticule and a few charted stars. */
+[data-look="atlas"] .shell {
+  border-right: 3px double #6e5c43;
+  background-color: #e5d9c0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='300'%3E%3Cg fill='none' stroke='%236e5c43' stroke-opacity='.35' stroke-width='.7'%3E%3Cpath d='M30 210 L75 180 L120 196 L160 150 L190 168'/%3E%3Ccircle cx='110' cy='230' r='160' stroke-dasharray='2 4'/%3E%3C/g%3E%3Cg fill='%236e5c43' fill-opacity='.55'%3E%3Ccircle cx='30' cy='210' r='2.4'/%3E%3Ccircle cx='75' cy='180' r='1.6'/%3E%3Ccircle cx='120' cy='196' r='2.8'/%3E%3Ccircle cx='160' cy='150' r='1.4'/%3E%3Ccircle cx='190' cy='168' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: bottom 40px left 0;
+  background-repeat: no-repeat;
+}
+[data-look="atlas"] .shell-brand { font-size: 20px; font-weight: 600; font-style: italic; letter-spacing: -.01em; }
+[data-look="atlas"] .shell .label, [data-look="atlas"] .fo-SectionLabel-label, [data-look="atlas"] .fo-Table-table th, [data-look="atlas"] .fo-PageHeader-path, [data-look="atlas"] .fo-OverviewBlock-suggestedLabel {
+  font-family: "Alegreya Sans SC", sans-serif; text-transform: lowercase; letter-spacing: .1em; font-weight: 700; font-size: 13px; color: #5c4e3a;
+}
+[data-look="atlas"] .shell-link { border: 0; }
+[data-look="atlas"] .shell-link.active { background: transparent; border-bottom: 1px solid #a6361c; border-radius: 0; color: #8a2a14; font-style: italic; }
+[data-look="atlas"] .shell-link.active .i { color: #a6361c; }
+[data-look="atlas"] .fo-PageHeader-toolbar { border-bottom: 3px double #6e5c43; }
+[data-look="atlas"] .fo-PageHeader-title { font-weight: 500; font-style: italic; letter-spacing: -.01em; }
+/* Plates: double-ruled frames with Roman numerals. */
+[data-look="atlas"] .fo-BlockGrid-grid { counter-reset: plate; }
+[data-look="atlas"] .fo-GroupBox-box { counter-increment: plate; border: 3px double #6e5c43; }
+[data-look="atlas"] .fo-GroupBox-accent { border-color: #a6361c; }
+[data-look="atlas"] .fo-GroupBox-title { font-weight: 600; font-size: 18px; }
+[data-look="atlas"] .fo-GroupBox-title::before { content: counter(plate, upper-roman) ". "; font-family: "Alegreya Sans SC"; font-weight: 700; color: #a6361c; font-size: 14px; letter-spacing: .06em; }
+[data-look="atlas"] .fo-OverviewBlock-step { border-color: #d8c9a8; }
+[data-look="atlas"] .fo-OverviewBlock-step, [data-look="atlas"] .fo-Table-table td { border-top-style: dotted !important; }
+[data-look="atlas"] .fo-HelpStrip-strip { border-top: 1px solid #6e5c43; border-bottom: 1px solid #6e5c43; font-style: italic; }
+[data-look="atlas"] .fo-HelpStrip-title { font-style: normal; }
+[data-look="atlas"] .fo-HelpStrip-icon { color: #a6361c; }
+[data-look="atlas"] .fo-Box-panel, [data-look="atlas"] .fo-ListDetail-detail, [data-look="atlas"] .fo-PartLayout-detail { border: 1px solid #6e5c43; outline: 1px solid #6e5c43; outline-offset: 3px; }
+[data-look="atlas"] .fo-SelectableRow-row { border-color: #d8c9a8; }
+[data-look="atlas"] .fo-SelectableRow-selected, [data-look="atlas"] .fo-PartLayout-stepOpen { border-color: #a6361c; background: #f6efe0; box-shadow: inset 0 0 0 1px #f6efe0, inset 0 0 0 2px #a6361c; }
+[data-look="atlas"] .fo-Pill-pill { border-radius: 999px; border-color: #6e5c43; font-style: italic; }
+[data-look="atlas"] .fo-Progress-bar { border: 0; border-bottom: 1px solid #6e5c43; }
+[data-look="atlas"] .fo-Progress-progress { background: repeating-linear-gradient(90deg, #2c4a74 0 1.5px, transparent 1.5px 4px); }
+[data-look="atlas"] .fo-Button-button { font-weight: 500; font-size: 15px; }
+[data-look="atlas"] .fo-Table-table { border: 0; border-top: 3px double #6e5c43; border-bottom: 1px solid #6e5c43; }
+[data-look="atlas"] .fo-Table-table th { background: transparent; }

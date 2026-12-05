@@ -1,0 +1,82 @@
+/* E. Sunrise Colony — 1970s NASA Ames space-colony paintings, solarpunk.
+   Warm cream, deep teal, terracotta, a sun yellow; soft and rounded. */
+@import url("https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=block");
+
+:root[data-look="colony"] {
+  color-scheme: light;
+  --font-sans: "Hanken Grotesk", sans-serif;
+  --font-size-title: 26px;
+  --color-bg: #f5ede0;
+  --color-shell: #efe3d0;
+  --color-surface: #fdf8f0;
+  --color-surface-raised: #ffffff;
+  --color-border: #e7dac6;
+  --color-border-strong: #d4c2a6;
+  --color-line-input: #8a7a64;
+  --color-tint: rgb(24 64 63 / 4%);
+  --color-tint-strong: rgb(24 64 63 / 8%);
+  --color-text: #1f2a29;
+  --color-text-secondary: #34413f;
+  --color-text-muted: #56625f;
+  --color-text-faint: #9aa29d;
+  --color-accent: #b9472a;
+  --color-accent-strong: #9a3a20;
+  --color-accent-soft: #f6dccd;
+  --color-on-accent: #fffaf3;
+  --color-info: #18605d;
+  --color-danger: #a12a2a;
+  --color-status-done: #2f6e45;
+  --color-status-progress: #18605d;
+  --color-status-waiting: #8f5c00;
+  --color-status-failed: #a12a2a;
+  --color-pressed: #efe3d0;
+  --shadow-card: 0 1px 0 rgb(120 90 50 / 6%), 0 6px 18px -10px rgb(120 90 50 / 28%);
+  --shadow-dialog: 0 24px 60px -20px rgb(80 50 20 / 40%);
+  --radius-small: 999px; --radius: 999px; --radius-large: 18px; --radius-dialog: 24px;
+  --check-radius: 5px;
+  --button-fill: #fdf8f0;
+  --button-fill-primary: var(--color-accent);
+  --button-text-primary: #fffaf3;
+  --select-fill: #fdf8f0;
+  --help-fill: #e6efe9;
+  --help-border: 0;
+  --help-radius: 18px;
+  --panel-fill: var(--color-surface);
+  --progress-fill: #efe3d0;
+  --progress-border: 0;
+  --progress-radius: 999px;
+  --progress-height: 10px;
+  --field-radius: 10px;
+  --table-radius: 14px;
+  --legend-bg: var(--color-surface);
+  --icon-star: #e2a12b;
+}
+[data-look="colony"] .shell { color: #f5ede0; border-right: 0; background: linear-gradient(180deg, #18403f 0%, #18403f 60%, #24504a 82%, #b9603a 100%); }
+[data-look="colony"] .shell::after { content: ""; position: absolute; left: 30px; bottom: 70px; width: 160px; height: 80px; border-radius: 160px 160px 0 0; background: radial-gradient(circle at 50% 100%, #f2b43c 0 30%, rgb(242 180 60 / 0%) 31%); opacity: .4; pointer-events: none; }
+[data-look="colony"] .shell { position: relative; }
+[data-look="colony"] .shell-brand { font-family: "Young Serif"; font-weight: 400; font-size: 19px; color: #fff4e2; }
+[data-look="colony"] .shell .label { color: #a9c6bf; font-weight: 600; font-size: 12px; }
+[data-look="colony"] .shell-link { color: #f5ede0; border: 0; border-radius: 999px; padding-left: 12px; }
+[data-look="colony"] .shell-link .i { color: #bcd5ce; }
+[data-look="colony"] .shell-link.active { background: #f5ede0; color: #18403f; font-weight: 600; }
+[data-look="colony"] .shell-link.active .i { color: #b9472a; }
+[data-look="colony"] .statusbar { background: #f5ede0; border-top: 1px solid #e7dac6; }
+[data-look="colony"] .fo-PageHeader-toolbar { border-bottom: 0; }
+[data-look="colony"] .fo-PageHeader-title, [data-look="colony"] .fo-GroupBox-title, [data-look="colony"] .app-Catalog-name, [data-look="colony"] .gm-MoveSteps-title { font-family: "Young Serif"; font-weight: 400; letter-spacing: -.005em; }
+[data-look="colony"] .fo-GroupBox-title { font-size: 18px; }
+[data-look="colony"] .fo-SectionLabel-label, [data-look="colony"] .fo-Table-table th { text-transform: none; letter-spacing: 0; font-weight: 700; color: #18605d; }
+/* Phase boxes as soft cards; the legend sits inside. */
+[data-look="colony"] .fo-GroupBox-box { border: 0; background: var(--color-surface); box-shadow: var(--shadow-card); padding-top: 52px; }
+[data-look="colony"] .fo-GroupBox-legend { top: 18px; left: 18px; right: 18px; }
+[data-look="colony"] .fo-GroupBox-legend > * { background: transparent !important; }
+[data-look="colony"] .fo-GroupBox-accent { box-shadow: 0 0 0 2px #e2a12b, var(--shadow-card); background: linear-gradient(180deg, #fff1d8 0, var(--color-surface) 120px); }
+[data-look="colony"] .fo-OverviewBlock-step { border-color: #efe3d0; }
+[data-look="colony"] .fo-Box-panel, [data-look="colony"] .fo-ListDetail-detail, [data-look="colony"] .fo-PartLayout-detail { border: 0; box-shadow: var(--shadow-card); }
+[data-look="colony"] .fo-SelectableRow-row { border: 0; background: var(--color-surface); box-shadow: var(--shadow-card); border-radius: 16px; }
+[data-look="colony"] .fo-SelectableRow-selected, [data-look="colony"] .fo-PartLayout-stepOpen { box-shadow: 0 0 0 2px #b9472a; background: #fff; border-radius: 16px; }
+[data-look="colony"] .fo-Pill-pill { border: 0; background: #efe3d0; padding: 1px 10px; }
+[data-look="colony"] .fo-Pill-accent { background: #d7e8e2; color: #18403f; }
+[data-look="colony"] .fo-Progress-progress { background: linear-gradient(90deg, #18605d, #e2a12b); }
+[data-look="colony"] .fo-Button-button { font-weight: 600; padding-inline: 18px; }
+[data-look="colony"] .fo-HelpStrip-icon { color: #18605d; }
+[data-look="colony"] .fo-Table-table { border-color: #e7dac6; background: #fff; }
