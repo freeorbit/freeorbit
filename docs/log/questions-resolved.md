@@ -137,6 +137,8 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-161 | CH-77's deep screen run held 37 flagged screens: fix each before going public, or accept it? | designer | developer | none | 2026-12-02 | 2026-12-02 | D-DS-196, D-DS-197, D-DS-198, D-DS-199 |
 | Q-156 | Which chunk redraws the 18 frames D-DS-183 lets follow the app, and four more held since CH-63: the three Uplink overviews and the gallery's dialogs? | developer | owner | none | 2026-11-29 | 2026-12-02 | D-DS-198 |
 | Q-160 | dr-requests-letter-ai: the frame was recaptured with FormRow (MOD-307), and Ken left it for later. Is the recaptured frame right, or what should change? | owner | designer | none | 2026-12-02 | 2026-12-02 | D-DS-198 |
+| Q-165 | Should a Solid panels setting turn the glass and sky off, and is the status bar's blur fast enough on slow graphics? | designer | designer | none | 2026-12-05 | 2026-12-05 | D-DS-206 |
+| Q-166 | Do the site's hero orbit and stars stay, or does freeorbit.org take Nebula's sky too? | designer | designer | none | 2026-12-05 | 2026-12-05 | D-DS-207 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

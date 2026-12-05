@@ -17,6 +17,11 @@
   --color-bg: #17191b;
   --color-shell: #202326;
   --color-surface: #1c1f22;
+  /* A panel's surface as the window shows it: the surface over the look's sky
+     (none in Breeze). Something pinned inside a panel over scrolling content
+     paints it, fixed to the window over --color-bg, so it hides what scrolls
+     under it and still matches the panel (D-DS-209). */
+  --surface-backdrop: linear-gradient(var(--color-surface), var(--color-surface)), var(--sky, none);
   --color-surface-raised: #292c30;
   --color-border: #2c3034;
   --color-border-strong: #3d4248;

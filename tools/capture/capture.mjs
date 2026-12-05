@@ -122,7 +122,7 @@ export function speedFilter(stretches, total) {
 
 /** The page script that sets the theme through the app's own command, then reloads so the page reads it. */
 export function themeScript(theme) {
-  return `window.__TAURI_INTERNALS__.invoke('set_appearance', { appearance: '${theme}', accent: document.documentElement.dataset.accent ?? 'blue' }).then(() => location.reload())`;
+  return `window.__TAURI_INTERNALS__.invoke('set_appearance', { appearance: '${theme}', accent: document.documentElement.dataset.accent ?? 'amber' }).then(() => location.reload())`;
 }
 
 function app(env, args) {

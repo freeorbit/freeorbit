@@ -19,16 +19,12 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-078 | How does theme import work? | designer | developer | APP-26 | 2026-10-30 |
 | Q-163 | What does Nebula look like in light, and is its sky dark in both appearances? | designer | designer | none | 2026-12-05 |
 | Q-164 | May each look supply its own backdrop, and may a community look ship a picture or only gradients? | owner | designer | none | 2026-12-05 |
-| Q-165 | Should a Solid panels setting turn the glass and sky off, and is the status bar's blur fast enough on slow graphics? | designer | designer | none | 2026-12-05 |
-| Q-166 | Do the site's hero orbit and stars stay, or does freeorbit.org take Nebula's sky too? | designer | designer | none | 2026-12-05 |
 
 - **Q-044.** Alongside the plugin catalog's open question (Q-075). Step 3.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
 - **Q-163.** Nebula's dark is drawn and approved (D-DS-200). Light keeps Deep orbit's values until it is drawn. [looks/freeorbit.md](../design/looks/freeorbit.md#color).
 - **Q-164.** Raised by Ken, 2026-12-05, on the nebula-final page. Nebula's sky is one value, `--sky`, so a look could supply its own. Community looks are data only today, so a picture needs its own check. With Q-046.
-- **Q-165.** Contrast is measured on the brightest sky (looks/freeorbit.md), but some people find glass tiring. The blur is 14px over the status bar only.
-- **Q-166.** The site and app share the look's values (palette.test.ts), but the hero orbit is the site's own. Answer before the chunk that builds Nebula.
 
 ## CH-82: Launch posts
 
@@ -80,6 +76,7 @@ None.
 | Q-155 | Which scenarios should hold three moments their frames draw: an update while a job runs, a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
 | Q-157 | Who renews freeorbit.org's security.txt, which expires a year after CH-55, and should a check warn a month before? | developer | owner | none | 2026-11-29 |
 | Q-158 | On GNOME on Wayland, does Reduce motion follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
+| Q-167 | Which of the frame-to-app gaps from CH-83's deep screen run get a screen-fix chunk? None come from the look; the list is in the note. | designer | developer | none | 2026-12-05 |
 
 
 
@@ -143,3 +140,9 @@ None.
 - **Q-157.** Revisit when: October 2027, or the next chunk that touches site/public
 - **Q-158.** On GNOME on X11 it does not, and neither do Ubuntu's own GTK3 apps: GTK keeps Animations on (CH-73, desktop-checklist.md). Wayland was not checked, as the VM has no GPU.
   - Revisit when: an installed GNOME on Wayland is available, or a chunk changes how the app reads the system's motion setting.
+- **Q-167.** Revisit when: the next chunk that fixes screens, or before CH-84 re-shoots the media
+  - Readers flagged these on 2026-12-05; the layout check and the Deep orbit pictures from main show none come from the look. Ken accepted the run with them logged here for a later screen-fix chunk (CH-83).
+  - Frames short of the app: the setup frames and app-privacy, app-folder-missing draw no window buttons; the Assistant settings frames draw no Settings button or status bar; Uplink Accounts frames draw no help legend rows and pin search and filters where the app's left column scrolls as one.
+  - Reach or state: app-settings-tool, app-settings-tool-empty, app-settings-ai-cloud-setup, app-catalog-tools, gm-accounts-ai, gmail-updates-midway open scrolled; gmail-imap-connected and gmail-imap-over-takeout say Disconnected; gmail-assess-forgotten still shows the archive; gmail-move-copy-paused says 0 done beside 432 of 851; gmail-gtab-stopped and gmail-gtab-refused show no stopped or refused note; gm-confirm-replace-guide has the panel open.
+  - gm-guides-run cannot be shot: on `gmail-gtab-first-open` the Accounts page has no Guides tab, so its Reach stops at `click Guides`.
+  - Layout: app-settings-tool's sparkle button over the Ollama row; Uplink's assistant panel squeezes the provider cards; gm-accounts-tell lists shorter than the frame; the support card reads "no ads,no investors".

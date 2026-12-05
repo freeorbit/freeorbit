@@ -45,7 +45,7 @@ The installed plugins, then Catalog, with Settings at the bottom, as Dolphin's P
 
 | Part | Drawn as |
 | --- | --- |
-| Panel | `--shell-width` wide on `--color-shell`, with a `--color-border-strong` line at its right |
+| Panel | `--shell-width` wide on `--sidebar-fill` (default `--color-shell`), with a `--color-border-strong` line at its right. Nebula's is a clear tint over the sky, with a few stars (D-DS-201) |
 | Brand | The app icon at 22px and "Freeorbit" in `--font-size-heading`, strong |
 | Section name | Small muted text, normal case |
 | Link | A 22px icon in secondary text color and the name, `--radius-small` corners |
@@ -68,7 +68,7 @@ Running jobs along the bottom of the window, as Dolphin shows progress.
 
 | Part | Drawn as |
 | --- | --- |
-| Bar | `--statusbar-height` tall on `--color-shell`, with a `--color-border-strong` line above, small secondary text |
+| Bar | `--statusbar-height` tall on `--statusbar-fill` (default `--color-shell`), blurring what is under it by `--statusbar-blur` (default none; Nebula's 14px), with a `--color-border-strong` line above, small secondary text |
 | Running | The `running` icon in `--color-status-progress`, turning while the job runs and still while it is paused (D-DS-184), then the first job as a quiet [Link](content.md#link) to its part |
 | More | The count of other jobs, muted |
 | Percent | At the right, in tabular figures |

@@ -1,54 +1,64 @@
 /*
- * The Freeorbit look, Deep orbit (docs/design/looks/freeorbit.md, D-DS-163 to
- * D-DS-165): the app's own look and the default for a new install. A calm
- * night sky: midnight navy, the icon's sky blue as the accent, its star
- * yellow as a small highlight, rounder corners, and flat fills with a soft
- * glow in place of Breeze's gradients.
+ * The Freeorbit look, Nebula (docs/design/looks/freeorbit.md, D-DS-200 to
+ * D-DS-209): the app's own look and the default for a new install. A night
+ * sky from a nebula picture: a neutral blue-black page, an amber accent,
+ * sea-green for info and progress, and one sky behind the whole window that
+ * every panel shows through as tinted glass.
  *
  * It is the default look (D-DS-164): its rules sit on :root with no look set,
  * and on :root[data-look="freeorbit"], so frames, the gallery, and a new
  * install all draw it. They change values only, on top of Breeze's on :root,
- * which every look builds on. It has one theme, Deep orbit, dark and light.
- * The user's accent and preferences still apply: this file only tunes each
- * accent's values to the navy, Blue becoming the icon's sky blue.
+ * which every look builds on. Dark is Nebula; light keeps Deep orbit's values
+ * until it is drawn (Q-163). The user's accent and preferences still apply:
+ * this file tunes each accent's values, Amber being the default (D-DS-203).
  */
 :root:not([data-look]),
 :root[data-look="freeorbit"] {
   color-scheme: dark;
 
-  --color-bg: #0b1222;
-  --color-shell: #0f1830;
-  --color-surface: #131d35;
-  --color-surface-raised: #1a2644;
-  --color-border: #22304f;
-  --color-border-strong: #33446b;
-  --color-line-input: #5d6e96;
-  --color-overlay: rgb(4 8 18 / 72%);
-  --color-tint: rgb(160 200 255 / 4%);
-  --color-tint-strong: rgb(160 200 255 / 8%);
+  /* The one sky behind the window (D-DS-201): rust, teal, and cream
+     gradients blended in oklab, and a 2% grain so they never band. The body
+     paints it, fixed to the window, and a box title's patch repeats it. */
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(in oklab ellipse 60% 55% at 0% 100%, rgb(126 54 45 / 48%), rgb(126 54 45 / 24%) 30%, rgb(126 54 45 / 8%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 50% 45% at 100% 0%, rgb(87 176 167 / 26%), rgb(87 176 167 / 13%) 30%, rgb(87 176 167 / 4%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 30% at 70% 0%, rgb(197 187 156 / 14%), rgb(197 187 156 / 7%) 30%, rgb(197 187 156 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 30% 40% at 12% 70%, rgb(87 176 167 / 14%), rgb(87 176 167 / 7%) 30%, rgb(87 176 167 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 40% at 100% 100%, rgb(126 54 45 / 12%), rgb(126 54 45 / 6%) 30%, rgb(126 54 45 / 2%) 58%, transparent 85%);
 
-  --color-text: #e8edf7;
-  --color-text-secondary: #c3cce0;
-  --color-text-muted: #9ba8c2;
-  --color-text-faint: #66738f;
+  /* A neutral blue-black page; panels are tinted glass over the sky. */
+  --color-bg: #0b1119;
+  --color-shell: rgb(8 13 20 / 50%);
+  --color-surface: rgb(17 26 37 / 52%);
+  --color-surface-raised: rgb(23 34 47 / 62%);
+  --color-border: #1e2a37;
+  --color-border-strong: #2d3b4b;
+  --color-line-input: #74859a;
+  --color-overlay: rgb(3 8 12 / 72%);
+  --color-tint: rgb(200 220 255 / 4%);
+  --color-tint-strong: rgb(200 220 255 / 8%);
 
-  /* Blue, the default accent, as the icon's sky blue. Another accent's own
-     rules in tokens.css come later, so they still win. */
-  --color-accent: #62c6f2;
-  --color-accent-strong: #3aa8db;
-  --color-accent-soft: #173a57;
-  --color-on-accent: #06121f;
-  --color-info: #62c6f2;
+  --color-text: #ece9e3;
+  --color-text-secondary: #cacdd1;
+  --color-text-muted: #9aa3ad;
+  --color-text-faint: #616b77;
+
+  /* Amber, the default accent (D-DS-203), is in its own rules below; the
+     picture's sea-green glow is info and in progress, except under Sage,
+     which keeps tokens.css's own blue so they stand apart from its green. */
+  --color-info: #6cc6bb;
   --swatch-blue: #62c6f2;
+  --swatch-amber: #eba24f;
 
-  --color-danger: #f0958a;
-  --color-status-done: #86d3a5;
-  --color-status-progress: #b3a6f0;
-  --color-status-waiting: #f2c46d;
-  --color-status-failed: #f0958a;
+  --color-danger: #f28b9a;
+  --color-status-done: #8fd3a8;
+  --color-status-progress: #6cc6bb;
+  --color-status-waiting: #e59a6c;
+  --color-status-failed: #f28b9a;
 
+  /* Depth comes from the glass, not a glow (D-DS-205). */
   --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
-  --shadow-dialog: 0 24px 64px -16px rgb(98 198 242 / 22%), 0 12px 40px rgb(0 0 0 / 55%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 55%);
   --shadow-menu: 0 10px 28px rgb(0 0 0 / 55%);
 
   --radius-small: 6px;
@@ -78,12 +88,61 @@
   --select-fill: var(--color-surface-raised);
   --assistant-toggle-fill: var(--color-surface-raised);
   --step-number-fill: color-mix(in srgb, var(--color-accent) 18%, transparent);
+
+  /* The sidebar, page head, and status bar are clear over the sky; the
+     sidebar holds a few stars, its tint fading out toward its edge so one sky
+     runs under it and the page (D-DS-210), and the status bar blurs what is
+     under it. */
+  --sidebar-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='420'%3E%3Cg fill='%23e8f2ef'%3E%3Ccircle cx='30' cy='40' r='.8' opacity='.7'/%3E%3Ccircle cx='160' cy='90' r='.6' opacity='.5'/%3E%3Ccircle cx='96' cy='170' r='1' opacity='.8'/%3E%3Ccircle cx='190' cy='240' r='.7' opacity='.6'/%3E%3Ccircle cx='54' cy='300' r='.6' opacity='.5'/%3E%3Ccircle cx='130' cy='360' r='.9' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 420px repeat,
+    linear-gradient(to right, rgb(5 9 15 / 45%), rgb(5 9 15 / 45%) 40%, rgb(5 9 15 / 0%)) border-box;
+  --statusbar-fill: rgb(5 9 15 / 55%);
+  --statusbar-blur: blur(14px);
+  --page-header-fill: transparent;
+
+  /* A list, menu, dialog, or tip sits over text, not over the sky, so it is
+     opaque: the glass's colour on the page (D-DS-204). */
+  --menu-fill: #121c27;
+  --dialog-fill: #0e161f;
+  --tip-fill: #0e161f;
 }
 
-/* Deep orbit, light. */
+/* Amber, the default accent (D-DS-203), tuned to the sky: with no accent set,
+   as frames draw a new install, and when the user picks it. In light, the
+   rules below keep Deep orbit's accent, and tokens.css's light amber wins. */
+:root:not([data-look]):not([data-accent]),
+:root[data-look="freeorbit"]:not([data-accent]),
+:root:not([data-look])[data-accent="amber"],
+:root[data-look="freeorbit"][data-accent="amber"] {
+  --color-accent: #eba24f;
+  --color-accent-strong: #cf8e45;
+  --color-accent-soft: #3a2e1e;
+  --color-on-accent: #181008;
+  --button-fill-primary-hover: #edab61;
+}
+
+/* Blue, the icon's sky blue. Light's is in the light rules below. */
+:root:not([data-look])[data-accent="blue"],
+:root[data-look="freeorbit"][data-accent="blue"] {
+  --color-accent: #62c6f2;
+  --color-accent-strong: #3aa8db;
+  --color-accent-soft: #173a57;
+  --color-on-accent: #06121f;
+}
+
+/* Light, with Deep orbit's values until Nebula's light is drawn (Q-163): no
+   sky and no glass. Amber, when set, is Breeze's light amber in tokens.css. */
 :root:not([data-look])[data-appearance="light"],
 :root[data-look="freeorbit"][data-appearance="light"] {
   color-scheme: light;
+
+  --sky: none;
+  --sidebar-fill: var(--color-shell);
+  --statusbar-fill: var(--color-shell);
+  --statusbar-blur: none;
+  --page-header-fill: var(--color-surface);
+  --menu-fill: var(--color-surface-raised);
+  --dialog-fill: var(--color-surface);
+  --tip-fill: var(--color-surface);
 
   --color-bg: #f3f6fb;
   --color-shell: #e8eef8;
@@ -105,6 +164,7 @@
   --color-accent-strong: #145a92;
   --color-accent-soft: #d9e9f7;
   --color-on-accent: #ffffff;
+  --button-fill-primary-hover: var(--color-accent-strong);
   --color-info: #1a6fb3;
   --swatch-blue: #1a6fb3;
 
@@ -123,8 +183,8 @@
   --color-pressed: color-mix(in srgb, var(--color-surface) 92%, var(--color-shade));
 }
 
-/* The other accents, their soft fill tuned to the navy (D-DS-165). Blue is in
-   the rules above, since it is the default accent: the icon's sky blue. */
+/* The other accents, their soft fill tuned to the dark page (D-DS-165). Amber
+   and Blue are in the rules above. */
 :root:not([data-look])[data-accent="sage"],
 :root[data-look="freeorbit"][data-accent="sage"] {
   --color-accent-soft: #1d3d3c;
@@ -133,11 +193,6 @@
 :root:not([data-look])[data-accent="violet"],
 :root[data-look="freeorbit"][data-accent="violet"] {
   --color-accent-soft: #2f2a52;
-}
-
-:root:not([data-look])[data-accent="amber"],
-:root[data-look="freeorbit"][data-accent="amber"] {
-  --color-accent-soft: #3d3423;
 }
 
 /* Freeorbit's corner variants (D-DS-165): its own is the default above. */

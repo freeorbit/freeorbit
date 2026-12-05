@@ -11,7 +11,8 @@
 @import "./looks/freeorbit.css";
 
 :root {
-  /* Blue, the default accent, as it shows on dark. */
+  /* Blue, the base accent before one is set, as it shows on dark. A new
+     install sets Amber (D-DS-203). */
   --color-accent: #6cb4e8;
   --color-accent-strong: #3d8fc9;
   --color-accent-soft: #1f3a50;
@@ -257,8 +258,11 @@ body,
   margin: 0;
 }
 
+/* The page, and the look's sky over it, fixed to the window (D-DS-201). */
 body {
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--sky, none);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);

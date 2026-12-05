@@ -22,9 +22,11 @@ Every value a look or theme may change is a CSS custom property, in one of three
 
 1. **Primitive.** The raw scales: the greys, the space steps, the radius steps, the type sizes and weights. Themes and looks set these.
 2. **Semantic.** What a value is for: `--color-surface`, `--color-text-muted`, `--space-3`, `--radius`, `--border-width`, `--font-weight-strong`. Pages and plugins read only these.
+   - `--sky` is the look's backdrop: images painted over `--color-bg` behind the whole window, fixed to it, and `none` where a look has none, such as Breeze (D-DS-209). Only the body and a group box's title patch read it.
 3. **Component.** One ui-kit piece's own knobs, named after the piece. Only that piece reads them, as `var(--button-fill, <semantic default>)`, so a look sets only the ones it changes. Each control has its fill, border, corner, and padding, and a few have a shadow (D-DS-032):
    - `--button-*` (and `--button-fill-primary`), `--field-*`, `--select-*`, `--menu-*`, `--check-*`, `--radio-*`, `--card-*`, `--segmented-*`, `--panel-*`, `--inset-*`, `--rows-*`, `--dialog-*`, `--help-*`, `--step-number-*`, `--assistant-toggle-fill`, `--icon-own`, `--icon-standard`, `--icon-star`, `--window-button-radius`, `--window-close-fill`, `--window-close-text`, and `--tab-indicator` and `--task-tab-indicator`.
-   - Also `--guide-*`, `--progress-*`, `--card-picked-*`, `--table-*`, `--tip-*`, `--placeholder-*`, `--scrollbar-*`, each piece's own size token, and `--legend-bg`, the color a group box's title sits on.
+   - Also `--guide-*`, `--progress-*`, `--card-picked-*`, `--table-*`, `--tip-*`, `--placeholder-*`, `--scrollbar-*`, each piece's own size token, and `--legend-bg`, the fill a group box sits on (none on the page, a panel's or dialog's on one).
+   - The shell's `--sidebar-fill`, `--statusbar-fill`, and `--statusbar-blur`, and the page head's `--page-header-fill` (D-DS-209).
    - Each piece's own list is in its spec under [pieces/](pieces). More knobs are added when a look needs them, not before.
 
 ## Who reads what

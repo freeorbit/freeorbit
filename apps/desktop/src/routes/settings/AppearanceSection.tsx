@@ -155,7 +155,7 @@ export function ThemeRow({ busy, onChoose }: { busy: boolean; onChoose: (appeara
 /** One accent from the built-in set, named beside the swatches (APP-22). */
 export function AccentRow({ busy, onChoose }: { busy: boolean; onChoose: (appearance: Appearance, accent: Accent) => void }) {
   const { state } = useAppState();
-  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
+  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Amber";
   return (
     <FormRow label="Accent" note="The main button and the selected item.">
       <div className={styles.swatches} role="radiogroup" aria-label="Accent">
@@ -271,8 +271,8 @@ export function AppearanceSection({ busy, save }: SaveGroupProps) {
 
   const row = (item: (typeof LOOK_ROWS)[number]) =>
     item.key === "scheme" && !hasSchemes(state.look.name) ? (
-      <FormRow key={item.key} label={item.label} note="Deep orbit is the Freeorbit look's one scheme.">
-        <span className={styles.oneScheme}>Deep orbit</span>
+      <FormRow key={item.key} label={item.label} note="Nebula is the Freeorbit look's one scheme.">
+        <span className={styles.oneScheme}>Nebula</span>
       </FormRow>
     ) : (
       <FormRow key={item.key} label={item.label} note={item.note}>

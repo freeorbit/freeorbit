@@ -4,8 +4,8 @@ Freeorbit's own look, Nebula (D-DS-200), and the default for a new install (D-DS
 
 Nebula refines Deep orbit (D-DS-163, superseded), after feedback that Deep orbit's navy, cyan accent, and glow read as generic and machine-made. The research and the rounds behind it are in [look-directions.md](../../research/look-directions.md).
 
-- **Not built yet.** The app (`packages/ui-kit/src/looks/freeorbit.css`) and freeorbit.org (`site/src/styles/tokens.css`) still draw Deep orbit. They change together in one chunk, since `site/src/styles/palette.test.ts` holds them to the same values.
-- **The draft.** [nebula.css](../../research/look-directions/nebula/nebula.css) is the look as one stylesheet over today's Freeorbit look, approved on four key screens on 2026-12-05.
+- **Where it is.** The app draws it from `packages/ui-kit/src/looks/freeorbit.css` and freeorbit.org from `site/src/styles/tokens.css`, built in CH-83; `site/src/styles/palette.test.ts` holds them to the same values. The site's shots and clips are re-shot in it in CH-84 (D-APP-166).
+- **The draft.** [nebula.css](../../research/look-directions/nebula/nebula.css) is the look as one stylesheet over Deep orbit, approved on four key screens on 2026-12-05. The build follows it, with the changes in D-DS-204 to D-DS-209.
 
 ## In one paragraph
 
@@ -32,13 +32,13 @@ Body text has a line height of 1.6 on the site.
 
 ## Color
 
-Dark is the default. Nebula's light appearance is not drawn yet (Q-163), so light keeps Deep orbit's values until it is. The app's token names are in [nebula.css](../../research/look-directions/nebula/nebula.css); the site's are below.
+Dark is the default. Nebula's light appearance is not drawn yet (Q-163), so light keeps Deep orbit's values until it is. The app's token names are in `packages/ui-kit/src/looks/freeorbit.css`; the site's are below.
 
 | Role | Token | Dark | Light, Deep orbit's for now |
 | --- | --- | --- | --- |
 | Page background | `--color-page` | `#0b1119` | `#f3f6fb` |
-| Raised band; in the app, the sidebar, page head, and status bar | `--color-page-raised` | clear: `rgb(8 13 20 / 50%)` over the sky | `#e8eef8` |
-| Card / panel | `--color-surface` | glass: `rgb(17 26 37 / 52%)` | `#ffffff` |
+| Raised band; in the app, the sidebar, page head, and status bar | `--color-page-raised` | clear: `rgb(8 13 20 / 50%)` over the sky; on the site, `#0a0f17` | `#e8eef8` |
+| Card / panel | `--color-surface` | glass: `rgb(17 26 37 / 52%)`; on the site, `#0e161f` | `#ffffff` |
 | Raised panel | `--color-surface-raised` | glass: `rgb(23 34 47 / 62%)` | `#f6f8fc` |
 | Line | `--color-line` | `#1e2a37` | `#d3dcea` |
 | Input border | `--color-line-input` | `#74859a` | `#7a869e` |
@@ -55,7 +55,8 @@ Dark is the default. Nebula's light appearance is not drawn yet (Q-163), so ligh
 | Waiting on you | `--color-waiting` | `#e59a6c` copper | `#8a5a08` |
 | Failed | `--color-failed` | `#f28b9a` | `#b3412f` |
 
-- **Amber** is the accent for a new install (D-DS-203). The user's other accents still apply, Blue as the icon's sky blue.
+- **Amber** is the accent for a new install (D-DS-203), in every look (D-DS-208). The user's other accents still apply, Blue as the icon's sky blue. In light, Amber is Breeze's light amber until Q-163.
+- **On the site**, which has no sky but the hero's, a glass value is that glass over the plain page.
 - **Waiting** is copper, not yellow, so it is never confused with the amber accent.
 - **Star** marks one small thing, such as the Assistant's star (D-DS-175). Never text that carries meaning on its own, and never a button.
 
@@ -73,8 +74,11 @@ One background behind the whole window, painted on the page and seen through eve
 | Grain | Fractal noise at 2% | Over the whole sky, so gradients do not band |
 
 - **Gradients** blend in oklab with eased stops. A 7% grain showed as noise, and none showed bands.
-- **Clear surfaces.** The sidebar and status bar are 50 to 55% tint over the sky; the status bar also blurs what scrolls under it, 14px.
-- **Box titles.** The patch that hides a frame line behind a title is painted with the same sky, fixed to the window, so it cannot be seen (D-DS-202).
+- **Clear surfaces.** The sidebar and status bar are 45 to 55% tint over the sky; the status bar also blurs what scrolls under it, 14px. The sidebar's tint fades to nothing over its outer 60%, so one sky runs from it into the page, with its thin line kept (D-DS-210).
+- **Box titles.** The patch that hides a frame line behind a title is painted with the same sky, fixed to the window, with the panel's glass over it when the box is on a panel, so it cannot be seen (D-DS-202, D-DS-209).
+- **Floating pieces.** An open list, menu, dialog, or tip sits over text, so it is opaque: the glass's colour on the page, `#121c27` for lists and menus and `#0e161f` for dialogs and tips (D-DS-204).
+- **On the site.** The hero shows the sky behind its orbit and stars, fading into the page at its foot (D-DS-207).
+- **Tokens.** The sky is `--sky`; the shell's fills are `--sidebar-fill`, `--statusbar-fill`, and `--statusbar-blur` ([theming.md](../theming.md#token-tiers), D-DS-209).
 - **Where it comes from.** Colours sampled from Ken's reference picture. The picture itself is not used: its source and licence are unknown.
 
 ### Measured contrast
@@ -110,7 +114,7 @@ As Deep orbit: the radii below, and outlined boxes with their titles on the fram
 | `--radius-large` | 12px | Cards, panels. |
 | `--radius-window` | 14px | A screenshot's window frame. |
 
-- **Depth** comes from glass panels over the sky, not from shadows or a glow.
+- **Depth** comes from glass panels over the sky, not from shadows or a glow. A dialog's shadow is plain black at 55% (D-DS-205).
 - **A step number** sits in a 32px rounded square of the accent at 18%.
 
 ## Icons

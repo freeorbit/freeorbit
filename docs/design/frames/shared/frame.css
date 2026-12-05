@@ -75,7 +75,7 @@ a {
   height: 100vh;
   border-right: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) var(--space-2) var(--space-3);
-  background: var(--color-shell);
+  background: var(--sidebar-fill, var(--color-shell));
 }
 
 .shell-brand {
@@ -186,7 +186,9 @@ a {
   height: var(--statusbar-height);
   border-top: var(--border-width) solid var(--color-border-strong);
   padding: 0 var(--space-4);
-  background: var(--color-shell);
+  background: var(--statusbar-fill, var(--color-shell));
+  -webkit-backdrop-filter: var(--statusbar-blur, none);
+  backdrop-filter: var(--statusbar-blur, none);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   white-space: nowrap;
@@ -264,7 +266,7 @@ body:has(.ai-panel) .statusbar {
   margin: 0 calc(-1 * var(--space-6)) var(--space-4) calc(-1 * var(--space-7));
   border-bottom: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) var(--space-6) var(--space-3) var(--space-7);
-  background: var(--color-surface);
+  background: var(--page-header-fill, var(--color-surface));
 }
 
 .content.with-panel > .fo-PageHeader-toolbar {
@@ -381,11 +383,6 @@ body:has(.ai-panel) .statusbar {
 /* Rows: a joined list of name, one supporting line, and a trailing item. */
 
 /* Overview block */
-
-/* A group box takes the color of what it sits on: the page, or a panel. */
-:root {
-  --legend-bg: var(--color-bg);
-}
 
 /* Tabs */
 

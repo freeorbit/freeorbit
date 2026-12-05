@@ -359,7 +359,8 @@
 }
 
 .fo-ConfirmDialog-dialog {
-  --legend-bg: var(--color-surface);
+  /* A box title in the dialog hides its line with the dialog's own fill. */
+  --legend-bg: var(--dialog-fill, var(--color-surface));
   box-sizing: border-box;
   width: min(var(--dialog-width), 100%);
   border: var(--dialog-border, var(--border-width) solid var(--color-border-strong));
@@ -1431,8 +1432,11 @@ ul.fo-Box-rows {
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
 
-/* The title and tag sit on the frame line and hide the line behind them.
-   --legend-bg is the color the box sits on: the page, or a panel. */
+/* The title and tag sit on the frame line and hide the line behind them
+   (D-DS-202). The patch repeats what the window shows there: the page, the
+   look's sky fixed to the window, and --legend-bg, the fill the box sits on
+   over them: none on the page, or a panel's. Over a glass panel the patch
+   is that glass over the same sky, so it cannot be seen. */
 .fo-GroupBox-legend {
   position: absolute;
   top: calc(-1 * var(--group-title-lift));
@@ -1446,7 +1450,9 @@ ul.fo-Box-rows {
 .fo-GroupBox-tag,
 .fo-GroupBox-end {
   padding: 0 var(--space-2);
-  background: var(--legend-bg, var(--color-bg));
+  background-color: var(--color-bg);
+  background-image: linear-gradient(var(--legend-bg, transparent), var(--legend-bg, transparent)), var(--sky, none);
+  background-attachment: fixed;
 }
 
 .fo-GroupBox-title {
@@ -1924,7 +1930,7 @@ ul.fo-Box-rows {
   margin: 0 calc(-1 * var(--page-padding-end)) var(--space-4) calc(-1 * var(--page-padding-start));
   border-bottom: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) calc(var(--page-padding-end) + var(--header-end-gap, 0px)) var(--space-3) var(--page-padding-start);
-  background: var(--color-surface);
+  background: var(--page-header-fill, var(--color-surface));
 }
 
 .fo-PageHeader-path {
@@ -3222,7 +3228,7 @@ ul.fo-Box-rows {
   width: var(--shell-width);
   border-right: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) var(--space-2);
-  background: var(--color-shell);
+  background: var(--sidebar-fill, var(--color-shell));
 }
 
 .fo-Shell-brand {
@@ -3425,7 +3431,9 @@ ul.fo-Box-rows {
   height: var(--statusbar-height);
   border-top: var(--border-width) solid var(--color-border-strong);
   padding: 0 var(--space-4);
-  background: var(--color-shell);
+  background: var(--statusbar-fill, var(--color-shell));
+  -webkit-backdrop-filter: var(--statusbar-blur, none);
+  backdrop-filter: var(--statusbar-blur, none);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   white-space: nowrap;

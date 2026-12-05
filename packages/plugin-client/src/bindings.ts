@@ -554,8 +554,8 @@ export const SENDER_ACTION = "explain-sender" as const;
 export const UPLINK_ID = "uplink" as const;
 
 /* Types */
-/**  A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30). */
-export type Accent = "blue" | "sage" | "violet" | "amber";
+/**  A built-in accent (APP-22). Amber until the user changes it (D-DS-203). */
+export type Accent = "amber" | "blue" | "sage" | "violet";
 
 export type AccountAccess = "read-only" | "read-write";
 
@@ -626,7 +626,7 @@ export type AppState_Deserialize = {
 	assistantOn: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
-	/**  Blue on a fresh install (APP-22). */
+	/**  Amber on a fresh install (APP-22, D-DS-203). */
 	accent: Accent,
 	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
 	look: Look,
@@ -644,7 +644,7 @@ export type AppState_Serialize = {
 	assistantOn: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
-	/**  Blue on a fresh install (APP-22). */
+	/**  Amber on a fresh install (APP-22, D-DS-203). */
 	accent: Accent,
 	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
 	look: Look,
@@ -3831,7 +3831,7 @@ export type ScanStatus_Serialize = {
 
 /**
  *  The Breeze look's greys: Breeze is neutral, Sage is tinted green. The
- *  Freeorbit look has one scheme, Deep orbit, so this waits while it is on.
+ *  Freeorbit look has one scheme, Nebula, so this waits while it is on.
  */
 export type Scheme = "breeze" | "sage";
 

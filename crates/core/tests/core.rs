@@ -191,7 +191,8 @@ fn secrets_are_scoped_per_plugin() {
 
 #[test]
 fn a_fresh_install_has_everything_off() {
-    // APP-39.2: a new install starts in the Freeorbit look (D-DS-164).
+    // APP-39.2: a new install starts in the Freeorbit look (D-DS-164), with
+    // its Amber accent (D-DS-203).
     let dir = tempfile::tempdir().unwrap();
     let state = open(dir.path()).app_state().unwrap();
     assert_eq!(
@@ -200,7 +201,7 @@ fn a_fresh_install_has_everything_off() {
             privacy_accepted: false,
             assistant_on: false,
             appearance: Appearance::Dark,
-            accent: Accent::Blue,
+            accent: Accent::Amber,
             look: Look {
                 name: LookName::Freeorbit,
                 scheme: Scheme::Breeze,
@@ -327,7 +328,8 @@ fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
         motion: Motion::Reduce,
         title_bar: TitleBar::System,
     };
-    core.set_appearance(Appearance::Light, Accent::Amber)
+    // Not the defaults, so the reset below has something to put back.
+    core.set_appearance(Appearance::Light, Accent::Violet)
         .unwrap();
     let state = core.set_look(&look).unwrap();
     assert_eq!(state.look, look);

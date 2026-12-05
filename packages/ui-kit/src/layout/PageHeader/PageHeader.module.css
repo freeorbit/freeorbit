@@ -33,7 +33,7 @@
   margin: 0 calc(-1 * var(--page-padding-end)) var(--space-4) calc(-1 * var(--page-padding-start));
   border-bottom: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) calc(var(--page-padding-end) + var(--header-end-gap, 0px)) var(--space-3) var(--page-padding-start);
-  background: var(--color-surface);
+  background: var(--page-header-fill, var(--color-surface));
 }
 
 .path {

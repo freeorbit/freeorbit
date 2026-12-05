@@ -18,7 +18,7 @@ await withBrowser(async ({ browser, open }) => {
       if (${JSON.stringify(variant)} !== "current") root.dataset.variant = ${JSON.stringify(vname)};
       for (const href of ${JSON.stringify(sheets)}) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; }); }
       ${scripts.join("\n")}
-      document.getAnimations().forEach(a => a.finish());
+      document.getAnimations().forEach(a => { try { a.finish(); } catch { a.cancel(); } });
       await document.fonts.ready; await new Promise(r => setTimeout(r, 400));
       return Math.max(root.scrollHeight, ${WINDOW[1]});
     })()`);
