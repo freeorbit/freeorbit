@@ -4,6 +4,7 @@ Decisions in design that a later one replaced, with what replaced them. Cite one
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-163 | 2026-11-28 | The Freeorbit look is Deep orbit: midnight navy, the icon's sky blue as accent, a star-yellow highlight, an orbit motif, 12px corners, and Noto Sans throughout. | Calm and guiding as brand.md asks, built on the icon's own colours so the icon is never recoloured, with no font to load. Ken, CH-50 (Q-043). | superseded by D-DS-200 |
 | D-DS-121 | 2026-11-23 | Gallery snapshots take nine looks: Breeze and Sage, dark and light, Comfortable and Compact, plus the stress look (light, round, compact, large). | The gate names look, theme, and density; stress breaks pieces first. Ken left the pick to the agent, 2026-11-23. | superseded by D-DS-122 |
 | D-DS-120 | 2026-11-23 | Each piece lists the states it can be in; the state gate needs a style and a gallery sample for each. | A state with no prop cannot be reached. Ken sees the list once built, 2026-11-23. | superseded by D-DS-135 |
 | D-DS-116 | 2026-11-23 | "An allow-list entry names a decision": the 20 entries there today name none. How do they get one? One decision covers the 20 as the baseline | Each keeps its reason and gains that ID. Any later entry names a decision of its own. | superseded by D-DS-136 |

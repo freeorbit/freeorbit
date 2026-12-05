@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185) | Done 2026-11-03 | In progress 2026-12-04: CH-82 channel research done; next Ken picks the channels and the contributor readiness work |
+| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200), next CH-83 builds it | Done 2026-11-03 | In progress 2026-12-04: CH-82 channel research done; next Ken picks the channels and the contributor readiness work |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | Done 2026-12-03: CH-81, 90 guides; CH-80 after CH-53 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
@@ -36,6 +36,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CH-80 | Count what matters | GM-16, GM-35 | Uplink | The no-guide nudge and "to find" count only key categories and lead with coverage; rows with an unsubscribe link are not gaps (D-GM-228). | None | Not started | After CH-53 (D-GM-232). Story change first (Step 1), then frames. |
+| CH-83 | Build the Nebula look | none | App | The Freeorbit look as Nebula (D-DS-200 to D-DS-203) in the app and on freeorbit.org together, with the frames redrawn in it. | None | Not started | Answer Q-165 and Q-166 at its start; light waits on Q-163. |
 | CH-70 | AUR package | none | App | Freeorbit in the AUR, built from the release source, with the AUR's updates in place of the app's (D-APP-152). | None | Not started | After CH-53's first public release. |
 | CH-71 | Flatpak on Flathub | none | App | Freeorbit on Flathub: a Flatpak manifest, its permissions kept to what the app uses, and Flathub's updates in place of the app's (D-APP-152). | None | Not started | After CH-53's first public release; Flathub's review needs the public source. |
 | 36 | Community looks and themes | APP-40 to APP-43 | App | Community looks and themes: find, install, update, remove, and make one, as checked data (D-APP-128). | None | Not started | After CH-53; waits on the community format (Q-044, Q-046, Q-078). |

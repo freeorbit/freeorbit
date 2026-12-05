@@ -62,9 +62,9 @@ What is never done to the icon and the name (D-DS-077).
 
 ## Color and type
 
-The brand's own palette is [the Freeorbit look](looks/freeorbit.md) (D-DS-163), built on the icon's blue and yellow. freeorbit.org uses it. In the app, a screen takes its colors from the look and theme, and its accent from the user.
+The brand's own palette is [the Freeorbit look](looks/freeorbit.md), Nebula (D-DS-200): a blue-black night sky with an amber accent, beside the icon's own colours. The app and freeorbit.org draw Deep orbit until the chunk that builds it. In the app, a screen takes its colors from the look and theme, and its accent from the user.
 
-- **Default.** Freeorbit, dark, with the blue accent as the icon's sky blue, is what a new install, every frame, the site, the video, and every shot show (D-DS-164). Breeze is the other built-in look.
+- **Default.** Freeorbit, dark, with the amber accent (D-DS-203), is what a new install, every frame, the site, the video, and every shot show (D-DS-164). Breeze is the other built-in look.
 - **Typeface.** Noto Sans, bundled, in weights 400 and 600.
 
 ## Voice
