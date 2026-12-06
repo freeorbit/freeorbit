@@ -110,8 +110,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-84
 
-- `pnpm media:capture` for every shot and clip in `media/shots.json`, light and dark, in Nebula and its Daylight; the site and README take them; then freeorbit.org is deployed (D-APP-166).
-- Scroll Settings and Downlink's Requests in the app and time the frames, for PERF-105.
+- Done 2026-12-06: shots, clips, videos, and the social preview in Nebula and Daylight; PERF-105 measured, no dropped frames.
 
 ### CH-85
 
