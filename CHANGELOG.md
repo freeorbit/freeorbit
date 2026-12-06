@@ -43,8 +43,13 @@ Freeorbit has a new look, Nebula: a calm night sky with an amber accent and glas
 
 ### Fixed
 - **Uplink:** Mail from a friend's web.de address no longer adds a WEB.DE row to your checklist.
+- **Uplink:** A paused copy names its folders again, and Tell your contacts' list and message fill their column.
+- **Downlink:** When you mark a reply, the form scrolls clear of the buttons at the bottom.
+- Settings keeps its page header in place, so nothing scrolls under the window buttons.
+- In a narrow window, the catalog's list shows whole.
 
 ### Known issues
+- **Downlink:** Access and erasure letters ask for less than the law allows, and a due date does not yet wait while a company checks your ID, or count from when a posted letter arrives. These come in the next release.
 - **Uplink:** Mail from a friend on orange.fr or free.fr can add an Orange or Free row to your checklist. If you have no account there, leave the row alone.
 - A Google Takeout made in a language other than English is read as having no mail.
 - Windows warns that the setup comes from an unknown publisher, because it is not code-signed yet. Choose More info, then Run anyway.
