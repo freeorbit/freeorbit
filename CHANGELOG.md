@@ -31,6 +31,24 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+Freeorbit has a new look, Nebula: a calm night sky with an amber accent and glass panels, and a pale light version, Daylight. A new Solid panels setting turns the sky and glass off.
+
+### New
+- Solid panels, in Settings under Appearance, turns the look's sky and glass off. The page becomes one plain colour, and panels, the sidebar, the page head, and the status bar become solid. Nothing on a screen moves.
+
+### Changed
+- The Freeorbit look is now Nebula: a blue-black night sky with an amber accent, sea-green for progress, and glass panels. In light, it is Daylight, a cool pale page with white panels. Every button and list is where it was.
+- A new install starts with the amber accent in every look. An accent you already chose is kept.
+- **Uplink:** The GMX and WEB.DE guides are gone, because a scan cannot find those accounts.
+
+### Fixed
+- **Uplink:** Mail from a friend's web.de address no longer adds a WEB.DE row to your checklist.
+
+### Known issues
+- **Uplink:** Mail from a friend on orange.fr or free.fr can add an Orange or Free row to your checklist. If you have no account there, leave the row alone.
+- A Google Takeout made in a language other than English is read as having no mail.
+- Windows warns that the setup comes from an unknown publisher, because it is not code-signed yet. Choose More info, then Run anyway.
+
 ## 0.1.0 (2026-12-03)
 
 The first release of Freeorbit, a desktop app that puts you in control of your data, one plugin at a time. It comes with two plugins: Uplink moves your email away from Gmail, and Downlink asks companies what they hold about you. The assistant is optional throughout.
