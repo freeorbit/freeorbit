@@ -84,7 +84,12 @@ A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. 
 ## What a release waits on
 
 <!-- wf:local waits -->
-The open questions a release still waits on are under "Chunks 19c" in the open questions log: `pnpm doc:find "Chunks 19c" docs/log/open-questions.md`. Examples are the update host, a Windows run, and the rename. A pre-release goes ahead only once the owner accepts each one. A stable version waits until each is resolved.
+The open questions a release still waits on are in the open questions log, such as an update between two real versions, or a Windows or macOS run:
+
+- Those under "19j: Update host": `npx wf doc:find "19j" docs/log/open-questions.md`.
+- Those whose Revisit when names a published release: `grep -n "published" docs/log/open-questions.md`.
+
+A pre-release goes ahead only once the owner accepts each one. A stable version waits until each is resolved.
 <!-- /wf:local waits -->
 
 ## Versions
