@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 28ae57c5 on 2026-12-06, diff, plus uncommitted changes.
-Deep reviewed: cf9c4ec2 on 2026-12-05, plus uncommitted changes.
+Last reviewed: 2ae1c1e3 on 2026-12-06, diff, plus uncommitted changes.
+Deep reviewed: 2ae1c1e3 on 2026-12-06.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `28ae57c5` and uncommitted, media and docs only | 2026-12-06 | diff |
-| `cf9c4ec2..020c4693` and uncommitted | 2026-12-06 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-106](#err-106) | Low | deferred | AppStateProvider writes ten root attributes while it renders | apps/desktop/src/app/appState.tsx:124 |
 | [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
 | [UI-048](#ui-048) | Low | accepted | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-271](#mod-271) | Low | accepted | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
@@ -50,10 +48,32 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-105](#perf-105) | Low | fixed | The fixed-attachment sky may repaint on scroll, on the body and on every box title patch | packages/ui-kit/src/layout/GroupBox/GroupBox.module.css:26 |
-| [MOD-407](#mod-407) | Low | fixed | look-shots still draws frames with Blue, the old default accent | tools/design/look-shots.mjs:27 |
+| [CMT-118](#cmt-118) | Low | fixed | look-shots' header still says it sets the accent | tools/design/look-shots.mjs:3 |
+| [CMT-117](#cmt-117) | Low | fixed | theming.md says only the body and a box title read --sky; --surface-backdrop reads it too and is listed nowhere | docs/design/theming.md:25 |
+| [CMT-116](#cmt-116) | Low | fixed | The schema-rollback test helpers name migrations that are no longer the ones they replay | crates/core/tests/core.rs:248 |
+| [CMT-115](#cmt-115) | Low | fixed | The comment over the setup's shared rows also covers PanelsRow, which the setup does not use | apps/desktop/src/routes/settings/AppearanceSection.tsx:90 |
+| [CMT-114](#cmt-114) | Low | fixed | AppState.look's doc lists five of the nine choices | crates/core/src/storage/settings.rs:346 |
+| [MOD-409](#mod-409) | Low | fixed | look::read, look::write, and look::KEYS are pub but used only inside core | crates/core/src/app/look.rs:119 |
+| [TEST-085](#test-085) | Low | fixed | Solid panels' six opaque fills are hand-worked glass-over-page values that nothing checks | packages/ui-kit/src/looks/freeorbit.css:248 |
+| [PERF-106](#perf-106) | Low | fixed | Each look change commits nine single-column UPDATEs, and Reset eleven, while holding the app database lock | crates/core/src/app/look.rs:134 |
 
 ## Open
+
+### ERR-106
+
+**AppStateProvider writes ten root attributes while it renders**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | REACT-EFFECT |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | appState.tsx:124-141 sets document.documentElement.dataset (look, appearance, accent, scheme, density, font, textSize, corners, motion, panels) in the render body; the provider is 85 lines. |
+| Why it matters | Syncing with the DOM belongs in an effect; render stays pure, and each new look choice grows the provider (REACT-SIZE). |
+| Suggestion | Move the root attributes into a useRootLook(state, systemReduced) hook with useLayoutEffect, so they are still set before paint. |
+| Decision | Defer: a provider refactor beyond CH-85, 2026-12-06. |
 
 ### PERF-099
 
@@ -319,37 +339,139 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### PERF-105
+### CMT-118
 
-**The fixed-attachment sky may repaint on scroll, on the body and on every box title patch**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Low |
-| Rule | PERF-RENDER |
-| Note | 2026-12-06, CH-84: measured in the debug app, 1280x800, scrolling 40px a frame for 3 s: Downlink Requests on downlink-large-mix and Settings, Assistant, each 180 frames, p95 17 ms, worst 19 ms in Nebula against 20 ms in Breeze, none over 25 ms. No change needed. |
-| Found | 2026-12-06 |
-| Evidence | tokens.css paints --sky fixed on body; GroupBox title, tag, and end and Downlink's step foot paint fixed backgrounds too. A fixed background is painted against the viewport, so a scroll may repaint each one; WebKitGTK is the engine most prone to it. No scroll or frame budget is given for these pages and nothing was measured. |
-| Why it matters | Settings shows many box titles and Downlink's requests page is a hot path; dropped frames on scroll would show there first. |
-| Suggestion | Scroll Settings and Requests in the Linux app and check the frame time; if frames drop, paint the sky once on a fixed layer behind the page, and let the patches be transparent where they can. |
-| Decision | Accept: measure scrolling in CH-84's app run, fix only if frames drop, 2026-12-06. |
-
-### MOD-407
-
-**look-shots still draws frames with Blue, the old default accent**
+**look-shots' header still says it sets the accent**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | CS-MOD |
-| Note | 2026-12-06: look-shots leaves the accent unset, so the look's default applies. |
-| Found | 2026-12-06 |
-| Evidence | look-shots.mjs:27 sets root.accent = root.accent \|\| "blue", while migration 0010, settings::ACCENT, capture.mjs, and freeorbit.css now make Amber the default. |
-| Why it matters | Its pictures show a new install with an accent a new install no longer has. |
-| Suggestion | Leave the accent unset so the look's default applies, or set amber. |
-| Decision | Accept, fix now, 2026-12-06. |
+| Rule | CS-CMT |
+| Note | 2026-12-06: look-shots' header says the accent is the look's default. |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | look-shots.mjs:3-4 says the look, appearance, and accent are set on the root; since MOD-407's fix, :24-26 sets only look and appearance. |
+| Why it matters | The comment says the opposite of the fix. |
+| Suggestion | "with the look and appearance set on its root; the accent is the look's default". |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### CMT-117
+
+**theming.md says only the body and a box title read --sky; --surface-backdrop reads it too and is listed nowhere**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-06: theming.md names --surface-backdrop in the semantic tier and as a reader of --sky. |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | theming.md:25 names two readers; breeze.css:24 defines --surface-backdrop over var(--sky), painted by Requests.module.css:284 and pages.css:1208; no token tier names it. |
+| Why it matters | theming.md is where a look author learns what reads the sky, and a plugin reads a token the doc never names. |
+| Suggestion | Add --surface-backdrop to the semantic tier (D-DS-209) and name its readers at :25. |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### CMT-116
+
+**The schema-rollback test helpers name migrations that are no longer the ones they replay**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-06: back_to_schema_7 and _6 say 0008 and 0007 onward, and that they rely on 0010's rebuild. |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | core.rs:248-249 says back_to_schema_7 makes the next open run 0008 and 0009, and :263-264 says back_to_schema_6 replays 0007 to 0009; with 0010 and 0011 the replay runs to 0011, and works only because 0010 rebuilds app_setting from a fixed column list. |
+| Why it matters | A later migration that creates a table or index would fail on replay, and nothing warns. |
+| Suggestion | Say 0008 onward and 0007 onward and that the helper relies on 0010's rebuild, or build schema 7 from APP_MIGRATIONS[..7] as storage/mod.rs does. |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### CMT-115
+
+**The comment over the setup's shared rows also covers PanelsRow, which the setup does not use**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-06: PanelsRow moved beside AppearanceSection, unexported, its doc saying Settings' own (D-APP-167). |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | AppearanceSection.tsx:90-91 says the rows below are shared with the first-run setup; PanelsRow is exported under it, Setup.tsx:20 does not import it, and D-APP-167 keeps it in Settings only. |
+| Why it matters | The comment says Solid panels is in the setup, against the decision. |
+| Suggestion | Move PanelsRow out of the shared block, unexported, beside AppearanceSection. |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### CMT-114
+
+**AppState.look's doc lists five of the nine choices**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-06: AppState.look's doc says every APP-26 and APP-39 choice, as Look lists them. |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | settings.rs:346: "Scheme, density, font, text size, and corners (APP-26)." Look also holds the look name, Reduce motion, Solid panels, and the title bar; specta copies the doc into bindings.ts. |
+| Why it matters | A reader of AppState in Rust or TypeScript is told the look holds less than it does. |
+| Suggestion | "Every APP-26 and APP-39 choice (see Look)." |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### MOD-409
+
+**look::read, look::write, and look::KEYS are pub but used only inside core**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | RS-PUB |
+| Note | 2026-12-06: look::read, write, and KEYS are pub(crate). |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | look.rs:119 pub fn read, :134 pub fn write, :147 pub const KEYS; callers only lib.rs:240, :250 and settings.rs:361. |
+| Why it matters | A crate's pub items should be what other crates use. |
+| Suggestion | Make them pub(crate). |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### TEST-085
+
+**Solid panels' six opaque fills are hand-worked glass-over-page values that nothing checks**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | 2026-12-06: palette.test.ts checks Solid's shell, surface, and raised fills equal their glass over the page, dark and light; fails on a changed value. |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | freeorbit.css:248-250 and :259-261 hold #0a0f17, #0e161f, #121c27, #f3f6f9, #f8fafb, #fbfcfc; all six match glass over --color-bg today. site/src/styles/palette.test.ts:62-80 has overPage() but never reads the [data-panels="solid"] rules. |
+| Why it matters | A change to the glass alpha or the page colour leaves Solid on the old values, so Solid stops matching the glass it replaces (D-DS-213). |
+| Suggestion | One table test in palette.test.ts asserting shell, surface, and surface-raised in each Solid rule equal overPage(glass, color-bg) from its base block, dark and light. |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
+
+### PERF-106
+
+**Each look change commits nine single-column UPDATEs, and Reset eleven, while holding the app database lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | PERF-HOLD |
+| Note | 2026-12-06: set_look, reset_appearance, and set_appearance each write in one unchecked_transaction (lib.rs). |
+| Found | 2026-12-06, CH-85 deep run |
+| Evidence | look::write calls settings::set nine times (look.rs:134-143), each an autocommit UPDATE (settings.rs:101-107); reset_appearance clears 11 keys (lib.rs:246-255), all under the app_db mutex the job reporter also takes (jobs/mod.rs:141, :327, :332); WAL with default synchronous. |
+| Why it matters | At about 5 ms a WAL sync, a click waits 45 to 55 ms of its 100 ms budget, and a running job's progress write waits behind it. Constant, not growing with data. |
+| Suggestion | Run look::write, reset_appearance, and set_appearance in one unchecked_transaction, or one UPDATE of every look column; time set_look on ext4 to settle it. |
+| Decision | Accept, fix in CH-85, 2026-12-06. |
 

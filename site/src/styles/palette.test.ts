@@ -79,6 +79,20 @@ test("the site and the app hold the same Freeorbit colours, light and dark (MOD-
   }
 });
 
+test("Solid panels draws each glass fill as that glass over the plain page, dark and light (D-DS-213, TEST-085)", () => {
+  const rows: [string, string][] = [
+    [':root[data-look="freeorbit"] {', ':root[data-look="freeorbit"][data-panels="solid"]:not([data-appearance="light"]) {'],
+    [':root[data-look="freeorbit"][data-appearance="light"] {', ':root[data-look="freeorbit"][data-panels="solid"][data-appearance="light"] {'],
+  ];
+  for (const [glassHead, solidHead] of rows) {
+    const glass = appBlock(app, glassHead);
+    const solid = appBlock(app, solidHead);
+    for (const name of ["color-shell", "color-surface", "color-surface-raised"]) {
+      assert.equal(solid.get(name), overPage(glass.get(name), glass.get("color-bg")!), `${solidHead} ${name}`);
+    }
+  }
+});
+
 test("the site's hero sky is the app's (D-DS-207)", () => {
   const sky = (css: string) => css.match(/^ {2}--sky: ([\s\S]*?\));$/m)?.[1];
   assert.ok(sky(app), "freeorbit.css has no --sky");

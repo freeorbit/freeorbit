@@ -78,3 +78,6 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-45.5 | added | 2026-11-29 | D-DS-177 |
 | APP-45.6 | added | 2026-11-29 | D-DS-177 |
 | APP-26.14 | added | 2026-11-29 | D-APP-129 |
+| APP-22.3 | changed | 2026-12-06 | D-DS-203 |
+| APP-26.2 | changed | 2026-12-06 | D-DS-200 |
+| APP-26.15 | added | 2026-12-06 | D-DS-206 |

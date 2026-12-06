@@ -343,7 +343,7 @@ pub struct AppState {
     pub appearance: Appearance,
     /// Amber on a fresh install (APP-22, D-DS-203).
     pub accent: Accent,
-    /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
+    /// Every APP-26 and APP-39 choice, as `Look` lists them. Defaults on a fresh install.
     pub look: crate::app::look::Look,
     /// Ask on a fresh install (APP-11.6).
     pub launch_when_paused: LaunchWhenPaused,

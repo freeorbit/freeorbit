@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-167 | 2026-12-06 | Solid panels is stored as app_setting.look_panels, 'glass' or 'solid', default 'glass', by migration 0011, and offered in Settings only, not the first-run setup. | Ken, ch85-start page, 2026-12-06: it matches the other look_ columns; D-DS-206 names Appearance, and the setup can add it later. | active |
 | D-APP-166 | 2026-12-05 | The site's, README's, and hero clip's shots are re-shot in Nebula in their own chunk after CH-83 (CH-84); freeorbit.org is not deployed in Nebula until then. | Ken, ch83-start page, 2026-12-05: CH-83 stays the look only. | active |
 | D-APP-165 | 2026-12-03 | The Check workflow's rust-lint and rust-tests groups keep a cargo build cache. Each push to main runs every group and saves it. Pull requests only read it. | Dependencies were 78% of the Rust compile. A pull request's own cache serves only that pull request. The repo is public, so the run on main is free. | active |
 | D-APP-164 | 2026-12-03 | Pull requests run the kit's Check workflow in five groups: rust-lint, rust-tests, screens, design, rest. All but rest skip when untouched. Node 24 is a checksum-pinned download. | The repo is public, so Actions minutes are free; parallel groups keep a run short, and the kit's template has no setup-node step. | active |

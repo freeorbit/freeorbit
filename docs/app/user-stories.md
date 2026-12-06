@@ -457,7 +457,7 @@ Acceptance:
 
 - The choice is in Settings.
 - Light and Dark are both available. Dark is selected until I change it.
-- I can pick one accent from a small built-in set: Blue, Sage, Violet, and Amber. Blue, the accent on the frames, is selected until I change it.
+- I can pick one accent from a small built-in set: Blue, Sage, Violet, and Amber. Amber, the accent on the frames, is selected until I change it.
 - The selected accent is named next to the swatches, so the choice does not rely on color alone.
 - The shell and the open plugin use that appearance and accent.
 - The choice is still in effect the next time I open the app.
@@ -472,7 +472,7 @@ As an everyday user who likes to adjust my desktop, I want to choose the app's c
 Acceptance:
 
 - The choices are in Settings, under Appearance, next to Light or Dark and the accent from APP-22.
-- Color scheme: I pick one of the look's built-in schemes, and its first is selected until I change it. The Freeorbit look has Deep orbit, a calm night sky. The Breeze look has Breeze, with neutral greys, and Sage, with greys tinted green. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
+- Color scheme: I pick one of the look's built-in schemes, and its first is selected until I change it. The Freeorbit look has Nebula, a calm night sky. The Breeze look has Breeze, with neutral greys, and Sage, with greys tinted green. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
 - Density: Comfortable or Compact. Comfortable is selected until I change it. Compact puts more rows on a screen.
 - Font: the bundled Noto Sans or my system's font. Noto Sans is selected until I change it. A text size of Small, Normal, or Large. Normal is selected until I change it.
 - Corners come from the look (APP-39). Each built-in look offers Square, its own, or Round, and its own is selected until I change it.
@@ -485,6 +485,7 @@ Acceptance:
 - The step finishes with AI off.
 - Making, editing, or importing my own color scheme is not part of this step; community themes are APP-40 to APP-43. Neither is picking any installed font, or setting spacing and corners with a slider.
 - Reduce motion: Off or On, and it follows my system's setting until I change it. With it on, nothing slides, rises, or draws itself; colors still change and progress still shows.
+- Solid panels: Off or On, and Off until I change it. With it on, the look's sky and glass are off: the page is one plain colour, and panels, the sidebar, the page head, and the status bar are solid, with nothing showing or blurring through them. Lists, menus, and dialogs look as before, and nothing on a screen moves. A look with no glass, such as Breeze, says so beside it.
 
 ## Looks and themes
 

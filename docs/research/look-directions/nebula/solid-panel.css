@@ -1,0 +1,23 @@
+/* Solid panels, draft "panel" (CH-85, D-DS-206): Nebula with its sky and glass
+   off, panels as in "shade", and the sidebar and status bar in the panel's own
+   fill, so the shell reads as a panel, as Breeze's does. */
+:root[data-panels="solid"]:not([data-appearance="light"]) {
+  --sky: none;
+  --color-shell: #0e161f;
+  --color-surface: #0e161f;
+  --color-surface-raised: #121c27;
+  --sidebar-fill: #0e161f;
+  --statusbar-fill: #0e161f;
+  --statusbar-blur: none;
+  --page-header-fill: transparent;
+}
+:root[data-panels="solid"][data-appearance="light"] {
+  --sky: none;
+  --color-shell: #f8fafb;
+  --color-surface: #f8fafb;
+  --color-surface-raised: #fbfcfc;
+  --sidebar-fill: #f8fafb;
+  --statusbar-fill: #f8fafb;
+  --statusbar-blur: none;
+  --page-header-fill: transparent;
+}

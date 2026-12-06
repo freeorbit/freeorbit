@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
-    LaunchWhenPaused, Look, LookName, MemorySecrets, Motion, PermissionError, Scheme, SecretStore,
-    SetupStep, TestFolderSecrets, TextSize, TitleBar,
+    LaunchWhenPaused, Look, LookName, MemorySecrets, Motion, Panels, PermissionError, Scheme,
+    SecretStore, SetupStep, TestFolderSecrets, TextSize, TitleBar,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
@@ -210,6 +210,7 @@ fn a_fresh_install_has_everything_off() {
                 text_size: TextSize::Normal,
                 corners: Corners::Own,
                 motion: Motion::System,
+                panels: Panels::Glass,
                 title_bar: TitleBar::Own,
             },
             launch_when_paused: LaunchWhenPaused::Ask,
@@ -245,7 +246,10 @@ fn the_setup_keeps_its_step_across_a_quit_and_ends_done() {
 }
 
 /// Take an install back to schema 7, before the support card's columns, so
-/// the next open runs migrations 0008 and 0009 as an update would.
+/// the next open runs migrations 0008 onward as an update would. Later
+/// columns stay; replaying them works because 0010 rebuilds app_setting from
+/// its own column list, so a later migration that makes a table or an index
+/// needs this helper to drop it too.
 fn back_to_schema_7(dir: &std::path::Path) {
     let db = rusqlite::Connection::open(storage::paths::app_db_path(dir)).unwrap();
     db.execute_batch(
@@ -260,7 +264,8 @@ fn back_to_schema_7(dir: &std::path::Path) {
 }
 
 /// Take an install back to schema 6, before the setup's column and the support
-/// card's, so the next open runs migrations 0007 to 0009 as an update would.
+/// card's, so the next open runs migrations 0007 onward as an update would,
+/// on `back_to_schema_7`'s terms.
 fn back_to_schema_6(dir: &std::path::Path) {
     let db = rusqlite::Connection::open(storage::paths::app_db_path(dir)).unwrap();
     back_to_schema_7(dir);
@@ -326,6 +331,7 @@ fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
         text_size: TextSize::Large,
         corners: Corners::Round,
         motion: Motion::Reduce,
+        panels: Panels::Solid,
         title_bar: TitleBar::System,
     };
     // Not the defaults, so the reset below has something to put back.

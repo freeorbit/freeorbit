@@ -32,7 +32,9 @@ use plugin_host::{files, permissions};
 use storage::settings;
 
 pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
-pub use app::look::{Corners, Density, Font, Look, LookName, Motion, Scheme, TextSize, TitleBar};
+pub use app::look::{
+    Corners, Density, Font, Look, LookName, Motion, Panels, Scheme, TextSize, TitleBar,
+};
 use app::secrets::TrackedSecrets;
 pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
@@ -232,10 +234,13 @@ impl Core {
     }
 
     /// Store the user's own look (APP-26). This does not change plugin data
-    /// or the assistant.
+    /// or the assistant. One transaction, so the app database's lock is held
+    /// for one commit, not one a choice (PERF-106).
     pub fn set_look(&self, look: &look::Look) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
-        look::write(&db, look)?;
+        let tx = db.unchecked_transaction()?;
+        look::write(&tx, look)?;
+        tx.commit()?;
         settings::app_state(&db)
     }
 
@@ -243,12 +248,14 @@ impl Core {
     /// accent, and the APP-26 look.
     pub fn reset_appearance(&self) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
+        let tx = db.unchecked_transaction()?;
         for key in [settings::APPEARANCE, settings::ACCENT]
             .iter()
             .chain(look::KEYS)
         {
-            settings::clear(&db, *key)?;
+            settings::clear(&tx, *key)?;
         }
+        tx.commit()?;
         settings::app_state(&db)
     }
 
@@ -260,8 +267,10 @@ impl Core {
         accent: Accent,
     ) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
-        settings::set(&db, settings::APPEARANCE, appearance.name())?;
-        settings::set(&db, settings::ACCENT, accent.name())?;
+        let tx = db.unchecked_transaction()?;
+        settings::set(&tx, settings::APPEARANCE, appearance.name())?;
+        settings::set(&tx, settings::ACCENT, accent.name())?;
+        tx.commit()?;
         settings::app_state(&db)
     }
 
