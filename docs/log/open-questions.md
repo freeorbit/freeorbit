@@ -10,6 +10,7 @@ Every question the app and its plugins have not settled, in one table under the 
 
 - **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path. The plan (19j): once the repo is public and two final releases are out, install the older AppImage and Windows setup, check from Settings, and see each update to the newer one through freeorbit.org, restart, and keep its data; then again with freeorbit.org's `app/latest.json` unreachable, to prove the GitHub fallback.
   - 2026-12-06: `v0.2.0-rc.1` is published, but a pre-release has no `latest.json`, so the updater never offers it. Run the test right after stable 0.2.0 is published.
+  - 2026-12-06: stable 0.2.0 is published, and an installed 0.1.0 on Linux found it through freeorbit.org (Ken). Install, the restart with data kept, the GitHub fallback, and Windows are still to run. The notes showed unformatted (CH-91).
 
 ## 36: Looks and themes
 
