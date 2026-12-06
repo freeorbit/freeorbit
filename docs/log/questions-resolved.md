@@ -140,6 +140,10 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-165 | Should a Solid panels setting turn the glass and sky off, and is the status bar's blur fast enough on slow graphics? | designer | designer | none | 2026-12-05 | 2026-12-05 | D-DS-206 |
 | Q-166 | Do the site's hero orbit and stars stay, or does freeorbit.org take Nebula's sky too? | designer | designer | none | 2026-12-05 | 2026-12-05 | D-DS-207 |
 | Q-163 | What does Nebula look like in light, and is its sky dark in both appearances? | designer | designer | none | 2026-12-05 | 2026-12-06 | D-DS-211 |
+| Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 | 2026-12-06 | none: providers.toml is compiled into the app, so it cannot go missing at run time; a bad one fails the build and tests (Ken, open-questions-dec, 2026-12-06) |
+| Q-059 | When is `main` protected, and with which rules? | owner | developer | none | 2026-11-03 | 2026-12-06 | D-WF-106 |
+| Q-157 | Who renews freeorbit.org's security.txt, which expires a year after CH-55, and should a check warn a month before? | developer | owner | none | 2026-11-29 | 2026-12-06 | D-APP-168 |
+| Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 | 2026-12-06 | none: the checklist in docs/research/launch-channels.md says where, and Ken writes each post by hand; CH-82 tracks the steps (Ken, open-questions-dec, 2026-12-06) |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

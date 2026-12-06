@@ -35,6 +35,8 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| CH-87 | Screen fixes | none | App, Uplink, Downlink | The frame-to-app gaps and screen faults left open (Q-167, Q-131, Q-144): fix each the user sees, redraw each frame short of the app. | None | Not started | Ken, open-questions-dec, 2026-12-06. Starts with a chunk-start page. |
+| CH-88 | Test data refresh | none | App, Uplink | Spam, Trash, and flags in the Takeout generator (Q-054), GT21 in DS-GM-40 (Q-150), and the three frame moments in scenarios (Q-155). | None | Not started | After CH-87 (Ken, open-questions-dec, 2026-12-06). |
 | CH-80 | Count what matters | GM-16, GM-35 | Uplink | The no-guide nudge and "to find" count only key categories and lead with coverage; rows with an unsubscribe link are not gaps (D-GM-228). | None | Not started | After CH-53 (D-GM-232). Story change first (Step 1), then frames. |
 | CH-70 | AUR package | none | App | Freeorbit in the AUR, built from the release source, with the AUR's updates in place of the app's (D-APP-152). | None | Not started | After CH-53's first public release. |
 | CH-71 | Flatpak on Flathub | none | App | Freeorbit on Flathub: a Flatpak manifest, its permissions kept to what the app uses, and Flathub's updates in place of the app's (D-APP-152). | None | Not started | After CH-53's first public release; Flathub's review needs the public source. |

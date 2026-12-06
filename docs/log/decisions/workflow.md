@@ -4,6 +4,7 @@ Decisions in workflow that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-WF-106 | 2026-12-06 | main is protected by ruleset 28636519: one approval after the last push, a green check, squash only, admin bypass. Release tags are limited once a collaborator joins. | Ken, open-questions-dec page, 2026-12-06, answering Q-059: the ruleset already runs since the repo went public; only the tag limit waits for a collaborator. | active |
 | D-WF-105 | 2026-11-27 | Q-069: the kit evals run by hand, before a kit release; none runs in CI. | Ken chose it 2026-11-27: one eval exists, so no key or budget to manage. | active |
 | D-WF-104 | 2026-11-26 | New chunks take a plain sequential CH-<n> with the name in a Title column; a split takes new numbers, never a letter. Done chunks keep their old IDs. | Ken asked 2026-11-26 for a proper naming strategy instead of 40a, 40b; the kit already reads CH-<n> beside a Title column. | active |
 | D-WF-103 | 2026-11-24 | PERF-WINDOW: a list that can pass 500 rows draws only the rows in view, and the hot-paths data table names its largest count. | So every plugin's long lists stay light, and the code review holds it (Ken, 2026-11-24). | active |
