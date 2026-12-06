@@ -58,7 +58,7 @@ test("the copy's lead line never says Copied for folders still to go", () => {
   const folder = (state: CopyFolder["state"]) => ({ included: true, state }) as CopyFolder;
   const three = [folder("copied"), folder("copying"), folder("pending")];
   assert.equal(leadLine("running", three, "a@b.test"), "Copying 3 folders to a@b.test.");
-  assert.equal(leadLine("paused", three, "a@b.test"), "Copying 3 folders to a@b.test is paused. 1 done so far.");
+  assert.equal(leadLine("paused", three, "a@b.test"), "Copying 3 folders to a@b.test is paused. 1 of 3 folders finished so far.");
   const failed = [folder("copied"), folder("failed")];
   assert.equal(leadLine("failed", failed, "a@b.test"), "Copied 1 of 2 folders to a@b.test. 1 failed.");
   assert.equal(leadLine("done", [folder("copied")], "a@b.test"), "Copied 1 folder to a@b.test.");

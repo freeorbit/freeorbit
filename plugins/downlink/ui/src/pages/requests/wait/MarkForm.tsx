@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, Checkbox, DateField, ErrorLine, FormRow, Panel, SectionLabel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
+import { useScrollClearOfFoot } from "./useScrollClearOfFoot.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Wait.module.css";
 
@@ -38,9 +39,7 @@ export function MarkForm({
   const name = view.company.name;
   // A mark's form opens under the buttons, which can be below the fold: bring it into view.
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (kind) box.current?.scrollIntoView({ block: "nearest" });
-  }, [kind]);
+  useScrollClearOfFoot(box, kind);
   // While paused for proof, a new request for it is "They asked again" (E2E-011).
   const marks = view.status === "waiting-on-id" ? MARKS.map((mark) => (mark.kind === "id-asked" ? AGAIN : mark)) : MARKS;
   const shown = kinds.flatMap((kind) => marks.filter((mark) => mark.kind === kind));

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 2ae1c1e3 on 2026-12-06, diff, plus uncommitted changes.
+Last reviewed: 6c56a960 on 2026-12-06, diff, plus uncommitted changes.
 Deep reviewed: 2ae1c1e3 on 2026-12-06.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `2ae1c1e3..6c56a960` and uncommitted | 2026-12-06 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -48,6 +50,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-119](#cmt-119) | Info | fixed | Two public functions have no comment above them | apps/desktop/src/app/lookRules.ts:30 |
+| [MOD-410](#mod-410) | Low | fixed | MarkForm reaches into the DOM from an effect and is over the function limit | plugins/downlink/ui/src/pages/requests/wait/MarkForm.tsx:22 |
 | [CMT-118](#cmt-118) | Low | fixed | look-shots' header still says it sets the accent | tools/design/look-shots.mjs:3 |
 | [CMT-117](#cmt-117) | Low | fixed | theming.md says only the body and a box title read --sky; --surface-backdrop reads it too and is listed nowhere | docs/design/theming.md:25 |
 | [CMT-116](#cmt-116) | Low | fixed | The schema-rollback test helpers name migrations that are no longer the ones they replay | crates/core/tests/core.rs:248 |
@@ -338,6 +342,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-119
+
+**Two public functions have no comment above them**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-12-06: name and read in the choice macro have doc comments; titleBarNote already had one above it. |
+| Found | 2026-12-06 |
+| Evidence | apps/desktop/src/app/lookRules.ts:30 titleBarNote and crates/core/src/storage/settings.rs:253 read have no doc comment (scan); hasGlass and panelsNote beside them do. |
+| Why it matters | A reader gets no hint of the contract on these two. |
+| Suggestion | Add a one-line doc comment to each. |
+| Decision | Accept, fix now, 2026-12-06. |
+
+### MOD-410
+
+**MarkForm reaches into the DOM from an effect and is over the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC, CS-MOD |
+| Note | 2026-12-06: the scroll-clear moved to useScrollClearOfFoot.ts beside the form; MarkForm is back under 100 lines. |
+| Found | 2026-12-06 |
+| Evidence | MarkForm is 111 lines (scan). CH-87's effect finds the panel's actions foot with closest and querySelector, reads getComputedStyle(foot).position, and sets form.style.scrollMarginBottom by hand. |
+| Why it matters | The form depends on a sibling's class and sticky state, sets an inline style outside the CSS modules, and the function went over 100 lines; another form above a pinned foot would copy the block. |
+| Suggestion | Move the scroll-clear into a small hook beside the form, such as useScrollClearOfFoot(ref, open), so MarkForm falls under 100 lines. |
+| Decision | Accept, fix now, 2026-12-06. |
 
 ### CMT-118
 

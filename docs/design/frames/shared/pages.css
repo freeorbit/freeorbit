@@ -155,6 +155,9 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  /* Below the breakpoint the list is a few rows, so it shows whole above the
+     plugin it opens, and the page scrolls as one (D-DS-217). */
+  --list-detail-stacked-height: none;
 }
 
 .app-Catalog-group {
@@ -500,6 +503,15 @@
 .app-ClaudeGroup-note p {
   margin: 0;
 }
+/* The page header stays in place and the sections scroll under it, so nothing
+   passes under the window's corner buttons (D-DS-216). */
+.app-Settings-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* The sections on the left and one section's groups beside them, as KDE's
    System Settings (D-DS-177). */
 .app-Settings-sections {
@@ -507,6 +519,18 @@
   grid-template-columns: var(--settings-list-width, 200px) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-6);
+}
+
+@media (min-width: 1101px) {
+  /* Its small padding, taken back by the margin, keeps a focus ring at the
+     edge from being cut, as PinnedFoot's middle does. */
+  .app-Settings-sections {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: calc(-1 * var(--space-1));
+    overflow-y: auto;
+    padding: var(--space-1);
+  }
 }
 
 .app-Settings-sectionList {
@@ -3098,6 +3122,9 @@ label.dr-Requests-choice {
 }
 
 .gm-TellContacts-hint {
+  /* No browser margin on a paragraph hint, so the list and the message fill
+     the column as the frame draws them (CH-87). */
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

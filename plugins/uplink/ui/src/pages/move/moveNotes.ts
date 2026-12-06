@@ -124,7 +124,7 @@ export function leadLine(phase: CopyPhase, ticked: CopyFolder[], address: string
   const done = ticked.filter((f) => f.state === "copied").length;
   const failed = ticked.filter((f) => f.state === "failed").length;
   if (phase === "running") return `Copying ${folders(ticked.length)} to ${address}.`;
-  if (phase === "paused") return `Copying ${folders(ticked.length)} to ${address} is paused. ${done} done so far.`;
+  if (phase === "paused") return `Copying ${folders(ticked.length)} to ${address} is paused. ${done} of ${folders(ticked.length)} finished so far.`;
   if (failed > 0) return `Copied ${done} of ${folders(ticked.length)} to ${address}. ${failed} failed.`;
   return `Copied ${folders(ticked.length)} to ${address}.`;
 }

@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-06: CH-85 Solid panels done; next CH-82's launch posts |
+| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-06: CH-87 Screen fixes done; next CH-82's launch posts |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | Done 2026-12-03: CH-81, 90 guides; CH-80 after CH-53 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-12-06: the legal reading done (Q-079, Q-081 resolved); next CH-89's legal fixes |
 
@@ -35,7 +35,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-87 | Screen fixes | none | App, Uplink, Downlink | The frame-to-app gaps and screen faults left open (Q-167, Q-131, Q-144): fix each the user sees, redraw each frame short of the app. | None | Not started | Ken, open-questions-dec, 2026-12-06. Starts with a chunk-start page. |
 | CH-88 | Test data refresh | none | App, Uplink | Spam, Trash, and flags in the Takeout generator (Q-054), GT21 in DS-GM-40 (Q-150), and the three frame moments in scenarios (Q-155). | None | Not started | After CH-87 (Ken, open-questions-dec, 2026-12-06). |
 | CH-89 | Legal fixes | DR-07, DR-09, DR-11, DR-12, DR-13 | Downlink | The legal reading's fixes: the GDPR ID pause, the post due date, fuller access and erasure letters, the ID reply by method, the UK s.164A reminder, language notes, and the law-file data (D-DR-074 to D-DR-083). | None | Not started | Before stable 0.2.0 (D-DR-082). The fixes and their sources are in [legal-reading.md](../research/legal-reading.md). |
 | CH-80 | Count what matters | GM-16, GM-35 | Uplink | The no-guide nudge and "to find" count only key categories and lead with coverage; rows with an unsubscribe link are not gaps (D-GM-228). | None | Not started | After CH-53 (D-GM-232). Story change first (Step 1), then frames. |

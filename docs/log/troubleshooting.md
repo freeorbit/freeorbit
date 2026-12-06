@@ -1057,3 +1057,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `tools/release/build-tools.txt` fetches the plugin from upstream's moving `continuous` release. Upstream rebuilt it on 2026-12-01, so the file no longer matched the hash recorded from the 2026-10-01 file. The check did its job (SEC-042).
 - **Fix.** Check the new file before trusting it. GitHub's release API gives the asset's date and digest; a download's `sha256sum` must match that digest. Then record the new hash, and move the tag to the fixed commit. Ken chose this over pinning the older tagged release `1-alpha-20250213-1`, which has a fixed URL.
 - **Check.** The Build workflow passes "Fetch and check the AppImage tools", and the installers are tried before publishing.
+
+### A screen shot before its help strip loaded
+
+2026-12-06. Fixed in the Reach; two other one-off flakes logged.
+
+- **Symptom.** In CH-87's deep run, gmail-notify-picked showed Tell your contacts with no "About telling your contacts" strip, twice in a row, where CH-83's picture had it.
+- **Cause.** `StepHelp` draws nothing until the step's hidden flag is read (`hidden === null`). In that scenario the read can land after the page has settled for 150 ms, so the run shoots first. With `wait 1500` the strip is there.
+- **Fix.** The Reach ends `until "About telling your contacts"`. Suspect the same when a help strip is missing on one run and not the next.
+- **Flakes, not hunted.** In the same run gm-guides-edit stopped at `click Guides` and gmail-ask-why-no-model showed a blank Checklist; both shot right by name straight after.

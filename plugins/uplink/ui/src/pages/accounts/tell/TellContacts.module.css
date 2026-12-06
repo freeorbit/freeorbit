@@ -144,6 +144,9 @@
 }
 
 .hint {
+  /* No browser margin on a paragraph hint, so the list and the message fill
+     the column as the frame draws them (CH-87). */
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

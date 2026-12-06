@@ -41,7 +41,7 @@ export function Settings() {
   const navigate = useNavigate();
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader path={[{ label: "Settings" }, { label: section.label }]} title={section.label} lead={section.lead} />
       <div className={styles.sections}>
         <div role="listbox" aria-label="Settings" className={styles.sectionList}>
