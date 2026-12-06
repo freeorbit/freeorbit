@@ -14,7 +14,7 @@ Covers: APP-05, APP-20. Both are high risk. They rely on the `update-feed` and `
 ### DS-APP-8. Feeds
 
 Covers: APP-05, APP-20
-Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`
+Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`, `gmail-gtab-update-ready`
 
 | | |
 | --- | --- |
@@ -26,6 +26,7 @@ Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`
 | State | What is already done |
 | --- | --- |
 | `app-update-ready` | `app-small`; the feed offers the next build (R-APP-53) |
+| `gmail-gtab-update-ready` | Uplink's `gmail-gtab-first-open`; the feed offers the next build; Claude answers at a person's pace, so a Guides run started on screen is still running when Install is pressed (D-APP-171) |
 
 ## Edge-case fixtures
 

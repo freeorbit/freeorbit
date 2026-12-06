@@ -90,43 +90,6 @@ function resolve(from, spec, files, packages) {
   return null;
 }
 
-/** Names a file passes on from others: `export { a } from "./x"` and `export * from "./y"`. */
-function reExports(path, files, packages) {
-  const text = files.get(path) ?? "";
-  const named = new Map();
-  const star = [];
-  for (const match of text.matchAll(/export\s+(type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
-    if (match[1]) continue;
-    const target = resolve(path, match[3], files, packages);
-    if (!target) continue;
-    for (const part of match[2].split(",")) {
-      const name = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/).pop();
-      if (name && !part.trim().startsWith("type ")) named.set(name, target);
-    }
-  }
-  for (const match of text.matchAll(/export\s+\*\s+from\s*["']([^"']+)["']/g)) {
-    const target = resolve(path, match[1], files, packages);
-    if (target) star.push(target);
-  }
-  return { named, star };
-}
-
-/** The files behind names imported from `path`, following re-exports. */
-function behind(path, names, files, packages, seen = new Set()) {
-  if (seen.has(path)) return [];
-  seen.add(path);
-  const { named, star } = reExports(path, files, packages);
-  if (named.size === 0 && star.length === 0) return [path];
-  const out = new Set();
-  for (const name of names) {
-    const target = named.get(name);
-    if (target) for (const file of behind(target, [name], files, packages, seen)) out.add(file);
-    else if (declares(files.get(path) ?? "", name)) out.add(path);
-    else for (const target of star) for (const file of behind(target, [name], files, packages, new Set(seen))) out.add(file);
-  }
-  return [...out];
-}
-
 const exported = new Map();
 
 /** Whether a file declares an export of that name itself, beside what it re-exports; read as screen-trace.mjs reads statements. */
@@ -135,27 +98,41 @@ function declares(text, name) {
   return exported.get(text).has(name);
 }
 
+/**
+ * A file's imports, read once for the graph and for the uses: each with the
+ * file it names, whether it takes the whole module (a default, namespace, or
+ * side-effect import), and the names it takes from braces, as that file
+ * exports them. Type-only imports are left out.
+ */
+function importsOf(path, text, files, packages) {
+  const out = [];
+  for (const match of text.matchAll(new RegExp(IMPORT_FROM, "g"))) {
+    if (match[1]) continue;
+    const target = resolve(path, match[3], files, packages);
+    if (!target) continue;
+    const braces = match[2].match(/\{([^}]*)\}/);
+    const names = (braces?.[1] ?? "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter((part) => part && !part.startsWith("type "))
+      .map((part) => part.split(/\s+as\s+/)[0]);
+    out.push({ target, whole: !match[2].trim().startsWith("{") || !braces, names });
+  }
+  for (const match of text.matchAll(new RegExp(IMPORT_BARE, "g"))) {
+    const target = resolve(path, match[1], files, packages);
+    if (target) out.push({ target, whole: true, names: [] });
+  }
+  return out;
+}
+
 /** What each file imports, as the files that hold what it uses. Type-only imports are left out. */
 export function importGraph(files, packages) {
   const graph = new Map();
   for (const [path, text] of files) {
     const deps = new Set();
-    for (const match of text.matchAll(new RegExp(IMPORT_FROM, "g"))) {
-      if (match[1]) continue;
-      const target = resolve(path, match[3], files, packages);
-      if (!target) continue;
-      const names = (match[2].match(/\{([^}]*)\}/)?.[1] ?? "")
-        .split(",")
-        .map((part) => part.trim())
-        .filter((part) => part && !part.startsWith("type "))
-        .map((part) => part.split(/\s+as\s+/)[0]);
-      const whole = !match[2].trim().startsWith("{");
+    for (const { target, whole, names } of importsOf(path, text, files, packages)) {
       if (whole || names.length === 0) deps.add(target);
-      for (const file of behind(target, names, files, packages)) deps.add(file);
-    }
-    for (const match of text.matchAll(new RegExp(IMPORT_BARE, "g"))) {
-      const target = resolve(path, match[1], files, packages);
-      if (target) deps.add(target);
+      for (const name of names) for (const [file] of origins(target, name, files, packages)) deps.add(file);
     }
     graph.set(path, deps);
   }
@@ -196,21 +173,9 @@ export function importUses(files, packages) {
   };
   for (const [path, text] of files) {
     if (!/\.tsx?$/.test(path)) continue;
-    for (const match of text.matchAll(new RegExp(IMPORT_FROM, "g"))) {
-      if (match[1]) continue;
-      const target = resolve(path, match[3], files, packages);
-      if (!target) continue;
-      const braces = match[2].match(/\{([^}]*)\}/);
-      if (!match[2].trim().startsWith("{") || !braces) note(target, path, ALL);
-      for (const part of braces?.[1].split(",") ?? []) {
-        const name = part.trim().split(/\s+as\s+/)[0];
-        if (!name || name.startsWith("type ")) continue;
-        for (const [file, inner] of origins(target, name, files, packages)) note(file, path, inner);
-      }
-    }
-    for (const match of text.matchAll(new RegExp(IMPORT_BARE, "g"))) {
-      const target = resolve(path, match[1], files, packages);
-      if (target) note(target, path, ALL);
+    for (const { target, whole, names } of importsOf(path, text, files, packages)) {
+      if (whole) note(target, path, ALL);
+      for (const name of names) for (const [file, inner] of origins(target, name, files, packages)) note(file, path, inner);
     }
   }
   return uses;

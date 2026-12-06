@@ -9,13 +9,13 @@ Starts from: `gmail-gtab-first-open`, `gmail-gtab-no-claude`, `gmail-gtab-confir
 
 | Part | Value |
 | --- | --- |
-| Seed and archive | DS-GM-23's archive, seed, and `small` profile; no new mailbox or persona |
+| Seed and archive | DS-GM-23's archive, seed, and `small` profile, with GT21's three sent mails after its mail, in these states only (D-GM-234); no new persona |
 | Fixed today | 2026-11-13 in Australia/Sydney, as formats.md gives.<br>• The `gmail-gtab-check-` states open on 2027-11-13, a year after our shipped guides were checked<br>• So GT12 to GT17's dates there fall a year later than written |
 | Stand-ins | The Claude stub (R-GM-83) on loopback (R-GM-31), logging each request (R-GM-32), with the fake key (R-GM-30) |
 | Markers | Stub pages and the guides it writes carry DS-GM-40's own `DLPH-` range, after DS-GM-39's (R-GM-29) |
 | Canaries | DS-GM-23's mail canaries, plus the Claude-key, own-guide, edited-found-guide, and flag-reason canaries (R-GM-21) |
 | Where canaries may show | Key: nowhere after save.<br>• Own guide and edited found guide: on screen and in an export<br>• Neither in a stub request<br>• Mail: never on the tab, the confirmation, or a request<br>• Flag reason: on screen on its guide only<br>• Never in a stub request or an export (D-GM-128) |
-| Counts | `small` only: 28 services in the roles below. `typical` and `large` are not run here |
+| Counts | `small` only: 31 services in the roles below. `typical` and `large` are not run here |
 | Catalog copy | GM-41 only. A scratch copy of the fixture catalog folder (R-GM-41) holding the current files of the GT1 I moved, GT10, and GT18, plus one README. Never the shipped catalog |
 | Checked in | The stub's request log, the stored guides after a restart, the export, the Check existing list, and the catalog copy's files |
 

@@ -33,20 +33,6 @@ None.
 
 None.
 
-## CH-88: Test data refresh
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-054 | When does the Takeout generator's mail get Spam, Trash, and the flags? | developer | developer | none | 2026-10-30 |
-| Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 |
-| Q-155 | Which scenarios should hold three moments their frames draw: an update while a job runs, a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
-
-- **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and DS-GM-05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
-  - The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
-  - Revisit when: the next test-data refresh that touches GM-07.
-- **Q-150.** Revisit when: the next chunk that changes DS-GM-23 small
-- **Q-155.** Revisit when: a chunk that refreshes Uplink's or the app's test data
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
@@ -63,6 +49,7 @@ None.
 | Q-152 | How should a row leaving a list fade out, when plugin lists update from live data and nothing knows which row left? | developer | developer | APP-26 | 2026-11-29 |
 | Q-153 | On Windows, should our own Maximize button open Snap Layouts, through a tauri-plugin-frame fork, a new library? | developer | owner | APP-39 | 2026-11-29 |
 | Q-154 | On macOS, should the app's own title bar use Overlay with the traffic lights at the left, the sidebar's brand row stepping clear of them? | developer | owner | APP-39 | 2026-11-29 |
+| Q-155 | Which scenarios should hold two moments their frames draw: a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
 | Q-158 | On GNOME on Wayland, does Reduce motion follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
 | Q-168 | On Windows and macOS, should Solid panels follow the system's reduce-transparency setting, as Reduce motion follows its own? | designer | developer | APP-26 | 2026-12-06 |
 | Q-169 | Does the targeted screen run leave out a screen the deep run finds changed, and does the sample run's result match its pictures (kit v1.40.0 steps 3 to 5)? | developer | developer | none | 2026-12-06 |
@@ -99,6 +86,7 @@ None.
   - Downlink's table is done. Ken kept it open on 2026-12-06 (next-plugin-dec) to come back to later.
   - Revisit when: Ken comes back to it, or a new plugin's Step 1 starts.
 - **Q-075.** Narrowed 2026-12-06 (Ken, open-questions-dec): the repo is public (D-APP-160) under the licence in D-APP-099, so only community plugin trust is open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces), and whether it can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
+  - Revisit when: a chunk starts APP-28 or the plugin marketplace.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
   - Revisit when: Q-075 is resolved.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
@@ -108,6 +96,8 @@ None.
 - **Q-152.** Revisit when: a chunk that changes useLive or how a plugin's lists refresh
 - **Q-153.** Revisit when: a Windows machine is available, or a chunk prepares the first published Windows release
 - **Q-154.** Revisit when: a Mac is available, or a chunk prepares the first published macOS release
+- **Q-155.** CH-88 built app-confirm-update's moment (D-APP-171, D-DS-218). gm-move (a paused copy still signed in) and gm-move-check-imap (a folder that differs at Fastmail) stay open: each needs the screens' GreenMail, since a built state keeps a sign-in only when its server outlasts the build.
+  - Revisit when: a chunk adds a live GreenMail Move scenario, or refreshes Uplink's Move test data.
 - **Q-158.** On GNOME on X11 it does not, and neither do Ubuntu's own GTK3 apps: GTK keeps Animations on (CH-73, desktop-checklist.md). Wayland was not checked, as the VM has no GPU.
   - Revisit when: an installed GNOME on Wayland is available, or a chunk changes how the app reads the system's motion setting.
 - **Q-168.** D-DS-215 keeps Solid panels a plain Off and On, since WebKitGTK on Linux matches neither value of `prefers-reduced-transparency`. Windows has Transparency effects, and WebView2 may report it; neither was checked.

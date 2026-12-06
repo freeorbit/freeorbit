@@ -192,3 +192,7 @@ Folders, backup, and guide links (APP-18, APP-21, APP-24).
 ### 38m
 
 The App's move to kit v0.69, in one chunk, since no code cites an App check.
+
+### CH-88
+
+- Done 2026-12-06: a scenario holds an update ready while a Guides run runs; app-confirm-update reached and its frame redrawn (D-APP-171, D-DS-218). gm-move and gm-move-check-imap stay under Q-155.

@@ -41,3 +41,7 @@ Move, Forwarding, and Tell.
 ### 38j3
 
 Accounts, Monitor, Retire, and the assistant.
+
+### CH-88
+
+- Done 2026-12-06: Takeout flags in DS-GM-27 (D-GM-233) and GT21 in DS-GM-40's states (D-GM-234); Q-054 and Q-150 resolved.

@@ -88,6 +88,8 @@ test("a changed export is traced to the files that import it, through the barrel
 
 test("a file that cannot be traced is untraced, and adds no screen", () => {
   assert.deepEqual(traced({ "packages/ui-kit/src/tokens.css": [10] }), { names: [], untraced: ["packages/ui-kit/src/tokens.css"] }, "an element selector's rule");
+  const failed = { before: rowsCss, old: [], now: [], unknown: true };
+  assert.deepEqual(traced({ "packages/ui-kit/src/Rows.module.css": failed }), { names: [], untraced: ["packages/ui-kit/src/Rows.module.css"] }, "git gave no changed lines");
   assert.deepEqual(traced({ "packages/ui-kit/src/Rows.tsx": [1, 4] }).untraced, [], "an import line names its binding, which is traced");
   const module = 'import "./side.css";\nregister(Row);\nexport function Row() {\n  return null;\n}';
   assert.equal(exportsReached(module, [2]), null, "a top-level statement is in no named thing");

@@ -9,7 +9,7 @@ Starts from: `gmail-prepare-started`
 | --- | --- |
 | Seed | `20261028` |
 | Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney |
-| Mail | DS-GM-23's mailbox as a Takeout (R-GM-43, R-GM-44), with core.md's contacts and calendars for each profile |
+| Mail | DS-GM-23's mailbox as a Takeout (R-GM-43, R-GM-44), with core.md's contacts and calendars for each profile<br>• From `small` up, some extras' mail in Spam, Trash, and Drafts<br>• Inbox mail flagged Starred, Important, or Unread at profiles.md's shares (D-GM-233) |
 | Profiles | `empty`, `tiny`, `small` (default), `typical`, `large` in 3 parts, `huge` opt-in<br>• Counts as core.md gives them<br>• `large`'s 001: contacts and calendars, no mail<br>• Its 002 and 003 hold mail<br>• The manifest gives each part's kinds |
 | Variant | `ines`: Ines Varga, 7 messages from 2 services, an empty contacts file, no Calendar folder |
 | Forms | ZIP by default; `small` also as `.tgz` |
