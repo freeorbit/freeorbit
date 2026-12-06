@@ -1,0 +1,27 @@
+/* Nebula light, Dawn: a warm cream sky with the same rust and teal washes, faint. */
+:root[data-variant="dawnb"][data-appearance="light"][data-accent] {
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(in oklab ellipse 60% 55% at 0% 100%, rgb(181 100 79 / 22%), rgb(181 100 79 / 11%) 30%, rgb(181 100 79 / 4%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 50% 45% at 100% 0%, rgb(87 176 167 / 20%), rgb(87 176 167 / 10%) 30%, rgb(87 176 167 / 3%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 30% at 70% 0%, rgb(214 196 150 / 30%), rgb(214 196 150 / 15%) 30%, rgb(214 196 150 / 5%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 30% 40% at 12% 70%, rgb(87 176 167 / 10%), rgb(87 176 167 / 5%) 30%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 40% at 100% 100%, rgb(181 100 79 / 9%), rgb(181 100 79 / 4%) 30%, transparent 85%);
+  --color-bg: #f3eee6;
+  --color-border: #e2d9cc; --color-border-strong: #cbbfae;
+  --color-text: #15202b; --color-text-secondary: #36414d; --color-text-muted: #525c67; --color-text-faint: #8a929b;
+  /* Amber stays the brand: the primary button keeps Nebula's amber with dark text; text and lines use a deeper amber. */
+  --color-accent: #8a4c0a; --color-accent-strong: #703d07; --color-accent-soft: #f4e2c8; --color-on-accent: #ffffff;
+  --button-fill-primary: var(--color-accent); --button-text-primary: #ffffff; --button-fill-primary-hover: var(--color-accent-strong);
+  --button-fill-primary-pressed: #5e3306;
+  --color-info: #17665d; --color-status-progress: #17665d; --color-status-done: #1a6b3f;
+  --color-status-waiting: #8a4217; --color-status-failed: #a33a2a; --color-danger: #a33a2a;
+  --shadow-dialog: 0 12px 40px rgb(40 30 20 / 18%);
+  --icon-star: #946108;
+  --color-shell: rgb(255 250 242 / 45%);
+  --color-surface: rgb(255 253 249 / 62%); --color-surface-raised: rgb(255 255 255 / 74%);
+  --color-line-input: #776d60; --color-overlay: rgb(40 30 20 / 32%);
+  --color-tint: rgb(60 40 20 / 4%); --color-tint-strong: rgb(60 40 20 / 8%);
+  --sidebar-fill: rgb(255 250 242 / 40%); --statusbar-fill: rgb(255 250 242 / 55%); --statusbar-blur: blur(14px);
+  --page-header-fill: transparent;
+  --menu-fill: #fbf8f3; --dialog-fill: #fcfaf6; --tip-fill: #fcfaf6;
+}

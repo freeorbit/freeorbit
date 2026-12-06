@@ -32,30 +32,30 @@ Body text has a line height of 1.6 on the site.
 
 ## Color
 
-Dark is the default. Nebula's light appearance is not drawn yet (Q-163), so light keeps Deep orbit's values until it is. The app's token names are in `packages/ui-kit/src/looks/freeorbit.css`; the site's are below.
+Dark is the default. Light is Daylight (D-DS-211): a cool pale page under its own pale sky, with white glass panels. The app's token names are in `packages/ui-kit/src/looks/freeorbit.css`; the site's are below.
 
-| Role | Token | Dark | Light, Deep orbit's for now |
+| Role | Token | Dark | Light, Daylight |
 | --- | --- | --- | --- |
-| Page background | `--color-page` | `#0b1119` | `#f3f6fb` |
-| Raised band; in the app, the sidebar, page head, and status bar | `--color-page-raised` | clear: `rgb(8 13 20 / 50%)` over the sky; on the site, `#0a0f17` | `#e8eef8` |
-| Card / panel | `--color-surface` | glass: `rgb(17 26 37 / 52%)`; on the site, `#0e161f` | `#ffffff` |
-| Raised panel | `--color-surface-raised` | glass: `rgb(23 34 47 / 62%)` | `#f6f8fc` |
-| Line | `--color-line` | `#1e2a37` | `#d3dcea` |
-| Input border | `--color-line-input` | `#74859a` | `#7a869e` |
-| Text | `--color-text` | `#ece9e3` | `#111a2e` |
-| Secondary text | `--color-text-secondary` | `#cacdd1` | `#33405a` |
-| Muted text | `--color-text-muted` | `#9aa3ad` | `#4d5a73` |
-| Faint | `--color-text-faint` | `#616b77` | `#8a94a8` |
-| Accent | `--color-accent` | `#eba24f` amber | `#1a6fb3` |
+| Page background | `--color-page` | `#0b1119` | `#edf1f4` |
+| Raised band; in the app, the sidebar, page head, and status bar | `--color-page-raised` | clear: `rgb(8 13 20 / 50%)` over the sky; on the site, `#0a0f17` | clear: `rgb(250 252 254 / 45%)`; on the site, `#f3f6f9` |
+| Card / panel | `--color-surface` | glass: `rgb(17 26 37 / 52%)`; on the site, `#0e161f` | glass: `rgb(255 255 255 / 62%)`; on the site, `#f8fafb` |
+| Raised panel | `--color-surface-raised` | glass: `rgb(23 34 47 / 62%)` | glass: `rgb(255 255 255 / 76%)` |
+| Line | `--color-line` | `#1e2a37` | `#d6dde4` |
+| Input border | `--color-line-input` | `#74859a` | `#6b7683` |
+| Text | `--color-text` | `#ece9e3` | `#15202b` |
+| Secondary text | `--color-text-secondary` | `#cacdd1` | `#36414d` |
+| Muted text | `--color-text-muted` | `#9aa3ad` | `#525c67` |
+| Faint | `--color-text-faint` | `#616b77` | `#8a929b` |
+| Accent | `--color-accent` | `#eba24f` amber | `#8a4c0a` deep amber |
 | Text on accent | `--color-on-accent` | `#181008` | `#ffffff` |
-| Info | `--color-info` | `#6cc6bb` sea-green | `#1a6fb3` |
+| Info | `--color-info` | `#6cc6bb` sea-green | `#17665d` sea-green |
 | Star (highlight) | `--color-star` | `#fdbc4b` | `#946108` |
-| Done | `--color-done` | `#8fd3a8` | `#1f7a49` |
-| In progress | `--color-progress` | `#6cc6bb` | `#6347c2` |
-| Waiting on you | `--color-waiting` | `#e59a6c` copper | `#8a5a08` |
-| Failed | `--color-failed` | `#f28b9a` | `#b3412f` |
+| Done | `--color-done` | `#8fd3a8` | `#1a6b3f` |
+| In progress | `--color-progress` | `#6cc6bb` | `#17665d` |
+| Waiting on you | `--color-waiting` | `#e59a6c` copper | `#8a4217` copper |
+| Failed | `--color-failed` | `#f28b9a` | `#a33a2a` |
 
-- **Amber** is the accent for a new install (D-DS-203), in every look (D-DS-208). The user's other accents still apply, Blue as the icon's sky blue. In light, Amber is Breeze's light amber until Q-163.
+- **Amber** is the accent for a new install (D-DS-203), in every look (D-DS-208). The user's other accents still apply, Blue as the icon's sky blue. In light, links and marks take a deeper amber, and the main button keeps the bright amber with dark text (D-DS-212).
 - **On the site**, which has no sky but the hero's, a glass value is that glass over the plain page.
 - **Waiting** is copper, not yellow, so it is never confused with the amber accent.
 - **Star** marks one small thing, such as the Assistant's star (D-DS-175). Never text that carries meaning on its own, and never a button.
@@ -73,6 +73,7 @@ One background behind the whole window, painted on the page and seen through eve
 | Stars | A few dots, `#e8f2ef`, 0.5 to 1px | The sidebar only |
 | Grain | Fractal noise at 2% | Over the whole sky, so gradients do not band |
 
+- **In light** the same layers lie over `#edf1f4` at rust `#b5644f` 22%, teal 20%, and cream `#d6c496` 30%, with a dark 2% grain; the sidebar keeps no stars (D-DS-211).
 - **Gradients** blend in oklab with eased stops. A 7% grain showed as noise, and none showed bands.
 - **Clear surfaces.** The sidebar and status bar are 45 to 55% tint over the sky; the status bar also blurs what scrolls under it, 14px. The sidebar's tint fades to nothing over its outer 60%, so one sky runs from it into the page, with its thin line kept (D-DS-210).
 - **Box titles.** The patch that hides a frame line behind a title is painted with the same sky, fixed to the window, with the panel's glass over it when the box is on a panel, so it cannot be seen (D-DS-202, D-DS-209).
@@ -87,20 +88,23 @@ By WCAG 2.2, in dark, against the page, a glass panel on the page, and the sky's
 
 | Token | Page | Panel | Rust sky | Panel on rust | Teal sky | Panel on teal |
 | --- | --- | --- | --- | --- | --- | --- |
-| Text | 15.6 | 15.0 | 11.6 | 13.3 | 10.0 | 12.4 |
-| Secondary text | 11.9 | 11.4 | 8.8 | 10.1 | 7.6 | 9.4 |
-| Muted text | 7.4 | 7.1 | 5.5 | 6.3 | 4.7 | 5.9 |
-| Faint | 3.5 | 3.4 | 2.6 | 3.0 | 2.2 | 2.8 |
-| Accent | 8.9 | 8.5 | 6.6 | 7.5 | 5.7 | 7.0 |
+| Text | 15.6 | 15.0 | 11.6 | 13.3 | 10.0 | `#15202b` |
+| Secondary text | 11.9 | 11.4 | 8.8 | 10.1 | 7.6 | `#36414d` |
+| Muted text | 7.4 | 7.1 | 5.5 | 6.3 | 4.7 | `#525c67` |
+| Faint | 3.5 | 3.4 | 2.6 | 3.0 | 2.2 | `#8a929b` |
+| Accent | 8.9 | 8.5 | 6.6 | 7.5 | 5.7 | `#8a4c0a` deep amber |
 | Info, in progress | 9.4 | 9.0 | 7.0 | 8.0 | 6.0 | 7.5 |
-| Done | 10.9 | 10.4 | 8.1 | 9.2 | 7.0 | 8.6 |
+| Done | 10.9 | 10.4 | 8.1 | 9.2 | 7.0 | `#1a6b3f` |
 | Waiting | 8.3 | 8.0 | 6.1 | 7.0 | 5.3 | 6.5 |
-| Failed | 8.1 | 7.7 | 6.0 | 6.8 | 5.2 | 6.4 |
-| Input border | 5.0 | 4.8 | 3.7 | 4.3 | 3.2 | 4.0 |
+| Failed | 8.1 | 7.7 | 6.0 | 6.8 | 5.2 | `#a33a2a` |
+| Input border | 5.0 | 4.8 | 3.7 | 4.3 | 3.2 | `#6b7683` |
 
 - **Text on accent** is 8.8:1.
 - **Faint** fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
-- **Light** is not measured: it is not drawn yet.
+- **Light.** Text passes 4.5:1 on the page and every panel, higher on a panel than on the page.
+  - On the page: text 14.5, secondary 9.2, muted 6.0, accent 5.9, info and in progress 6.0, done 5.7, waiting 6.4, failed 5.8.
+  - On the bare rust corner of the light sky, under the sidebar, done falls to 4.4 and failed to 4.5.
+  - The main button's dark text on bright amber is 8.8:1, and white on the deep amber 6.7:1.
 
 ## Shape and depth
 

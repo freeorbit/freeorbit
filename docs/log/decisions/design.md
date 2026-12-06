@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-212 | 2026-12-06 | In light, the main button keeps Nebula's bright amber #eba24f with dark text; links and marks use a deeper amber, #8a4c0a. | Ken, nebula-light page, 2026-12-06: the brand's amber stays the same in both appearances, and its text reads at 8.8:1. | active |
+| D-DS-211 | 2026-12-06 | Nebula's light is Daylight: a cool pale page #edf1f4 under its own pale sky of the same washes, white glass panels, and deeper amber, sea-green, and status colours. | Ken, nebula-light page, 2026-12-06, answering Q-163: picked from Dawn, Daylight, and Night frame on the four key screens; no element moved; text passes 4.5:1 on page and panels. | active |
 | D-DS-210 | 2026-12-05 | Nebula's sidebar tint fades from 45% to nothing over its outer 60%, so one sky runs under the sidebar and the page; its right-hand line stays. | Ken, ch83-overview and ch83-seam pages, 2026-12-05: the sidebar read as its own background beside the page's; the line still marks the panel. | active |
 | D-DS-209 | 2026-12-05 | Nebula's sky is the semantic token --sky; the shell, box titles, and floating pieces reach it through tokens; migration 0010 makes Amber the stored default. Detail in theming.md. | Ken, ch83-start page, 2026-12-05: every value the look changes stays a token, Breeze draws as today, and existing installs keep their accent. | active |
 | D-DS-208 | 2026-12-05 | One accent setting for every look: a new install that switches to Breeze keeps Amber, as Breeze draws it. | Ken, ch83-start page, 2026-12-05: the accent is one setting a look only tunes (D-DS-165, D-DS-203); no new storage. | active |

@@ -1,0 +1,59 @@
+/* Nebula light, Night frame: the sidebar, page head, and status bar keep the night sky, and only the
+   page between them is light (Dawn's values). The sky stays dark in both appearances. */
+:root[data-variant="night"][data-appearance="light"][data-accent] {
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(in oklab ellipse 60% 55% at 0% 100%, rgb(181 100 79 / 22%), rgb(181 100 79 / 11%) 30%, rgb(181 100 79 / 4%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 50% 45% at 100% 0%, rgb(87 176 167 / 20%), rgb(87 176 167 / 10%) 30%, rgb(87 176 167 / 3%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 30% at 70% 0%, rgb(214 196 150 / 30%), rgb(214 196 150 / 15%) 30%, rgb(214 196 150 / 5%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 30% 40% at 12% 70%, rgb(87 176 167 / 10%), rgb(87 176 167 / 5%) 30%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 40% at 100% 100%, rgb(181 100 79 / 9%), rgb(181 100 79 / 4%) 30%, transparent 85%);
+  --color-bg: #f3eee6;
+  --color-border: #e2d9cc; --color-border-strong: #cbbfae;
+  --color-text: #15202b; --color-text-secondary: #36414d; --color-text-muted: #525c67; --color-text-faint: #8a929b;
+  /* Amber stays the brand: the primary button keeps Nebula's amber with dark text; text and lines use a deeper amber. */
+  --color-accent: #8a4c0a; --color-accent-strong: #703d07; --color-accent-soft: #f4e2c8; --color-on-accent: #ffffff;
+  --button-fill-primary: #eba24f; --button-text-primary: #181008; --button-fill-primary-hover: #e3963d;
+  --button-fill-primary-pressed: #d38a35;
+  --color-info: #17665d; --color-status-progress: #17665d; --color-status-done: #1a6b3f;
+  --color-status-waiting: #8a4217; --color-status-failed: #a33a2a; --color-danger: #a33a2a;
+  --shadow-dialog: 0 12px 40px rgb(40 30 20 / 18%);
+  --icon-star: #946108;
+  --color-shell: rgb(255 250 242 / 45%);
+  --color-surface: rgb(255 253 249 / 62%); --color-surface-raised: rgb(255 255 255 / 74%);
+  --color-line-input: #776d60; --color-overlay: rgb(40 30 20 / 32%);
+  --color-tint: rgb(60 40 20 / 4%); --color-tint-strong: rgb(60 40 20 / 8%);
+  --sidebar-fill: rgb(255 250 242 / 40%); --statusbar-fill: rgb(255 250 242 / 55%); --statusbar-blur: blur(14px);
+  --page-header-fill: transparent;
+  --menu-fill: #fbf8f3; --dialog-fill: #fcfaf6; --tip-fill: #fcfaf6;
+
+  --sky-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .022 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(in oklab ellipse 60% 55% at 0% 100%, rgb(126 54 45 / 48%), rgb(126 54 45 / 24%) 30%, rgb(126 54 45 / 8%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 50% 45% at 100% 0%, rgb(87 176 167 / 26%), rgb(87 176 167 / 13%) 30%, rgb(87 176 167 / 4%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 30% at 70% 0%, rgb(197 187 156 / 14%), rgb(197 187 156 / 7%) 30%, rgb(197 187 156 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 30% 40% at 12% 70%, rgb(87 176 167 / 14%), rgb(87 176 167 / 7%) 30%, rgb(87 176 167 / 2%) 58%, transparent 85%),
+    radial-gradient(in oklab ellipse 40% 40% at 100% 100%, rgb(126 54 45 / 12%), rgb(126 54 45 / 6%) 30%, rgb(126 54 45 / 2%) 58%, transparent 85%);
+}
+/* The frame of the window is night: dark tokens, over the night sky fixed to the window. */
+[data-variant="night"][data-appearance="light"] :is(.shell, .statusbar, .fo-PageHeader-toolbar, .fo-WindowButtons-buttons) {
+  --color-bg: #0b1119; --color-shell: rgb(8 13 20 / 50%);
+  --color-surface: rgb(17 26 37 / 52%); --color-surface-raised: rgb(23 34 47 / 62%);
+  --color-border: #1e2a37; --color-border-strong: #2d3b4b;
+  --color-tint: rgb(200 220 255 / 4%); --color-tint-strong: rgb(200 220 255 / 8%);
+  --color-text: #ece9e3; --color-text-secondary: #cacdd1; --color-text-muted: #9aa3ad; --color-text-faint: #616b77;
+  --color-accent: #eba24f; --color-accent-strong: #cf8e45; --color-accent-soft: #3a2e1e; --color-on-accent: #181008;
+  --color-info: #6cc6bb; --color-status-progress: #6cc6bb;
+  color: var(--color-text);
+}
+[data-variant="night"][data-appearance="light"] body {
+  background-color: #0b1119; background-image: var(--sky-night); background-attachment: fixed;
+}
+[data-variant="night"][data-appearance="light"] .shell {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='420'%3E%3Cg fill='%23e8f2ef'%3E%3Ccircle cx='30' cy='40' r='.8' opacity='.7'/%3E%3Ccircle cx='160' cy='90' r='.6' opacity='.5'/%3E%3Ccircle cx='96' cy='170' r='1' opacity='.8'/%3E%3Ccircle cx='190' cy='240' r='.7' opacity='.6'/%3E%3Ccircle cx='54' cy='300' r='.6' opacity='.5'/%3E%3Ccircle cx='130' cy='360' r='.9' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 420px repeat, linear-gradient(to right, rgb(5 9 15 / 45%), rgb(5 9 15 / 45%) 40%, rgb(5 9 15 / 0%)) border-box !important;
+}
+[data-variant="night"][data-appearance="light"] .statusbar { background-color: #0b1119 !important; background-image: linear-gradient(rgb(5 9 15 / 55%), rgb(5 9 15 / 55%)), var(--sky-night) !important; background-attachment: fixed !important; }
+[data-variant="night"][data-appearance="light"] .content {
+  background-color: #f3eee6; background-image: var(--sky); background-attachment: fixed;
+}
+[data-variant="night"][data-appearance="light"] .fo-PageHeader-toolbar {
+  background-color: #0b1119 !important; background-image: var(--sky-night) !important; background-attachment: fixed !important;
+}

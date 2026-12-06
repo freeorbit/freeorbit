@@ -59,8 +59,6 @@ const SHARED: [string, string][] = [
   ["color-failed", "color-status-failed"],
 ];
 
-const LIGHT_ACCENT_WAITS = new Set(["color-accent", "color-on-accent"]);
-
 test("the site and the app hold the same Freeorbit colours, light and dark (MOD-362)", () => {
   const pairs = sitePairs(site);
   // A new install's dark: the look's rule, then its default accent, Amber (D-DS-203).
@@ -68,15 +66,16 @@ test("the site and the app hold the same Freeorbit colours, light and dark (MOD-
     ...appBlock(app, ':root[data-look="freeorbit"] {'),
     ...appBlock(app, ':root[data-look="freeorbit"][data-accent="amber"] {'),
   ]);
-  const light = appBlock(app, ':root[data-look="freeorbit"][data-appearance="light"] {');
+  // And its light, Daylight, with Amber's light rule (D-DS-211, D-DS-212).
+  const light = new Map([
+    ...appBlock(app, ':root[data-look="freeorbit"][data-appearance="light"] {'),
+    ...appBlock(app, ':root[data-look="freeorbit"][data-appearance="light"][data-accent="amber"] {'),
+  ]);
   for (const [siteName, appName] of SHARED) {
     const pair = pairs.get(siteName);
     assert.ok(pair, `the site names no ${siteName}`);
     assert.equal(pair[1], overPage(dark.get(appName), dark.get("color-bg")!), `${siteName} dark differs from the app's ${appName}`);
-    // A new install's light accent is Breeze's light amber until Nebula's light
-    // is drawn (Q-163), so the accent pair is not held in light yet (TEST-084).
-    if (LIGHT_ACCENT_WAITS.has(siteName)) continue;
-    assert.equal(pair[0], light.get(appName), `${siteName} light differs from the app's ${appName}`);
+    assert.equal(pair[0], overPage(light.get(appName), light.get("color-bg")!), `${siteName} light differs from the app's ${appName}`);
   }
 });
 

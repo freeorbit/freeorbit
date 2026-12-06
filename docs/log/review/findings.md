@@ -1,14 +1,16 @@
 # Review findings
 
-Last reviewed: cf9c4ec2 on 2026-12-05, diff, plus uncommitted changes.
+Last reviewed: 020c4693 on 2026-12-06, diff, plus uncommitted changes.
 Deep reviewed: cf9c4ec2 on 2026-12-05, plus uncommitted changes.
-Deferred: 1 times, last at 18e98c97 on 2026-12-06.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `cf9c4ec2..020c4693` and uncommitted | 2026-12-06 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-105](#perf-105) | Low | accepted | The fixed-attachment sky may repaint on scroll, on the body and on every box title patch | packages/ui-kit/src/layout/GroupBox/GroupBox.module.css:26 |
 | [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
 | [UI-048](#ui-048) | Low | accepted | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-271](#mod-271) | Low | accepted | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
@@ -47,15 +50,25 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [DEP-028](#dep-028) | Low | fixed | pin-project-lite 0.2.17 is yanked, in both lockfiles | Cargo.lock:3959 |
-| [CMT-112](#cmt-112) | Info | fixed | D-DS-209 names migration 0002 for Amber; the migration is 0010 | docs/log/decisions/design.md:8 |
-| [CMT-111](#cmt-111) | Low | fixed | Under Sage, Nebula's sea-green info and progress give way to tokens.css's blue, though the comment says every accent keeps them | packages/ui-kit/src/looks/freeorbit.css:46 |
-| [TEST-084](#test-084) | Low | fixed | In light, a new install's accent is tokens.css's amber, while palette.test and accent-less frames hold Deep orbit's blue | site/src/styles/palette.test.ts:69 |
-| [TEST-083](#test-083) | Low | fixed | The reset test no longer proves that Reset puts the accent back | crates/core/tests/core.rs:331 |
-| [TEST-082](#test-082) | Low | fixed | a_new_install_is_amber repeats a_fresh_install_has_everything_off | crates/core/src/storage/mod.rs:183 |
-| [MOD-404](#mod-404) | Low | fixed | The accent's default is still Blue in four places after D-DS-203 | crates/core/src/storage/settings.rs:278 |
+| [MOD-407](#mod-407) | Low | fixed | look-shots still draws frames with Blue, the old default accent | tools/design/look-shots.mjs:27 |
 
 ## Open
+
+### PERF-105
+
+**The fixed-attachment sky may repaint on scroll, on the body and on every box title patch**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Low |
+| Rule | PERF-RENDER |
+| Found | 2026-12-06 |
+| Evidence | tokens.css paints --sky fixed on body; GroupBox title, tag, and end and Downlink's step foot paint fixed backgrounds too. A fixed background is painted against the viewport, so a scroll may repaint each one; WebKitGTK is the engine most prone to it. No scroll or frame budget is given for these pages and nothing was measured. |
+| Why it matters | Settings shows many box titles and Downlink's requests page is a hot path; dropped frames on scroll would show there first. |
+| Suggestion | Scroll Settings and Requests in the Linux app and check the frame time; if frames drop, paint the sky once on a fixed layer behind the page, and let the patches be transparent where they can. |
+| Decision | Accept: measure scrolling in CH-84's app run, fix only if frames drop, 2026-12-06. |
 
 ### PERF-099
 
@@ -321,111 +334,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### DEP-028
+### MOD-407
 
-**pin-project-lite 0.2.17 is yanked, in both lockfiles**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-DEP |
-| Note | 2026-12-05: pin-project-lite 0.2.19 in Cargo.lock and fuzz/Cargo.lock; cargo deny check advisories says ok. |
-| Found | 2026-12-05 |
-| Evidence | deny-advisories.txt:1-7 warning[yanked] pin-project-lite 0.2.17; cargo-audit.json lists it yanked; fuzz/Cargo.lock:885 the same. 0.2.15 to 0.2.18 are yanked; 0.2.19 (2026-12-02) fixes the macro accepting project_replace with PinnedDrop. No RustSec advisory. |
-| Why it matters | A yanked version stays in every build until updated; its bugs matter only where a dependency writes those patterns. |
-| Suggestion | cargo update -p pin-project-lite to 0.2.19 in Cargo.lock and fuzz/Cargo.lock, then cargo deny check advisories. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### CMT-112
-
-**D-DS-209 names migration 0002 for Amber; the migration is 0010**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-05: D-DS-209 names migration 0010. |
-| Found | 2026-12-05 |
-| Evidence | design.md:8 says migration 0002 makes Amber the stored default; the file is crates/core/migrations/0010-accent-amber.sql. 0002 is launch_when_paused. |
-| Why it matters | A reader following the decision lands on the wrong file. |
-| Suggestion | Correct the number. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### CMT-111
-
-**Under Sage, Nebula's sea-green info and progress give way to tokens.css's blue, though the comment says every accent keeps them**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | 2026-12-05: freeorbit.css's comment says Sage keeps tokens.css's blue for info and progress. |
-| Found | 2026-12-05 |
-| Evidence | freeorbit.css:46-48, 54 say sea-green is info and progress for every accent; tokens.css:106-113 [data-accent=sage] (0,2,0, later) sets both to #8fb4e0; freeorbit's Sage rule sets only accent-soft. |
-| Why it matters | Either the comment is wrong or Nebula with Sage draws info and progress in Breeze's blue by accident. |
-| Suggestion | Set info and progress in freeorbit.css's Sage rule, or say in the comment that Sage keeps its own blue. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### TEST-084
-
-**In light, a new install's accent is tokens.css's amber, while palette.test and accent-less frames hold Deep orbit's blue**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | 2026-12-05: palette.test.ts leaves accent and on-accent out of the light comparison until Q-163, saying why. |
-| Found | 2026-12-05 |
-| Evidence | appState.tsx:129 always sets data-accent, so a light new install takes tokens.css:145-150 (#7a5418), which beats freeorbit.css's light rule (#1a6fb3). palette.test.ts:69-74 holds the site's light accent to #1a6fb3; accent-less frames in light would draw blue. |
-| Why it matters | For a light new install the site, frames, and app show three accents; the test passes against a value only someone who picked Blue sees. |
-| Suggestion | Decide the interim light accent under Q-163, then point the test at what the app applies, or leave accent and on-accent out of the light comparison until light is drawn. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### TEST-083
-
-**The reset test no longer proves that Reset puts the accent back**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | 2026-12-05: the reset test sets Violet, not a default. |
-| Found | 2026-12-05 |
-| Evidence | core.rs:331 sets Accent::Amber, then :340-341 asserts reset equals fresh; fresh is now Amber, so dropping ACCENT from lib.rs:246 would still pass. |
-| Why it matters | APP-22's Reset lost its proof for the accent; CH-83 changed the default under an unchanged test. |
-| Suggestion | Set a non-default accent at core.rs:331, such as Accent::Violet. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### TEST-082
-
-**a_new_install_is_amber repeats a_fresh_install_has_everything_off**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-TEST |
-| Note | 2026-12-05: a_new_install_is_amber removed. |
-| Found | 2026-12-05 |
-| Evidence | storage/mod.rs:183-188 asserts the fresh accent column is amber; tests/core.rs:193-218 already asserts Accent::Amber on a fresh install through app_state(). |
-| Why it matters | CS-TEST: keep the test closest to the behavior. |
-| Suggestion | Delete a_new_install_is_amber; keep an_install_from_before_amber_keeps_its_accent. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
-
-### MOD-404
-
-**The accent's default is still Blue in four places after D-DS-203**
+**look-shots still draws frames with Blue, the old default accent**
 
 | Field | Value |
 | --- | --- |
@@ -433,10 +344,10 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | 2026-12-05: Amber first in Accent, its doc and the bindings, tokens.css's comment, and the TS and capture fallbacks. |
-| Found | 2026-12-05 |
-| Evidence | choice! reads unknown words as ALL[0] (settings.rs:226-228) and Accent lists Blue first (:274-282), while 0010 and ACCENT say amber. settings.rs:344 documents Blue on a fresh install, copied into bindings.ts:629, :647. ui-kit tokens.css:14 says Blue is the default. AppearanceSection.tsx:158 ?? "Blue"; tools/capture/capture.mjs:125 ?? 'blue'. |
-| Why it matters | The default is decided in five places and CH-83 changed two; the macro's rule now differs from the schema. |
-| Suggestion | Put Amber first in Accent, fix the doc and regenerate bindings, fix tokens.css:14, and make the TypeScript fallbacks Amber or remove them. |
-| Decision | Accept, fix in CH-83, 2026-12-05. |
+| Note | 2026-12-06: look-shots leaves the accent unset, so the look's default applies. |
+| Found | 2026-12-06 |
+| Evidence | look-shots.mjs:27 sets root.accent = root.accent \|\| "blue", while migration 0010, settings::ACCENT, capture.mjs, and freeorbit.css now make Amber the default. |
+| Why it matters | Its pictures show a new install with an accent a new install no longer has. |
+| Suggestion | Leave the accent unset so the look's default applies, or set amber. |
+| Decision | Accept, fix now, 2026-12-06. |
 
