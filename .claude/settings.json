@@ -33,7 +33,7 @@
       "source": {
         "source": "github",
         "repo": "freeorbit/freeorbit-workflow",
-        "ref": "v1.36.1"
+        "ref": "v1.36.2"
       }
     }
   },
