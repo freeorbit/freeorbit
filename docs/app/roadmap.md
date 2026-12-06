@@ -27,7 +27,7 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 - **Updates between releases.** The app updates itself once there are two public releases to move between.
 - **Community looks and themes.** Find, install, and make looks for Freeorbit.
 - **The site in more languages,** translated by people who speak them.
-- **Arch Linux and Flatpak.** Freeorbit in the AUR and on Flathub, updated by your system like any other app.
+- **Flatpak.** Freeorbit on Flathub, updated by your system like any other app.
 
 ## Later
 
@@ -54,7 +54,7 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 | Updates between releases | 19j, Q-056: no copy updates itself until the repo is public and two releases exist |
 | Community looks and themes | Chunk 36, APP-40 to APP-43, D-APP-128 |
 | The site in more languages | D-APP-126 |
-| Arch Linux and Flatpak | D-APP-152, CH-70, CH-71 |
+| Flatpak | D-APP-169, CH-71 |
 | macOS | D-APP-006, Q-154 |
 | Downlink's later lines | docs/plugins/downlink/overview.md, research/data-requests.md |
 | Several mailboxes | docs/plugins/uplink/overview.md |
