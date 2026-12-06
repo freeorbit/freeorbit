@@ -237,3 +237,29 @@
   --radius-large: 18px;
   --radius-dialog: 22px;
 }
+
+/* Solid panels (APP-26.15, D-DS-213): the sky, glass, and the status bar's
+   blur off. Each glass fill becomes that glass over the plain page, the values
+   freeorbit.org draws, so nothing moves and contrast is the page's and the
+   panel's. Lists, menus, dialogs, and tips are opaque already (D-DS-204). */
+:root:not([data-look])[data-panels="solid"]:not([data-appearance="light"]),
+:root[data-look="freeorbit"][data-panels="solid"]:not([data-appearance="light"]) {
+  --sky: none;
+  --color-shell: #0a0f17;
+  --color-surface: #0e161f;
+  --color-surface-raised: #121c27;
+  --sidebar-fill: var(--color-shell);
+  --statusbar-fill: var(--color-shell);
+  --statusbar-blur: none;
+}
+
+:root:not([data-look])[data-panels="solid"][data-appearance="light"],
+:root[data-look="freeorbit"][data-panels="solid"][data-appearance="light"] {
+  --sky: none;
+  --color-shell: #f3f6f9;
+  --color-surface: #f8fafb;
+  --color-surface-raised: #fbfcfc;
+  --sidebar-fill: var(--color-shell);
+  --statusbar-fill: var(--color-shell);
+  --statusbar-blur: none;
+}

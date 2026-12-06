@@ -75,6 +75,7 @@ None.
 | Q-157 | Who renews freeorbit.org's security.txt, which expires a year after CH-55, and should a check warn a month before? | developer | owner | none | 2026-11-29 |
 | Q-158 | On GNOME on Wayland, does Reduce motion follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
 | Q-167 | Which of the frame-to-app gaps from CH-83's deep screen run get a screen-fix chunk? None come from the look; the list is in the note. | designer | developer | none | 2026-12-05 |
+| Q-168 | On Windows and macOS, should Solid panels follow the system's reduce-transparency setting, as Reduce motion follows its own? | designer | developer | APP-26 | 2026-12-06 |
 
 
 
@@ -138,9 +139,11 @@ None.
 - **Q-157.** Revisit when: October 2027, or the next chunk that touches site/public
 - **Q-158.** On GNOME on X11 it does not, and neither do Ubuntu's own GTK3 apps: GTK keeps Animations on (CH-73, desktop-checklist.md). Wayland was not checked, as the VM has no GPU.
   - Revisit when: an installed GNOME on Wayland is available, or a chunk changes how the app reads the system's motion setting.
-- **Q-167.** Revisit when: the next chunk that fixes screens, or before CH-84 re-shoots the media
+- **Q-167.** Revisit when: the next chunk that fixes screens. Its other trigger, before CH-84's re-shoot, passed untouched (Ken, ch85-start page, 2026-12-06).
   - Readers flagged these on 2026-12-05; the layout check and the Deep orbit pictures from main show none come from the look. Ken accepted the run with them logged here for a later screen-fix chunk (CH-83).
   - Frames short of the app: the setup frames and app-privacy, app-folder-missing draw no window buttons; the Assistant settings frames draw no Settings button or status bar; Uplink Accounts frames draw no help legend rows and pin search and filters where the app's left column scrolls as one.
   - Reach or state: app-settings-tool, app-settings-tool-empty, app-settings-ai-cloud-setup, app-catalog-tools, gm-accounts-ai, gmail-updates-midway open scrolled; gmail-imap-connected and gmail-imap-over-takeout say Disconnected; gmail-assess-forgotten still shows the archive; gmail-move-copy-paused says 0 done beside 432 of 851; gmail-gtab-stopped and gmail-gtab-refused show no stopped or refused note; gm-confirm-replace-guide has the panel open.
   - gm-guides-run cannot be shot: on `gmail-gtab-first-open` the Accounts page has no Guides tab, so its Reach stops at `click Guides`.
   - Layout: app-settings-tool's sparkle button over the Ollama row; Uplink's assistant panel squeezes the provider cards; gm-accounts-tell lists shorter than the frame; the support card reads "no ads,no investors".
+- **Q-168.** D-DS-215 keeps Solid panels a plain Off and On, since WebKitGTK on Linux matches neither value of `prefers-reduced-transparency`. Windows has Transparency effects, and WebView2 may report it; neither was checked.
+  - Revisit when: a Windows machine or a Mac is available, or a chunk prepares the first published Windows or macOS release.

@@ -114,7 +114,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-85
 
-- A Solid panels setting in Appearance: no sky, opaque panels, sidebar, and status bar, with no blur (D-DS-206). Its story and frames first; a stored setting in `app_setting`.
+- Done 2026-12-06: Solid panels in Appearance (APP-26.15, D-DS-213 to D-DS-215, D-APP-167), migration 0011; no element moved, dark and light.
 
 ### CH-70
 

@@ -4,12 +4,13 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-113, DATA-010, DEP-028, E2E-051, ERR-105, MOD-407, NAME-032, PERF-105, SEC-129, STD-025, STYLE-001, TEST-084, TYPES-002, UI-057.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-118, DATA-010, DEP-028, E2E-051, ERR-106, MOD-409, NAME-032, PERF-106, SEC-129, STD-025, STYLE-001, TEST-085, TYPES-002, UI-057.
 
 ## Summary
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-408](closed/2026-W49.md#mod-408) | Low | rejected | Each look choice is listed five times in look.rs, plus a re-export | crates/core/src/app/look.rs:81 |
 | [UI-057](closed/2026-W49.md#ui-057) | Info | rejected | The accent swatches list Amber last, though it is now the default | apps/desktop/src/routes/settings/AppearanceSection.tsx:13 |
 | [PERF-070](closed/2026-W49.md#perf-070) | Low | accepted-cost | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [TEST-081](closed/2026-W49.md#test-081) | Low | rejected | Prepare's keep-the-opened-step guard has no test | `plugins/uplink/ui/src/pages/prepare/Prepare.tsx:42` |

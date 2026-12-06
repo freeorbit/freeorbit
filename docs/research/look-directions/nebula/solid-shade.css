@@ -1,0 +1,23 @@
+/* Solid panels, draft "shade" (CH-85, D-DS-206): Nebula with its sky and glass
+   off. Each glass value is that glass over the plain page, as freeorbit.org
+   draws it: the shell a shade darker than the page in dark, lighter in light. */
+:root[data-panels="solid"]:not([data-appearance="light"]) {
+  --sky: none;
+  --color-shell: #0a0f17;
+  --color-surface: #0e161f;
+  --color-surface-raised: #121c27;
+  --sidebar-fill: #0a0f17;
+  --statusbar-fill: #0a0f17;
+  --statusbar-blur: none;
+  --page-header-fill: transparent;
+}
+:root[data-panels="solid"][data-appearance="light"] {
+  --sky: none;
+  --color-shell: #f3f6f9;
+  --color-surface: #f8fafb;
+  --color-surface-raised: #fbfcfc;
+  --sidebar-fill: #f3f6f9;
+  --statusbar-fill: #f3f6f9;
+  --statusbar-blur: none;
+  --page-header-fill: transparent;
+}

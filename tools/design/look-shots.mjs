@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Shoots frames in a built-in look, to compare looks side by side (CH-57).
-// Each frame opens at the drawing size with the look, appearance, and accent
-// set on its root, as the app sets them, and is written as a PNG under out/.
+// Each frame opens at the drawing size with the look and appearance set on its
+// root, as the app sets them, the accent left as the look's default, and is
+// written as a PNG under out/.
 //
 //   node tools/design/look-shots.mjs <out> <look> <appearance> <frame.html> ...
 

@@ -133,6 +133,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   root.font = loaded.state.look.font;
   root.textSize = loaded.state.look.textSize;
   root.corners = loaded.state.look.corners;
+  // Solid panels turns a look's sky and glass off (APP-26.15, D-DS-213).
+  root.panels = loaded.state.look.panels;
   // Reduce motion follows the system until it is turned on or off (APP-26.14).
   const reducedMotion = motionReduced(loaded.state.look.motion, systemReduced);
   // A debug build under the test tools holds still (data-still), so screens are shot at rest.

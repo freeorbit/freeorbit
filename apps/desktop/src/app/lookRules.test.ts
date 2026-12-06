@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasSchemes, motionReduced, titleBarNote } from "./lookRules.ts";
+import { hasGlass, hasSchemes, motionReduced, panelsNote, titleBarNote } from "./lookRules.ts";
 
 test("motion is reduced by the switch, or by the system while it follows the system (APP-26.14)", () => {
   const rows: [Parameters<typeof motionReduced>[0], boolean, boolean][] = [
@@ -27,4 +27,11 @@ test("a title bar choice the window does not have yet waits for a restart (APP-3
   assert.equal(titleBarNote("own", true).waiting, true);
   // Until the window says, nothing waits.
   assert.equal(titleBarNote("system", null).waiting, false);
+});
+
+test("Solid panels says so on a look with no glass (APP-26.15, D-DS-214)", () => {
+  assert.equal(hasGlass("freeorbit"), true);
+  assert.equal(hasGlass("breeze"), false);
+  assert.equal(panelsNote("freeorbit"), "Turns the sky and glass off: plain panels on a plain page.");
+  assert.equal(panelsNote("breeze"), "Breeze has no glass, so its panels are solid already.");
 });

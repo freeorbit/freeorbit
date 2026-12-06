@@ -138,6 +138,8 @@ mod released_migrations {
         "5923794d1059d7e3",
         // Chunk CH-83: a new install's accent is Amber (D-DS-203).
         "56be770fafb92517",
+        // Chunk CH-85: look_panels, Solid panels (D-APP-167).
+        "5f00e35926ea31b5",
     ];
 
     #[test]

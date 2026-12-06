@@ -12,6 +12,18 @@ export function hasSchemes(look: LookName): boolean {
   return look === "breeze";
 }
 
+/** Whether a look draws a sky and glass that Solid panels turns off. Breeze
+ *  draws solid panels already (D-DS-214). */
+export function hasGlass(look: LookName): boolean {
+  return look === "freeorbit";
+}
+
+/** What the Solid panels row says (APP-26.15). On a look with no glass the
+ *  switch stays, and the note says the look is solid already (D-DS-214). */
+export function panelsNote(look: LookName): string {
+  return hasGlass(look) ? "Turns the sky and glass off: plain panels on a plain page." : "Breeze has no glass, so its panels are solid already.";
+}
+
 /** What the Title bar row says (APP-39.14). The window keeps the frame it
  *  opened with, so a saved choice it does not have yet waits for a restart
  *  (D-DS-176). `framed` is null until the window has said. */

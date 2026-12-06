@@ -628,7 +628,7 @@ export type AppState_Deserialize = {
 	appearance: Appearance,
 	/**  Amber on a fresh install (APP-22, D-DS-203). */
 	accent: Accent,
-	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
+	/**  Every APP-26 and APP-39 choice, as `Look` lists them. Defaults on a fresh install. */
 	look: Look,
 	/**  Ask on a fresh install (APP-11.6). */
 	launchWhenPaused: LaunchWhenPaused,
@@ -646,7 +646,7 @@ export type AppState_Serialize = {
 	appearance: Appearance,
 	/**  Amber on a fresh install (APP-22, D-DS-203). */
 	accent: Accent,
-	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
+	/**  Every APP-26 and APP-39 choice, as `Look` lists them. Defaults on a fresh install. */
 	look: Look,
 	/**  Ask on a fresh install (APP-11.6). */
 	launchWhenPaused: LaunchWhenPaused,
@@ -2419,6 +2419,7 @@ export type Look = {
 	textSize: TextSize,
 	corners: Corners,
 	motion: Motion,
+	panels: Panels,
 	titleBar: TitleBar,
 };
 
@@ -2911,6 +2912,13 @@ export type OwnSaved_Serialize =
 { kind: "existing"; company: MyCompany_Serialize } | 
 /**  Something needs fixing first. */
 { kind: "problems"; problems: OwnProblems_Serialize };
+
+/**
+ *  Solid panels (APP-26.15, D-DS-213): the look's sky and glass, or plain
+ *  opaque panels on a plain page. A plain Off and On that does not follow
+ *  the system (D-DS-215); a look with no glass draws the same either way.
+ */
+export type Panels = "glass" | "solid";
 
 /**  One journey launch can offer, with whether its plugin can open now. */
 export type PausedJourney = {

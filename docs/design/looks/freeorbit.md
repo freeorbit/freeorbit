@@ -82,6 +82,24 @@ One background behind the whole window, painted on the page and seen through eve
 - **Tokens.** The sky is `--sky`; the shell's fills are `--sidebar-fill`, `--statusbar-fill`, and `--statusbar-blur` ([theming.md](../theming.md#token-tiers), D-DS-209).
 - **Where it comes from.** Colours sampled from Ken's reference picture. The picture itself is not used: its source and licence are unknown.
 
+### Solid panels
+
+A setting that turns the sky, the glass, and the status bar's blur off, for people who find glass tiring (APP-26.15, D-DS-206, D-DS-213). Each glass fill becomes that glass over the plain page, the values freeorbit.org draws.
+
+- **Contrast** is the Page and Panel columns of the table below.
+- **Nothing moves:** 0 of 1,027 elements on the four key screens and Appearance, dark and light.
+
+| Fill | Dark | Light, Daylight |
+| --- | --- | --- |
+| Sky | none | none |
+| Page | `#0b1119` | `#edf1f4` |
+| Sidebar, page head, status bar | `#0a0f17` | `#f3f6f9` |
+| Card / panel | `#0e161f` | `#f8fafb` |
+| Raised panel | `#121c27` | `#fbfcfc` |
+
+- **Unchanged.** Lists, menus, dialogs, and tips, which are opaque already (D-DS-204), and every text and status colour.
+- **Where it is.** `:root[data-panels="solid"]` in `freeorbit.css`; the app sets the attribute from `look_panels`. A plain Off and On that does not follow the system (D-DS-215). Breeze has no glass, so it draws the same either way, and the row says so (D-DS-214).
+
 ### Measured contrast
 
 By WCAG 2.2, in dark, against the page, a glass panel on the page, and the sky's brightest rust and teal points with a glass panel over each.

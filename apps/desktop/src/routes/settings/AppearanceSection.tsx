@@ -4,7 +4,7 @@ import { appWindow, commands, unwrap, type Accent, type AppState, type Appearanc
 import { Button, FormRow, GroupBox, OptionCard, Segmented, Switch } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
-import { hasSchemes, titleBarNote } from "../../app/lookRules.ts";
+import { hasSchemes, panelsNote, titleBarNote } from "../../app/lookRules.ts";
 import type { SaveGroupProps } from "./saveGroup.ts";
 import breezePicture from "./looks/breeze.svg";
 import freeorbitPicture from "./looks/freeorbit.svg";
@@ -261,6 +261,27 @@ export function TitleBarRow({
   );
 }
 
+/** The Solid panels row (APP-26.15): the look's sky and glass off. It stays on
+ *  a look with no glass, whose note says so (D-DS-214). Settings' own: the
+ *  setup does not offer it (D-APP-167). */
+function PanelsRow({
+  look,
+  panels,
+  busy,
+  onChange,
+}: {
+  look: LookName;
+  panels: Look["panels"];
+  busy: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <FormRow label="Solid panels" note={panelsNote(look)}>
+      <Switch label="Solid panels" checked={panels === "solid"} disabled={busy} showState onChange={onChange} />
+    </FormRow>
+  );
+}
+
 // The Appearance section's groups on app-settings-appearance and app-settings-custom.
 // APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
 // applied at once; APP-39 is the look and the title bar.
@@ -294,6 +315,12 @@ export function AppearanceSection({ busy, save }: SaveGroupProps) {
         <ThemeRow busy={busy} onChoose={choose} />
         <AccentRow busy={busy} onChoose={choose} />
         {LOOK_ROWS.filter((item) => item.group === "colour").map(row)}
+        <PanelsRow
+          look={state.look.name}
+          panels={state.look.panels}
+          busy={busy}
+          onChange={(on) => setLook("panels", on ? "solid" : "glass")}
+        />
       </GroupBox>
       <GroupBox title="Text and layout">{LOOK_ROWS.filter((item) => item.group === "text").map(row)}</GroupBox>
       <GroupBox title="Window and motion">
