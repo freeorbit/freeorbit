@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 020c4693 on 2026-12-06, diff, plus uncommitted changes.
+Last reviewed: 28ae57c5 on 2026-12-06, diff, plus uncommitted changes.
 Deep reviewed: cf9c4ec2 on 2026-12-05, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `28ae57c5` and uncommitted, media and docs only | 2026-12-06 | diff |
 | `cf9c4ec2..020c4693` and uncommitted | 2026-12-06 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,7 +29,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-105](#perf-105) | Low | accepted | The fixed-attachment sky may repaint on scroll, on the body and on every box title patch | packages/ui-kit/src/layout/GroupBox/GroupBox.module.css:26 |
 | [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
 | [UI-048](#ui-048) | Low | accepted | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-271](#mod-271) | Low | accepted | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
@@ -50,25 +50,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-105](#perf-105) | Low | fixed | The fixed-attachment sky may repaint on scroll, on the body and on every box title patch | packages/ui-kit/src/layout/GroupBox/GroupBox.module.css:26 |
 | [MOD-407](#mod-407) | Low | fixed | look-shots still draws frames with Blue, the old default accent | tools/design/look-shots.mjs:27 |
 
 ## Open
-
-### PERF-105
-
-**The fixed-attachment sky may repaint on scroll, on the body and on every box title patch**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Low |
-| Rule | PERF-RENDER |
-| Found | 2026-12-06 |
-| Evidence | tokens.css paints --sky fixed on body; GroupBox title, tag, and end and Downlink's step foot paint fixed backgrounds too. A fixed background is painted against the viewport, so a scroll may repaint each one; WebKitGTK is the engine most prone to it. No scroll or frame budget is given for these pages and nothing was measured. |
-| Why it matters | Settings shows many box titles and Downlink's requests page is a hot path; dropped frames on scroll would show there first. |
-| Suggestion | Scroll Settings and Requests in the Linux app and check the frame time; if frames drop, paint the sky once on a fixed layer behind the page, and let the patches be transparent where they can. |
-| Decision | Accept: measure scrolling in CH-84's app run, fix only if frames drop, 2026-12-06. |
 
 ### PERF-099
 
@@ -333,6 +318,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### PERF-105
+
+**The fixed-attachment sky may repaint on scroll, on the body and on every box title patch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | PERF-RENDER |
+| Note | 2026-12-06, CH-84: measured in the debug app, 1280x800, scrolling 40px a frame for 3 s: Downlink Requests on downlink-large-mix and Settings, Assistant, each 180 frames, p95 17 ms, worst 19 ms in Nebula against 20 ms in Breeze, none over 25 ms. No change needed. |
+| Found | 2026-12-06 |
+| Evidence | tokens.css paints --sky fixed on body; GroupBox title, tag, and end and Downlink's step foot paint fixed backgrounds too. A fixed background is painted against the viewport, so a scroll may repaint each one; WebKitGTK is the engine most prone to it. No scroll or frame budget is given for these pages and nothing was measured. |
+| Why it matters | Settings shows many box titles and Downlink's requests page is a hot path; dropped frames on scroll would show there first. |
+| Suggestion | Scroll Settings and Requests in the Linux app and check the frame time; if frames drop, paint the sky once on a fixed layer behind the page, and let the patches be transparent where they can. |
+| Decision | Accept: measure scrolling in CH-84's app run, fix only if frames drop, 2026-12-06. |
 
 ### MOD-407
 

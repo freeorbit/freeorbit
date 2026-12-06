@@ -45,7 +45,7 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 
 - **The script is data.** `media/videos.json` lists each video's scenes in order: a shot or a clip from `media/shots.json` by `from`, or a title `card` with an optional `sub` line, each with its `seconds`, its `words` drawn on screen or its `label` shown above its captions instead (D-APP-141), and its `caption`.
 - **Nothing sits still.** A shot zooms in slowly over its scene, with `perspective` so it glides rather than wobbles ([troubleshooting](../log/troubleshooting.md)), a clip plays faster to fit it, and each scene fades into the next (D-APP-130).
-- **The site's look.** Headless Chromium draws the cards and words in the site's colours, read from `site/src/styles/tokens.css`, and in Noto Sans. The words sit low on a black box with a soft blue glow and rise as they fade in (D-APP-142).
+- **The site's look.** Headless Chromium draws the cards and words in the site's colours, read from `site/src/styles/tokens.css`, and in Noto Sans. The words sit low on a black box with a soft glow in the accent, and rise as they fade in (D-APP-142).
 - **What it writes.** `media/<name>-<theme>.mp4`; for the explainer, its captions as `media/explainer.vtt` and its poster as `media/explainer-dark.webp`; for the loop, `media/hero-loop.webp` for the README, held under 10 MB.
 - **Make them again** after a capture changes a screen they show, and look at them before committing.
 
@@ -53,7 +53,9 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 
 `media/social-preview.png` is the picture GitHub shows when the repo is linked: 1280 by 640, under 1 MB, uploaded by hand under the repo's Settings, General, Social preview.
 
-ImageMagick draws it from the app icon, the headline (D-APP-117), the trust line, and a frame of `uplink-checklist-dark.mp4`, in Noto Sans. Draw it again when the headline or the checklist screen changes.
+It is a small HTML page drawn by the headless Chromium the design tools use, in Noto Sans: the look's sky behind the app icon, the headline (D-APP-117), the line under it, the trust line in the accent, and a frame of `uplink-checklist-dark.mp4` at 6 s.
+
+Draw it again when the look, the headline, or the checklist screen changes, then upload it by hand.
 
 ## Licence
 
