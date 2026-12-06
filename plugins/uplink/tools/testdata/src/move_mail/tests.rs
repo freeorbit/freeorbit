@@ -177,6 +177,36 @@ fn mail_copied_keeps_each_selected_message_once_per_folder() {
             "R-GM-21"
         );
     }
+    // D-GM-233: a Starred message lands flagged and an Unread one unseen.
+    let mail = messages(Profile::Small, DEFAULT_SEED);
+    let has = |m: &Message, flag: &str| m.labels.split(',').any(|l| l == flag);
+    for flag in ["Starred", "Important", "Unread"] {
+        assert!(mail.iter().any(|m| has(m, flag)), "small carries {flag}");
+    }
+    let mut checked = 0;
+    for message in &mail {
+        let id = format!("id={} ", message_id(message));
+        for line in log
+            .iter()
+            .filter(|l| l.command == "APPEND" && l.detail.contains(&id))
+        {
+            let flags = line.detail.split("flags=").nth(1).unwrap_or_default();
+            assert_eq!(
+                flags.contains("\\Flagged"),
+                has(message, "Starred"),
+                "{}",
+                line.detail
+            );
+            assert_eq!(
+                !flags.contains("\\Seen"),
+                has(message, "Unread"),
+                "{}",
+                line.detail
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked > 0, "each APPEND's flags were read");
     let held = copy_folders(&core);
     for (name, folder) in &held {
         let want = if unticked.contains(&name.as_str()) {

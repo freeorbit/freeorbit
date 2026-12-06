@@ -6,7 +6,8 @@
 //!
 //! DS-GM-23's mail keeps its `DLPH-D23-` markers; what DS-GM-27 adds carries
 //! `DLPH-D27-` (R-GM-101). From `small` up, some of the extras' mail sits in
-//! Spam, Trash, and Drafts, so the summary counts them too (GM-02). The
+//! Spam, Trash, and Drafts, so the summary counts them too (GM-02), and its
+//! Inbox mail carries the flags Starred, Important, and Unread (D-GM-233). The
 //! same seed and profile give the same bytes.
 
 pub mod exports;
@@ -156,6 +157,23 @@ fn place_of(i: usize) -> Place {
     }
 }
 
+/// The flags one Inbox message gets, by its place among them: about 2%
+/// Starred, 10% Important, and 15% Unread, as profiles.md's shares. Flags are
+/// not folders (R-GM-117), so they move no folder count (D-GM-233).
+fn flags_of(i: usize) -> Vec<&'static str> {
+    let mut flags = Vec::new();
+    if i % 50 == 17 {
+        flags.push("Starred");
+    }
+    if i % 10 == 3 {
+        flags.push("Important");
+    }
+    if i % 20 == 6 || i % 20 == 13 || i % 20 == 19 {
+        flags.push("Unread");
+    }
+    flags
+}
+
 /// The place of a message from its labels.
 pub(crate) fn place(message: &Message) -> Place {
     let has = |label: &str| message.labels.split(',').any(|l| l == label);
@@ -193,6 +211,13 @@ pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
                 Place::Trash => "Trash".to_owned(),
                 Place::Drafts => "All Mail,Drafts".to_owned(),
             };
+        }
+        let inbox = all.iter_mut().filter(|m| place(m) == Place::Inbox);
+        for (i, message) in inbox.enumerate() {
+            for flag in flags_of(i) {
+                message.labels.push(',');
+                message.labels.push_str(flag);
+            }
         }
     }
     all

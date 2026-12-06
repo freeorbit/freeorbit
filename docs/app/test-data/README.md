@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-12-02
+Updated: 2026-12-06
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 

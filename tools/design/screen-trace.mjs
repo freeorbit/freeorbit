@@ -48,7 +48,11 @@ export function diffLines(diff) {
   return { old, now };
 }
 
-/** A changed file's text before and after, null on a side it is absent from, and its changed lines since `base`. */
+/**
+ * A changed file's text before and after, null on a side it is absent from,
+ * and its changed lines since `base`. `unknown` is set when git could not
+ * give the changed lines, so the file stays untraced.
+ */
 export function changeOf(path, base, root) {
   const git = (...args) => {
     try {
@@ -60,7 +64,9 @@ export function changeOf(path, base, root) {
   const before = git("show", "--end-of-options", `${base}:${path}`);
   const after = existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null;
   if (before === null) return { before, after, old: [], now: after === null ? [] : after.split("\n").map((_, at) => at + 1) };
-  return { before, after, ...diffLines(git("diff", "-U0", "--no-color", "--no-ext-diff", "--end-of-options", base, "--", path) ?? "") };
+  const diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "--end-of-options", base, "--", path);
+  if (diff === null) return { before, after, old: [], now: [], unknown: true };
+  return { before, after, ...diffLines(diff) };
 }
 
 // --- Scripts ------------------------------------------------------------
@@ -477,7 +483,7 @@ function traceScript(change, ctx, path) {
 /** The screens the changed part of one shared file reaches, or null when it cannot be traced. */
 export function traceFile(path, ctx) {
   const change = ctx.changeOf(path);
-  if (change.after === null) return null;
+  if (change.after === null || change.unknown) return null;
   if (path === FRAME_CSS) return traceFrameStyles(change, ctx);
   if (path.startsWith("docs/")) return null;
   if (path.endsWith(".css")) return traceAppStyles(path, change, ctx);

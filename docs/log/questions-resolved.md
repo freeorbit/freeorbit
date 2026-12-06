@@ -149,6 +149,8 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 | 2026-12-06 | D-DS-217 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 | 2026-12-06 | none: the mark form scrolls clear of the foot (fixed); Yours stays one scroll down (Ken) |
 | Q-167 | Which of the frame-to-app gaps from CH-83's deep screen run get a screen-fix chunk? None come from the look; the list is in the note. | designer | developer | none | 2026-12-05 | 2026-12-06 | D-DS-216 |
+| Q-054 | When does the Takeout generator's mail get Spam, Trash, and the flags? | developer | developer | none | 2026-10-30 | 2026-12-06 | D-GM-233 |
+| Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 | 2026-12-06 | D-GM-234 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

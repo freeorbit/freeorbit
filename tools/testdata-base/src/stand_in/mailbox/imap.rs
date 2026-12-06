@@ -431,7 +431,19 @@ impl Session {
             .unwrap_or_default();
         let id = message_id(&message).unwrap_or_default();
         let marker = body_marker(&message).unwrap_or_default();
-        let named = format!("{folder} id={id} marker={marker} bytes={}", message.len());
+        // The optional flag list, such as `(\Seen \Flagged)`, after the folder.
+        let flags = args
+            .iter()
+            .skip(1)
+            .find_map(|t| match t {
+                Token::Text(text) if text.starts_with('(') => Some(text.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| "()".to_owned());
+        let named = format!(
+            "{folder} id={id} marker={marker} bytes={} flags={flags}",
+            message.len()
+        );
         let fault = match &self.config.imap {
             Imap::ReadOnly => {
                 self.log("APPEND", named, true);

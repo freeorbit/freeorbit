@@ -1,14 +1,16 @@
 # Review findings
 
-Last reviewed: 8d0e5bfd on 2026-12-06, diff, plus uncommitted changes.
+Last reviewed: b5c4729a on 2026-12-06, diff, plus uncommitted changes.
 Deep reviewed: 8d0e5bfd on 2026-12-06.
-Deferred: none.
+Deferred: 1 times, last at bab9d838 on 2026-12-06.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `8d0e5bfd..b5c4729a` and uncommitted | 2026-12-06 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-414](#mod-414) | Low | deferred | The scope's import reader lives in the trace module | tools/design/screen-scope.mjs:24 |
 | [UI-048](#ui-048) | Low | deferred | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-410](#mod-410) | Low | deferred | MarkForm reaches into the DOM from an effect and is over the function limit | plugins/downlink/ui/src/pages/requests/wait/MarkForm.tsx:22 |
 | [ERR-106](#err-106) | Low | deferred | AppStateProvider writes ten root attributes while it renders | apps/desktop/src/app/appState.tsx:124 |
@@ -49,14 +52,29 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [TEST-088](#test-088) | Low | fixed | moveNotes.test.ts tests the one-folder ready note twice | plugins/uplink/ui/src/pages/move/moveNotes.test.ts:74 |
-| [TEST-087](#test-087) | Low | fixed | Parts of the trace that can drop screens have no test | tools/design/screen-trace.mjs:439 |
-| [TEST-086](#test-086) | Low | fixed | screen-trace.test.mjs re-proves screen-scope's rules and asserts a constant | tools/design/screen-trace.test.mjs:108 |
-| [CMT-120](#cmt-120) | Low | fixed | spread in screen-trace.mjs has no comment, and its name does not say what it returns | tools/design/screen-trace.mjs:168 |
-| [MOD-412](#mod-412) | Low | fixed | screen-scope.mjs and screen-trace.mjs each read imports and declarations their own way | tools/design/screen-scope.mjs:196 |
-| [MOD-411](#mod-411) | Low | fixed | screen-trace.mjs writes two of its loops twice | tools/design/screen-trace.mjs:154 |
+| [MOD-417](#mod-417) | Low | fixed | New test-data items are wider than their use | plugins/uplink/tools/testdata/src/guides_tab.rs:54 |
+| [MOD-416](#mod-416) | Low | fixed | gt21_mail hand-writes Mara's sent mail, with each date typed twice | plugins/uplink/tools/testdata/src/guides_tab.rs:61 |
+| [MOD-415](#mod-415) | Low | fixed | guides_tab's base() repeats suggest::run's job steps | plugins/uplink/tools/testdata/src/guides_tab.rs:115 |
+| [ERR-107](#err-107) | Low | fixed | A failed git diff traces a changed file to no screen instead of leaving it untraced | tools/design/screen-trace.mjs:63 |
+| [MOD-413](#mod-413) | Low | fixed | screen-scope.mjs reads each import and re-export twice, and the two walks disagree on a renamed re-export | tools/design/screen-scope.mjs:115 |
 
 ## Open
+
+### MOD-414
+
+**The scope's import reader lives in the trace module**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-12-06 |
+| Evidence | screen-scope.mjs imports IMPORT_FROM, IMPORT_BARE, scriptStatements, cssParts, changeOf, ALL, traceLists from screen-trace.mjs; importGraph and declares depend on them. screen-scope.mjs in turn holds traceContext (:382-399), frameDocs (:367-379), importUses (:189-217), read only by the trace. |
+| Why it matters | Each file holds part of the other's work, the shared piece kept inside one feature that CS-MOD names. |
+| Suggestion | Move source reading (import and re-export patterns, scriptStatements, importParts, resolve, the re-export walk) into one module both import, such as tools/design/source-reader.mjs; keep traceContext, importUses, frameDocs with the trace. |
+| Decision | Defer: a shared source-reader module is its own small change, 2026-12-06. |
 
 ### UI-048
 
@@ -355,77 +373,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### TEST-088
+### MOD-417
 
-**moveNotes.test.ts tests the one-folder ready note twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | 2026-12-06: the repeat test is gone; the MOD-247 citation is on 'only a ready note names Gmail'. |
-| Found | 2026-12-06 |
-| Evidence | :74-76 asserts copyNote of one ready folder is 'Ready. 1 folder.', which :44 already asserts, since view defaults to ready (:11). |
-| Why it matters | The second test adds only the MOD-247 citation; the rubric says cite first, then write. |
-| Suggestion | Delete :73-76 and put the MOD-247 citation on the test at :41-45. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
-
-### TEST-087
-
-**Parts of the trace that can drop screens have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | 2026-12-06: traced() takes before/old/now and frame docs; tests for a frame.css class, a line taken out of RowText, a property the body reads, and a script that names a property. |
-| Found | 2026-12-06 |
-| Evidence | traced() stubs frameDocs empty and sets before to after, so traceFrameStyles (:439-459), traceScript's old-side seeds (:463), followProperties returning ALL for a classless reader (:361), and scriptsReading (:410-413) never run in a test. |
-| Why it matters | A wrong answer on any of these takes screens off the targeted list; the kit keeps them due, but a test would catch a regression after Q-169's runs. |
-| Suggestion | Add traced() rows for a frame.css change with one frame doc, a declaration only in before, a property read by body, and a .tsx that names a changed property. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
-
-### TEST-086
-
-**screen-trace.test.mjs re-proves screen-scope's rules and asserts a constant**
+**New test-data items are wider than their use**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | CS-TEST |
-| Note | 2026-12-06: the re-export case moved to screen-scope.test.mjs (with a single-quoted import); the deep-file test and the ALL assertion are gone. |
+| Rule | RS-PUB |
+| Note | Fixed in CH-88, 2026-12-06, uncommitted. |
 | Found | 2026-12-06 |
-| Evidence | The re-export-and-declare case (:108-116) tests screen-scope.mjs's declares and origins from the trace's test file; :57-59 repeats screen-scope.test.mjs's 'a file shared by two places is deep'; :120 asserts ALL is '*'. |
-| Why it matters | A rule is tested where it lives; someone changing screen-scope.mjs looks in its own test file. |
-| Suggestion | Move :108-116 to screen-scope.test.mjs, drop :57-59 to a fixture comment, and drop :120 with the ALL import. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
+| Evidence | pub const GT21_PERSON, GT21_TEAM, GT21_ASKED (:54-56) and pub fn gt21_mail (:60) are used only in guides_tab.rs, exported through pub mod guides_tab; pub(crate) fn flags_of (assess/mod.rs:163) is called only at :217. |
+| Why it matters | RS-PUB: an item is as private as it can be; an unused pub item is dead code the compiler cannot flag. |
+| Suggestion | Make gt21_mail, the three GT21 constants, and assess::flags_of private. |
+| Decision | Accept, fix in CH-88, 2026-12-06. |
 
-### CMT-120
+### MOD-416
 
-**spread in screen-trace.mjs has no comment, and its name does not say what it returns**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: spread is exportsUsing, with a comment saying it returns the exported names or null. |
-| Found | 2026-12-06 |
-| Evidence | spread grows the changed names to a fixed point and returns the exported names, or null when a statement that is not a declaration uses one; screensOfClasses (:403) relies on the null. |
-| Why it matters | A reader of screensOfClasses cannot tell why names ?? ALL is there without reading the loop. |
-| Suggestion | Rename it, such as exportsUsing, or give it a one-line comment saying what it returns. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
-
-### MOD-412
-
-**screen-scope.mjs and screen-trace.mjs each read imports and declarations their own way**
+**gt21_mail hand-writes Mara's sent mail, with each date typed twice**
 
 | Field | Value |
 | --- | --- |
@@ -433,27 +400,61 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | 2026-12-06: screen-trace.mjs exports IMPORT_FROM and IMPORT_BARE, both quotes, and screen-scope's importGraph and importUses use them; declares reads statements with scriptStatements; re-exports accept both quotes. |
+| Note | Fixed in CH-88, 2026-12-06, uncommitted. |
 | Found | 2026-12-06 |
-| Evidence | importGraph (:140) and importUses (:196) match double-quoted sources only, and declares (:132) its own declaration pattern; screen-trace's importParts (:116) accepts single quotes and DECLARATION (:61) also type, interface, and abstract. screensOfClasses walks the first reader's graph with the second's bindings. No UI file uses single-quoted imports today. |
-| Why it matters | The graph and the trace can disagree about one file, and a fix to one reader must be found and repeated in the other. |
-| Suggestion | Keep one statement reader and have importGraph, importUses, and declares use it, or share one pattern. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
+| Evidence | Each message gives its Date header and mbox From date as two literals (:61-86); :90 hard-codes mara.lindqvist@gmail.test, which discover::mbox::MARA_ADDRESS holds. discover/mbox.rs sent() and render() write the same Takeout shape from a Stamp, whose header() and asctime() give both forms. |
+| Why it matters | Nothing checks the two dates agree, so an edit to one is silently wrong; it adds a third hand-built mbox writer for the same kind of message. |
+| Suggestion | At least build each date from one Stamp and use MARA_ADDRESS. Better, let discover::mbox's writer take the dataset's marker prefix and build GT21 with sent() and render(). |
+| Decision | Accept, fix in CH-88, 2026-12-06. |
 
-### MOD-411
+### MOD-415
 
-**screen-trace.mjs writes two of its loops twice**
+**guides_tab's base() repeats suggest::run's job steps**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
+| Confidence | Medium |
 | Rule | CS-MOD |
-| Note | 2026-12-06: exportsReached calls namesAt; both style traces call namedInChange. |
+| Note | Fixed in CH-88, 2026-12-06, uncommitted. |
 | Found | 2026-12-06 |
-| Evidence | namesAt (:154-166) is the same owner loop as exportsReached (:143-150), filling a different set; the before/after cssNamed block in traceFrameStyles (:440-446) copies traceAppStyles' (:416-422). |
-| Why it matters | A fix to what counts as a named thing in one copy misses the other, so the old and new sides of a change are traced by different rules. |
-| Suggestion | Have exportsReached call namesAt and add the seeds; move the before/after cssNamed block into one helper both style traces call. |
-| Decision | Accept, fix in CH-90, 2026-12-06. |
+| Evidence | base runs suggest_preview, start_suggest, allow_web_tasks(SUGGEST_TOOL_LINE), Uplink.run_job(SUGGEST_JOB_KIND) (:115-125); suggest.rs:58-65 run is the same sequence without the one-service filter. |
+| Why it matters | A change to how a Suggest run starts, such as a new allowance or a cap, must be found and repeated in both places. |
+| Suggestion | Have suggest::run take the services to send, or a filter, and call it from base with organization == GT21_ASKED. |
+| Decision | Accept, fix in CH-88, 2026-12-06. |
+
+### ERR-107
+
+**A failed git diff traces a changed file to no screen instead of leaving it untraced**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High on the mechanism; Medium on how often git diff fails after git show succeeds |
+| Rule | TS-ERR |
+| Note | Fixed in CH-88, 2026-12-06, uncommitted. |
+| Found | 2026-12-06 |
+| Evidence | git() wraps every call in catch { return null; } (:53-58); diffLines(git("diff", ...) ?? "") turns a failed diff into no changed lines (:63). traceScript then gets empty seeds and screensOfNames returns only the file's own folder's screens; namedInChange returns empty sets and traceAppStyles []. traceLists does not list the file as untraced. |
+| Why it matters | The header (:11-13) says unsure means untraced; a git failure silently becomes 'reaches nothing' and shortens the targeted list without saying why. |
+| Suggestion | Separate the expected git show miss (a new file) from a failed diff: when the diff returns null, changeOf marks the change unknown and traceFile returns null, so the file is listed as untraced. |
+| Decision | Accept, fix in CH-88, 2026-12-06. |
+
+### MOD-413
+
+**screen-scope.mjs reads each import and re-export twice, and the two walks disagree on a renamed re-export**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High on the duplication; Medium on impact, since no renamed re-export exists yet |
+| Rule | CS-MOD |
+| Note | Fixed in CH-88, 2026-12-06, uncommitted. |
+| Found | 2026-12-06 |
+| Evidence | importGraph (:143-155) and importUses (:199-210) each loop IMPORT_FROM, resolve, and parse the brace clause alike. Re-exports are walked by behind (:115-128, via reExports :94-112) and origins (:166-182), each with its own export-from and export-star patterns (:98/:170, :107/:179). On a renamed re-export, behind recurses with the outer name (:123) and origins with the inner (:176). |
+| Why it matters | A renamed re-export through a nested barrel would give the graph no edge to the declaring file while importUses finds the name, so the light/deep lists and the trace would disagree. Any fix to clause or re-export reading must be made twice. |
+| Suggestion | Keep one re-export walk: behind becomes origins(...).map(([file]) => file). Parse each import's clause once for both the graph and the uses. |
+| Decision | Accept, fix in CH-88, 2026-12-06. |
 

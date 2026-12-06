@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-171 | 2026-12-06 | CH-88 builds only app-confirm-update's scenario (Q-155); gm-move and gm-move-check-imap stay unreachable, since each needs the screens' GreenMail. | A built state keeps a sign-in only when its server outlasts the build; for writable IMAP that is GreenMail. Ken chose it 2026-12-06. | active |
 | D-APP-169 | 2026-12-06 | After launch, Freeorbit is released on Flathub (CH-71), updated by Flathub in place of the app's own update check; there is no AUR package. | Ken, 2026-12-06: the AUR package (CH-70) will not be made. | active |
 | D-APP-168 | 2026-12-06 | Ken renews freeorbit.org's security.txt each year, moving Expires a year on; the tools check fails from 30 days before Expires, so the renewal is due before it lapses. | Ken, open-questions-dec page, 2026-12-06, answering Q-157: an expired security.txt tells researchers the contact is stale, and nothing else would notice. | active |
 | D-APP-167 | 2026-12-06 | Solid panels is stored as app_setting.look_panels, 'glass' or 'solid', default 'glass', by migration 0011, and offered in Settings only, not the first-run setup. | Ken, ch85-start page, 2026-12-06: it matches the other look_ columns; D-DS-206 names Appearance, and the setup can add it later. | active |

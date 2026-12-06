@@ -7,13 +7,13 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-12-02";
+pub const SPEC_UPDATED: &str = "2026-12-06";
 /// The day this generator last matched the spec. Known gaps: the shipped
 /// guides in `updates::shipped::KNOWN_GAPS`, DS-GM-30's five one-gap
 /// provider lists for the build check, and in `gmail-gtab-ship-list` DS-GM-40's
 /// GT18 and its moved and new GT1s, which the plugin's ship tests hold (37s).
-pub const GENERATOR_UPDATED: &str = "2026-12-02";
-pub const SPEC_FINGERPRINT: &str = "51fa59d3e8183100";
+pub const GENERATOR_UPDATED: &str = "2026-12-06";
+pub const SPEC_FINGERPRINT: &str = "a8dc7923e0a251d1";
 
 pub mod testkit;
 

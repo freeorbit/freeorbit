@@ -137,3 +137,15 @@ test("a name declared beside re-exports is found in the file that declares it", 
   assert.ok(importGraph(mixed, {}).get("apps/desktop/src/shell/Shell.tsx").has("apps/desktop/src/app/support.tsx"), "single quotes too");
   assert.deepEqual([...importUses(mixed, {}).get("apps/desktop/src/app/support.tsx").get("apps/desktop/src/shell/Shell.tsx")], ["useSupport"]);
 });
+
+test("a renamed re-export leads the graph and the uses to the same declaring file", () => {
+  const renamed = new Map([
+    ["packages/ui-kit/src/index.ts", 'export { Line } from "./lines.ts";'],
+    ["packages/ui-kit/src/lines.ts", 'export { Row as Line } from "./Rows.tsx";'],
+    ["packages/ui-kit/src/Rows.tsx", "export function Row() {}"],
+    ["apps/desktop/src/shell/Shell.tsx", 'import { Line } from "@freeorbit/ui-kit";'],
+  ]);
+  const packages = { "@freeorbit/ui-kit": "packages/ui-kit/src/index.ts" };
+  assert.ok(importGraph(renamed, packages).get("apps/desktop/src/shell/Shell.tsx").has("packages/ui-kit/src/Rows.tsx"));
+  assert.deepEqual([...importUses(renamed, packages).get("packages/ui-kit/src/Rows.tsx").get("apps/desktop/src/shell/Shell.tsx")], ["Row"]);
+});

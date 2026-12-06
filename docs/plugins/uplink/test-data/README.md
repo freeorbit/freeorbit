@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-12-02
+Updated: 2026-12-06
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -104,6 +104,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-12-06, CH-88.** DS-GM-27's Inbox mail gains the flags Starred, Important, and Unread at profiles.md's shares (D-GM-233, Q-054); the provider stand-in logs each APPEND's flags. DS-GM-40 gains GT21's three sent mails in its own states only, 31 services (D-GM-234, Q-150). No story changed.
 - **2026-12-02, CH-79.** DS-GM-41 and `gmail-catalog-authoring`: the catalog target list scanned for a developer build's Find new, Review, and Ship many (D-GM-229). No story changed.
 - **2026-11-27, CH-45.** GM-36, GM-37, GM-40 refreshed: six `gtab-run-tasks` classes and one `gtab-first-ticks` class, `gmail-gtab-partial-own` gains the run's tasks, DS-GM-40 gains GT22 (a Change email gap) in `gmail-gtab-review`; G-GM-37 to G-GM-41 answered (D-GM-223, D-GM-225).
 - **2026-11-27, CH-42.** GM-42 refreshed: DS-GM-24 gains the Claude stub's two suggest scripts, six input classes, three fixtures, and three `gmail-suggest-` states; R-GM-241 new, R-GM-78 widened; G-GM-32 to G-GM-36 answered (D-GM-209 to D-GM-216); two GM-42 lines added.

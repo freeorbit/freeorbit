@@ -16,7 +16,7 @@ Each dataset says which profiles it builds. Its manifest gives the exact counts,
 These apply from `small` up and scale with the profile.
 
 - **Threads.** Length is geometric, with mean 2.4; 1% of threads run past 40 messages.
-- **Labels.** Every message is in All mail. Sent 12%, Drafts 0.5%, Spam 3%, Trash 4%, Starred 2%, Important 10%. Promotions 18%, Social 8%, Updates 15%, Forums 3%. 35% carry a user label and 5% carry three or more. 2% of threads span Inbox and a user label, or Sent and Trash.
+- **Labels.** Every message is in All mail. Sent 12%, Drafts 0.5%, Spam 3%, Trash 4%, Starred 2%, Important 10%, Unread 15%. Promotions 18%, Social 8%, Updates 15%, Forums 3%. 35% carry a user label and 5% carry three or more. 2% of threads span Inbox and a user label, or Sent and Trash.
 - **Senders.** 45% person to person, 55% service mail.
 - **MIME.** text/plain only 30%, multipart/alternative 50%, multipart/mixed with attachments 15%, multipart/related 4%, nested message/rfc822 1%.
 - **Transfer encodings.** Quoted-printable 40%, base64 35%, 8bit 18%, 7bit 7%.

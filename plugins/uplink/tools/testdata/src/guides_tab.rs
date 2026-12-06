@@ -10,10 +10,11 @@ use freeorbit_uplink::{
     self as uplink, GuideBody, GuideSection, OwnGuide, Uplink, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
 };
 
-use crate::checklist_mailbox::Profile;
+use crate::checklist_mailbox::{Profile, Stamp, MARA};
+use crate::discover::mbox::MARA_ADDRESS;
 use crate::stand_in;
 use crate::testkit::Scenario;
-use crate::updates::scanned;
+use crate::updates::scanned_with;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 /// The service whose found guide gets my own guide written over it.
@@ -31,7 +32,8 @@ pub const NO_CREDIT_KEY: &str = "DLPH-D40-CANARY-KEY-nofunds-0002";
 /// The Guides tab's states.
 pub fn all() -> Vec<Scenario> {
     vec![
-        Scenario { name: "gmail-gtab-first-open", about: "DS-GM-40: DS-GM-23 small scanned on 2026-11-13, AI on, Claude connected to the stand-in; nothing fetched, ticks untouched, cap never set.", states: &["gmail-gtab-first-open", "gmail-gtab-confirm"], build: first_open },
+        Scenario { name: "gmail-gtab-first-open", about: "DS-GM-40: DS-GM-23 small with GT21's sent mail scanned on 2026-11-13, AI on, Claude connected to the stand-in; nothing fetched, ticks untouched, cap never set.", states: &["gmail-gtab-first-open", "gmail-gtab-confirm"], build: first_open },
+        Scenario { name: "gmail-gtab-update-ready", about: "As gmail-gtab-first-open, with the app pointed at the stand-in's update feed, which offers a newer version. Claude answers at a person's pace, so a Guides run started on screen is still running when Install is pressed (app-confirm-update, D-APP-171).", states: &[], build: update_ready },
         Scenario { name: "gmail-gtab-no-claude", about: "As gmail-gtab-first-open, with Claude not connected.", states: &["gmail-gtab-no-claude"], build: no_claude },
         Scenario { name: "gmail-gtab-stopped", about: "A run started and cut off by the app's exit; the next start marks it stopped, nothing found.", states: &["gmail-gtab-stopped", "gmail-gtab-running"], build: stopped },
         Scenario { name: "gmail-gtab-refused", about: "A run that Claude stopped by refusing the account for no credit, its key echoed back.", states: &["gmail-gtab-refused"], build: refused },
@@ -46,13 +48,63 @@ fn other(err: impl std::fmt::Display) -> CoreError {
     PluginError::Other(err.to_string()).into()
 }
 
+/// GT21's three services, whose only mail is mail Mara wrote (D-GM-234): to a
+/// person at its domain, to its `support@`, and to a person where the
+/// assistant has said yes to an account.
+const GT21_PERSON: &str = "fernhill-studio.test";
+const GT21_TEAM: &str = "kestrel-works.test";
+const GT21_ASKED: &str = "wren-lettings.test";
+
+/// GT21's sent mail as Takeout's mbox writes it, each with DS-GM-40's marker
+/// and mail canaries (R-GM-21), layered on DS-GM-23 `small` (D-GM-234). Each
+/// date is one stamp, in Sydney's summer time.
+fn gt21_mail() -> Vec<u8> {
+    let sent = [
+        (1, "Olive Marsh", "olive.marsh", GT21_PERSON, 13, 10),
+        (2, "Kestrel Works support", "support", GT21_TEAM, 14, 11),
+        (3, "Ana Reyes", "ana.reyes", GT21_ASKED, 15, 12),
+    ];
+    let mut out = String::new();
+    for (n, display, local, host, day, hour) in sent {
+        let date = Stamp::new(2026, 10, day, hour, 0, 660);
+        out.push_str(&format!(
+            "From {MARA_ADDRESS} {}\n\
+             From: {MARA}\n\
+             To: {display} <{local}+DLPH-D40-CANARY-ADDRESS-{n}@{host}>\n\
+             Subject: A question DLPH-D40-CANARY-SUBJECT-{n}\n\
+             Date: {}\n\
+             Message-ID: <DLPH-D40-GT21-{n}@gmail.test>\n\
+             X-Gmail-Labels: Sent\n\
+             Content-Type: text/plain; charset=UTF-8\n\
+             Content-Transfer-Encoding: 7bit\n\n\
+             DLPH-D40-MSG-GT21-{n}\n\
+             DLPH-D40-CANARY-BODY-{n}\n\n",
+            date.asctime(),
+            date.header(),
+        ));
+    }
+    out.into_bytes()
+}
+
 fn base(core: &Core, key: Option<&str>) -> Result<(), CoreError> {
     core.set_today(Some("2026-11-13"))?;
-    scanned(core, Profile::Small)?;
+    scanned_with(core, Profile::Small, &gt21_mail())?;
     core.set_assistant_on(true)?;
-    if let Some(key) = key {
-        stand_in::use_claude(core)?;
-        core.connect_claude(key)?;
+    // GT21's third: the assistant's stored yes to an account (GM-15.9), from
+    // one Suggest categories run of that service alone, confirmed so the
+    // checklist shows no suggestion bar the frames do not draw.
+    stand_in::use_claude(core)?;
+    core.connect_claude(KEY)?;
+    crate::suggest::run_for(core, |s| s.organization == GT21_ASKED)?;
+    uplink::confirm_suggestions(&core.context(UPLINK)?, Some(vec![GT21_ASKED.to_owned()]))?;
+    match key {
+        Some(key) if key == KEY => {}
+        Some(key) => {
+            core.connect_claude(key)?;
+        }
+        None => {
+            core.remove_claude_key()?;
+        }
     }
     Ok(())
 }
@@ -147,6 +199,12 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
 
 fn first_open(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))
+}
+
+/// `gmail-gtab-update-ready`: first open, and the feed offers the next build.
+fn update_ready(core: &Core) -> Result<(), CoreError> {
+    first_open(core)?;
+    stand_in::use_update_feed(core)
 }
 
 fn no_claude(core: &Core) -> Result<(), CoreError> {
@@ -701,6 +759,34 @@ mod tests {
             view.lists.review.iter().any(|r| r.found == CHECK_TODAY),
             "a changed found guide is back in Review"
         );
+    }
+
+    // GT21, GM-36.11, GM-15.9, D-GM-234: a service with only mail I wrote
+    // to a person is listed in its place, not ticked on first open, and the
+    // rows below it stay ticked; mail to its team or the assistant's yes to
+    // an account ticks by score. What a run is built from names no address.
+    #[test]
+    fn gt21_only_mail_i_wrote_is_ticked_by_its_kind() {
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let ctx = core.context(UPLINK).unwrap();
+        let rows = uplink::guides_view(&ctx).unwrap().lists.find_new;
+        let at = |org: &str| {
+            rows.iter()
+                .position(|r| r.organization == org)
+                .unwrap_or_else(|| panic!("{org} listed in Find new"))
+        };
+        let person = at(GT21_PERSON);
+        assert!(!rows[person].ticked, "only mail I wrote to a person");
+        assert!(
+            rows[person + 1..].iter().any(|r| r.ticked),
+            "rows below it still ticked"
+        );
+        assert!(rows[at(GT21_TEAM)].ticked, "mail to its team");
+        assert!(rows[at(GT21_ASKED)].ticked, "the assistant's yes");
+        for org in [GT21_PERSON, GT21_TEAM, GT21_ASKED] {
+            let row = format!("{:?}", rows[at(org)]);
+            assert!(!row.contains("CANARY-ADDRESS"), "R-GM-22: {row}");
+        }
     }
 
     // GM-36.4, GM-36.9, R-GM-22: a task I added is listed and asked by its

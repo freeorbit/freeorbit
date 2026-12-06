@@ -4,6 +4,7 @@ Decisions in app that a later one replaced, with what replaced them. Cite one by
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-170 | 2026-12-06 | CH-88 builds scenarios for app-confirm-update and gm-move (Q-155); gm-move-check-imap, a live check with a differing folder, stays unreachable. | The live check needs Podman and GreenMail for one screen; the other two need no live stand-in. Ken chose it 2026-12-06 at CH-88's start. | superseded by D-APP-171 |
 | D-APP-154 | 2026-12-02 | From the AppImage, the app starts in Home when its working folder is inside the mount, so save dialogs open somewhere writable; a backup write failure names the chosen folder. | The GNOME pass: dialogs pass a bare file name, so GTK opened in the read-only mount. One change fixes every dialog, plugins included (Ken, 2026-12-02, CH-73). | superseded by D-APP-158 |
 | D-APP-152 | 2026-12-01 | After launch, Freeorbit is also released in the AUR (CH-70) and on Flathub (CH-71), each updated by its system in place of the app's own update check. | Ken, 2026-12-01: Arch and Flatpak users expect their own package over an AppImage; TRADEMARK.md already lets a distribution package it. | superseded by D-APP-169 |
 | D-APP-139 | 2026-11-29 | The videos' words, low and centred on a frosted box at half opacity with a blue glow, rise as they fade in; the explainer's captions use that look. | Ken, CH-51 caption styles: no background felt too faint, so a soft box that still shows the screen. | superseded by D-APP-142 |

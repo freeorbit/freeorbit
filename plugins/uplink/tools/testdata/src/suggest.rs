@@ -56,8 +56,27 @@ pub(crate) fn ready(core: &Core) -> Result<(), CoreError> {
 
 /// One Suggest categories run, through the plugin's own job, after the yes.
 pub(crate) fn run(core: &Core) -> Result<(), CoreError> {
+    run_for(core, |_| true)
+}
+
+/// One Suggest categories run of the services `keep` picks from those
+/// offered, through the plugin's own job, after the yes.
+pub(crate) fn run_for(
+    core: &Core,
+    keep: impl Fn(&uplink::SuggestService) -> bool,
+) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let shown = uplink::suggest_preview(&ctx)?.services;
+    let shown: Vec<_> = uplink::suggest_preview(&ctx)?
+        .services
+        .into_iter()
+        .filter(|s| keep(s))
+        .collect();
+    if shown.is_empty() {
+        return Err(freeorbit_plugin_api::PluginError::Other(
+            "no service offered to Suggest was picked".into(),
+        )
+        .into());
+    }
     let requests = uplink::start_suggest(&ctx, &shown)?;
     core.allow_web_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
     Uplink.run_job(&ctx, SUGGEST_JOB_KIND, &mut || false)?;

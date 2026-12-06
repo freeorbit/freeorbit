@@ -101,11 +101,20 @@ fn other(message: &str) -> CoreError {
 
 /// Pick, read, and scan a DS-GM-23 profile, add S12 by name, and open the checklist.
 pub(crate) fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
+    scanned_with(core, profile, &[])
+}
+
+/// As `scanned`, with `extra` mbox text after the profile's mail, as a
+/// dataset that layers its own messages on DS-GM-23 writes it (D-GM-234).
+pub(crate) fn scanned_with(core: &Core, profile: Profile, extra: &[u8]) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core
         .data_dir()
         .join(format!("Takeout-d23-{}.zip", profile.name()));
-    let built = d23::build(profile, DEFAULT_SEED);
+    let mut built = d23::build(profile, DEFAULT_SEED);
+    if let Some((_, mbox)) = built.files.first_mut() {
+        mbox.extend_from_slice(extra);
+    }
     takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
     core.note_file(UPLINK, uplink::FILE_KEY, &path)?;
     let ctx = core.context(UPLINK)?;
