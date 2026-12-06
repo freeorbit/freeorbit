@@ -1,7 +1,7 @@
 /* The Freeorbit look, Nebula (D-DS-200), as docs/design/looks/freeorbit.md
    gives it: the same colours as the app's look, packages/ui-kit/src/looks/
-   freeorbit.css, which palette.test.ts holds in step (MOD-362). Light keeps
-   Deep orbit's values until Nebula's light is drawn (Q-163).
+   freeorbit.css, which palette.test.ts holds in step (MOD-362): its night sky
+   in dark and its Daylight in light (D-DS-211).
 
    The site has no sky but the hero's, so where the app's panels are glass,
    the site's are that glass over the plain page (D-DS-204).
@@ -12,23 +12,26 @@
 
 :root {
   color-scheme: light dark;
-  --color-page: light-dark(#f3f6fb, #0b1119);
-  --color-page-raised: light-dark(#e8eef8, #0a0f17);
-  --color-surface: light-dark(#ffffff, #0e161f);
-  --color-line: light-dark(#d3dcea, #1e2a37);
-  --color-line-input: light-dark(#7a869e, #74859a);
-  --color-text: light-dark(#111a2e, #ece9e3);
-  --color-text-secondary: light-dark(#33405a, #cacdd1);
-  --color-text-muted: light-dark(#4d5a73, #9aa3ad);
-  --color-text-faint: light-dark(#8a94a8, #616b77);
-  --color-accent: light-dark(#1a6fb3, #eba24f);
+  --color-page: light-dark(#edf1f4, #0b1119);
+  --color-page-raised: light-dark(#f3f6f9, #0a0f17);
+  --color-surface: light-dark(#f8fafb, #0e161f);
+  --color-line: light-dark(#d6dde4, #1e2a37);
+  --color-line-input: light-dark(#6b7683, #74859a);
+  --color-text: light-dark(#15202b, #ece9e3);
+  --color-text-secondary: light-dark(#36414d, #cacdd1);
+  --color-text-muted: light-dark(#525c67, #9aa3ad);
+  --color-text-faint: light-dark(#8a929b, #616b77);
+  --color-accent: light-dark(#8a4c0a, #eba24f);
   --color-on-accent: light-dark(#ffffff, #181008);
+  /* The main button keeps Nebula's bright amber with dark text in both (D-DS-212). */
+  --color-button: light-dark(#eba24f, #eba24f);
+  --color-on-button: light-dark(#181008, #181008);
   --color-star: light-dark(#946108, #fdbc4b);
-  --color-done: light-dark(#1f7a49, #8fd3a8);
-  --color-progress: light-dark(#6347c2, #6cc6bb);
-  --color-waiting: light-dark(#8a5a08, #e59a6c);
-  --color-failed: light-dark(#b3412f, #f28b9a);
-  --color-glow: light-dark(rgb(26 111 179 / 0.35), rgb(0 0 0 / 0.35));
+  --color-done: light-dark(#1a6b3f, #8fd3a8);
+  --color-progress: light-dark(#17665d, #6cc6bb);
+  --color-waiting: light-dark(#8a4217, #e59a6c);
+  --color-failed: light-dark(#a33a2a, #f28b9a);
+  --color-glow: light-dark(rgb(15 25 35 / 0.18), rgb(0 0 0 / 0.35));
   --color-shade: light-dark(rgb(17 26 46 / 0.12), rgb(0 0 0 / 0.4));
   --shadow-window: 0 30px 80px -24px var(--color-glow), 0 12px 32px var(--color-shade);
   /* Nebula's sky, the app's --sky: behind the hero's orbit (D-DS-207). */

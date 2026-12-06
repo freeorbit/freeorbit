@@ -4,12 +4,13 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-110, DATA-009, DEP-027, E2E-051, ERR-102, MOD-403, NAME-032, PERF-102, SEC-128, STD-025, STYLE-001, TEST-081, TYPES-002, UI-056.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-113, DATA-010, DEP-028, E2E-051, ERR-105, MOD-407, NAME-032, PERF-105, SEC-129, STD-025, STYLE-001, TEST-084, TYPES-002, UI-057.
 
 ## Summary
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-057](closed/2026-W49.md#ui-057) | Info | rejected | The accent swatches list Amber last, though it is now the default | apps/desktop/src/routes/settings/AppearanceSection.tsx:13 |
 | [PERF-070](closed/2026-W49.md#perf-070) | Low | accepted-cost | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [TEST-081](closed/2026-W49.md#test-081) | Low | rejected | Prepare's keep-the-opened-step guard has no test | `plugins/uplink/ui/src/pages/prepare/Prepare.tsx:42` |
 | [MOD-237](closed/2026-W49.md#mod-237) | Low | rejected | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |

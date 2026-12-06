@@ -17,13 +17,11 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-044 | Where are community looks and themes hosted, and who reviews them? | owner | owner | none | 2026-11-08 |
 | Q-046 | What file format does a look or theme use, and may a look name an icon set? | developer | owner | none | 2026-11-08 |
 | Q-078 | How does theme import work? | designer | developer | APP-26 | 2026-10-30 |
-| Q-163 | What does Nebula look like in light, and is its sky dark in both appearances? | designer | designer | none | 2026-12-05 |
 | Q-164 | May each look supply its own backdrop, and may a community look ship a picture or only gradients? | owner | designer | none | 2026-12-05 |
 
 - **Q-044.** Alongside the plugin catalog's open question (Q-075). Step 3.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
-- **Q-163.** Nebula's dark is drawn and approved (D-DS-200). Light keeps Deep orbit's values until it is drawn. [looks/freeorbit.md](../design/looks/freeorbit.md#color).
 - **Q-164.** Raised by Ken, 2026-12-05, on the nebula-final page. Nebula's sky is one value, `--sky`, so a look could supply its own. Community looks are data only today, so a picture needs its own check. With Q-046.
 
 ## CH-82: Launch posts

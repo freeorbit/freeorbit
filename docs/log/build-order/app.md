@@ -104,9 +104,14 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-12-05: the Nebula look in the app and on freeorbit.org, D-DS-200 to D-DS-210, frames redrawn with no element moved (PR 390, main 5d19166f).
 
+### CH-86
+
+- Done 2026-12-06: Nebula's light, Daylight, in the app and on freeorbit.org (D-DS-211, D-DS-212), with no element moved in light.
+
 ### CH-84
 
-- `pnpm media:capture` for every shot and clip in `media/shots.json`, light and dark, in Nebula; the site and README take them; then freeorbit.org is deployed (D-APP-166).
+- `pnpm media:capture` for every shot and clip in `media/shots.json`, light and dark, in Nebula and its Daylight; the site and README take them; then freeorbit.org is deployed (D-APP-166).
+- Scroll Settings and Downlink's Requests in the app and time the frames, for PERF-105.
 
 ### CH-85
 

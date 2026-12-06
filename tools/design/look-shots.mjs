@@ -24,7 +24,6 @@ await withBrowser(async ({ browser, open }) => {
       const root = document.documentElement.dataset;
       root.look = ${JSON.stringify(look)};
       root.appearance = ${JSON.stringify(appearance)};
-      root.accent = root.accent || "blue";
       return Math.max(document.documentElement.scrollHeight, ${WINDOW[1]});
     })()`);
     const { data } = await browser.command("Page.captureScreenshot", {
