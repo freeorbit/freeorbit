@@ -102,11 +102,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-83
 
-- Nebula's dark values, the sky, glass panels, and the clear sidebar, page head, and status bar, in `packages/ui-kit/src/looks/freeorbit.css`, from [nebula.css](../../research/look-directions/nebula/nebula.css). The site's `tokens.css` follows, as palette.test.ts asks.
-- The sky as one token, `--sky`, and the GroupBox title patch painted with it, fixed to the window (D-DS-202). Light keeps Deep orbit's values until Q-163.
-- A new install's accent is Amber (D-DS-203); existing installs keep the accent they chose.
-- At its start, 2026-12-05: open lists, menus, dialogs, and tips opaque (D-DS-204); dialogs a plain shadow (D-DS-205); the site's hero takes the sky behind its orbit (D-DS-207); Amber for every look (D-DS-208); the tokens as D-DS-209 and theming.md; the sidebar tint fades into the page (D-DS-210). The status bar blur (the rest of Q-165): in the app the bar sits below the scrolling content, not over it, so it blurs only the still sky, and the deep review's performance pass found no cost; it was not measured on slow graphics.
-- Checks: `design:looks` and contrast on the brightest sky, the element-by-element layout check against today (nebula/rects.mjs), every frame redrawn, and a deep screen run.
+- Done 2026-12-05: the Nebula look in the app and on freeorbit.org, D-DS-200 to D-DS-210, frames redrawn with no element moved (PR 390, main 5d19166f).
 
 ### CH-84
 
