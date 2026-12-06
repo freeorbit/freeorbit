@@ -21,6 +21,8 @@ import { dirname, join, normalize } from "node:path";
 
 import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
+import { ALL, changeOf, cssParts, IMPORT_BARE, IMPORT_FROM, scriptStatements, traceLists } from "./screen-trace.mjs";
+
 const REPO = join(import.meta.dirname, "../..");
 // The generated shared files reach no screen of their own: the pieces page is
 // on none, and kit.css and pages.css are rebuilt from styles that already
@@ -93,7 +95,7 @@ function reExports(path, files, packages) {
   const text = files.get(path) ?? "";
   const named = new Map();
   const star = [];
-  for (const match of text.matchAll(/export\s+(type\s+)?\{([^}]*)\}\s*from\s*"([^"]+)"/g)) {
+  for (const match of text.matchAll(/export\s+(type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
     if (match[1]) continue;
     const target = resolve(path, match[3], files, packages);
     if (!target) continue;
@@ -102,7 +104,7 @@ function reExports(path, files, packages) {
       if (name && !part.trim().startsWith("type ")) named.set(name, target);
     }
   }
-  for (const match of text.matchAll(/export\s+\*\s+from\s*"([^"]+)"/g)) {
+  for (const match of text.matchAll(/export\s+\*\s+from\s*["']([^"']+)["']/g)) {
     const target = resolve(path, match[1], files, packages);
     if (target) star.push(target);
   }
@@ -119,9 +121,18 @@ function behind(path, names, files, packages, seen = new Set()) {
   for (const name of names) {
     const target = named.get(name);
     if (target) for (const file of behind(target, [name], files, packages, seen)) out.add(file);
+    else if (declares(files.get(path) ?? "", name)) out.add(path);
     else for (const target of star) for (const file of behind(target, [name], files, packages, new Set(seen))) out.add(file);
   }
   return [...out];
+}
+
+const exported = new Map();
+
+/** Whether a file declares an export of that name itself, beside what it re-exports; read as screen-trace.mjs reads statements. */
+function declares(text, name) {
+  if (!exported.has(text)) exported.set(text, new Set(scriptStatements(text).statements.map((statement) => statement.exported).filter(Boolean)));
+  return exported.get(text).has(name);
 }
 
 /** What each file imports, as the files that hold what it uses. Type-only imports are left out. */
@@ -129,7 +140,7 @@ export function importGraph(files, packages) {
   const graph = new Map();
   for (const [path, text] of files) {
     const deps = new Set();
-    for (const match of text.matchAll(/import\s+(type\s+)?([\s\S]*?)\s+from\s*"([^"]+)"/g)) {
+    for (const match of text.matchAll(new RegExp(IMPORT_FROM, "g"))) {
       if (match[1]) continue;
       const target = resolve(path, match[3], files, packages);
       if (!target) continue;
@@ -142,13 +153,67 @@ export function importGraph(files, packages) {
       if (whole || names.length === 0) deps.add(target);
       for (const file of behind(target, names, files, packages)) deps.add(file);
     }
-    for (const match of text.matchAll(/import\s+"([^"]+)"/g)) {
+    for (const match of text.matchAll(new RegExp(IMPORT_BARE, "g"))) {
       const target = resolve(path, match[1], files, packages);
       if (target) deps.add(target);
     }
     graph.set(path, deps);
   }
   return graph;
+}
+
+/** Where an imported name is declared, following re-exports: each file and the name it has there. */
+function origins(path, name, files, packages, seen = new Set()) {
+  if (seen.has(path)) return [];
+  seen.add(path);
+  const text = files.get(path) ?? "";
+  for (const match of text.matchAll(/export\s+(type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)) {
+    if (match[1]) continue;
+    for (const part of match[2].split(",")) {
+      const [inner, outer = inner] = part.trim().split(/\s+as\s+/);
+      if (outer !== name || inner.startsWith("type ")) continue;
+      const target = resolve(path, match[3], files, packages);
+      return target ? origins(target, inner, files, packages, seen) : [];
+    }
+  }
+  const star = [...text.matchAll(/export\s+\*\s+from\s*["']([^"']+)["']/g)].map((match) => resolve(path, match[1], files, packages)).filter(Boolean);
+  if (star.length === 0 || declares(text, name)) return [[path, name]];
+  return star.flatMap((target) => origins(target, name, files, packages, new Set(seen)));
+}
+
+/**
+ * Which names each file's importers use from it: a map from a file to its
+ * importers, each with the set of names it imports, or ALL for a default,
+ * namespace, or side-effect import. Type-only imports are left out.
+ */
+export function importUses(files, packages) {
+  const uses = new Map();
+  const note = (target, user, name) => {
+    if (!uses.has(target)) uses.set(target, new Map());
+    const by = uses.get(target);
+    if (name === ALL || by.get(user) === ALL) by.set(user, ALL);
+    else by.set(user, new Set([...(by.get(user) ?? []), name]));
+  };
+  for (const [path, text] of files) {
+    if (!/\.tsx?$/.test(path)) continue;
+    for (const match of text.matchAll(new RegExp(IMPORT_FROM, "g"))) {
+      if (match[1]) continue;
+      const target = resolve(path, match[3], files, packages);
+      if (!target) continue;
+      const braces = match[2].match(/\{([^}]*)\}/);
+      if (!match[2].trim().startsWith("{") || !braces) note(target, path, ALL);
+      for (const part of braces?.[1].split(",") ?? []) {
+        const name = part.trim().split(/\s+as\s+/)[0];
+        if (!name || name.startsWith("type ")) continue;
+        for (const [file, inner] of origins(target, name, files, packages)) note(file, path, inner);
+      }
+    }
+    for (const match of text.matchAll(new RegExp(IMPORT_BARE, "g"))) {
+      const target = resolve(path, match[1], files, packages);
+      if (target) note(target, path, ALL);
+    }
+  }
+  return uses;
 }
 
 /** The files reached from the entries. A plugin's own entry is a boundary the app does not cross. */
@@ -197,7 +262,8 @@ export function screenReach(screens, files, graph) {
   const shell = shellFiles(graph);
   return screens.map((screen) => {
     const place = placeOf(parseReach(screen.reach)) ?? "";
-    return { name: screen.name, place, gallery: place.startsWith("#/gallery/"), files: closure(entriesOf(place, files), graph), shell };
+    const entries = entriesOf(place, files);
+    return { name: screen.name, place, gallery: place.startsWith("#/gallery/"), entries: new Set(entries), files: closure(entries, graph), shell };
   });
 }
 
@@ -297,14 +363,57 @@ export function placeOf(reach) {
   return go;
 }
 
-/** The kit's hook: the light list since the last run, and the deep list since the last deep run. */
-export function lists({ root, state, screens }) {
+/** The frames' HTML and the shell script every frame runs, as repo paths with their text, for tracing frame.css. */
+export function frameDocs(repo = REPO) {
+  const docs = new Map();
+  const walk = (dir) => {
+    for (const name of readdirSync(join(repo, dir))) {
+      const path = `${dir}/${name}`;
+      if (statSync(join(repo, path)).isDirectory()) walk(path);
+      else if (path.endsWith(".html") && !path.includes("/shared/")) docs.set(path, readFileSync(join(repo, path), "utf8"));
+      else if (path.endsWith(".js") && path.includes("/shared/")) docs.set(path, readFileSync(join(repo, path), "utf8"));
+    }
+  };
+  if (existsSync(join(repo, "docs/design/frames"))) walk("docs/design/frames");
+  return docs;
+}
+
+/** What the trace reads, built once for a lists() call and read lazily. */
+export function traceContext({ root = REPO, base, files, packages, reach, by }) {
+  const once = (make) => {
+    let value;
+    return () => (value ??= make());
+  };
+  return {
+    root,
+    files,
+    reach,
+    by,
+    reachOfFile: (path) => reachOfFile(path, reach, by),
+    resolve: (from, spec) => resolve(from, spec, files, packages),
+    changeOf: (path) => changeOf(path, base, root),
+    uses: once(() => importUses(files, packages)),
+    sheets: once(() => new Map([...files].filter(([path]) => path.endsWith(".css")).map(([path, text]) => [path, cssParts(text)]))),
+    frameDocs: once(() => frameDocs(root)),
+  };
+}
+
+/**
+ * The kit's hook: the light list since the last run, and the deep list since
+ * the last deep run. With `trace`, also the targeted list and the untraced
+ * files (screen-trace.mjs), for a targeted run, `wf screens scope`, and the
+ * choice page; the kit passes false for the other runs and an accept.
+ */
+export function lists({ root, state, screens, trace = false }) {
   const files = readSources(root);
-  const graph = importGraph(files, readPackages(root));
+  const packages = readPackages(root);
+  const graph = importGraph(files, packages);
   const reach = screenReach(screens, files, graph);
   const by = importers(graph);
   const light = changedLists(changedSince(state.last, root), reach, by).light;
-  const sinceDeep = changedLists(changedSince(state.deep, root), reach, by);
+  const changed = changedSince(state.deep, root);
+  const sinceDeep = changedLists(changed, reach, by);
   const deep = new Map([...sinceDeep.deep, ...sinceDeep.light]);
-  return { light, deep };
+  if (!trace) return { light, deep };
+  return { light, deep, ...traceLists(changed, traceContext({ root, base: state.deep, files, packages, reach, by })) };
 }

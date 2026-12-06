@@ -38,6 +38,7 @@ test("the copy note and pill follow the backend's phase", () => {
   assert.equal(copyNote(view({ phase: "not-started" }), false).state, "none");
 });
 
+// MOD-247: one folder is one folder.
 test("only a ready note names Gmail", () => {
   const ready = view({ phase: "ready", folders: [folder({})] });
   assert.equal(copyNote(ready, true).note, "Ready. 1 folder, from Gmail over IMAP.");
@@ -70,7 +71,3 @@ test("a count's difference is one sentence, grouped and signed", () => {
   assert.equal(countDifference(1204, "in Proton"), "1,204 more in Proton");
 });
 
-// MOD-247: one folder is one folder.
-test("the ready note counts its folders", () => {
-  assert.equal(copyNote(view({ folders: [folder({})] }), false).note, "Ready. 1 folder.");
-});

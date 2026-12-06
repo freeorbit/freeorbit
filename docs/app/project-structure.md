@@ -239,6 +239,7 @@ Freeorbit's own design scripts. The app does not use them.
 - `kit-pieces.mjs` writes the gallery from the real components, with `gallery-build.mjs` and `browser.mjs`. `frame-markup.mjs` is the stale-frame check, and `snapshots.mjs`, with `png.mjs`, the gallery's picture check.
 - `frame-capture.mjs` (`pnpm design:capture <screen>`) redraws a frame from the app's markup on its Reach, with the frames' class names.
 - `screen-scope.mjs` gives the screen review's light and deep lists from Freeorbit's import graph.
+- `screen-trace.mjs` narrows a shared file's change for the targeted run: custom properties through the rules that read them, CSS-module classes through the code that uses them, and changed declarations through the exported names that use them. A change in no named thing leaves the file untraced.
 - Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The screen review is its `wf screens`, run as `pnpm screens`.
 
 ### The checks

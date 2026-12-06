@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changedLists as lists, entriesOf, importGraph, importers, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
+import { changedLists as lists, entriesOf, importGraph, importers, importUses, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
 import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
 // A small repo: a shell, two Uplink parts, an app route, and ui-kit behind a barrel.
@@ -126,4 +126,14 @@ test("the gallery adds its screens and takes none from the pages that show a fil
   assert.deepEqual(of("apps/desktop/src/gallery/sheets.ts").names, ["app-gallery-switch"]);
   // A card inside the assistant panel still reaches every screen the panel does.
   assert.equal(of("apps/desktop/src/shell/Card.tsx").names.length, screens.length);
+});
+
+test("a name declared beside re-exports is found in the file that declares it", () => {
+  const mixed = new Map([
+    ["apps/desktop/src/app/support.tsx", 'export { LINKS } from "./links.ts";\nexport function useSupport() {}'],
+    ["apps/desktop/src/app/links.ts", "export const LINKS = [];"],
+    ["apps/desktop/src/shell/Shell.tsx", "import { useSupport } from '../app/support.tsx';"],
+  ]);
+  assert.ok(importGraph(mixed, {}).get("apps/desktop/src/shell/Shell.tsx").has("apps/desktop/src/app/support.tsx"), "single quotes too");
+  assert.deepEqual([...importUses(mixed, {}).get("apps/desktop/src/app/support.tsx").get("apps/desktop/src/shell/Shell.tsx")], ["useSupport"]);
 });
