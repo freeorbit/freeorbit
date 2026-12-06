@@ -124,6 +124,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
 | [research/roadmap.md](research/roadmap.md) | Candidates for the public roadmap, 2026-11-29: shipped, launch, planned, ranked plugin ideas, and what it must not say (CH-68). |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
+| [research/legal-reading.md](research/legal-reading.md) | Legal reading of Downlink, 2026-12-06: its letters, deadline rules, and regulators checked against GDPR, 1182/71, the EDPB, the UK GDPR after the DUAA, and the ICO (Q-079, Q-081). |
 | [research/repeated-words.md](research/repeated-words.md) | Words the frames repeat, 2026-11-26: which an icon could carry, which can go, and which keep their words. |
 | [research/workflow-kit-project-kinds.md](research/workflow-kit-project-kinds.md) | Suggestions for the workflow kit: project kinds, a three-way split of test-data work, categorised rules, tables for edge cases, and what the Guides tab pilot found. |
 

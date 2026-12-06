@@ -23,3 +23,7 @@ After a move, unsent letters take the new law, and edited ones keep my text (D-D
 ### 38h3
 
 Personal details go to the assistant as placeholders and come back filled in (D-DR-039, D-DR-045, D-DR-051, D-DR-053, D-DR-054).
+
+### CH-89
+
+The legal reading's fixes, in [legal-reading.md](../../research/legal-reading.md) with each exact wording and source (D-DR-074 to D-DR-083). DR-11's lines on the clock starting again change first: under GDPR it pauses (D-DR-074).

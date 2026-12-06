@@ -144,6 +144,8 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-059 | When is `main` protected, and with which rules? | owner | developer | none | 2026-11-03 | 2026-12-06 | D-WF-106 |
 | Q-157 | Who renews freeorbit.org's security.txt, which expires a year after CH-55, and should a check warn a month before? | developer | owner | none | 2026-11-29 | 2026-12-06 | D-APP-168 |
 | Q-162 | Where should the launch posts go, and what should each say? | owner | developer | none | 2026-12-03 | 2026-12-06 | none: the checklist in docs/research/launch-channels.md says where, and Ken writes each post by hand; CH-82 tracks the steps (Ken, open-questions-dec, 2026-12-06) |
+| Q-079 | Are Downlink's letters and deadline rules right against the law? | owner | developer | none | 2026-11-04 | 2026-12-06 | D-DR-082 |
+| Q-081 | How do the EU regulators and the ICO count the month? | owner | developer | none | 2026-11-04 | 2026-12-06 | D-DR-082 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

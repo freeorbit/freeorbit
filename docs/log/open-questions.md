@@ -74,9 +74,7 @@ None.
 | Q-075 | How are community plugins reviewed, signed, revoked, and sandboxed? | owner | developer | APP-28 | 2026-10-30 |
 | Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
 | Q-077 | Where can a user send a found link for review? | owner | developer | GM-31 | 2026-10-30 |
-| Q-079 | Are Downlink's letters and deadline rules right against the law? | owner | developer | none | 2026-11-04 |
 | Q-080 | How does Downlink tell the user a deadline passed while the app is closed? | owner | developer | DR-01 | 2026-11-04 |
-| Q-081 | How do the EU regulators and the ICO count the month? | owner | developer | none | 2026-11-04 |
 | Q-152 | How should a row leaving a list fade out, when plugin lists update from live data and nothing knows which row left? | developer | developer | APP-26 | 2026-11-29 |
 | Q-153 | On Windows, should our own Maximize button open Snap Layouts, through a tauri-plugin-frame fork, a new library? | developer | owner | APP-39 | 2026-11-29 |
 | Q-154 | On macOS, should the app's own title bar use Overlay with the traffic lights at the left, the sidebar's brand row stepping clear of them? | developer | owner | APP-39 | 2026-11-29 |
@@ -119,12 +117,8 @@ None.
   - Revisit when: Q-075 is resolved.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
   - Revisit when: Q-076 is resolved.
-- **Q-079.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
-  - Revisit when: the legal reading is done, or 0.2.0 is prepared. Not a launch blocker (D-APP-162).
 - **Q-080.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
   - Revisit when: the app's Step 3 reopens, or a background helper is designed.
-- **Q-081.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading (Q-079) still confirms how they count it.
-  - Revisit when: the legal reading (Q-079) is done. Not a launch blocker (D-APP-162).
 - **Q-152.** Revisit when: a chunk that changes useLive or how a plugin's lists refresh
 - **Q-153.** Revisit when: a Windows machine is available, or a chunk prepares the first published Windows release
 - **Q-154.** Revisit when: a Mac is available, or a chunk prepares the first published macOS release
