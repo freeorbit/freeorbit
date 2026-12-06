@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-235 | 2026-12-06 | The 0.2 line ships Uplink's guides without the release runbook's Check existing pass. | Ken chose to skip it for this line on 2026-12-06; the next line runs it. | active |
 | D-GM-234 | 2026-12-06 | GT21's three services with only mail Mara wrote are added in DS-GM-40's Guides-tab states alone, layered on DS-GM-23 small before the scan; DS-GM-23 small is unchanged (Q-150). | Only the Guides-tab screens shift; DS-GM-23's other scenarios keep their counts. Ken chose it 2026-12-06 at CH-88's start. | active |
 | D-GM-233 | 2026-12-06 | The Takeout generator's mail gains the flags Starred, Important, and Unread at profiles.md's shares; Sent stays out (Q-054). | Flags are not folders (R-GM-117), so no folder count moves; Sent would be a folder and shift Move's counts on many screens. Ken chose it 2026-12-06 at CH-88's start. | active |
 | D-GM-232 | 2026-12-02 | CH-80 waits until after CH-53. Before launch, guides come first: CH-81 adds the country wave and wave 1's leftovers. | Covering guides matters more for launch than how the gap is counted. Ken, 2026-12-02. | active |
