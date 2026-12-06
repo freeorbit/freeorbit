@@ -1225,8 +1225,9 @@ ul.fo-Box-rows {
     flex: none;
   }
 
+  /* A page with a short list lets it grow, as the catalog does (D-DS-217). */
   .fo-ListDetail-list {
-    max-height: 42vh;
+    max-height: var(--list-detail-stacked-height, 42vh);
   }
 
   .fo-ListDetail-detail {

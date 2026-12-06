@@ -246,10 +246,13 @@ macro_rules! choice {
             pub(crate) const KEY: $crate::storage::settings::Setting = $key;
             const ALL: &'static [($name, &'static str)] = &[$(($name::$variant, $text)),+];
 
+            /// The text the choice is stored and shown as.
             pub fn name(self) -> &'static str {
                 Self::ALL.iter().find(|(v, _)| *v == self).map(|(_, t)| *t).unwrap_or("")
             }
 
+            /// The stored choice, or the first one when nothing, or a value this build
+            /// does not know, is stored.
             pub(crate) fn read(conn: &rusqlite::Connection) -> Result<Self, $crate::error::CoreError> {
                 let stored = $crate::storage::settings::get(conn, Self::KEY)?;
                 Ok(Self::ALL

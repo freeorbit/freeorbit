@@ -86,7 +86,7 @@ A grouped list on the left and the selected item on the right, with a pane handl
 
 - **Focus.** A row in the list draws its ring inside, since the list scrolls (D-DS-124).
 - **Beside the assistant** a page narrows the list to `--pane-list-width-narrow` through `--list-detail-list`, as Uplink's checklist and Downlink's requests do. A dragged width wins (D-DS-043).
-- **Below the breakpoint** the list sits above the item, at most 42% of the window's height, and the page scrolls as one.
+- **Below the breakpoint** the list sits above the item, at most 42% of the window's height, and the page scrolls as one. A page with a short list sets `--list-detail-stacked-height: none` so the list shows whole, as the catalog does (D-DS-217).
 
 ## SplitPanes and PaneHandle
 

@@ -3,6 +3,9 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  /* Below the breakpoint the list is a few rows, so it shows whole above the
+     plugin it opens, and the page scrolls as one (D-DS-217). */
+  --list-detail-stacked-height: none;
 }
 
 .group {

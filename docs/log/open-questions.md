@@ -31,22 +31,7 @@ None.
 
 ## CH-87: Screen fixes
 
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
-| Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
-| Q-167 | Which of the frame-to-app gaps from CH-83's deep screen run get a screen-fix chunk? None come from the look; the list is in the note. | designer | developer | none | 2026-12-05 |
-
-- **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
-- **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
-- **Q-144.** Revisit when: the next chunk that changes the Requests detail pane
-- **Q-144.** 39e2a's screen run, 2026-11-24, both also so in the 2026-11-22 shots: dr-requests-letter-ai hides the user's own letter (Yours) behind the Reworded box and its buttons; dr-requests-mark scrolls so the About box is cut at the top and the mark form's note field is cut by the footer. Left out of the accept.
-- **Q-167.** Revisit when: the next chunk that fixes screens. Its other trigger, before CH-84's re-shoot, passed untouched (Ken, ch85-start page, 2026-12-06).
-  - Readers flagged these on 2026-12-05; the layout check and the Deep orbit pictures from main show none come from the look. Ken accepted the run with them logged here for a later screen-fix chunk (CH-83).
-  - Frames short of the app: the setup frames and app-privacy, app-folder-missing draw no window buttons; the Assistant settings frames draw no Settings button or status bar; Uplink Accounts frames draw no help legend rows and pin search and filters where the app's left column scrolls as one.
-  - Reach or state: app-settings-tool, app-settings-tool-empty, app-settings-ai-cloud-setup, app-catalog-tools, gm-accounts-ai, gmail-updates-midway open scrolled; gmail-imap-connected and gmail-imap-over-takeout say Disconnected; gmail-assess-forgotten still shows the archive; gmail-move-copy-paused says 0 done beside 432 of 851; gmail-gtab-stopped and gmail-gtab-refused show no stopped or refused note; gm-confirm-replace-guide has the panel open.
-  - gm-guides-run cannot be shot: on `gmail-gtab-first-open` the Accounts page has no Guides tab, so its Reach stops at `click Guides`.
-  - Layout: app-settings-tool's sparkle button over the Ollama row; Uplink's assistant panel squeezes the provider cards; gm-accounts-tell lists shorter than the frame; the support card reads "no ads,no investors".
+None.
 
 ## CH-88: Test data refresh
 

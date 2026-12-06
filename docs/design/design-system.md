@@ -58,7 +58,7 @@ flowchart LR
 - **Side-by-side containers scroll on their own** above the breakpoint, so scrolling one never carries the other away (added 2026-11-05):
   - A list beside its detail, a part page's step list beside the open step, and Tell's people beside the message each scroll alone.
   - Inside a container, what you act on stays in place while a long list under it scrolls, such as the Companies search above its results.
-  - A single column, such as Settings, scrolls as one page. Below the breakpoint, stacked containers scroll as one page.
+  - A single column, such as Settings, scrolls as one, under its page header, which stays in place (D-DS-216). Below the breakpoint, stacked containers scroll as one page.
   - When a new design leaves it unclear which part should scroll, ask the designer.
 - **Panels you can widen** above the breakpoint (D-DS-041 to D-DS-043, added 2026-11-19):
   - The list-detail splits (Checklist, Catalog, Requests), Tell's people beside the message, and the assistant panel each have a pane handle on the shared edge. The shell sidebar and a part page's steps keep their width.
