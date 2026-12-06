@@ -922,9 +922,12 @@ The screen review: which screens a change reaches, and how they are shot.
 
 ```jsonc
 "screens": {
-  // The project's module whose lists({ root, config, state, screens }) gives the light and deep
-  // lists. What changed since a mark includes the working tree and untracked files, as git diff
-  // --name-only <mark> and git ls-files --others --exclude-standard give.
+  // The project's module whose lists({ root, config, state, screens, trace }) gives the light and
+  // deep lists, and may give targeted, the deep screens the changed part of a shared file reaches,
+  // with untraced, the changed files it could not narrow; then wf screens --targeted takes those.
+  // trace is true when the kit will read the two. What changed since a mark includes the working
+  // tree and untracked files, as git diff --name-only <mark> and git ls-files --others
+  // --exclude-standard give.
   "scope": "",
 
   // A shell command that prints the test-data scenario names, one a line.
@@ -946,6 +949,14 @@ The screen review: which screens a change reaches, and how they are shot.
   //      well for less, and the main session reads every flag in full.
   "readerModel": "sonnet",
 
+  // The most screens a sample run takes: wf screens --sample @<file>, a short list the agent picks
+  // from the deep list, a few from each group the change could move. The screens it leaves stay
+  // due.
+  // Why: A sample is a quick look before a deep run of hundreds of screens (Freeorbit, 419 at chunk
+  //      end, 2026-12-06); 24 is about two minutes at the 5 to 7 seconds a screen its log shows,
+  //      and one reader's brief.
+  "sample": 24,
+
   // Whether a web app's pictures are taken with prefers-reduced-motion: reduce, so none catches a
   // move mid-way. The project's CSS must honour it.
   // Why: A picture is taken about half a second after a page settles, which can catch a row rising
@@ -955,13 +966,14 @@ The screen review: which screens a change reaches, and how they are shot.
   "reducedMotion": true,
 
   // Where each kind of screen run shows its apps, and how many at once: review for a chunk-end
-  // --light or --deep run, build for named screens, --chunk, or --all.
+  // --light, --targeted, or --deep run and for a sample, build for named screens, --chunk, or
+  // --all.
   // Why: A chunk-end review shoots many screens and is read from its pictures, while a build-time
   //      check is often watched as it runs (Atlas NX, 2026-11-10; Freeorbit, 2026-11-16), so each
   //      kind says where it shows and how many at once. One word for where, in place of headless, a
   //      display, and --jobs 1, so no setting is silently ignored for an app it does not fit.
   "runs": {
-    // A chunk-end --light or --deep run.
+    // A chunk-end --light, --targeted, or --deep run, and a sample.
     "review": {
       // Where the run's apps show. --show overrides it for one run.
       //   "screen": one app, on the person's screen, to watch
