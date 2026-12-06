@@ -31,6 +31,8 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-06)
+
 Freeorbit has a new look, Nebula: a calm night sky with an amber accent and glass panels, and a pale light version, Daylight. A new Solid panels setting turns the sky and glass off.
 
 ### New
