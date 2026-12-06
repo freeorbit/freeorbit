@@ -39,6 +39,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | CH-80 | Count what matters | GM-16, GM-35 | Uplink | The no-guide nudge and "to find" count only key categories and lead with coverage; rows with an unsubscribe link are not gaps (D-GM-228). | None | Not started | After CH-53 (D-GM-232). Story change first (Step 1), then frames. |
 | CH-71 | Flatpak on Flathub | none | App | Freeorbit on Flathub: a Flatpak manifest, its permissions kept to what the app uses, and Flathub's updates in place of the app's (D-APP-169). | None | Not started | After CH-53's first public release; Flathub's review needs the public source. |
 | 36 | Community looks and themes | APP-40 to APP-43 | App | Community looks and themes: find, install, update, remove, and make one, as checked data (D-APP-128). | None | Not started | After CH-53; waits on the community format (Q-044, Q-046, Q-078). |
+| CH-91 | Release notes in Updates | APP-20 | App | Settings › Updates shows an update's notes as headings and lists, as the changelog writes them, not one plain paragraph. The frame first. | None | Not started | Ken, 2026-12-06: the 0.1.0 to 0.2.0 offer showed the notes unformatted; 0.1.0 installs keep showing them so. |
 
 ## Area details
 
