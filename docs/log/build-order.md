@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-06: CH-87 Screen fixes done; next CH-82's launch posts |
+| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-06: CH-90 Targeted screen runs done, its first runs at CH-88's or CH-89's end (Q-169); next CH-82's launch posts |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | Done 2026-12-03: CH-81, 90 guides; CH-80 after CH-53 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-12-06: the legal reading done (Q-079, Q-081 resolved); next CH-89's legal fixes |
 

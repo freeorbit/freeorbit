@@ -116,6 +116,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-12-06: Solid panels in Appearance (APP-26.15, D-DS-213 to D-DS-215, D-APP-167), migration 0011; no element moved, dark and light.
 
+### CH-90
+
+- Done 2026-12-06: the targeted screen run's trace (D-WF-107); its first real runs wait for CH-88's or CH-89's end (Q-169).
+
 ### CH-71
 
 - A Flatpak manifest on Flathub, on the GNOME runtime for WebKitGTK, with its permissions kept to what the app uses: the data folder, the file picker, the network for a move, and the secret service (D-APP-169).

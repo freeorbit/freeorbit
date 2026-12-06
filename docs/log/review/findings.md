@@ -1,16 +1,14 @@
 # Review findings
 
-Last reviewed: 6c56a960 on 2026-12-06, diff, plus uncommitted changes.
-Deep reviewed: 2ae1c1e3 on 2026-12-06.
+Last reviewed: 8d0e5bfd on 2026-12-06, diff, plus uncommitted changes.
+Deep reviewed: 8d0e5bfd on 2026-12-06.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `2ae1c1e3..6c56a960` and uncommitted | 2026-12-06 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -28,9 +26,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-048](#ui-048) | Low | deferred | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
+| [MOD-410](#mod-410) | Low | deferred | MarkForm reaches into the DOM from an effect and is over the function limit | plugins/downlink/ui/src/pages/requests/wait/MarkForm.tsx:22 |
 | [ERR-106](#err-106) | Low | deferred | AppStateProvider writes ten root attributes while it renders | apps/desktop/src/app/appState.tsx:124 |
 | [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
-| [UI-048](#ui-048) | Low | accepted | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-271](#mod-271) | Low | accepted | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
 | [MOD-288](#mod-288) | Low | accepted | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
 | [CMT-113](#cmt-113) | Info | accepted | RunTask::task has no doc comment | plugins/uplink/backend/src/services/guide_store/store.rs:262 |
@@ -50,18 +49,48 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-119](#cmt-119) | Info | fixed | Two public functions have no comment above them | apps/desktop/src/app/lookRules.ts:30 |
-| [MOD-410](#mod-410) | Low | fixed | MarkForm reaches into the DOM from an effect and is over the function limit | plugins/downlink/ui/src/pages/requests/wait/MarkForm.tsx:22 |
-| [CMT-118](#cmt-118) | Low | fixed | look-shots' header still says it sets the accent | tools/design/look-shots.mjs:3 |
-| [CMT-117](#cmt-117) | Low | fixed | theming.md says only the body and a box title read --sky; --surface-backdrop reads it too and is listed nowhere | docs/design/theming.md:25 |
-| [CMT-116](#cmt-116) | Low | fixed | The schema-rollback test helpers name migrations that are no longer the ones they replay | crates/core/tests/core.rs:248 |
-| [CMT-115](#cmt-115) | Low | fixed | The comment over the setup's shared rows also covers PanelsRow, which the setup does not use | apps/desktop/src/routes/settings/AppearanceSection.tsx:90 |
-| [CMT-114](#cmt-114) | Low | fixed | AppState.look's doc lists five of the nine choices | crates/core/src/storage/settings.rs:346 |
-| [MOD-409](#mod-409) | Low | fixed | look::read, look::write, and look::KEYS are pub but used only inside core | crates/core/src/app/look.rs:119 |
-| [TEST-085](#test-085) | Low | fixed | Solid panels' six opaque fills are hand-worked glass-over-page values that nothing checks | packages/ui-kit/src/looks/freeorbit.css:248 |
-| [PERF-106](#perf-106) | Low | fixed | Each look change commits nine single-column UPDATEs, and Reset eleven, while holding the app database lock | crates/core/src/app/look.rs:134 |
+| [TEST-088](#test-088) | Low | fixed | moveNotes.test.ts tests the one-folder ready note twice | plugins/uplink/ui/src/pages/move/moveNotes.test.ts:74 |
+| [TEST-087](#test-087) | Low | fixed | Parts of the trace that can drop screens have no test | tools/design/screen-trace.mjs:439 |
+| [TEST-086](#test-086) | Low | fixed | screen-trace.test.mjs re-proves screen-scope's rules and asserts a constant | tools/design/screen-trace.test.mjs:108 |
+| [CMT-120](#cmt-120) | Low | fixed | spread in screen-trace.mjs has no comment, and its name does not say what it returns | tools/design/screen-trace.mjs:168 |
+| [MOD-412](#mod-412) | Low | fixed | screen-scope.mjs and screen-trace.mjs each read imports and declarations their own way | tools/design/screen-scope.mjs:196 |
+| [MOD-411](#mod-411) | Low | fixed | screen-trace.mjs writes two of its loops twice | tools/design/screen-trace.mjs:154 |
 
 ## Open
+
+### UI-048
+
+**Plugin stylesheets read or set ui-kit pieces' own tokens**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-THEME |
+| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). 2026-12-05, deep review: ServiceGuide.module.css:102-103 and :124-125 still read --guide-border and --guide-radius. 2026-12-06: TellContacts' message is now a Panel; TellContacts.module.css:17 now sets --placeholder-padding, which feedback.md:99 leaves to a look. |
+| Found | 2026-12-02 |
+| Evidence | Ship.module.css:18-20 draws the Inset well with --inset-* tokens; TellContacts.module.css:64,68 draws a Panel with --panel-border and --panel-shadow but a fixed radius; Finish.module.css:106-110 sets OptionCard's --card-* tokens. |
+| Why it matters | theming.md says only a piece reads its component tokens; a look that sets --panel-radius leaves Tell's panel behind, and Finish's cards stop following the look. |
+| Suggestion | Use insetClass on Ship's pre and Panel for Tell's message; give OptionCard the form Finish needs in the ui-kit, or use the standard card. |
+| Decision | Defer: a UI style change needing a screen run, kept with the open UI-048 work, 2026-12-06. |
+
+### MOD-410
+
+**MarkForm reaches into the DOM from an effect and is over the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC, CS-MOD |
+| Note | 2026-12-06: the scroll-clear moved to useScrollClearOfFoot.ts beside the form; MarkForm is back under 100 lines. 2026-12-06: the DOM reach moved to useScrollClearOfFoot.ts, but MarkForm is still 102 lines (structure scan, MarkForm.tsx:23); the field rows at :84-110 could become MarkFields. |
+| Found | 2026-12-06 |
+| Evidence | MarkForm is 111 lines (scan). CH-87's effect finds the panel's actions foot with closest and querySelector, reads getComputedStyle(foot).position, and sets form.style.scrollMarginBottom by hand. |
+| Why it matters | The form depends on a sibling's class and sticky state, sets an inline style outside the CSS modules, and the function went over 100 lines; another form above a pinned foot would copy the block. |
+| Suggestion | Move the scroll-clear into a small hook beside the form, such as useScrollClearOfFoot(ref, open), so MarkForm falls under 100 lines. |
+| Decision | Defer: splitting MarkFields changes Downlink UI and needs a screen run; CH-89 rebuilds these pages, 2026-12-06. |
 
 ### ERR-106
 
@@ -94,23 +123,6 @@ Three groups, by what is left to do:
 | Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
 | Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
 | Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
-| Decision | Accept, fix in its own session after CH-83, 2026-12-05. |
-
-### UI-048
-
-**Plugin stylesheets read or set ui-kit pieces' own tokens**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-THEME |
-| Note | Fixed in CH-75 after the deep review, 2026-12-02 (D-DS-195). 2026-12-05, deep review: ServiceGuide.module.css:102-103 and :124-125 still read --guide-border and --guide-radius. |
-| Found | 2026-12-02 |
-| Evidence | Ship.module.css:18-20 draws the Inset well with --inset-* tokens; TellContacts.module.css:64,68 draws a Panel with --panel-border and --panel-shadow but a fixed radius; Finish.module.css:106-110 sets OptionCard's --card-* tokens. |
-| Why it matters | theming.md says only a piece reads its component tokens; a look that sets --panel-radius leaves Tell's panel behind, and Finish's cards stop following the look. |
-| Suggestion | Use insetClass on Ship's pre and Panel for Tell's message; give OptionCard the form Finish needs in the ui-kit, or use the standard card. |
 | Decision | Accept, fix in its own session after CH-83, 2026-12-05. |
 
 ### MOD-271
@@ -343,145 +355,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-119
+### TEST-088
 
-**Two public functions have no comment above them**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-12-06: name and read in the choice macro have doc comments; titleBarNote already had one above it. |
-| Found | 2026-12-06 |
-| Evidence | apps/desktop/src/app/lookRules.ts:30 titleBarNote and crates/core/src/storage/settings.rs:253 read have no doc comment (scan); hasGlass and panelsNote beside them do. |
-| Why it matters | A reader gets no hint of the contract on these two. |
-| Suggestion | Add a one-line doc comment to each. |
-| Decision | Accept, fix now, 2026-12-06. |
-
-### MOD-410
-
-**MarkForm reaches into the DOM from an effect and is over the function limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC, CS-MOD |
-| Note | 2026-12-06: the scroll-clear moved to useScrollClearOfFoot.ts beside the form; MarkForm is back under 100 lines. |
-| Found | 2026-12-06 |
-| Evidence | MarkForm is 111 lines (scan). CH-87's effect finds the panel's actions foot with closest and querySelector, reads getComputedStyle(foot).position, and sets form.style.scrollMarginBottom by hand. |
-| Why it matters | The form depends on a sibling's class and sticky state, sets an inline style outside the CSS modules, and the function went over 100 lines; another form above a pinned foot would copy the block. |
-| Suggestion | Move the scroll-clear into a small hook beside the form, such as useScrollClearOfFoot(ref, open), so MarkForm falls under 100 lines. |
-| Decision | Accept, fix now, 2026-12-06. |
-
-### CMT-118
-
-**look-shots' header still says it sets the accent**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: look-shots' header says the accent is the look's default. |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | look-shots.mjs:3-4 says the look, appearance, and accent are set on the root; since MOD-407's fix, :24-26 sets only look and appearance. |
-| Why it matters | The comment says the opposite of the fix. |
-| Suggestion | "with the look and appearance set on its root; the accent is the look's default". |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### CMT-117
-
-**theming.md says only the body and a box title read --sky; --surface-backdrop reads it too and is listed nowhere**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: theming.md names --surface-backdrop in the semantic tier and as a reader of --sky. |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | theming.md:25 names two readers; breeze.css:24 defines --surface-backdrop over var(--sky), painted by Requests.module.css:284 and pages.css:1208; no token tier names it. |
-| Why it matters | theming.md is where a look author learns what reads the sky, and a plugin reads a token the doc never names. |
-| Suggestion | Add --surface-backdrop to the semantic tier (D-DS-209) and name its readers at :25. |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### CMT-116
-
-**The schema-rollback test helpers name migrations that are no longer the ones they replay**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: back_to_schema_7 and _6 say 0008 and 0007 onward, and that they rely on 0010's rebuild. |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | core.rs:248-249 says back_to_schema_7 makes the next open run 0008 and 0009, and :263-264 says back_to_schema_6 replays 0007 to 0009; with 0010 and 0011 the replay runs to 0011, and works only because 0010 rebuilds app_setting from a fixed column list. |
-| Why it matters | A later migration that creates a table or index would fail on replay, and nothing warns. |
-| Suggestion | Say 0008 onward and 0007 onward and that the helper relies on 0010's rebuild, or build schema 7 from APP_MIGRATIONS[..7] as storage/mod.rs does. |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### CMT-115
-
-**The comment over the setup's shared rows also covers PanelsRow, which the setup does not use**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: PanelsRow moved beside AppearanceSection, unexported, its doc saying Settings' own (D-APP-167). |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | AppearanceSection.tsx:90-91 says the rows below are shared with the first-run setup; PanelsRow is exported under it, Setup.tsx:20 does not import it, and D-APP-167 keeps it in Settings only. |
-| Why it matters | The comment says Solid panels is in the setup, against the decision. |
-| Suggestion | Move PanelsRow out of the shared block, unexported, beside AppearanceSection. |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### CMT-114
-
-**AppState.look's doc lists five of the nine choices**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-12-06: AppState.look's doc says every APP-26 and APP-39 choice, as Look lists them. |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | settings.rs:346: "Scheme, density, font, text size, and corners (APP-26)." Look also holds the look name, Reduce motion, Solid panels, and the title bar; specta copies the doc into bindings.ts. |
-| Why it matters | A reader of AppState in Rust or TypeScript is told the look holds less than it does. |
-| Suggestion | "Every APP-26 and APP-39 choice (see Look)." |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### MOD-409
-
-**look::read, look::write, and look::KEYS are pub but used only inside core**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-PUB |
-| Note | 2026-12-06: look::read, write, and KEYS are pub(crate). |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | look.rs:119 pub fn read, :134 pub fn write, :147 pub const KEYS; callers only lib.rs:240, :250 and settings.rs:361. |
-| Why it matters | A crate's pub items should be what other crates use. |
-| Suggestion | Make them pub(crate). |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
-
-### TEST-085
-
-**Solid panels' six opaque fills are hand-worked glass-over-page values that nothing checks**
+**moveNotes.test.ts tests the one-folder ready note twice**
 
 | Field | Value |
 | --- | --- |
@@ -489,27 +365,95 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-TEST |
-| Note | 2026-12-06: palette.test.ts checks Solid's shell, surface, and raised fills equal their glass over the page, dark and light; fails on a changed value. |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | freeorbit.css:248-250 and :259-261 hold #0a0f17, #0e161f, #121c27, #f3f6f9, #f8fafb, #fbfcfc; all six match glass over --color-bg today. site/src/styles/palette.test.ts:62-80 has overPage() but never reads the [data-panels="solid"] rules. |
-| Why it matters | A change to the glass alpha or the page colour leaves Solid on the old values, so Solid stops matching the glass it replaces (D-DS-213). |
-| Suggestion | One table test in palette.test.ts asserting shell, surface, and surface-raised in each Solid rule equal overPage(glass, color-bg) from its base block, dark and light. |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
+| Note | 2026-12-06: the repeat test is gone; the MOD-247 citation is on 'only a ready note names Gmail'. |
+| Found | 2026-12-06 |
+| Evidence | :74-76 asserts copyNote of one ready folder is 'Ready. 1 folder.', which :44 already asserts, since view defaults to ready (:11). |
+| Why it matters | The second test adds only the MOD-247 citation; the rubric says cite first, then write. |
+| Suggestion | Delete :73-76 and put the MOD-247 citation on the test at :41-45. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
 
-### PERF-106
+### TEST-087
 
-**Each look change commits nine single-column UPDATEs, and Reset eleven, while holding the app database lock**
+**Parts of the trace that can drop screens have no test**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | PERF-HOLD |
-| Note | 2026-12-06: set_look, reset_appearance, and set_appearance each write in one unchecked_transaction (lib.rs). |
-| Found | 2026-12-06, CH-85 deep run |
-| Evidence | look::write calls settings::set nine times (look.rs:134-143), each an autocommit UPDATE (settings.rs:101-107); reset_appearance clears 11 keys (lib.rs:246-255), all under the app_db mutex the job reporter also takes (jobs/mod.rs:141, :327, :332); WAL with default synchronous. |
-| Why it matters | At about 5 ms a WAL sync, a click waits 45 to 55 ms of its 100 ms budget, and a running job's progress write waits behind it. Constant, not growing with data. |
-| Suggestion | Run look::write, reset_appearance, and set_appearance in one unchecked_transaction, or one UPDATE of every look column; time set_look on ext4 to settle it. |
-| Decision | Accept, fix in CH-85, 2026-12-06. |
+| Rule | CS-TEST |
+| Note | 2026-12-06: traced() takes before/old/now and frame docs; tests for a frame.css class, a line taken out of RowText, a property the body reads, and a script that names a property. |
+| Found | 2026-12-06 |
+| Evidence | traced() stubs frameDocs empty and sets before to after, so traceFrameStyles (:439-459), traceScript's old-side seeds (:463), followProperties returning ALL for a classless reader (:361), and scriptsReading (:410-413) never run in a test. |
+| Why it matters | A wrong answer on any of these takes screens off the targeted list; the kit keeps them due, but a test would catch a regression after Q-169's runs. |
+| Suggestion | Add traced() rows for a frame.css change with one frame doc, a declaration only in before, a property read by body, and a .tsx that names a changed property. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
+
+### TEST-086
+
+**screen-trace.test.mjs re-proves screen-scope's rules and asserts a constant**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | 2026-12-06: the re-export case moved to screen-scope.test.mjs (with a single-quoted import); the deep-file test and the ALL assertion are gone. |
+| Found | 2026-12-06 |
+| Evidence | The re-export-and-declare case (:108-116) tests screen-scope.mjs's declares and origins from the trace's test file; :57-59 repeats screen-scope.test.mjs's 'a file shared by two places is deep'; :120 asserts ALL is '*'. |
+| Why it matters | A rule is tested where it lives; someone changing screen-scope.mjs looks in its own test file. |
+| Suggestion | Move :108-116 to screen-scope.test.mjs, drop :57-59 to a fixture comment, and drop :120 with the ALL import. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
+
+### CMT-120
+
+**spread in screen-trace.mjs has no comment, and its name does not say what it returns**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-12-06: spread is exportsUsing, with a comment saying it returns the exported names or null. |
+| Found | 2026-12-06 |
+| Evidence | spread grows the changed names to a fixed point and returns the exported names, or null when a statement that is not a declaration uses one; screensOfClasses (:403) relies on the null. |
+| Why it matters | A reader of screensOfClasses cannot tell why names ?? ALL is there without reading the loop. |
+| Suggestion | Rename it, such as exportsUsing, or give it a one-line comment saying what it returns. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
+
+### MOD-412
+
+**screen-scope.mjs and screen-trace.mjs each read imports and declarations their own way**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-12-06: screen-trace.mjs exports IMPORT_FROM and IMPORT_BARE, both quotes, and screen-scope's importGraph and importUses use them; declares reads statements with scriptStatements; re-exports accept both quotes. |
+| Found | 2026-12-06 |
+| Evidence | importGraph (:140) and importUses (:196) match double-quoted sources only, and declares (:132) its own declaration pattern; screen-trace's importParts (:116) accepts single quotes and DECLARATION (:61) also type, interface, and abstract. screensOfClasses walks the first reader's graph with the second's bindings. No UI file uses single-quoted imports today. |
+| Why it matters | The graph and the trace can disagree about one file, and a fix to one reader must be found and repeated in the other. |
+| Suggestion | Keep one statement reader and have importGraph, importUses, and declares use it, or share one pattern. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
+
+### MOD-411
+
+**screen-trace.mjs writes two of its loops twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | 2026-12-06: exportsReached calls namesAt; both style traces call namedInChange. |
+| Found | 2026-12-06 |
+| Evidence | namesAt (:154-166) is the same owner loop as exportsReached (:143-150), filling a different set; the before/after cssNamed block in traceFrameStyles (:440-446) copies traceAppStyles' (:416-422). |
+| Why it matters | A fix to what counts as a named thing in one copy misses the other, so the old and new sides of a change are traced by different rules. |
+| Suggestion | Have exportsReached call namesAt and add the seeds; move the before/after cssNamed block into one helper both style traces call. |
+| Decision | Accept, fix in CH-90, 2026-12-06. |
 
