@@ -1,7 +1,9 @@
 <!-- From the freeorbit-workflow kit's docs/workflow/ids.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # IDs
 
-Every ID the workflow makes, its pattern, and where it is defined. An ID is unique across the whole app, never reused, and never renumbered. The patterns live in one table in the kit's code (`lib/ids.mjs`), which `wf doc:check`, `wf testdata`, and `wf id` all read.
+Every ID the workflow makes, its pattern, and where it is defined. An ID is unique across the whole app, never reused, and never renumbered.
+
+The patterns are in one table in the kit's code (`lib/ids.mjs`), which `wf id`, `wf doc:check`, and `wf testdata` read; the decisions and questions logs keep their own, and a kit test holds every pattern open-ended in its digits.
 
 <!-- wf:local intro -->
 - **Freeorbit's chunks.** A new chunk takes the next plain `CH-<n>`, with its name in the Title column, such as `CH-40` Importance score. A split takes new numbers, never a letter (D-WF-104).
@@ -36,9 +38,10 @@ A kind with an area in it carries the area's prefix from `areas` in `.workflow/c
 | work | `W-<prefix>-<nn>`, or `W-<prefix>-P<n>` for a phase | `W-GM-07` | A work item: a step of the area's plan that is not a story, or a phase of it | A step row's ID cell in the area's plan doc; a phase's is its `## Phase N.` heading |
 | decision | `D-<area or topic>-<nnn>` | `D-GM-101` | A decision, by area or topic | A decisions file's table |
 | question | `Q-<nnn>` | `Q-113` | An open question, or one settled | The open questions log, or the resolved one |
-| chunk | `CH-<n>`, with a letter for a split | `CH-12` | One chunk of the build | The build order |
+| chunk | `CH-<n>`, with a letter for a split, and a lane's name after it | `CH-12`, `CH-12-fe` | One chunk of the build, or a lane of one | The build order |
 | finding | `<LETTERS>-<n>` | `SEC-083` | A code review or E2E finding | The review ledger, or its closed file |
 
+- **Counting on.** `<nn>` is two digits or more and `<nnn>` three or more, so a story's hundredth number follows its ninety-ninth, and `Q-1000` follows `Q-999`.
 - **Names.** A fixture, a journey state, or an input is a kebab-case name, such as `gmail-move-file-saved`, unique across the app. Code may write it with underscores; `wf id` finds both.
 - **Telling them apart.** `D-GM-101` is a decision and `DS-GM-27` a dataset; `GM-07` is a story, `R-GM-07` a rule, and `W-GM-07` a work item. A finding's prefix is never an area's.
 - **Citing.** A test names what it proves, such as `// GM-07.3` or `// R-GM-119`, so `npx wf testdata trace` can tell what nothing proves.

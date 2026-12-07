@@ -40,7 +40,7 @@ Each area also designs its data in Step 3, before any chunk builds it, in its ow
 - **If it stores nothing,** the file says so in one line, with why.
 - **Its conventions.** The model follows [data-standards.md](data-standards.md). When the area picks a store the project has not used yet, its engine, such as `postgres` or `sqlite`, is added to `review.dataEngines` and `npx wf docs sync` writes its conventions there. The project's part of that doc sets table names to singular or plural.
 - **Its languages.** When the area picks its stack, each language its code is in, with the globs of its files, is set in `review.languages`, as `npx wf docs languages` suggests, and `npx wf docs sync` writes each one's rubric.
-- **At a glance.** The model starts with At a glance, splits its tables into parts with a small diagram each, and keeps one-row tables in one table per part. `doc:check` warns when it does not.
+- **At a glance.** The model starts with At a glance, splits its tables into parts with a small diagram each, and keeps one-row tables under one `### Single rows` per part. `doc:check` warns when the first section is another, a diagram is too large, or one file holds too many tables.
 - **Reviewed with the architecture.** The agent drafts it from the stories, the architecture, the threat model, and the hot-paths doc, and the owner reviews it with the rest of the step. A choice of store, or of what is kept and for how long, is asked on an ask page.
 - `npx wf doc:check` fails while an area is past Step 3 and its `data-model.md` is missing or still the template. An area whose Architecture step is dated before 2026-11-21, when the kit added this, or not dated, is warned instead.
 
@@ -56,7 +56,7 @@ It drafts the hot-paths doc beside it, from the kit's `templates/hot-paths.md`, 
 - It says what the person waits for and each budget, how large the data gets, and each hot path with its files.
 - The agent drafts it from the architecture and the stories, and the owner reviews it with the threat model.
 - A later area adds its own paths.
-- `npx wf doc:check` fails while an area is past Step 3 and the doc `review.hotPaths` names is missing or still the template.
+- With `review.hotPaths` set, `npx wf doc:check` fails while an area is past Step 3 and that doc is missing or still the template. `wf init` sets it; a project without it has no hot-paths check.
 
 <!-- wf:local step-3 -->
 In Freeorbit, Step 3 also says how a plugin is loaded and how the frontend and backend of a plugin talk, and the stand-ins live in `tools/testdata`.
@@ -108,7 +108,7 @@ Each change takes one of three tracks, so the ceremony fits its size.
 | Chunk | A few whole stories in one area past Step 3 | Chunk start, the build, and chunk end, below |
 | Area | A new area, or one going back to Step 1 | The four steps, above, then each of its chunks on the chunk track |
 
-- A quick change stays within `tracks.quickPaths`. One that reaches app code, a story, or a screen is a chunk, and `wf done quick` fails on it.
+- A quick change stays within `tracks.quickPaths`, and outside `tracks.notQuick`, such as a test-data spec. One that reaches app code, a story, or a screen is a chunk, and `wf done quick` fails on it. A frame under `docs/` is a quick path, so redraw one on the chunk it belongs to.
 - The chunk track's done list runs the project's full check (`tracks.fullCheck`). It checks the ledger covers HEAD, the screen gate passes, and no sign-off is open.
 - When a track is in doubt, take the larger one. A chunk that turns out small costs a review, and a quick change that was really a chunk skips one.
 
@@ -127,7 +127,7 @@ A chunk split into lanes runs chunk start and end once per lane, as in [build-or
 - Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 - If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in, so a scenario can reach the screens behind it. A test-only stub is not enough.
 - With the testdata plugin, run `npx wf testdata stale <area> --chunks <this>,<next>`, and refresh each story it lists with the `design-test-data` skill.
-- With the design plugin's screen review, run `npx wf screens --gate <this>`. It lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
+- With the design plugin's screen review, run `npx wf screens --gate <this> --start`, as `wf ready chunk` does. It fails a frame of this chunk's stories with no Reach, or `none` naming no chunk. A frame waiting on this chunk is reached in it; one waiting on a later chunk needs the designer's yes below.
 - Read the status's `Revisit` lines. Each untied question whose trigger may now hold goes to its role in the questions below, and one that holds moves under this chunk's heading. Give a trigger to each question under `No revisit trigger`, or ask its role for one.
 
 <!-- wf:local chunk-start -->

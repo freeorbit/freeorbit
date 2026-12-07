@@ -148,7 +148,7 @@
         },
         "history": {
           "type": "array",
-          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Default: [\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
+          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Unless set, it follows where logs.* keep the ledger, the closed decisions, and the efficiency log. Default: [\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
           "default": [
             "docs/research/**",
             "docs/log/review/**",
@@ -192,7 +192,7 @@
         },
         "written": {
           "type": "array",
-          "description": "Docs whose dates say when something was written, so a date after today is a slip. Default: [\"docs/log/**\",\"docs/workflow/**\"]. Why: Dates in logs and workflow docs say when something was written, so one after today is a slip (2026-11-08: 105 dates a day ahead).",
+          "description": "Docs whose dates say when something was written, so a date after today is a slip. Unless set, it follows where logs.* and buildOrder.* keep the logs. Default: [\"docs/log/**\",\"docs/workflow/**\"]. Why: Dates in logs and workflow docs say when something was written, so one after today is a slip (2026-11-08: 105 dates a day ahead).",
           "default": [
             "docs/log/**",
             "docs/workflow/**"
@@ -220,7 +220,7 @@
         },
         "union": {
           "type": "array",
-          "description": "Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes. Default: [\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]. Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.",
+          "description": "Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes. Unless set, it follows where logs.* and buildOrder.* keep them. Default: [\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]. Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.",
           "default": [
             "docs/log/decisions/**",
             "docs/log/efficiency-log.md",
@@ -504,8 +504,12 @@
         },
         "untagged": {
           "type": "string",
-          "description": "A rule with no Type whose category implies none: warn, or fail. Until typed, such a rule is the owner's to review and gated at chunk end. Default: \"warn\". Why: A Type is what lets the owner's review show only what is theirs. A rule's category gives it where it can (Data markers and Stand-ins are craft, Never sent or stored is safety), so only the rest need one.",
-          "default": "warn"
+          "description": "A rule with no Type whose category implies none: warn, or fail. Until typed, such a rule is the owner's to review and gated at chunk end. One of: \"warn\" a rule with no Type warns; \"fail\" a rule with no Type fails the check. Default: \"warn\". Why: A Type is what lets the owner's review show only what is theirs. A rule's category gives it where it can (Data markers and Stand-ins are craft, Never sent or stored is safety), so only the rest need one.",
+          "default": "warn",
+          "enum": [
+            "warn",
+            "fail"
+          ]
         },
         "limits": {
           "type": "object",
@@ -606,6 +610,10 @@
               "type": "array",
               "description": "Test-data files, as globs, not yet split into page-sized files; their lines are not counted. Default: [].",
               "default": []
+            },
+            "checks": {
+              "deprecated": true,
+              "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
             }
           },
           "additionalProperties": false
@@ -713,12 +721,12 @@
         },
         "web": {
           "type": "string",
-          "description": "Whether the reviewer may search and fetch the web, such as for an advisory. Default: \"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\".",
+          "description": "The web sources the reviewer may use, in words its prompt passes on, such as advisory databases; empty gives it no Web line, and the guard holds its hosts to review.webDomains. Default: \"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\".",
           "default": "advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages"
         },
         "webDomains": {
           "type": "array",
-          "description": "The hosts the reviewer's web fetches may reach; the core plugin's guard holds it. Empty means the guard's own list. Default: [].",
+          "description": "The hosts the reviewer's web fetches and searches may reach; the core plugin's guard holds it, and a search names them in allowed_domains. Empty means the guard's own list. Default: [].",
           "default": []
         },
         "depFiles": {
@@ -952,8 +960,12 @@
       "properties": {
         "source": {
           "type": "string",
-          "description": "\"html\": frames are HTML the kit renders and checks. \"png\": pictures exported from a design tool, such as Figma. Default: \"html\". Why: Some designers draw in HTML beside the code, others only in a design tool; with png the exported pictures are the frames, and the storyboard and screen review work the same.",
-          "default": "html"
+          "description": "What the design frames are made as. One of: \"html\" frames are HTML the kit renders and checks; \"png\" pictures exported from a design tool, such as Figma. Default: \"html\". Why: Some designers draw in HTML beside the code, others only in a design tool; with png the exported pictures are the frames, and the storyboard and screen review work the same.",
+          "default": "html",
+          "enum": [
+            "html",
+            "png"
+          ]
         },
         "doc": {
           "type": "string",
@@ -1062,7 +1074,7 @@
         },
         "base": {
           "type": "string",
-          "description": "The branch frames are compared against, so a change lists only the frames it touched. Default: \"main\".",
+          "description": "The project's base branch, which changes are measured from: the quick track's files, a check step's paths, ID clashes, the frames a change touched, and the branch CI caches are saved from. Default: \"main\".",
           "default": "main"
         }
       },
@@ -1133,13 +1145,22 @@
       "properties": {
         "runner": {
           "type": "string",
-          "description": "\"auto\": systemd user units where `systemd-run --user` works, else detached process groups. \"systemd\" or \"process\" picks one. Default: \"auto\". Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto falls back to process groups with the time limit kept and no memory cap.",
-          "default": "auto"
+          "description": "How wf app runs the app and its servers in the background. One of: \"auto\" systemd user units where systemd-run --user works, else detached process groups; \"systemd\" systemd user units; \"process\" detached process groups. Default: \"auto\". Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto falls back to process groups with the time limit kept and no memory cap.",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "systemd",
+            "process"
+          ]
         },
         "kind": {
           "type": "string",
-          "description": "\"tauri\": the debug binary and Vite, through WebKit's inspector. \"web\": the project's servers, then Chromium. Default: \"tauri\".",
-          "default": "tauri"
+          "description": "What kind of app wf app drives, and so how it starts and reads it. One of: \"tauri\" a Tauri app: the debug binary and Vite, through WebKit's inspector; \"web\" a web app: the project's servers, then Chromium. Default: \"tauri\". Why: The kit's first project is a Tauri app; a web app says so with web, so neither is guessed from the files.",
+          "default": "tauri",
+          "enum": [
+            "tauri",
+            "web"
+          ]
         },
         "doc": {
           "type": "string",
@@ -1443,8 +1464,12 @@
         },
         "notes": {
           "type": "string",
-          "description": "Where the release notes go: \"changelog\", written under ## Unreleased in the prepare pull request, or \"github\", published on the tag's GitHub Release after the tag, on the releaser's yes. A kind release.prepare turns off puts its notes on the GitHub Release either way. The skill drafts them the same way in both. Default: \"changelog\". Why: Notes in the changelog travel with the code and are reviewed in the prepare pull request; a project that tags straight from main, or whose users read GitHub's releases, can keep them there instead.",
-          "default": "changelog"
+          "description": "Where the release notes go; a github release is published on the releaser's yes. A kind release.prepare turns off puts its notes on the GitHub Release either way. The skill drafts them the same way in both. One of: \"changelog\" written under ## Unreleased in the prepare pull request; \"github\" published on the tag's GitHub Release after the tag. Default: \"changelog\". Why: Notes in the changelog travel with the code and are reviewed in the prepare pull request; a project that tags straight from main, or whose users read GitHub's releases, can keep them there instead.",
+          "default": "changelog",
+          "enum": [
+            "changelog",
+            "github"
+          ]
         },
         "changelog": {
           "type": "string",
@@ -1626,6 +1651,18 @@
             }
           },
           "additionalProperties": false
+        },
+        "headless": {
+          "deprecated": true,
+          "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
+        },
+        "jobsMax": {
+          "deprecated": true,
+          "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
+        },
+        "display": {
+          "deprecated": true,
+          "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
         }
       },
       "additionalProperties": false
@@ -1845,7 +1882,7 @@
             },
             "timeout": {
               "type": "number",
-              "description": "Minutes each job of the check workflow may run before GitHub stops it, when check groups are on; a group may set its own. Default: 20.",
+              "description": "Minutes each job of the check workflow may run before GitHub stops it, when check groups are on; a group may set its own. Default: 20. Why: The measured groups finished in under three minutes (2026-12-03), so twenty stops only a stuck job, long before GitHub's own six hours.",
               "default": 20
             },
             "groups": {
@@ -2060,7 +2097,7 @@
       "properties": {
         "blindness": {
           "type": "boolean",
-          "description": "The core plugin's guard keeps the blind agents to what their prompts allow. Default: true.",
+          "description": "The core plugin's guard keeps the blind agents to what their prompts allow. Default: true. Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds each to its prompt's reads (audit W-08); off is for mending the guard itself.",
           "default": true
         }
       },
@@ -2136,7 +2173,7 @@
     },
     "board": {
       "type": "object",
-      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"workStatuses\":{\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"},\"workItems\":{\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}}.",
+      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"workStatuses\":{\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"},\"workItems\":{\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true}}.",
       "default": {
         "provider": "monday",
         "boardId": "",
@@ -2217,8 +2254,7 @@
           "deliveryNotes": true,
           "frames": true,
           "screenshots": true,
-          "clientQuestions": true,
-          "analysisSamples": false
+          "clientQuestions": true
         }
       },
       "properties": {
@@ -2620,13 +2656,12 @@
         },
         "show": {
           "type": "object",
-          "description": "The extras the client sees, each on its own switch. Default: {\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}.",
+          "description": "The extras the client sees, each on its own switch. Default: {\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true}.",
           "default": {
             "deliveryNotes": true,
             "frames": true,
             "screenshots": true,
-            "clientQuestions": true,
-            "analysisSamples": false
+            "clientQuestions": true
           },
           "properties": {
             "deliveryNotes": {
@@ -2650,9 +2685,8 @@
               "default": true
             },
             "analysisSamples": {
-              "type": "boolean",
-              "description": "Synthetic analysis output, for a product that makes it. Default: false. Why: Synthetic analysis output can read as real results to a client, so the owner turns it on only for a product that makes it.",
-              "default": false
+              "deprecated": true,
+              "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
             }
           },
           "additionalProperties": false
