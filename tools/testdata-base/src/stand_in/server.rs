@@ -141,13 +141,39 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
     }
 }
 
+/// The stand-in's release notes, as the changelog's template writes them, long
+/// enough that Settings › Updates scrolls them (CH-91).
+const UPDATE_NOTES: &str =
+    "Test notes from the stand-in feed: faster scans, and a clearer Move step.
+
+### Before you update
+- Your checklist is kept. A scan you paused starts again from its last folder.
+
+### New
+- **Uplink:** Watch a folder for a new Takeout, and scan it when it lands.
+  It keeps watching after the computer sleeps.
+- **Downlink:** A reply's due date shows beside the request.
+- Solid panels, in Settings under Appearance.
+
+### Changed
+- The Move step names each folder before it copies it.
+- Check now says when it last checked.
+
+### Fixed
+- **Uplink:** A long sender name no longer pushes the row's buttons out of view.
+- The window keeps its size after a restart.
+- In a narrow window, the catalog's list shows whole.
+
+### Known issues
+- A Takeout made in a language other than English is read as having no mail.";
+
 /// The update feed: one newer version for every desktop platform, with notes.
 fn update_feed() -> String {
     let platform =
         json!({ "signature": "dW5zaWduZWQ=", "url": format!("{}/update/unsigned", address()) });
     json!({
         "version": UPDATE_VERSION,
-        "notes": "Faster scans, and a clearer Move step. Test notes from the stand-in feed.",
+        "notes": UPDATE_NOTES,
         "pub_date": "2026-11-01T00:00:00Z",
         "platforms": {
             "linux-x86_64": platform,

@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-219 | 2026-12-07 | Accept the redrawn Update row, with the notes in a scrolling box? Accept as drawn | Summary, headings as section labels, bulleted entries, bold area names, in the Inset well, at most 240px tall, then it scrolls. | active |
 | D-DS-218 | 2026-12-06 | app-confirm-update's frame is redrawn from the app with a Guides run running: Running now names it, and the button says Pause and install. | The frame drew the no-job dialog its row did not describe (Q-145); Ken chose the redraw 2026-12-06, CH-88. | active |
 | D-DS-217 | 2026-12-06 | Below the breakpoint the catalog's list shows whole above the open plugin; other list-detail pages keep it at most 42% of the window (CH-87, Q-131). | The catalog's few rows are the page's point; at 800 by 560 the 42% box cut Downlink and hid Coming later. Ken, ch87-start page, 2026-12-06. | active |
 | D-DS-216 | 2026-12-06 | Settings keeps its page header in place above the breakpoint; only the sections scroll under it, as on every other page (CH-87, Q-167). | Scrolling the whole page carried content under the assistant button and the window's buttons, which could cover a Remove button. Ken, ch87-start page, 2026-12-06. | active |

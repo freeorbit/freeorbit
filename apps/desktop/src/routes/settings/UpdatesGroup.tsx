@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ConsequenceList, ErrorLine, FormRow, GroupBox, Icon, ReleaseNotes, Switch } from "@freeorbit/ui-kit";
 
 import text from "../../parts/DialogText.module.css";
 import { TryAgainRow } from "./TryAgainRow.tsx";
@@ -84,7 +84,8 @@ export function UpdatesGroup() {
         </div>
       </FormRow>
       {ready && (
-        <FormRow label="Update" note={ready.notes ?? undefined}>
+        // CH-91: the notes as the changelog writes them, scrolling when long.
+        <FormRow label="Update" stack>
           <div className={styles.buttons}>
             <span>Version {ready.version} is ready</span>
             <Button size="small" variant="primary" onClick={() => setInstalling(ready)}>
@@ -92,6 +93,7 @@ export function UpdatesGroup() {
               Install
             </Button>
           </div>
+          {ready.notes && <ReleaseNotes notes={ready.notes} label={`What version ${ready.version} changes`} />}
         </FormRow>
       )}
       <UpdateCheckRow

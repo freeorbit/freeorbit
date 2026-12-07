@@ -1101,6 +1101,57 @@ ul.fo-Box-rows {
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
+/* A page places a label by setting --section-label-margin on its own class,
+   never by drawing the label again (MOD-322). */
+.fo-SectionLabel-label {
+  margin: var(--section-label-margin, 0 0 var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.fo-SectionLabel-flush {
+  --section-label-margin: 0;
+}
+/* An update's release notes in the Inset well, scrolling past its height (CH-91). */
+.fo-ReleaseNotes-notes {
+  box-sizing: border-box;
+  max-height: var(--release-notes-max-height, 240px);
+  overflow-y: auto;
+  color: var(--color-text-secondary);
+}
+
+.fo-ReleaseNotes-paragraph {
+  margin: 0 0 var(--space-2);
+}
+
+.fo-ReleaseNotes-heading {
+  --section-label-margin: var(--space-3) 0 var(--space-1);
+}
+
+.fo-ReleaseNotes-notes > :first-child {
+  margin-top: 0;
+}
+
+.fo-ReleaseNotes-notes > :last-child {
+  margin-bottom: 0;
+}
+
+.fo-ReleaseNotes-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+
+.fo-ReleaseNotes-list li + li {
+  margin-top: var(--space-1);
+}
+
+.fo-ReleaseNotes-notes strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}
 .fo-BlockGrid-grid {
   display: grid;
   /* The blocks share the page's height, as the frames' `.blocks`. */
@@ -2357,19 +2408,6 @@ ul.fo-Box-rows {
 .fo-Pill-danger {
   border-color: var(--color-danger);
   color: var(--color-danger);
-}
-/* A page places a label by setting --section-label-margin on its own class,
-   never by drawing the label again (MOD-322). */
-.fo-SectionLabel-label {
-  margin: var(--section-label-margin, 0 0 var(--space-2));
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.fo-SectionLabel-flush {
-  --section-label-margin: 0;
 }
 /* The search box: an icon and a bare input inside one border, accent on focus. */
 .fo-SearchField-search {
