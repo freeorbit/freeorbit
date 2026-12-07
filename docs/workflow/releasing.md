@@ -103,7 +103,7 @@ A pre-release goes ahead only once the owner accepts each one. A stable version 
 
 ## Release notes
 
-The notes are written for users, in the template at the top of `CHANGELOG.md`. Where they go is `release.notes`:
+The notes are written for users, in the template at the top of the changelog `release.changelog` names. Where they go is `release.notes`:
 
 - **`"changelog"`,** the default. A prepared kind's notes go under `## Unreleased` in the prepare pull request, and the project's release check fails notes that break the template.
 - **`"github"`.** Every release's notes go on its tag's GitHub Release, published after the tag on the releaser's yes, and the changelog is not touched. The project's check passes without them.

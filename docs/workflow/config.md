@@ -135,7 +135,8 @@ Where the docs live, and the limits doc:check holds them to.
   "synced": null,
 
   // Docs that record what was true then, such as research and closed findings, so their links and
-  // blocks are not checked.
+  // blocks are not checked. Unless set, it follows where logs.* keep the ledger, the closed
+  // decisions, and the efficiency log.
   // Why: Research and closed findings record what was true then; checking their links would rewrite
   //      history.
   "history": [
@@ -168,7 +169,8 @@ Where the docs live, and the limits doc:check holds them to.
   //      blocks up to 304 words that people skipped.
   "blockWords": 60,
 
-  // Docs whose dates say when something was written, so a date after today is a slip.
+  // Docs whose dates say when something was written, so a date after today is a slip. Unless set,
+  // it follows where logs.* and buildOrder.* keep the logs.
   // Why: Dates in logs and workflow docs say when something was written, so one after today is a
   //      slip (2026-11-08: 105 dates a day ahead).
   "written": ["docs/log/**", "docs/workflow/**"],
@@ -192,7 +194,7 @@ Where the docs live, and the limits doc:check holds them to.
   "longDecisions": [],
 
   // Logs whose rows are only added, never edited in place, so they merge by union in
-  // .gitattributes.
+  // .gitattributes. Unless set, it follows where logs.* and buildOrder.* keep them.
   // Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main
   //      honours it, so rows added on two branches both land; logs edited in place, such as the
   //      ledger, stay out, since union would keep both edits.
@@ -353,6 +355,8 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 
   // A rule with no Type whose category implies none: warn, or fail. Until typed, such a rule is the
   // owner's to review and gated at chunk end.
+  //   "warn": a rule with no Type warns
+  //   "fail": a rule with no Type fails the check
   // Why: A Type is what lets the owner's review show only what is theirs. A rule's category gives
   //      it where it can (Data markers and Stand-ins are craft, Never sent or stored is safety), so
   //      only the rest need one.
@@ -488,11 +492,12 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   // Docs the reviewer may read besides the rubric and the threat model; it searches the large ones.
   "reads": [],
 
-  // Whether the reviewer may search and fetch the web, such as for an advisory.
+  // The web sources the reviewer may use, in words its prompt passes on, such as advisory
+  // databases; empty gives it no Web line, and the guard holds its hosts to review.webDomains.
   "web": "advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages",
 
-  // The hosts the reviewer's web fetches may reach; the core plugin's guard holds it. Empty means
-  // the guard's own list.
+  // The hosts the reviewer's web fetches and searches may reach; the core plugin's guard holds it,
+  // and a search names them in allowed_domains. Empty means the guard's own list.
   "webDomains": [],
 
   // A change to one of these, by file name, runs the dependency scans.
@@ -624,8 +629,9 @@ The design frames: where they live, how they are made, and the sizes they are ch
 
 ```jsonc
 "design": {
-  // "html": frames are HTML the kit renders and checks. "png": pictures exported from a design
-  // tool, such as Figma.
+  // What the design frames are made as.
+  //   "html": frames are HTML the kit renders and checks
+  //   "png": pictures exported from a design tool, such as Figma
   // Why: Some designers draw in HTML beside the code, others only in a design tool; with png the
   //      exported pictures are the frames, and the storyboard and screen review work the same.
   "source": "html",
@@ -691,7 +697,8 @@ The design frames: where they live, how they are made, and the sizes they are ch
   //      a project adds its own rather than changing one.
   "kinds": {},
 
-  // The branch frames are compared against, so a change lists only the frames it touched.
+  // The project's base branch, which changes are measured from: the quick track's files, a check
+  // step's paths, ID clashes, the frames a change touched, and the branch CI caches are saved from.
   "base": "main"
 }
 ```
@@ -702,14 +709,19 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
 
 ```jsonc
 "app": {
-  // "auto": systemd user units where `systemd-run --user` works, else detached process groups.
-  // "systemd" or "process" picks one.
+  // How wf app runs the app and its servers in the background.
+  //   "auto": systemd user units where systemd-run --user works, else detached process groups
+  //   "systemd": systemd user units
+  //   "process": detached process groups
   // Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto
   //      falls back to process groups with the time limit kept and no memory cap.
   "runner": "auto",
 
-  // "tauri": the debug binary and Vite, through WebKit's inspector. "web": the project's servers,
-  // then Chromium.
+  // What kind of app wf app drives, and so how it starts and reads it.
+  //   "tauri": a Tauri app: the debug binary and Vite, through WebKit's inspector
+  //   "web": a web app: the project's servers, then Chromium
+  // Why: The kit's first project is a Tauri app; a web app says so with web, so neither is guessed
+  //      from the files.
   "kind": "tauri",
 
   // The project's app-testing doc: its checks, test data, test services, and stubs.
@@ -873,10 +885,11 @@ Versions, tags, and the release workflows.
     "stable": true
   },
 
-  // Where the release notes go: "changelog", written under ## Unreleased in the prepare pull
-  // request, or "github", published on the tag's GitHub Release after the tag, on the releaser's
-  // yes. A kind release.prepare turns off puts its notes on the GitHub Release either way. The
-  // skill drafts them the same way in both.
+  // Where the release notes go; a github release is published on the releaser's yes. A kind
+  // release.prepare turns off puts its notes on the GitHub Release either way. The skill drafts
+  // them the same way in both.
+  //   "changelog": written under ## Unreleased in the prepare pull request
+  //   "github": published on the tag's GitHub Release after the tag
   // Why: Notes in the changelog travel with the code and are reviewed in the prepare pull request;
   //      a project that tags straight from main, or whose users read GitHub's releases, can keep
   //      them there instead.
@@ -1110,6 +1123,8 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
 
     // Minutes each job of the check workflow may run before GitHub stops it, when check groups are
     // on; a group may set its own.
+    // Why: The measured groups finished in under three minutes (2026-12-03), so twenty stops only a
+    //      stuck job, long before GitHub's own six hours.
     "timeout": 20,
 
     // Each check group's own settings, by the name its steps give as group: setup (shell steps only
@@ -1250,6 +1265,8 @@ The kit's Claude Code hooks.
 ```jsonc
 "hooks": {
   // The core plugin's guard keeps the blind agents to what their prompts allow.
+  // Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds
+  //      each to its prompt's reads (audit W-08); off is for mending the guard itself.
   "blindness": true
 }
 ```
@@ -1533,12 +1550,7 @@ The client's board, which shows each story, its status, and its acceptance lines
     "screenshots": true,
 
     // Open questions the client answers, as updates on their stories.
-    "clientQuestions": true,
-
-    // Synthetic analysis output, for a product that makes it.
-    // Why: Synthetic analysis output can read as real results to a client, so the owner turns it on
-    //      only for a product that makes it.
-    "analysisSamples": false
+    "clientQuestions": true
   }
 }
 ```

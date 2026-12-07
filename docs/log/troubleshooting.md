@@ -53,6 +53,15 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 - **Fix.** Kit v1.14.0: a screen with no mark stays due until an accept takes it, and v1.15.0 keeps a left-out screen due across branches. Before it, the workaround was to list the screen rows with no mark in `.cache/screens/state.json` and run them by name beside the next run.
 - **Check.** Every row of the three `screens.md` files has a mark in the state file, or is on a due list.
 
+### Kit v1.42 stopped the bump at the OpenCode sync and at doc:check
+
+2026-12-07. Fixed in kit v1.43.2.
+
+- **Symptom.** `pnpm kit:bump` to v1.43.1 stopped at `wf ai:sync failed` with `.opencode/commands/make-test-files.md: hand-written, and the kit would generate it; delete it`. With that cleared, `wf doctor` failed `docs are in step` with two `docs/workflow/ids.md: no story` lines, for the Uplink IDs in that doc's counting-on example.
+- **Cause.** v1.42.0 generates an OpenCode command for each skill whose description says it is run as `/<its name>`, and its generated text drops `$ARGUMENTS`, which the `make-test-files` skill needs for its plugin id. The same version's `ids.md` gives two Uplink story numbers past the last one as its counting-on example, and Freeorbit's doc check reads them as stories that do not exist. A synced doc cannot be edited here: doc:check says it "differs from the kit outside its wf:local parts".
+- **Fix.** Kit v1.43.2: a generated OpenCode command passes `$ARGUMENTS` for a skill with an `argument-hint`, so the hand-written `make-test-files` command is gone and the kit writes it; doc:check reads story and decision IDs only in a synced doc's wf:local parts, and the example names no ID. Until then, dropping "or invokes /make-test-files" from the skill's description kept the hand-written command.
+- **Check.** `npx wf doctor` passes, and `/make-test-files uplink` in OpenCode still passes `uplink` to the script.
+
 ## Assistant
 
 ### OpenCode Go connects, then every chat fails
