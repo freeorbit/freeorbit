@@ -5,7 +5,7 @@
 
 import { assistantAsk, assistantParts, assistantProposal, assistantTalk } from "./samples/assistant.tsx";
 import { buttonForms, buttonMore, buttonSizes } from "./samples/buttons.tsx";
-import { icon, infoList, link, listGroup, numberedSteps, selectableRow, smallParts, table, tooltip } from "./samples/content.tsx";
+import { icon, infoList, link, listGroup, numberedSteps, releaseNotes, selectableRow, smallParts, table, tooltip } from "./samples/content.tsx";
 import { confirmDialog, consequenceList, helpStrip, lines, pill, placeholder, progress, status } from "./samples/feedback.tsx";
 import { calendar, dateField, field, formRow, searchField } from "./samples/fields.tsx";
 import { guide, guideTabs, overviewBlock, reply } from "./samples/guides.tsx";
@@ -36,6 +36,7 @@ export const SHEETS: Sheet[] = [
   { id: "rows", title: "Selectable rows", pieces: [selectableRow] },
   { id: "groups", title: "List groups", pieces: [listGroup] },
   { id: "info-lists", title: "Info lists", pieces: [infoList] },
+  { id: "release-notes", title: "Release notes", pieces: [releaseNotes] },
   { id: "tables", title: "Tables", pieces: [table] },
   { id: "guide", title: "Guide", pieces: [guide] },
   { id: "guide-tabs", title: "Guide tabs", pieces: [guideTabs] },

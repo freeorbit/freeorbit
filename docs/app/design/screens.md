@@ -123,6 +123,7 @@ Every piece in every form and state, on a screen only a debug build has (D-DS-11
 | `app-gallery-rows` | none | `gmail-fresh › go #/gallery/rows` | Selectable rows, in every form and state. |
 | `app-gallery-groups` | none | `gmail-fresh › go #/gallery/groups` | List groups, in every form and state. |
 | `app-gallery-info-lists` | none | `gmail-fresh › go #/gallery/info-lists` | Info lists, in every form and state. |
+| `app-gallery-release-notes` | none | `gmail-fresh › go #/gallery/release-notes` | Release notes, short, scrolling, and with no markup. |
 | `app-gallery-tables` | none | `gmail-fresh › go #/gallery/tables` | Tables, in every form and state. |
 | `app-gallery-guide` | none | `gmail-fresh › go #/gallery/guide` | Guide, in every form and state. |
 | `app-gallery-guide-tabs` | none | `gmail-fresh › go #/gallery/guide-tabs` | Guide tabs, in every form and state. |

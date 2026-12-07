@@ -196,3 +196,7 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 ### CH-88
 
 - Done 2026-12-06: a scenario holds an update ready while a Guides run runs; app-confirm-update reached and its frame redrawn (D-APP-171, D-DS-218). gm-move and gm-move-check-imap stay under Q-155.
+
+### CH-91
+
+- Done 2026-12-07: Settings › Updates shows an update's notes as headings and lists, scrolling past 240px, with the ReleaseNotes piece (D-DS-219); APP-20.1 walked, installing 0.2.0 over 0.1.0 with data kept.

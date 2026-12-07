@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-12-06
+Updated: 2026-12-07
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -44,6 +44,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 | APP-07.4 | walked 38i |
 | APP-16.2 | walk |
 | APP-19.2 | walk |
+| APP-20.1 | walked CH-91 |
 | APP-25.6 | walked 37r |
 | APP-36.3 | walk |
 | APP-44.15 | 37b2 |

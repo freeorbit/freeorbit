@@ -1,0 +1,38 @@
+/* An update's release notes in the Inset well, scrolling past its height (CH-91). */
+.notes {
+  box-sizing: border-box;
+  max-height: var(--release-notes-max-height, 240px);
+  overflow-y: auto;
+  color: var(--color-text-secondary);
+}
+
+.paragraph {
+  margin: 0 0 var(--space-2);
+}
+
+.heading {
+  --section-label-margin: var(--space-3) 0 var(--space-1);
+}
+
+.notes > :first-child {
+  margin-top: 0;
+}
+
+.notes > :last-child {
+  margin-bottom: 0;
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+
+.list li + li {
+  margin-top: var(--space-1);
+}
+
+.notes strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}

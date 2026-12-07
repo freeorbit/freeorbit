@@ -67,6 +67,20 @@ Rows that show facts and are not picked: a title, one supporting line, and a tra
 
 - **Row.** `InfoRow` holds a strong `title`, a muted small `detail`, and a small `trailing` in secondary text.
 
+## ReleaseNotes
+
+An update's release notes in Settings › Updates, as the changelog's template writes them (CH-91, D-DS-219).
+
+| Part | Drawn as |
+| --- | --- |
+| Box | An `Inset` well, at most `--release-notes-max-height` (240px) tall, in `--color-text-secondary` |
+| Summary | A paragraph, `--space-2` below it |
+| Heading | A [SectionLabel](#sectionlabel), `--space-3` above it and `--space-1` below |
+| Entries | A bulleted list indented `--space-4`, its items `--space-1` apart; `**bold**` in `--color-text`, `--font-weight-strong` |
+
+- **Long notes** scroll inside the box. It takes focus, so the arrow keys scroll it, and it is a region named by `label`.
+- **Read, never run.** Only the template's summary, `### ` headings, `- ` entries with their two-space next lines, and `**bold**` are read. Any other line is kept as plain text, and nothing is read as HTML.
+
 ## OverviewBlock
 
 One part of a plugin's overview, as a group box: its title, status, and Suggested next sit in the top edge of the frame.

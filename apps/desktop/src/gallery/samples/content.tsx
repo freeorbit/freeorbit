@@ -1,4 +1,4 @@
-import { Button, Checkbox, Icon, ICON_NAMES, InfoList, InfoRow, ListGroup, NoWrap, NumberedStep, NumberedSteps, Pill, Placeholder, Row, rowsEnd, SectionLabel, SelectableRow, StepNumber, SuggestedMark, Table, TableRow, TableTick, TextLink, Tooltip } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, ICON_NAMES, InfoList, InfoRow, ListGroup, NoWrap, NumberedStep, NumberedSteps, Pill, Placeholder, ReleaseNotes, Row, rowsEnd, SectionLabel, SelectableRow, StepNumber, SuggestedMark, Table, TableRow, TableTick, TextLink, Tooltip } from "@freeorbit/ui-kit";
 
 import galleryStyles from "../Gallery.module.css";
 import { nothing, type PieceSamples, states } from "../types.ts";
@@ -287,6 +287,34 @@ const ticked = (
     </tbody>
   </>
 );
+
+// CH-91: an update's notes, short and scrolling.
+const LONG_NOTES = `A calmer look, and faster scans.
+
+### New
+- **Uplink:** Watch a folder for a new Takeout.
+  It keeps watching after the computer sleeps.
+- Solid panels, in Settings under Appearance.
+
+### Changed
+- The Move step names each folder before it copies it.
+- Check now says when it last checked.
+
+### Fixed
+- The window keeps its size after a restart.
+- In a narrow window, the catalog's list shows whole.
+
+### Known issues
+- A Takeout made in another language is read as having no mail.`;
+
+export const releaseNotes: PieceSamples = {
+  piece: "ReleaseNotes",
+  samples: [
+    { title: "short", span: 2, node: <ReleaseNotes notes={"A smaller fix.\n\n### Fixed\n- The window keeps its size."} /> },
+    { title: "long, scrolling", span: 2, node: <ReleaseNotes notes={LONG_NOTES} /> },
+    { title: "no markup, as older feeds sent it", span: 2, node: <ReleaseNotes notes="Faster scans, and a clearer Move step." /> },
+  ],
+};
 
 export const table: PieceSamples = {
   piece: "Table",

@@ -1117,6 +1117,18 @@
    "picture": "a26967143b4e95d8",
    "decision": "D-DS-200"
   },
+  "ReleaseNotes: long, scrolling": {
+   "picture": "9e4abef72a2d0eeb",
+   "decision": "D-DS-219"
+  },
+  "ReleaseNotes: no markup, as older feeds sent it": {
+   "picture": "c236d737825a030b",
+   "decision": "D-DS-219"
+  },
+  "ReleaseNotes: short": {
+   "picture": "b55a296e38428987",
+   "decision": "D-DS-219"
+  },
   "Reply: every block": {
    "picture": "4303621eaf588dd6",
    "decision": "D-DS-200"
