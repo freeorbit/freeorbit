@@ -58,7 +58,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 <!-- wf:local design -->
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md), the look's file in [looks/](docs/design/looks), and [theming.md](docs/design/theming.md). Draw and render frames with the `design-frames` skill.
 <!-- /wf:local design -->
-- **Branches.** Nothing is committed or pushed to `main`. Work goes on a `<scope>/<slug>` branch and lands by pull request, as in [branches.md](docs/workflow/branches.md).
+- **Branches.** Nothing is committed or pushed to `main`. Work goes on a branch named as [branches.md](docs/workflow/branches.md) says, `<scope>/<slug>` unless `branches.pattern` names another form, and lands by pull request.
 - **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. One yes covers a pull request and the push it needs; a merge needs its own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
 - **Search before you read.** Find the entry, then read only that.

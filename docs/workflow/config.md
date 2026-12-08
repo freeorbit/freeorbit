@@ -33,8 +33,9 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [check](#check): The project's checks for wf check.
 - [lanes](#lanes): Lanes split one chunk so a front-end and a back-end developer build at once, against a shared contract.
 - [branches](#branches): The branch rules the git hooks hold.
+- [commits](#commits): How the commit and pull-request skills write a subject.
 - [ai](#ai): The agent tools the team uses.
-- [hooks](#hooks): The kit's Claude Code hooks.
+- [hooks](#hooks): The kit's hooks: the Claude Code guard, and the git hooks' chained runner.
 - [growth](#growth): How doc:facts measures the instructions and docs an agent loads.
 - [board](#board): The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows.
 
@@ -144,7 +145,8 @@ Where the docs live, and the limits doc:check holds them to.
     "docs/log/review/**",
     "docs/log/review-findings*",
     "docs/log/decisions-closed/**",
-    "docs/log/efficiency-log*"
+    "docs/log/efficiency-log*",
+    "docs/archive/agent-rules-*/**"
   ],
 
   // Docs held to the block-length and date rules.
@@ -156,10 +158,10 @@ Where the docs live, and the limits doc:check holds them to.
   ],
 
   // Docs left out of those rules, such as generated pictures and logs.
-  "notHeld": ["docs/log/**", "docs/research/**"],
+  "notHeld": ["docs/log/**", "docs/research/**", "docs/archive/agent-rules-*/**"],
 
   // Docs that need no row in the index.
-  "notIndexed": [],
+  "notIndexed": ["docs/archive/agent-rules-*/**"],
 
   // Docs whose long blocks are not counted yet, until their shortening pass.
   "loose": [],
@@ -238,7 +240,14 @@ The build order log and its status words.
   // The word an Areas cell starts with, so a script can read where each step stands.
   // Why: A step cell starts with one status word so status can be read by a script, not by reading
   //      the log.
-  "stepWords": ["Done", "Waiting on the owner", "In progress", "Not started"]
+  "stepWords": ["Done", "Waiting on the owner", "In progress", "Not started"],
+
+  // A tracker's ref, as a pattern matched whole, such as "[0-9]{9,12}". When set, a chunk row
+  // carries its ref in a Ref column, and wf ready, wf done, and wf id take the ref as well as the
+  // chunk's ID.
+  // Why: A project that tracks work on an outside tracker keeps each item's ref beside the chunk,
+  //      so its own tools, which read the ref, keep working; empty, no chunk carries one.
+  "ref": ""
 }
 ```
 
@@ -541,8 +550,8 @@ The code review: its rubric, threat model, hot paths, scans, and models.
     }
   },
 
-  // Shell commands, run from the project root with SCAN (the output folder), FILES (the scope), and
-  // KIT set.
+  // Shell commands, run from the project root with SCAN (the output folder), FILES (the scope),
+  // KIT, and PYTHON (the Python 3 to run a kit script with) set.
   "scans": {
     // Scans every review runs, such as for secrets.
     "every": [],
@@ -1240,7 +1249,28 @@ The branch rules the git hooks hold.
 
   // A branch's slug, after its scope, is at most this many characters.
   // Why: Forty characters keeps a branch name readable in a list and a prompt.
-  "slugMax": 40
+  "slugMax": 40,
+
+  // A branch name, as a pattern matched whole with named groups: scope, user, ref, and slug. A
+  // scope must be one of `scopes`, and a slug is lowercase words joined by hyphens. Empty keeps
+  // <scope>/<slug>.
+  // Why: Most projects take the kit's names; one that already names branches its own way, with
+  //      tools that read them, keeps its names rather than renaming its history.
+  "pattern": ""
+}
+```
+
+## commits
+
+How the commit and pull-request skills write a subject.
+
+```jsonc
+"commits": {
+  // The subject's lead, before what changed: "{scope}: " or "{ref}: ", where the ref is the chunk's
+  // Ref cell or the branch's ref.
+  // Why: A subject that starts with the part of the project it changes reads at a glance in the
+  //      log; a project whose tools find a tracker's ref in the subject leads with the ref instead.
+  "subject": "{scope}: "
 }
 ```
 
@@ -1250,24 +1280,31 @@ The agent tools the team uses.
 
 ```jsonc
 "ai": {
-  // "claude" (Claude Code) and "opencode"; wf ai:sync writes OpenCode's files only when it is
-  // listed.
+  // "claude" (Claude Code), "opencode", and "codex"; wf ai:sync writes OpenCode's files, and
+  // Codex's skill stubs in .agents/skills, only when each is listed.
   // Why: Claude Code reads the kit's plugins directly; OpenCode needs generated agent and command
-  //      files, which only a team using it should carry.
+  //      files, and Codex a stub per skill, which only a team using each should carry.
   "tools": ["claude", "opencode"]
 }
 ```
 
 ## hooks
 
-The kit's Claude Code hooks.
+The kit's hooks: the Claude Code guard, and the git hooks' chained runner.
 
 ```jsonc
 "hooks": {
   // The core plugin's guard keeps the blind agents to what their prompts allow.
   // Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds
   //      each to its prompt's reads (audit W-08); off is for mending the guard itself.
-  "blindness": true
+  "blindness": true,
+
+  // A git hook runner the project already uses, run after the kit's branch check passes:
+  // "pre-commit", "lefthook", or a folder in the project that holds one script per hook, such as
+  // ".husky". Empty runs none.
+  // Why: Pointing git at the kit's hooks turns any other runner's hooks off; naming the runner here
+  //      keeps its checks running after the kit's.
+  "chain": ""
 }
 ```
 
