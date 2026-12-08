@@ -82,7 +82,7 @@
     },
     "docs": {
       "type": "object",
-      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\"],\"notIndexed\":[],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]}.",
+      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\",\"docs/archive/agent-rules-*/**\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\",\"docs/archive/agent-rules-*/**\"],\"notIndexed\":[\"docs/archive/agent-rules-*/**\"],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]}.",
       "default": {
         "index": "docs/README.md",
         "workflow": "docs/workflow",
@@ -93,7 +93,8 @@
           "docs/log/review/**",
           "docs/log/review-findings*",
           "docs/log/decisions-closed/**",
-          "docs/log/efficiency-log*"
+          "docs/log/efficiency-log*",
+          "docs/archive/agent-rules-*/**"
         ],
         "held": [
           "AGENTS.md",
@@ -103,9 +104,12 @@
         ],
         "notHeld": [
           "docs/log/**",
-          "docs/research/**"
+          "docs/research/**",
+          "docs/archive/agent-rules-*/**"
         ],
-        "notIndexed": [],
+        "notIndexed": [
+          "docs/archive/agent-rules-*/**"
+        ],
         "loose": [],
         "blockWords": 60,
         "written": [
@@ -148,13 +152,14 @@
         },
         "history": {
           "type": "array",
-          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Unless set, it follows where logs.* keep the ledger, the closed decisions, and the efficiency log. Default: [\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
+          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Unless set, it follows where logs.* keep the ledger, the closed decisions, and the efficiency log. Default: [\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\",\"docs/archive/agent-rules-*/**\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
           "default": [
             "docs/research/**",
             "docs/log/review/**",
             "docs/log/review-findings*",
             "docs/log/decisions-closed/**",
-            "docs/log/efficiency-log*"
+            "docs/log/efficiency-log*",
+            "docs/archive/agent-rules-*/**"
           ]
         },
         "held": {
@@ -169,16 +174,19 @@
         },
         "notHeld": {
           "type": "array",
-          "description": "Docs left out of those rules, such as generated pictures and logs. Default: [\"docs/log/**\",\"docs/research/**\"].",
+          "description": "Docs left out of those rules, such as generated pictures and logs. Default: [\"docs/log/**\",\"docs/research/**\",\"docs/archive/agent-rules-*/**\"].",
           "default": [
             "docs/log/**",
-            "docs/research/**"
+            "docs/research/**",
+            "docs/archive/agent-rules-*/**"
           ]
         },
         "notIndexed": {
           "type": "array",
-          "description": "Docs that need no row in the index. Default: [].",
-          "default": []
+          "description": "Docs that need no row in the index. Default: [\"docs/archive/agent-rules-*/**\"].",
+          "default": [
+            "docs/archive/agent-rules-*/**"
+          ]
         },
         "loose": {
           "type": "array",
@@ -256,7 +264,7 @@
     },
     "buildOrder": {
       "type": "object",
-      "description": "The build order log and its status words. Default: {\"file\":\"docs/log/build-order.md\",\"done\":\"docs/log/chunks-done.md\",\"groups\":[\"In progress\",\"Waiting\",\"Not started\"],\"stepWords\":[\"Done\",\"Waiting on the owner\",\"In progress\",\"Not started\"]}.",
+      "description": "The build order log and its status words. Default: {\"file\":\"docs/log/build-order.md\",\"done\":\"docs/log/chunks-done.md\",\"groups\":[\"In progress\",\"Waiting\",\"Not started\"],\"stepWords\":[\"Done\",\"Waiting on the owner\",\"In progress\",\"Not started\"],\"ref\":\"\"}.",
       "default": {
         "file": "docs/log/build-order.md",
         "done": "docs/log/chunks-done.md",
@@ -270,7 +278,8 @@
           "Waiting on the owner",
           "In progress",
           "Not started"
-        ]
+        ],
+        "ref": ""
       },
       "properties": {
         "file": {
@@ -301,6 +310,11 @@
             "In progress",
             "Not started"
           ]
+        },
+        "ref": {
+          "type": "string",
+          "description": "A tracker's ref, as a pattern matched whole, such as \"[0-9]{9,12}\". When set, a chunk row carries its ref in a Ref column, and wf ready, wf done, and wf id take the ref as well as the chunk's ID. Default: \"\". Why: A project that tracks work on an outside tracker keeps each item's ref beside the chunk, so its own tools, which read the ref, keep working; empty, no chunk carries one.",
+          "default": ""
         }
       },
       "additionalProperties": false
@@ -815,7 +829,7 @@
         },
         "scans": {
           "type": "object",
-          "description": "Shell commands, run from the project root with SCAN (the output folder), FILES (the scope), and KIT set. Default: {\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}.",
+          "description": "Shell commands, run from the project root with SCAN (the output folder), FILES (the scope), KIT, and PYTHON (the Python 3 to run a kit script with) set. Default: {\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}.",
           "default": {
             "every": [],
             "deps": [],
@@ -2042,13 +2056,14 @@
     },
     "branches": {
       "type": "object",
-      "description": "The branch rules the git hooks hold. Default: {\"protected\":[\"main\",\"release/\\\\d+\\\\.\\\\d+\"],\"slugMax\":40}.",
+      "description": "The branch rules the git hooks hold. Default: {\"protected\":[\"main\",\"release/\\\\d+\\\\.\\\\d+\"],\"slugMax\":40,\"pattern\":\"\"}.",
       "default": {
         "protected": [
           "main",
           "release/\\d+\\.\\d+"
         ],
-        "slugMax": 40
+        "slugMax": 40,
+        "pattern": ""
       },
       "properties": {
         "protected": {
@@ -2063,6 +2078,26 @@
           "type": "number",
           "description": "A branch's slug, after its scope, is at most this many characters. Default: 40. Why: Forty characters keeps a branch name readable in a list and a prompt.",
           "default": 40
+        },
+        "pattern": {
+          "type": "string",
+          "description": "A branch name, as a pattern matched whole with named groups: scope, user, ref, and slug. A scope must be one of `scopes`, and a slug is lowercase words joined by hyphens. Empty keeps <scope>/<slug>. Default: \"\". Why: Most projects take the kit's names; one that already names branches its own way, with tools that read them, keeps its names rather than renaming its history.",
+          "default": ""
+        }
+      },
+      "additionalProperties": false
+    },
+    "commits": {
+      "type": "object",
+      "description": "How the commit and pull-request skills write a subject. Default: {\"subject\":\"{scope}: \"}.",
+      "default": {
+        "subject": "{scope}: "
+      },
+      "properties": {
+        "subject": {
+          "type": "string",
+          "description": "The subject's lead, before what changed: \"{scope}: \" or \"{ref}: \", where the ref is the chunk's Ref cell or the branch's ref. Default: \"{scope}: \". Why: A subject that starts with the part of the project it changes reads at a glance in the log; a project whose tools find a tracker's ref in the subject leads with the ref instead.",
+          "default": "{scope}: "
         }
       },
       "additionalProperties": false
@@ -2079,7 +2114,7 @@
       "properties": {
         "tools": {
           "type": "array",
-          "description": "\"claude\" (Claude Code) and \"opencode\"; wf ai:sync writes OpenCode's files only when it is listed. Default: [\"claude\",\"opencode\"]. Why: Claude Code reads the kit's plugins directly; OpenCode needs generated agent and command files, which only a team using it should carry.",
+          "description": "\"claude\" (Claude Code), \"opencode\", and \"codex\"; wf ai:sync writes OpenCode's files, and Codex's skill stubs in .agents/skills, only when each is listed. Default: [\"claude\",\"opencode\"]. Why: Claude Code reads the kit's plugins directly; OpenCode needs generated agent and command files, and Codex a stub per skill, which only a team using each should carry.",
           "default": [
             "claude",
             "opencode"
@@ -2090,15 +2125,21 @@
     },
     "hooks": {
       "type": "object",
-      "description": "The kit's Claude Code hooks. Default: {\"blindness\":true}.",
+      "description": "The kit's hooks: the Claude Code guard, and the git hooks' chained runner. Default: {\"blindness\":true,\"chain\":\"\"}.",
       "default": {
-        "blindness": true
+        "blindness": true,
+        "chain": ""
       },
       "properties": {
         "blindness": {
           "type": "boolean",
           "description": "The core plugin's guard keeps the blind agents to what their prompts allow. Default: true. Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds each to its prompt's reads (audit W-08); off is for mending the guard itself.",
           "default": true
+        },
+        "chain": {
+          "type": "string",
+          "description": "A git hook runner the project already uses, run after the kit's branch check passes: \"pre-commit\", \"lefthook\", or a folder in the project that holds one script per hook, such as \".husky\". Empty runs none. Default: \"\". Why: Pointing git at the kit's hooks turns any other runner's hooks off; naming the runner here keeps its checks running after the kit's.",
+          "default": ""
         }
       },
       "additionalProperties": false
