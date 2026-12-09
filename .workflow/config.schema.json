@@ -1886,7 +1886,7 @@
           "properties": {
             "command": {
               "type": "string",
-              "description": "The command the check workflow runs, such as npx wf check --all. Default: \"\".",
+              "description": "The command the check workflow runs, such as npx wf check, npx wf check --slow, or npx wf check --all. Default: \"\".",
               "default": ""
             },
             "setup": {
@@ -1943,7 +1943,7 @@
         },
         "fullCheck": {
           "type": "string",
-          "description": "The project's whole check, for the chunk track, run before its pull request. Default: \"\".",
+          "description": "The project's whole check, for the chunk track, run before its pull request. npx wf check --all runs every step; npx wf check --slow runs a step with paths only when the branch changed one. Default: \"\".",
           "default": ""
         },
         "quickPaths": {
@@ -1979,12 +1979,12 @@
       "properties": {
         "steps": {
           "type": "array",
-          "description": "The checks, in order: { name, command, slow?, paths?, group? }. A step's group puts it in one parallel job of the check workflow; a step with none is in rest. A slow step runs only with --all. A step with paths, globs such as [\"infra/**\"], runs only when the branch changes a matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a clone with no base, saying why. Default: []. Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.",
+          "description": "The checks, in order: { name, command, slow?, paths?, group? }. A step's group puts it in one parallel job of the check workflow; a step with none is in rest. A slow step runs only with --all or --slow. A step with paths, globs such as [\"infra/**\"], runs only when the branch changes a matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a clone with no base, and --slow in CI outside a pull request, saying why. Outside CI, one that passed before with the same inputs is not run again, unless --fresh is given. Default: []. Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.",
           "default": []
         },
         "logs": {
           "type": "string",
-          "description": "Where each step's output is saved. Default: \".cache/check\".",
+          "description": "Where each step's output is saved, with each step's last time and the passes wf check remembers. Default: \".cache/check\".",
           "default": ".cache/check"
         }
       },

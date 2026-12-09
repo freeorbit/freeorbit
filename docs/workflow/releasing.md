@@ -22,7 +22,7 @@ Run `/release`. The workflow kit's `release` skill walks the steps, through `npx
 - **The steps.** Choose the version, check, prepare the version and notes in a pull request, then tag. The project's workflows in `release.workflows` follow: build, on the tag push; sign, which signs the build and stages a draft; and publish.
 - **Prepare or not.** `release.prepare` says which kinds go through the prepare pull request: `preRelease` and `stable`, both `true` by default. A kind set to `false` is verified on an up-to-date `main` and tagged from it, with no `set` and no change to the version in the project's files. Its notes go on the tag's GitHub Release.
 - **Checks for an unprepared kind.** The project's `check` and `verify` must accept it with no notes in the changelog, at most a WARN, and with the files' version not matching its tag.
-- **The full check.** The skill runs `npx wf check --all`, which runs every step, the slow ones and those limited by `paths` too.
+- **The full check.** The skill runs `npx wf check --all --fresh`, which runs every step, the slow ones and those limited by `paths` too, and none from a pass it remembers.
 - **Steps a project lacks.** A project without one of those workflows, such as a web app with no installers, leaves it `""`. The skill skips that step and says so.
 - **After the tag.** The runbook, `release.doc`, names what comes next, such as "deploy the tag with deploy-dev". The skill offers it, and runs it on its own yes.
 
@@ -43,7 +43,7 @@ The steps stay here for a release by hand.
 
    Run Check existing over the guides it lists, which are those older than 12 months or flagged. Fix or remove each one that changed, through Review and Ship many, so no stale guide ships (D-GM-229). Land the fixes in their own pull request.
 3. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
-4. Run `pnpm release:check check 0.2.0` and `pnpm check --all`. The first checks the tree, the tag and its draft, the notes template, the repo secrets, the review ledger, and for a stable version, its pre-release. The second includes the version check.
+4. Run `pnpm release:check check 0.2.0` and `pnpm check --all --fresh`. The first checks the tree, the tag and its draft, the notes template, the repo secrets, the review ledger, and for a stable version, its pre-release. The second includes the version check, and `--fresh` runs every step again, never one from a remembered pass.
 5. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
 
    ```bash
@@ -192,7 +192,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 
 | Step | Where |
 | --- | --- |
-| `pnpm release:check` and `pnpm check --all` | This computer, before the tag |
+| `pnpm release:check` and `pnpm check --all --fresh` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |
