@@ -36,10 +36,10 @@ use std::path::Path;
 
 use shared::sizes::{self, Profile};
 
-pub const SPEC_UPDATED: &str = "2026-11-16";
+pub const SPEC_UPDATED: &str = "2026-12-09";
 /// The day this generator last matched the spec.
-pub const GENERATOR_UPDATED: &str = "2026-11-16";
-pub const SPEC_FINGERPRINT: &str = "2aa0b0d6ad58b326";
+pub const GENERATOR_UPDATED: &str = "2026-12-09";
+pub const SPEC_FINGERPRINT: &str = "1f61437cd3bdfb2b";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

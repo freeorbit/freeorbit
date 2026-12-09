@@ -213,6 +213,17 @@ pub(super) fn set_letter(
     Ok(())
 }
 
+/// Keep the letter as it was saved for post, so marking it sent later stores
+/// the same text and it is never drafted again (DR-07, D-DR-085). An edit
+/// stays an edit.
+pub(super) fn keep_saved_letter(conn: &Connection, id: u32, text: &str) -> Result<(), PluginError> {
+    conn.execute(
+        "UPDATE request SET letter = ?2 WHERE id = ?1 AND sent_on IS NULL",
+        params![id, text],
+    )?;
+    Ok(())
+}
+
 /// Mark a request sent, keeping the letter and the address it went to. False
 /// when it was already sent, so a second Mark sent changes nothing (ERR-009).
 pub(super) fn mark_sent(
@@ -285,8 +296,9 @@ pub(super) fn move_unsent(
 ) -> Result<(), PluginError> {
     // Called once per unsent request in one move, so the statement is cached (PERF-051).
     conn.prepare_cached(
+        // A letter saved for post but not edited is drafted again under the new law.
         "UPDATE request SET law_code = ?2, country_code = ?3, state_code = ?4, is_moved = ?5,
-             moved_from_law = ?6
+             moved_from_law = ?6, letter = CASE WHEN is_edited THEN letter END
          WHERE id = ?1 AND sent_on IS NULL",
     )?
     .execute(params![

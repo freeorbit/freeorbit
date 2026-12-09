@@ -1,7 +1,6 @@
 //! Requests: what to ask, the letter, and sending it yourself (DR-06 to DR-08).
 
 use crate::commands::blocking;
-use std::path::Path;
 use tauri::AppHandle;
 
 use freeorbit_downlink::{
@@ -142,7 +141,8 @@ pub async fn downlink_save_letter(
     today: Date,
 ) -> Result<(), CommandError> {
     blocking(app, move |core| {
-        core.note_save_target(DOWNLINK, LETTER_FILE, Path::new(&path), false)?;
+        let path = freeorbit_downlink::letter_path(&path)?;
+        core.note_save_target(DOWNLINK, LETTER_FILE, &path, false)?;
         let ctx = core.context(DOWNLINK)?;
         Ok(freeorbit_downlink::save_letter_file(&ctx, id, today)?)
     })
@@ -158,7 +158,8 @@ pub async fn downlink_save_follow_letter(
     text: String,
 ) -> Result<(), CommandError> {
     blocking(app, move |core| {
-        core.note_save_target(DOWNLINK, LETTER_FILE, Path::new(&path), false)?;
+        let path = freeorbit_downlink::letter_path(&path)?;
+        core.note_save_target(DOWNLINK, LETTER_FILE, &path, false)?;
         let ctx = core.context(DOWNLINK)?;
         Ok(freeorbit_downlink::save_follow_file(&ctx, &text)?)
     })
@@ -178,6 +179,21 @@ pub async fn downlink_mark_sent(
     blocking(app, move |core| {
         let ctx = core.context(DOWNLINK)?;
         Ok(freeorbit_downlink::mark_sent(&ctx, id, sent, by, today)?)
+    })
+    .await
+}
+
+/// When the answer would be due if proof went on a day, by the law's ID rule (DR-11).
+#[tauri::command]
+#[specta::specta]
+pub async fn downlink_proof_preview(
+    app: AppHandle,
+    id: u32,
+    on: Date,
+) -> Result<Option<Date>, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(DOWNLINK)?;
+        Ok(freeorbit_downlink::proof_preview(&ctx, id, on)?)
     })
     .await
 }

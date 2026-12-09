@@ -9,8 +9,10 @@ use freeorbit_downlink::{Details, EventKind, RightId, SentBy};
 
 use crate::ask::states::four_drafted_with;
 use crate::shared::companies::named;
-use crate::shared::states::{lives_no, one_sent_gb};
-use crate::shared::{add, ask, at, details, on_requests, record, request_of, sent, P_EEA, P_UK};
+use crate::shared::states::{lives_de_by, lives_no, one_sent_gb};
+use crate::shared::{
+    add, ask, at, details, on_requests, record, request_of, sent, P_EEA, P_EU, P_UK,
+};
 use crate::testkit::Scenario;
 
 /// Downlink's wait scenarios, each a state its test-data spec names.
@@ -57,6 +59,24 @@ pub fn all() -> Vec<Scenario> {
             about: "From downlink-wait-form-acked: on 12 May 2026 Larkspur Rail claimed more time, to 28 Aug. The due date is the law's limit, 28 Jul, and the company's date shows as a note.",
             states: &["downlink-wait-past-limit"],
             build: past_limit,
+        },
+        Scenario {
+            name: "downlink-wait-post-sent",
+            about: "From downlink-ask-four-drafted: Hollin & Daughters' access letter sent by post on 20 Apr 2026, with no arrival date, so it is guessed from the UK's days for post.",
+            states: &["downlink-wait-post-sent"],
+            build: post_sent,
+        },
+        Scenario {
+            name: "downlink-wait-de-by-weekend-asked",
+            about: "From downlink-lives-de-by: Bücherwurm's access sent by email on 16 Apr 2026, due Saturday 16 May, shown Monday 18 May; more time claimed on 24 Apr, to Saturday 13 Jun; ID asked on 27 Apr, note DLCANARY-D25-123. The deadline is paused under the GDPR.",
+            states: &["downlink-wait-de-by-weekend-asked"],
+            build: de_by_weekend_asked,
+        },
+        Scenario {
+            name: "downlink-wait-uk-extended-asked",
+            about: "From downlink-wait-past-limit: Larkspur Rail asked for ID on 13 May 2026, note DLCANARY-D25-124. The deadline is paused, and proof starts a new month under the UK GDPR.",
+            states: &["downlink-wait-uk-extended-asked"],
+            build: uk_extended_asked,
         },
     ]
 }
@@ -123,6 +143,37 @@ pub(crate) fn form_acked_with(core: &Core, larkspur: Details) -> Result<(), Core
 
 fn form_acked(core: &Core) -> Result<(), CoreError> {
     form_acked_with(core, details(&P_UK))
+}
+
+fn post_sent(core: &Core) -> Result<(), CoreError> {
+    four_drafted_with(core, |name, ask| {
+        if name == "Hollin & Daughters" {
+            sent(&P_UK, "2026-04-20", SentBy::Post)
+        } else {
+            ask
+        }
+    })
+}
+
+fn de_by_weekend_asked(core: &Core) -> Result<(), CoreError> {
+    lives_de_by(core)?;
+    let wurm = add(core, named("c-wurm"))?;
+    let asked = sent(&P_EU, "2026-04-16", SentBy::Email)
+        .mark(at(EventKind::Extended, "2026-04-24").value("2026-06-13"))
+        .mark(at(EventKind::IdAsked, "2026-04-27").note("DLCANARY-D25-123"));
+    ask(core, wurm, asked)?;
+    on_requests(core)
+}
+
+fn uk_extended_asked(core: &Core) -> Result<(), CoreError> {
+    past_limit(core)?;
+    let id = request_of(core, "Larkspur Rail")?;
+    record(
+        core,
+        id,
+        at(EventKind::IdAsked, "2026-05-13").note("DLCANARY-D25-124"),
+    )?;
+    on_requests(core)
 }
 
 fn past_limit(core: &Core) -> Result<(), CoreError> {

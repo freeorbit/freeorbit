@@ -15,8 +15,6 @@ use crate::dates::Date;
 use crate::laws::RightId;
 use crate::residence::RegulatorView;
 
-/// Days after a reminder before the complaint is suggested (DR-12, decided 2026-11-05).
-pub const COMPLAIN_AFTER_DAYS: i64 = 14;
 /// Months from closing an erasure to the default check (DR-15).
 pub const CHECK_AFTER_MONTHS: u32 = 6;
 
@@ -48,7 +46,9 @@ pub(super) struct Offers {
 }
 
 /// What Follow up offers a sent request under a law with this status (DR-12, DR-13).
-pub(super) fn offers(status: Status, late: bool, events: &[Event]) -> Offers {
+/// The complaint is suggested `wait_days` after the reminder: the law's
+/// `complaint_wait_days`, 14 under the GDPR and 30 in the UK (D-DR-079).
+pub(super) fn offers(status: Status, late: bool, events: &[Event], wait_days: u32) -> Offers {
     let sorted = ordered(events);
     let last = |kind| sorted.iter().rev().find(|event| event.kind == kind);
     let reminder = last(EventKind::ReminderSent);
@@ -61,7 +61,7 @@ pub(super) fn offers(status: Status, late: bool, events: &[Event]) -> Offers {
             && last(EventKind::ComplaintSent).is_none()
             // "Complain now instead" is offered wherever a reminder is (decided 2026-11-05).
             && (late || part || matches!(status, Status::Refused | Status::Extended)),
-        complain_from: reminder.map(|event| event.on.add_days(COMPLAIN_AFTER_DAYS)),
+        complain_from: reminder.map(|event| event.on.add_days(i64::from(wait_days))),
     }
 }
 
@@ -121,7 +121,7 @@ pub struct FollowView {
     pub reminded_on: Option<Date>,
     pub complained_on: Option<Date>,
     pub complaint_reference: Option<String>,
-    /// From this day the complaint is suggested, two weeks after the reminder.
+    /// From this day the complaint is suggested: the law's wait after the reminder (D-DR-079).
     pub complain_from: Option<Date>,
     /// A reminder is offered: late, extended, or answered in part, and none sent yet.
     pub can_remind: bool,
@@ -200,7 +200,12 @@ pub(super) fn follow_view(source: &Source<'_>, check_on: Option<Date>) -> Follow
     };
     let reminder = last(EventKind::ReminderSent);
     let complaint = last(EventKind::ComplaintSent);
-    let offered = offers(source.status, source.late, source.events);
+    let offered = offers(
+        source.status,
+        source.late,
+        source.events,
+        source.law.rule.complaint_wait_days,
+    );
     FollowView {
         reminder: reminder_letter(source),
         complaint: complaint_letter(source),
@@ -358,4 +363,27 @@ pub fn check_again(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestV
 /// The default check: six months after closing, the month-end case kept by `add_months`.
 pub fn default_check(closed_on: Date) -> Date {
     closed_on.add_months(CHECK_AFTER_MONTHS)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::day;
+
+    #[test]
+    fn the_complaint_is_suggested_after_the_law_s_wait() {
+        // DR-12.4 (D-DR-079): a reminder on 30 April, day 14 counting from it.
+        let reminder = [Event {
+            id: 1,
+            kind: EventKind::ReminderSent,
+            on: day("2026-04-30"),
+            note: String::new(),
+            value: None,
+            letter: None,
+        }];
+        let gdpr = offers(Status::Sent, true, &reminder, 14);
+        assert_eq!(gdpr.complain_from, Some(day("2026-05-14")));
+        let uk = offers(Status::Sent, true, &reminder, 30);
+        assert_eq!(uk.complain_from, Some(day("2026-05-30")));
+    }
 }

@@ -41,7 +41,7 @@ pub struct RequestRow {
     pub can_remind: bool,
     /// A complaint is offered now, as on the request's Follow up stage (MOD-069).
     pub can_complain: bool,
-    /// From this day the complaint is suggested, two weeks after the reminder.
+    /// From this day the complaint is suggested: the law's wait after the reminder (D-DR-079).
     pub complain_from: Option<Date>,
     /// The check after a closed erasure, when one is set (DR-15).
     pub check_on: Option<Date>,
@@ -67,7 +67,7 @@ fn row_offers(
     events: &[Event],
 ) -> Offers {
     match (law, row.sent_on, row.sent_by) {
-        (Some(_), Some(_), Some(_)) => offers(state, late, events),
+        (Some(law), Some(_), Some(_)) => offers(state, late, events, law.rule.complaint_wait_days),
         _ => Offers::default(),
     }
 }

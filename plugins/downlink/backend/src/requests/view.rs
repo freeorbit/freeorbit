@@ -8,8 +8,8 @@ use specta::Type;
 use super::follow::{closed_of, follow_view, hand_follow_view, FollowView};
 use super::follow_letters::Source;
 use super::letter::{
-    blanks_in, check, compose, compose_plain, long_date, name_or_blank, plain_reminder, Details,
-    LetterCheck, BLANK_WORDS,
+    blanks_in, check, check_by, compose_by, compose_plain, letter_due, long_date, name_or_blank,
+    plain_reminder, Details, LetterCheck, BLANK_WORDS,
 };
 use super::moves::{move_note, MoveNote};
 use super::progress::{
@@ -19,9 +19,9 @@ use super::progress::{
 use super::store::{details_for, events_for, offer_for, stored, Stored};
 use super::SentBy;
 use crate::companies::mine::{my_company, Contact, MyCompany};
-use crate::dates::{due_date, Date};
+use crate::dates::Date;
 use crate::laws::law_of;
-use crate::laws::{plain, shipped, Law, RightId};
+use crate::laws::{plain, shipped, IdRule, Law, RightId};
 use crate::residence::RegulatorView;
 
 /// When a sent letter is due, and whether the day the company got it is a guess.
@@ -40,7 +40,7 @@ pub fn due_for(law: &Law, sent: Date, by: SentBy) -> Due {
     Due {
         received: day,
         received_is_guess: guess,
-        due: due_date(day, law.rule.months),
+        due: letter_due(law, sent, Some(by)),
     }
 }
 
@@ -140,6 +140,10 @@ pub struct Periods {
     pub months: u32,
     pub extension_months: u32,
     pub extension_words: String,
+    /// What proof of who I am does to the deadline: pause or restart (DR-11, D-DR-074).
+    pub id_rule: IdRule,
+    /// What the reminder's help says comes next (DR-12, D-DR-079).
+    pub reminder_words: String,
 }
 
 /// One right offered on the Ask step (DR-06).
@@ -266,8 +270,8 @@ fn items_of(law: Option<&Law>, rights: &[RightId]) -> Vec<String> {
 }
 
 /// The letter as the user sees it, the template it starts from, and the blanks left (DR-07).
-struct Letter {
-    text: String,
+pub(super) struct Letter {
+    pub(super) text: String,
     template: String,
     check: LetterCheck,
     blanks: Vec<String>,
@@ -276,7 +280,7 @@ struct Letter {
 /// The request's letter: the template filled in, or the user's own words once
 /// edited or sent. The template is the law's, or the plain letter for a
 /// request kept by hand. Blanks are the details still open.
-fn letter_of(
+pub(super) fn letter_of(
     law: Option<&Law>,
     company: &str,
     row: &Stored,
@@ -284,8 +288,23 @@ fn letter_of(
     today: Date,
 ) -> Letter {
     let written = row.sent_on.unwrap_or(today);
+    // A letter saved for post and not edited since keeps the text it was saved with (D-DR-085).
+    let saved = row.letter.is_some() && !row.edited && row.sent_on.is_none();
+    let by = if saved {
+        Some(SentBy::Post)
+    } else {
+        row.sent_by
+    };
     let composed = match law {
-        Some(law) => compose(law, company, &row.rights, &row.correction, details, written),
+        Some(law) => compose_by(
+            law,
+            company,
+            &row.rights,
+            &row.correction,
+            details,
+            written,
+            by,
+        ),
         None => compose_plain(
             plain(),
             company,
@@ -296,7 +315,7 @@ fn letter_of(
         ),
     };
     let template = composed.text.clone();
-    let text = match (&row.letter, row.edited || row.sent_on.is_some()) {
+    let text = match (&row.letter, row.edited || row.sent_on.is_some() || saved) {
         (Some(own), true) => own.clone(),
         _ => template.clone(),
     };
@@ -307,8 +326,11 @@ fn letter_of(
     } else {
         composed.blanks
     };
+    // Only the user's own words can drop what the template says; the template,
+    // or the letter saved for post from it, names it all (D-DR-085).
     let check = law
-        .map(|law| check(law, &row.rights, &text, written))
+        .filter(|_| row.edited)
+        .map(|law| check_by(law, &row.rights, &text, written, by))
         .unwrap_or_default();
     Letter {
         text,
@@ -328,8 +350,18 @@ fn id_reply_of(law: Option<&Law>, company: &str, row: &Stored, details: &Details
             .trim()
             .replace("{company}", company)
             .replace("{sent_date}", &long_date(sent))
+            .replace("{id_basis}", id_basis(law, row.sent_by))
             .replace("{name}", &name_or_blank(details)),
         _ => String::new(),
+    }
+}
+
+/// What the ID reply says the company already has: the account's address
+/// for a request sent by email, or matching details for post and forms (D-DR-078).
+fn id_basis(law: &Law, by: Option<SentBy>) -> &str {
+    match by {
+        Some(SentBy::Email) => law.letter.id_basis_email.trim(),
+        _ => law.letter.id_basis_other.trim(),
     }
 }
 
@@ -507,6 +539,8 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
             months: law.rule.months,
             extension_months: law.rule.extension_months,
             extension_words: law.rule.extension_words.clone(),
+            id_rule: law.rule.id_rule,
+            reminder_words: law.rule.reminder_words.clone(),
         }),
     })
 }
@@ -522,4 +556,19 @@ pub fn ways(contact: &Contact) -> Vec<SentBy> {
     .filter(|(_, has)| *has)
     .map(|(way, _)| way)
     .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_id_reply_says_what_the_company_has_by_how_the_request_went() {
+        // DR-11.4 (D-DR-078)
+        let law = shipped().law("gdpr").unwrap();
+        assert!(id_basis(law, Some(SentBy::Email)).starts_with("I am writing from the address"));
+        for by in [SentBy::Post, SentBy::Form] {
+            assert!(id_basis(law, Some(by)).starts_with("The details in my request match"));
+        }
+    }
 }

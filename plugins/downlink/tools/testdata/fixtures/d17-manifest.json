@@ -240,7 +240,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -258,7 +258,7 @@
           "events": [],
           "late_days": 6,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -289,7 +289,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 706,
+          "letter_chars": 826,
           "received_on": null,
           "rights": [
             "erasure"
@@ -351,7 +351,7 @@
           "events": [],
           "late_days": 6,
           "law": "UK GDPR",
-          "letter_chars": 782,
+          "letter_chars": 940,
           "received_on": null,
           "rights": [
             "access"
@@ -369,7 +369,7 @@
           "events": [],
           "late_days": 6,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -387,7 +387,7 @@
           "events": [],
           "late_days": 3,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -429,7 +429,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -558,7 +558,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -576,7 +576,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -601,7 +601,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 782,
+          "letter_chars": 940,
           "received_on": null,
           "rights": [
             "access"
@@ -619,7 +619,7 @@
           "events": [],
           "late_days": 1,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -637,7 +637,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -668,7 +668,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 781,
+          "letter_chars": 939,
           "received_on": null,
           "rights": [
             "access"
@@ -693,7 +693,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -711,7 +711,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -736,7 +736,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 793,
+          "letter_chars": 951,
           "received_on": null,
           "rights": [
             "access"

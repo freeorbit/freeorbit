@@ -151,6 +151,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-167 | Which of the frame-to-app gaps from CH-83's deep screen run get a screen-fix chunk? None come from the look; the list is in the note. | designer | developer | none | 2026-12-05 | 2026-12-06 | D-DS-216 |
 | Q-054 | When does the Takeout generator's mail get Spam, Trash, and the flags? | developer | developer | none | 2026-10-30 | 2026-12-06 | D-GM-233 |
 | Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 | 2026-12-06 | D-GM-234 |
+| Q-169 | Does the targeted screen run leave out a screen the deep run finds changed, and does the sample run's result match its pictures (kit v1.40.0 steps 3 to 5)? | developer | developer | none | 2026-12-06 | 2026-12-09 | none: CH-89's deep run found 70 changed screens, 69 on the targeted list; the one left came through a file the trace names untraced, as designed (efficiency log 2026-12-09) |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

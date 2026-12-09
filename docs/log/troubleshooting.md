@@ -295,6 +295,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Design frames
 
+### A frame differs from the app after a capture of the same markup
+
+2026-12-09. Harmless.
+
+- **Symptom.** At CH-89's chunk end, `dr-requests-rights-ai` wrapped its step row as Ask, Send / Wait, Follow up in the app and only Follow up in the frame. `dr-prepare-country-search` showed a clear button in the search field that the frame lacks. `pnpm design:capture` rewrote both frames and nothing changed in the pictures.
+- **Cause.** Frames render in Chromium and the app in WebKitGTK. Text widths differ by a few pixels, which moves a wrap in a narrow row, and WebKit draws its own clear button in an `input type="search"`.
+- **Fix.** None needed: accept the pair once a capture shows the markup is the same. Look for this before redrawing a frame by hand.
+
 ### Headless Chromium will not start in the sandbox
 
 2026-10-29. Fixed.
@@ -397,6 +405,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Since 2026-10-29.** The HTML frames use the same font list as the app, so both render in the system font and a comparison no longer shows this difference. Installing `inter-font` would switch both.
 
 ## Testing
+
+### `testdata stale --chunks` said none for every CH- chunk
+
+2026-12-09. Fixed.
+
+- **Symptom.** At CH-89's chunk start, after five Downlink stories changed, `npx wf testdata stale downlink --chunks CH-89,CH-80` printed `none`, while `stale downlink` without `--chunks` listed all five. `journeys --chunks` was empty the same way.
+- **Cause.** `chunk_stories` in `tools/testdata/src/coverage.rs` read only chunk ids that start with a digit (`13. Gmail: setup`) and took the stories from the second column. The build order's `CH-89 | Legal fixes | DR-07, ...` rows start with `CH-` and have a Title column first, so every CH- chunk matched nothing, and chunk starts since the rename skipped the refresh without a word.
+- **Fix.** `--chunks` takes `CH-89` or `89`, and the Stories column is found from each table's header. Test `chunks_read_ch_ids_and_a_title_column`. If `stale --chunks` says none just after a story edit, compare it with `stale <area>` alone.
 
 ### A shipped guide fails a screen whose Reach names a count
 

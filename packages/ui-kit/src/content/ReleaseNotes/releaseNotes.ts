@@ -1,9 +1,4 @@
-/**
- * Reads release notes as the changelog's template writes them (CH-91): a
- * summary, `### ` headings, `- ` entries whose next lines start with two
- * spaces, and `**bold**`. A line it does not know is kept as plain text, never
- * as markup.
- */
+/** One block of release notes: a paragraph, a heading, or a list. */
 export type NotesBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "heading"; text: string }
@@ -15,6 +10,12 @@ export interface NotesSpan {
   bold: boolean;
 }
 
+/**
+ * Reads release notes as the changelog's template writes them (CH-91): a
+ * summary, `### ` headings, `- ` entries whose next lines start with two
+ * spaces, and `**bold**`. A line it does not know is kept as plain text, never
+ * as markup.
+ */
 export function readReleaseNotes(notes: string): NotesBlock[] {
   const blocks: NotesBlock[] = [];
   // What the next line can add to: a paragraph, the last entry, or nothing.

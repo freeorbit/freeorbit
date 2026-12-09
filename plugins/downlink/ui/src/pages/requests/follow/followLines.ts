@@ -13,7 +13,7 @@ export type FollowMode = "reminder" | "complaint";
 /** What Follow up offers an open, sent request now: a reminder, a complaint, or nothing yet. */
 export type FollowNext = "remind" | "complain" | null;
 
-/** The next follow-up step of a row: a reminder first, a complaint from two weeks after it, or at once after a refusal (DR-12, DR-13). */
+/** The next follow-up step of a row: a reminder first, a complaint after the law's wait, or at once after a refusal (DR-12, DR-13). */
 export function followNext(row: RequestRow, today: string): FollowNext {
   if (row.status === "refused") return row.canComplain ? "complain" : null;
   if (row.remindedOn) return row.canComplain && row.complainFrom && row.complainFrom <= today ? "complain" : null;
@@ -21,7 +21,7 @@ export function followNext(row: RequestRow, today: string): FollowNext {
   return null;
 }
 
-/** Where a sent request opens: the reminder when it is late with none sent, the complaint two weeks after one, else Wait (DR-12, DR-13). */
+/** Where a sent request opens: the reminder when it is late with none sent, the complaint after the law's wait, else Wait (DR-12, DR-13). */
 export function openingFollow(view: RequestView, today: string): FollowMode | null {
   const follow = view.follow;
   if (!view.sentOn || follow.closed || follow.complainedOn) return null;

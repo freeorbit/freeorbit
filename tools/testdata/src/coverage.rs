@@ -99,27 +99,45 @@ pub fn hash(text: &str) -> String {
 }
 
 /// The story ids listed for these chunks in the Stories column of the build
-/// order table. A chunk id is its number with any letter, such as `14b`.
+/// order table. A chunk id is its number with any letter, such as `14b`, or
+/// that with a `CH-` prefix, such as `CH-89`; either form matches the other.
+/// The Stories column is found from each table's header row, since the newer
+/// tables have a Title column between the chunk and its stories.
 pub fn chunk_stories(build_order: &str, chunks: &[String]) -> Vec<StoryId> {
+    let wanted: Vec<&str> = chunks.iter().map(|chunk| chunk_number(chunk)).collect();
+    let mut stories_col = 2;
     let mut out = Vec::new();
     for line in build_order.lines() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
         if cells.len() < 4 {
             continue;
         }
-        let Some(id) = cells[1].split('.').next().map(str::trim) else {
+        if let Some(col) = cells.iter().position(|cell| *cell == "Stories") {
+            stories_col = col;
+            continue;
+        }
+        let Some(id) = cells[1].split('.').next().map(chunk_number) else {
             continue;
         };
         if !id.starts_with(|c: char| c.is_ascii_digit()) {
             continue;
         }
-        if chunks.iter().any(|chunk| chunk.eq_ignore_ascii_case(id)) {
-            for item in cells[2].split(',') {
+        if wanted.iter().any(|chunk| chunk.eq_ignore_ascii_case(id)) {
+            for item in cells.get(stories_col).unwrap_or(&"").split(',') {
                 out.extend(story_range(item));
             }
         }
     }
     out
+}
+
+/// A chunk id without its `CH-` prefix, if it has one.
+fn chunk_number(chunk: &str) -> &str {
+    let chunk = chunk.trim();
+    match chunk.get(..3) {
+        Some(prefix) if prefix.eq_ignore_ascii_case("CH-") => &chunk[3..],
+        _ => chunk,
+    }
 }
 
 /// One story, or a range such as `APP-01 to APP-44`, as its ids.
@@ -305,6 +323,19 @@ mod tests {
             chunk_stories(order, &ids(&["38g"])),
             [id("APP-01"), id("APP-02"), id("APP-03"), id("GM-09")]
         );
+    }
+
+    #[test]
+    fn chunks_read_ch_ids_and_a_title_column() {
+        let order = "| Chunk | Title | Stories | Area |\n| --- | --- | --- | --- |\n\
+            | CH-89 | Legal fixes | DR-07, DR-11 | Downlink |\n\
+            | CH-82 | Launch posts | none | App |\n";
+        let ids = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let want = [id("DR-07"), id("DR-11")];
+        assert_eq!(chunk_stories(order, &ids(&["CH-89"])), want);
+        assert_eq!(chunk_stories(order, &ids(&["ch-89", "CH-82"])), want);
+        assert_eq!(chunk_stories(order, &ids(&["89"])), want);
+        assert_eq!(chunk_stories(order, &ids(&["CH-8"])), Vec::<StoryId>::new());
     }
 
     #[test]

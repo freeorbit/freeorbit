@@ -154,7 +154,9 @@ Acceptance:
 - Only the template's own blanks count; they are named when I copy the letter or open the draft or form.
 - The address I use with a company is free text. An emptied letter is not saved, and Next is off.
 - A template blank left in is also named when I save the letter for post or mark it sent.
-- A dropped kind, article, or due date in my own edit warns before I send, with the assistant on or off.
+- A dropped kind, article, or due date in my own edit warns before I send, with the assistant on or off. Risk: high (evidence)
+- A letter sent by post names its due date from the day it should arrive, the day written plus my law's post days (DR-09). If I post it later, the request's due date decides and the letter is not redone; the help says to post it the day it is written. Risk: high (evidence)
+- "Use the template" asks before it replaces my own edit.
 
 ### DR-08. Send it myself
 
@@ -184,15 +186,16 @@ As an everyday user, I want to know when each company has to answer, so that I k
 
 Acceptance:
 
-- Each sent request shows its due date and the days left, worked out by my law's rule. The rule is shown in words, such as "one month from the day they got it". Risk: high (evidence)
+- Each sent request shows its due date and the days left, worked out by my law's rule. The rule is shown in words, such as "one month from the day they got it", and says that a last day on a Saturday, Sunday, or public holiday moves to the next working day. Risk: high (evidence)
 - The day the company got the request is day one. For email and web forms that is the day I sent it, unless I change it. For post it is the day I enter as the day it arrived, or, if I do not know, a few days after I sent it, marked as a guess. Risk: high (evidence)
 - The number of days for that guess comes from my law's shipped data, so the legal reading sets it.
 - A company that claims more time (DR-10) moves the due date by at most what the law allows, and the request says it was extended and why. Risk: high (evidence)
 - A request past its due date that is not closed or answered in full shows as late, on the request and on the overview. A refused request moves to complaint instead.
-- The step's help says what the deadline is, when a company may extend it, and what I can do when it passes.
+- The step's help says what the deadline is, when a company may extend it, and what I can do when it passes. It says Downlink moves a due date off a weekend but not off a public holiday, so a date on a holiday where the company is gives them one more working day.
 - The step finishes with AI off.
 - An extension past what the law allows moves the due date only to the law's limit; the company's date shows as a note, and the law's date decides late, days left, and the reminder. Risk: high (evidence)
-- An arrival date after today or before the sent day is refused.
+- An arrival date after today or before the sent day is refused. Risk: high (evidence)
+- A guessed arrival is worked out again from my law's current data, so an update to that data can move it; a date I entered never moves.
 
 ### DR-10. Record what happened
 
@@ -221,13 +224,14 @@ Acceptance:
 
 - I mark the request waiting on my ID, with the date they asked. The deadline pauses, and the request says so. Risk: high (evidence)
 - The plugin explains what is usually reasonable: replying from the address I use with them, or logging into my account. It says a company should ask only for what it needs to be sure it is me, and that a passport or ID card is rarely needed for an online account.
-- When I send the proof, I mark it with the date. The deadline starts again from that day, by the law's rule. Risk: high (evidence)
-- If I think the request for proof goes too far, the plugin offers a reply that says so, which I send myself. Marking it sent adds it to the request's history, with its date, and the deadline stays paused.
+- When I send the proof, I mark it with the date. The deadline runs again from the day the company gets it (for post, DR-09's guess): under the GDPR the days left resume, and under the UK GDPR a new month starts. Risk: high (evidence)
+- If I think the request for proof goes too far, the plugin offers a reply that says so, which I send myself. By email it says I write from my account's address; by post or form, that my details match my account. Marking it sent adds it to the request's history, with its date, and the deadline stays paused.
 - The plugin never asks for, stores, or attaches an ID document. Risk: high (privacy)
-- The step's help says what an ID check does to the deadline, and what to do if it seems too much.
+- The step's help says what an ID check does to the deadline under my law, that a company that asked for proof late may not have stopped the clock at all, and what to do if it seems too much.
 - The step finishes with AI off.
-- Proof of who I am starts a whole new period from its date, not before the ID ask. An extension claimed before is dropped, and the status goes back to the one it had before the ID ask.
-- A request that was extended goes back to extended after proof, with the new period's due date.
+- Under the UK GDPR, proof starts a new period from its arrival and drops an extension claimed before. Under the GDPR, the due date and the extension's limit move later by the paused days, arrival day minus ask day, before the weekend move. The status goes back to the one before the ID ask. Risk: high (evidence)
+- A request that was extended goes back to extended after proof, with the new due date.
+- Undoing the proof puts the request back to waiting on my ID, with the deadline paused, and brings back any extension the proof dropped. Risk: high (evidence)
 
 ## Follow up
 
@@ -239,13 +243,16 @@ Acceptance:
 
 - A reminder is offered on a late request, and on one answered in part.
 - The letter names the first request, the date it was sent, the due date, and, for a part answer, what is missing. I can edit it, and send it myself as in DR-08.
-- I mark it sent, with the date. A reminder does not move the legal due date. The request says the deadline has already passed.
-- The plugin suggests waiting 14 days after a reminder before a complaint, day 14 counting. I can start a complaint from the request at any time; it is only suggested in DR-13's cases.
+- I mark it sent, with the date. A reminder does not move the legal due date. The request says the deadline has already passed only when it has; a reminder after a part answer before the due date names what is missing and the due date.
+- The plugin suggests waiting after a reminder before a complaint for the days my law's data gives, 14 under the GDPR and 30 under the UK GDPR, the last day counting. I can start a complaint from the request at any time; it is only suggested in DR-13's cases.
 - The step's help says a reminder is not required by law, and why it often works.
 - The step finishes with AI off.
 - I can send more reminders by hand; the plugin suggests only one.
 - A template blank left in a reminder is named before I send it.
 - A reminder date after today or before the sent date is refused.
+- Under the UK GDPR the reminder also asks the company to treat it as a complaint under section 164A of the Data Protection Act 2018, and says I will complain to the regulator if I do not hear back. Risk: high (evidence)
+- The reminder as it was when I marked it sent is kept with the request, and later edits do not change it. Risk: high (evidence)
+- An unsent reminder I edited keeps my edit.
 
 ### DR-13. Complain to the regulator
 
@@ -264,6 +271,8 @@ Acceptance:
 - A complaint cites the law the request was sent under. After a move out of Europe it is still offered, with the regulator for me to fill in. Risk: high (evidence)
 - A blank left in a complaint, such as the regulator after a move out of Europe, is named before I send it.
 - A complaint date after today or before the sent date is refused; the regulator reference has no length limit. An unsent complaint I edited keeps my edit.
+- When my regulator takes complaints only in its own language, the complaint step says so, such as "This regulator takes complaints in Polish."
+- The complaint as it was when I marked it sent is kept, with its regulator, and a later edit or a move does not change it. Risk: high (evidence)
 
 ### DR-14. Close a request
 

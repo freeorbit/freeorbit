@@ -1,6 +1,6 @@
-# GDPR, for the EU and EEA countries. Draft until the legal reading (see docs/log/open-questions.md):
-# the rule, the numbers, and the regulators are checked against the law and
-# the regulators' own guidance before this ships.
+# GDPR, for the EU and EEA countries. The rule, the letters, and the regulators were checked
+# against the law and the regulators' own guidance in the legal reading,
+# docs/research/legal-reading.md (2026-12-06, D-DR-074 to D-DR-083).
 #
 # Regulators are from datarequests.org's supervisory-authorities records
 # (CC0 1.0), https://github.com/datenanfragen/data at 4f739ae4862aae2bf6420d81627d18a60960ac05, on 2026-11-04.
@@ -9,15 +9,17 @@
 id = "gdpr"
 name = "GDPR"
 full_name = "EU General Data Protection Regulation"
-checked = "2026-11-04"
+checked = "2026-12-09"
 
 [rule]
 months = 1
 extension_months = 2
 post_days = 3
-id_rule = "restart"
-words = "One month from the day the company gets your request. If that day is a Saturday or Sunday, it moves to the Monday, and a public holiday can add a day."
-extension_words = "Up to two more months for a complex request, if the company tells you why within the first month."
+id_rule = "pause"
+complaint_wait_days = 14
+words = "One month from the day the company gets your request. If the last day is a Saturday, Sunday, or public holiday, they have until the next working day."
+extension_words = "Up to two more months if the request is complex or they have many requests, but only if they tell you, with the reasons, within the first month."
+reminder_words = "If nothing comes within 14 days, a complaint to the regulator is the next step."
 
 # The request letter, adapted from datarequests.org's English templates
 # (templates/en, CC0 1.0, commit 4f739ae). Blanks in braces are filled by the
@@ -37,13 +39,15 @@ Kind regards,
 id_reply = """
 Dear {company} privacy team,
 
-You asked for proof of who I am for my request of {sent_date}. The GDPR lets you ask only for what you need to be sure the request is mine. I am writing from the address I use with you, which should be enough. Please answer my request without further proof.
+You asked for proof of who I am for my request of {sent_date}. The GDPR lets you ask only for what you need to be sure the request is mine. {id_basis} Please answer my request without further proof.
 
 Kind regards,
 {name}"""
+# What the ID reply says the company already has, by how the request went (D-DR-078).
+id_basis_email = "I am writing from the address I use with you, which should be enough."
+id_basis_other = "The details in my request match the account I have with you, which should be enough."
 # The reminder and the complaint, adapted from datarequests.org's English
 # admonition and complaint templates (templates/en, CC0 1.0, commit 4f739ae).
-# Drafts until the legal reading (decided 2026-11-05).
 reminder = """
 Dear {company} privacy team,
 
@@ -77,7 +81,7 @@ does_not = "It does not change anything."
 article = "15"
 answer = ["A copy of the data", "Why they use it", "Who they shared it with", "How long they keep it", "Where it came from, if not from you", "Your rights, and how to complain"]
 part = """
-Under article 15 of the GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling."""
+Under article 15 of the GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, naming each recipient, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling, and if you do, how they work and what they mean for me. If you send my data outside the EU, please tell me the safeguards you rely on."""
 
 [[right]]
 id = "erasure"
@@ -89,7 +93,7 @@ does_not = "They may keep what another law makes them keep, such as invoices, an
 article = "17"
 answer = ["Confirmation that the data is deleted", "What they kept, and the law that makes them keep it", "Who they told to delete it too"]
 part = """
-Under article 17 of the GDPR, please delete all personal data you hold about me. Where I gave consent, I withdraw it. If you shared my data with others, please pass this request on to them, as article 19 requires, and tell me who they are. If you keep any data, please tell me what and why."""
+Under article 17 of the GDPR, please delete all personal data you hold about me. Where I gave consent, I withdraw it. If you shared my data with others, please pass this request on to them, as article 19 requires, and tell me who they are. If you keep any data, please tell me what and why. I also object, under article 21, to any use of my data based on your legitimate interests, and to any direct marketing."""
 
 [[right]]
 id = "objection"
@@ -134,7 +138,8 @@ source = "beapd"
 [[regulator]]
 country = "BG"
 name = "Commission for Personal Data Protection Bulgaria"
-complaint_page = "https://www.cpdp.bg"
+complaint_page = "https://cpdp.bg/en/lodging-complaints-and-alerts/"
+complaint_language = "Bulgarian"
 address = "2 Prof. Tsvetan Lazarov Blvd.\nSofia 1592\nBulgaria"
 source = "bgcpdp"
 
@@ -148,7 +153,7 @@ source = "cydp"
 [[regulator]]
 country = "CZ"
 name = "Úřad pro ochranu osobních údajů (Czech Office for Personal Data Protection)"
-complaint_page = "https://www.uoou.cz/"
+complaint_page = "https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele"
 address = "Pplk. Sochora 27\n170 00 Praha 7\nCzech Republic"
 source = "czcuooz"
 
@@ -238,7 +243,7 @@ country = "DE"
 state = "DE-NW"
 state_name = "North Rhine-Westphalia"
 name = "Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen"
-complaint_page = "https://www.ldi.nrw.de/"
+complaint_page = "https://www.ldi.nrw.de/beschwerde"
 address = "Kavalleriestraße 2 - 4\n40213 Düsseldorf\nDeutschland"
 source = "denrwldi"
 
@@ -299,14 +304,14 @@ source = "detlfdi"
 [[regulator]]
 country = "DK"
 name = "Datatilsynet (Data Inspectorate of Denmark)"
-complaint_page = "https://www.datatilsynet.dk/"
+complaint_page = "https://www.datatilsynet.dk/english/file-a-complaint"
 address = "Carl Jacobsens Vej 35\n2500 Valby\nDenmark"
 source = "dkdi"
 
 [[regulator]]
 country = "EE"
 name = "Andmekaitse Inspektsioon (Estonian Data Protection Inspectorate)"
-complaint_page = "https://www.aki.ee/"
+complaint_page = "https://www.aki.ee/meist/vota-uhendust/kaebus-isikuandmete-kaitse-asjas"
 address = "39 Tatari St.\n10134 Tallinn\nEstonia"
 source = "eeaki"
 
@@ -334,7 +339,7 @@ source = "frcnil"
 [[regulator]]
 country = "GR"
 name = "Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (Hellenic Data Protection Authority)"
-complaint_page = "https://www.dpa.gr/"
+complaint_page = "https://www.dpa.gr/en/individuals/complaint-to-the-hellenic-dpa"
 address = "Kifissias 1 – 3\n115 23 Athens\nGreece"
 source = "grdpa"
 
@@ -348,7 +353,8 @@ source = "hrazop"
 [[regulator]]
 country = "HU"
 name = "Nemzeti Adatvédelmi és Információszabadság Hatóság (Hungarian National Authority for Data Protection and Freedom of Information)"
-complaint_page = "https://www.naih.hu/"
+complaint_page = "https://naih.hu/data-protection/investigation-by-the-authority"
+complaint_language = "Hungarian"
 address = "Budapest\nPf.: 9.\n1363\nHungary"
 source = "hunaih"
 
@@ -356,20 +362,20 @@ source = "hunaih"
 country = "IE"
 name = "Irish Data Protection Commission"
 complaint_page = "https://forms.dataprotection.ie/contact"
-address = "21 Fitzwilliam Square South\nDublin 2\nD02 RD28\nIreland"
+address = "6 Pembroke Row\nDublin 2\nD02 X963\nIreland"
 source = "iedpc"
 
 [[regulator]]
 country = "IS"
 name = "Persónuvernd (Icelandic Data Protection Authority)"
-complaint_page = "https://www.personuvernd.is/"
+complaint_page = "https://island.is/kvortun-til-personuverndar"
 address = "Rauðarárstígur 10\n105 Reykjavík\nIceland"
 source = "isdpa"
 
 [[regulator]]
 country = "IT"
 name = "Garante per la protezione dei dati personali (Italian Data Protection Authority)"
-complaint_page = "https://www.garanteprivacy.it/"
+complaint_page = "https://www.garanteprivacy.it/diritti/come-agire-per-tutelare-i-tuoi-dati-personali/reclamo"
 address = "Piazza Venezia 11\n00187 Roma\nItaly"
 source = "itgpdp"
 
@@ -383,7 +389,8 @@ source = "lidss"
 [[regulator]]
 country = "LT"
 name = "Valstybinė duomenų apsaugos inspekcija (State Data Protection Inspectorate of Lithuania)"
-complaint_page = "https://vdai.lrv.lt/"
+complaint_page = "https://vdai.lrv.lt/lt/veiklos-sritys-1/skundu-nagrinejimas/"
+complaint_language = "Lithuanian"
 address = "L. Sapiegos str. 17\n10312 Vilnius\nLithuania"
 source = "ltada"
 
@@ -397,7 +404,7 @@ source = "lucnpd"
 [[regulator]]
 country = "LV"
 name = "Datu valsts inspekcija (Data State Inspectorate of Latvia)"
-complaint_page = "https://www.dvi.gov.lv/"
+complaint_page = "https://www.dvi.gov.lv/en/services/complaint-concerning-processing-personal-data"
 address = "Elijas iela 17\nRiga\nLV-1050\nLatvia"
 source = "lvdvi"
 
@@ -418,21 +425,22 @@ source = "nlap"
 [[regulator]]
 country = "NO"
 name = "Datatilsynet (Norwegian Data Protection Authority)"
-complaint_page = "https://www.datatilsynet.no/"
+complaint_page = "https://www.datatilsynet.no/en/about-us/contact-us/how-to-complain-to-the-norwegian-dpa/"
 address = "Postboks 458 Sentrum\n0105 Oslo\nNorway"
 source = "nods"
 
 [[regulator]]
 country = "PL"
 name = "UODO – Urząd Ochrony Danych Osobowych (Personal Data Protection Office of Poland)"
-complaint_page = "https://www.uodo.gov.pl/"
-address = "ul. Stawki 2\n00-193 Warszawa\nPoland"
+complaint_page = "https://uodo.gov.pl/en/681/1404"
+complaint_language = "Polish"
+address = "ul. Stanisława Moniuszki 1A\n00-014 Warszawa\nPoland"
 source = "plgiodo"
 
 [[regulator]]
 country = "PT"
 name = "CNPD – Comissão Nacional de Protecção de Dados"
-complaint_page = "https://www.cnpd.pt"
+complaint_page = "https://www.cnpd.pt/cidadaos/participacoes/"
 address = "Av. D. Carlos I, 134 - 1.º\n1200-651 Lisboa\nPortugal"
 source = "ptcnpd"
 
@@ -446,14 +454,14 @@ source = "roanspdcp"
 [[regulator]]
 country = "SE"
 name = "Integritetsskyddsmyndigheten (Swedish Data Protection Authority)"
-complaint_page = "https://www.imy.se/"
+complaint_page = "https://www.imy.se/en/individuals/forms-and-e-services/file-a-gdpr-complaint/"
 address = "Box 8114\n104 20 Stockholm\nSweden"
 source = "sedi"
 
 [[regulator]]
 country = "SI"
 name = "Informacijski pooblaščenec (Information Commissioner of the Republic of Slovenia)"
-complaint_page = "https://www.ip-rs.si/"
+complaint_page = "https://www.ip-rs.si/en/data-protection/how-to-file-an-application"
 address = "Dunajska cesta 22\n1000 Ljubljana\nSlovenia"
 source = "siiprs"
 

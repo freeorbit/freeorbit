@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestView, unwrap, useAction, copyText } from "@freeorbit/plugin-client";
-import { Button, DateField, ErrorLine, Icon, Panel, SectionLabel, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Icon, Inset, Panel, SectionLabel, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -143,6 +143,13 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
           Use the template
         </Button>
       </div>
+      {/* A regulator that takes complaints in its own language only says so (DR-13.12, D-DR-080). */}
+      {mode === "complaint" && view.follow.regulator?.complaintLanguage && (
+        <Inset className={followStyles.languageNote}>
+          <Icon name="residence" size="medium" />
+          <span>This regulator takes complaints in {view.follow.regulator.complaintLanguage}.</span>
+        </Inset>
+      )}
       <TextArea
         look="letter"
         className={`${styles.letter} ${mode === "complaint" ? followStyles.complaint : followStyles.letter}`}
@@ -196,8 +203,8 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
         {view.law === null
           ? "A reminder often works. A request by hand has no deadline and no complaint, so a reminder is the only follow-up."
           : view.lateDays
-          ? "The law does not require a reminder, but one often works. It does not move the deadline, which has already passed. If nothing comes in about two weeks, a complaint is the next step."
-          : "The law does not require a reminder, but one often works. It does not move the deadline. If nothing comes in about two weeks, a complaint is the next step."}
+          ? `The law does not require a reminder, but one often works. It does not move the deadline, which has already passed. ${view.periods?.reminderWords ?? ""}`
+          : `The law does not require a reminder, but one often works. It does not move the deadline. ${view.periods?.reminderWords ?? ""}`}
       </StepHelp>
       <RightsAsk id={view.id} step="follow" />
       <Timeline view={view} />

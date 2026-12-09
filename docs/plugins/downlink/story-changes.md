@@ -96,3 +96,23 @@ When each acceptance line of [the Downlink stories](user-stories.md) was added o
 | DR-20.7 | added | 2026-11-14 | D-DR-039 |
 | DR-20.8 | added | 2026-11-14 | D-DR-045 |
 | DR-20.9 | added | 2026-11-14 | D-DR-051, D-DR-054 |
+| DR-07.13 | changed | 2026-12-09 | D-DR-089 |
+| DR-07.14 | added | 2026-12-09 | D-DR-075, D-DR-085 |
+| DR-07.15 | added | 2026-12-09 | D-DR-089 |
+| DR-09.1 | changed | 2026-12-09 | D-DR-083 |
+| DR-09.6 | changed | 2026-12-09 | D-DR-083 |
+| DR-09.9 | changed | 2026-12-09 | D-DR-089 |
+| DR-09.10 | added | 2026-12-09 | D-DR-087 |
+| DR-11.3 | changed | 2026-12-09 | D-DR-074 |
+| DR-11.4 | changed | 2026-12-09 | D-DR-078 |
+| DR-11.6 | changed | 2026-12-09 | D-DR-074 |
+| DR-11.8 | changed | 2026-12-09 | D-DR-074, D-DR-086 |
+| DR-11.9 | changed | 2026-12-09 | D-DR-074 |
+| DR-11.10 | added | 2026-12-09 | D-DR-089 |
+| DR-12.3 | changed | 2026-12-09 | D-DR-088 |
+| DR-12.4 | changed | 2026-12-09 | D-DR-079 |
+| DR-12.10 | added | 2026-12-09 | D-DR-079 |
+| DR-12.11 | added | 2026-12-09 | D-DR-089 |
+| DR-13.12 | added | 2026-12-09 | D-DR-080 |
+| DR-13.13 | added | 2026-12-09 | D-DR-089 |
+| DR-12.12 | added | 2026-12-09 | D-DR-090 |

@@ -26,4 +26,4 @@ Personal details go to the assistant as placeholders and come back filled in (D-
 
 ### CH-89
 
-The legal reading's fixes, in [legal-reading.md](../../research/legal-reading.md) with each exact wording and source (D-DR-074 to D-DR-083). DR-11's lines on the clock starting again change first: under GDPR it pauses (D-DR-074).
+- Done 2026-12-09: the legal reading's fixes, D-DR-074 to D-DR-090; DR-07's template confirm (D-DR-089) is left to a later chunk.

@@ -90,7 +90,7 @@ export function ClosedStep({
               ? `${usual && usualDay ? `${sentenceCase(monthWords(usual.months))} after the deletion. ` : ""}On that day the overview lists it, and you can ask ${name} for a copy to see what they still hold. Downlink does not notify you while the app is closed.`
               : `Pick a day to ask ${name} what it still holds. The overview lists it from that day.`}
           </p>
-          <p className={styles.faint}>Some data may stay by law, so an answer that still holds some is not always wrong.</p>
+          <p className={styles.muted}>Some data may stay by law, so an answer that still holds some is not always wrong.</p>
           <div>
             <Button disabled={busy} onClick={() => void run(async () => onAsked(await unwrap(commands.downlinkCheckAgain(view.id, today()))))}>
               Ask for a copy now
@@ -99,7 +99,7 @@ export function ClosedStep({
         </Panel>
       )}
       <div className={styles.foot}>
-        <span className={styles.faint}>The history stays until you remove it.</span>
+        <span className={styles.muted}>The history stays until you remove it.</span>
         <Button disabled={busy} onClick={() => void run(async () => onView(await unwrap(commands.downlinkReopen(view.id, today()))))}>
           Reopen
         </Button>

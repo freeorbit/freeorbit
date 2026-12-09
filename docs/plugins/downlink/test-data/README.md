@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and the rules in [core.md](core.md) and [formats.md](formats.md). Redrawn in chunk 38f as one folder per flow area, on top of [shared/](shared/README.md). Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-16
+Updated: 2026-12-09
 
 Status: drawn fresh in 38f; DS-DR-17 to DS-DR-32 are built, and 38f2 retired the old DS-DR-1 to DS-DR-16.
 
@@ -42,10 +42,10 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | DR-07.10 | walked 38h2 |
 | DR-07.12 | walked 38h2 |
 | DR-08.7 | walk |
-| DR-09.6 | walk |
-| DR-11.6 | walk |
-| DR-12.5 | walk |
-| DR-13.6 | walk |
+| DR-09.6 | walked CH-89 |
+| DR-11.6 | walked CH-89 |
+| DR-12.5 | walked CH-89 |
+| DR-13.6 | walked CH-89 |
 | DR-15.5 | walk |
 | DR-18.6 | walked 38h3 |
 
@@ -53,6 +53,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-12-09.** CH-89's legal fixes: the GDPR proof pause and UK restart, undo, the post letter's date, arrival-date classes, weekend and holiday due dates, post days changed, reminder waits, and letters kept as sent. Five fixtures and four states; the dead `request-date`, `event-date`, and `d25-late-edge` pointers are gone. DR-07, DR-09, DR-11, DR-12, DR-13.
 - **2026-11-16.** One dataset per flow area under D-WF-102: DS-DR-18, 20, 21, 24, 26, 27, 29, 31, 33, and 34 join their area's first dataset, with markers moved to its -1nn and -2nn ranges. Ruleless rows and their fixtures pruned (D-WF-101). No story changed.
 - **2026-11-16.** Lean prune under D-WF-101: 58 rules with no leak or loss tie dropped, with their citations. No story changed.
 - **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: all seven flow areas go from 112 fixture rows to 30, with one merged Input classes section in formats.md (D-DR-051 to D-DR-055), for DR-02 to DR-20.

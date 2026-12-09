@@ -260,6 +260,8 @@ export const commands = {
 	downlinkMarkSent: (id: number, sent: Date, by: SentBy, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_mark_sent", { id, sent, by, today })),
 	/**  When the letter would be due if sent on a day by one way (DR-08). */
 	downlinkDuePreview: (id: number, sent: Date, by: SentBy) => typedError<Due | null, CommandError>(__TAURI_INVOKE("downlink_due_preview", { id, sent, by })),
+	/**  When the answer would be due if proof went on a day, by the law's ID rule (DR-11). */
+	downlinkProofPreview: (id: number, on: Date) => typedError<Date | null, CommandError>(__TAURI_INVOKE("downlink_proof_preview", { id, on })),
 	/**  What a request not started yet can ask for, under the user's law (DR-06). */
 	downlinkNewChoices: () => typedError<NewChoices_Serialize, CommandError>(__TAURI_INVOKE("downlink_new_choices")),
 	/**  Record what the company did, or the reply about proof (DR-10, DR-11). */
@@ -1537,7 +1539,7 @@ export type FollowView_Deserialize = {
 	remindedOn?: Date | null,
 	complainedOn?: Date | null,
 	complaintReference?: string | null,
-	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	/**  From this day the complaint is suggested: the law's wait after the reminder (D-DR-079). */
 	complainFrom?: Date | null,
 	/**  A reminder is offered: late, extended, or answered in part, and none sent yet. */
 	canRemind: boolean,
@@ -1574,7 +1576,7 @@ export type FollowView_Serialize = {
 	remindedOn: Date | null,
 	complainedOn: Date | null,
 	complaintReference: string | null,
-	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	/**  From this day the complaint is suggested: the law's wait after the reminder (D-DR-079). */
 	complainFrom: Date | null,
 	/**  A reminder is offered: late, extended, or answered in part, and none sent yet. */
 	canRemind: boolean,
@@ -2237,6 +2239,16 @@ export type HostRequest_Serialize = {
 	host: string | null,
 	user_entered: boolean,
 };
+
+/**  What proof of identity does to the deadline (DR-11). */
+export type IdRule = 
+/**  A new period starts from the day the proof reaches the company (UK GDPR Art. 12A(2)). */
+"restart" | 
+/**
+ *  The clock stops while the company waits for proof, and the days left
+ *  resume when it arrives (EDPB 01/2022 para. 159, D-DR-074).
+ */
+"pause";
 
 export type ItemState = "not-started" | "saving" | "paused" | "failed" | "saved" | "imported" | "skipped";
 
@@ -2931,6 +2943,10 @@ export type Periods = {
 	months: number,
 	extensionMonths: number,
 	extensionWords: string,
+	/**  What proof of who I am does to the deadline: pause or restart (DR-11, D-DR-074). */
+	idRule: IdRule,
+	/**  What the reminder's help says comes next (DR-12, D-DR-079). */
+	reminderWords: string,
 };
 
 export type Person = Person_Serialize | Person_Deserialize;
@@ -3326,6 +3342,8 @@ export type RegulatorView_Deserialize = {
 	complaintPage: string,
 	/**  For a complaint by post, where the law file gives one (DR-13). */
 	address?: string | null,
+	/**  The one language it takes complaints in, which the complaint step names (DR-13, D-DR-080). */
+	complaintLanguage?: string | null,
 };
 
 /**  A regulator, as the step shows it. */
@@ -3334,6 +3352,8 @@ export type RegulatorView_Serialize = {
 	complaintPage: string,
 	/**  For a complaint by post, where the law file gives one (DR-13). */
 	address: string | null,
+	/**  The one language it takes complaints in, which the complaint step names (DR-13, D-DR-080). */
+	complaintLanguage: string | null,
 };
 
 /**
@@ -3404,7 +3424,7 @@ export type RequestRow_Deserialize = {
 	canRemind: boolean,
 	/**  A complaint is offered now, as on the request's Follow up stage (MOD-069). */
 	canComplain: boolean,
-	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	/**  From this day the complaint is suggested: the law's wait after the reminder (D-DR-079). */
 	complainFrom?: Date | null,
 	/**  The check after a closed erasure, when one is set (DR-15). */
 	checkOn?: Date | null,
@@ -3437,7 +3457,7 @@ export type RequestRow_Serialize = {
 	canRemind: boolean,
 	/**  A complaint is offered now, as on the request's Follow up stage (MOD-069). */
 	canComplain: boolean,
-	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	/**  From this day the complaint is suggested: the law's wait after the reminder (D-DR-079). */
 	complainFrom: Date | null,
 	/**  The check after a closed erasure, when one is set (DR-15). */
 	checkOn: Date | null,

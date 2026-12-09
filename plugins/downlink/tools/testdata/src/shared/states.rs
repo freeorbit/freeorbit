@@ -11,7 +11,8 @@ use downlink::{CloseOutcome, Details, EventKind, RightId, SentBy};
 use super::companies::{named, MOSS};
 use super::sizes::{build_profile, Profile};
 use super::{
-    add, ask, at, details, drafted, live_as, on_requests, sent, Ask, P_EEA, P_EU, P_OUT, P_UK,
+    add, ask, at, details, drafted, live_as, on_requests, sent, Ask, Persona, P_EEA, P_EU, P_OUT,
+    P_UK,
 };
 use crate::testkit::Scenario;
 
@@ -140,7 +141,12 @@ fn ch_hand_kept_empty(core: &Core) -> Result<(), CoreError> {
 }
 
 pub(crate) fn four_not_sent(core: &Core) -> Result<(), CoreError> {
-    lives_gb(core)?;
+    four_not_sent_as(core, &P_UK)
+}
+
+/// `downlink-four-not-sent` for a persona living where they do.
+pub(crate) fn four_not_sent_as(core: &Core, persona: &Persona) -> Result<(), CoreError> {
+    live_as(core, persona)?;
     for key in ["c-bright", "c-larkspur", "c-hollin"] {
         add(core, named(key))?;
     }
@@ -173,6 +179,8 @@ pub(crate) struct InFlight {
     pub bright_letter: Option<String>,
     /// Quillon Bank's details in place of Rhea's.
     pub quillon_details: Option<Details>,
+    /// Who lives where and sends every request, in place of Rhea in the UK.
+    pub persona: Option<&'static Persona>,
 }
 
 pub(crate) fn gb_in_flight(core: &Core) -> Result<(), CoreError> {
@@ -182,22 +190,23 @@ pub(crate) fn gb_in_flight(core: &Core) -> Result<(), CoreError> {
 /// `downlink-gb-in-flight`, with one note canary per request, SH-11 to SH-15.
 pub(crate) fn in_flight_with(core: &Core, change: InFlight) -> Result<(), CoreError> {
     use EventKind::*;
-    four_not_sent(core)?;
+    let persona = change.persona.unwrap_or(&P_UK);
+    four_not_sent_as(core, persona)?;
     let id = |name: &str| super::company_id(core, name);
     let quillon = add(core, named("c-quillon"))?;
-    let mut bright = sent(&P_UK, "2026-03-10", SentBy::Email);
+    let mut bright = sent(persona, "2026-03-10", SentBy::Email);
     match change.bright_letter {
         Some(letter) => bright.letter = Some(letter),
         None => bright = bright.added("DLCANARY-SH-11"),
     }
     ask(core, id("Bright Kettle")?, bright)?;
-    let larkspur = sent(&P_UK, "2026-03-02", SentBy::Form).mark(
+    let larkspur = sent(persona, "2026-03-02", SentBy::Form).mark(
         at(Extended, "2026-03-20")
             .value("2026-06-02")
             .note("They need more time. DLCANARY-SH-12"),
     );
     ask(core, id("Larkspur Rail")?, larkspur)?;
-    let mut hollin = sent(&P_UK, "2026-04-01", SentBy::Post)
+    let mut hollin = sent(persona, "2026-04-01", SentBy::Post)
         .rights(&[RightId::Erasure])
         .mark(
             at(Refused, "2026-04-30")
@@ -206,17 +215,17 @@ pub(crate) fn in_flight_with(core: &Core, change: InFlight) -> Result<(), CoreEr
         );
     hollin.received = Some("2026-04-06");
     ask(core, id("Hollin & Daughters")?, hollin)?;
-    let mut quillon_ask = sent(&P_UK, "2026-03-30", SentBy::Email).mark(
+    let mut quillon_ask = sent(persona, "2026-03-30", SentBy::Email).mark(
         at(Answered, "2026-04-28")
             .ticks(&[0, 1])
             .note("A copy and the purposes came. DLCANARY-SH-14"),
     );
     quillon_ask.details = Some(change.quillon_details.unwrap_or_else(|| Details {
         reference: "TEST-REF-QB-01".into(),
-        ..details(&P_UK)
+        ..details(persona)
     }));
     ask(core, quillon, quillon_ask)?;
-    let moss = sent(&P_UK, "2026-04-20", SentBy::Email)
+    let moss = sent(persona, "2026-04-20", SentBy::Email)
         .rights(&[RightId::Objection])
         .mark(at(Acknowledged, "2026-04-22").note("DLCANARY-SH-15"))
         .mark(at(Answered, "2026-05-02").ticks(&[0]));

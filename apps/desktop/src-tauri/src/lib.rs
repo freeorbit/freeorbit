@@ -146,6 +146,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::downlink::requests::downlink_save_follow_letter,
         commands::downlink::requests::downlink_mark_sent,
         commands::downlink::requests::downlink_due_preview,
+        commands::downlink::requests::downlink_proof_preview,
         commands::downlink::requests::downlink_new_choices,
         commands::downlink::requests::downlink_mark,
         commands::downlink::requests::downlink_close,

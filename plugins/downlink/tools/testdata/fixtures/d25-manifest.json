@@ -223,7 +223,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -241,7 +241,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 792,
+          "letter_chars": 950,
           "received_on": null,
           "rights": [
             "access"
@@ -259,7 +259,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -277,7 +277,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -295,7 +295,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -375,7 +375,7 @@
           "events": [],
           "late_days": 34,
           "law": "UK GDPR",
-          "letter_chars": 805,
+          "letter_chars": 963,
           "received_on": null,
           "rights": [
             "access"
@@ -400,7 +400,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 712,
+          "letter_chars": 832,
           "received_on": "2026-04-06",
           "rights": [
             "erasure"
@@ -425,7 +425,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -481,7 +481,7 @@
           ],
           "late_days": 14,
           "law": "UK GDPR",
-          "letter_chars": 824,
+          "letter_chars": 982,
           "received_on": null,
           "rights": [
             "access"
@@ -531,7 +531,7 @@
           "events": [],
           "late_days": null,
           "law": "GDPR",
-          "letter_chars": 813,
+          "letter_chars": 971,
           "received_on": null,
           "rights": [
             "access"
@@ -539,6 +539,61 @@
           "sent_by": "email",
           "sent_on": "2026-04-20",
           "status": "Sent"
+        }
+      ]
+    },
+    "downlink-wait-de-by-weekend-asked": {
+      "companies": [
+        {
+          "domains": [
+            "xn--bcher-kva.test"
+          ],
+          "email": "privacy@xn--bcher-kva.test",
+          "form": null,
+          "name": "Bücherwurm",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 1,
+        "requests": 1
+      },
+      "lives": {
+        "country": "DE",
+        "state": "DE-BY"
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bücherwurm",
+          "due": null,
+          "edited": false,
+          "events": [
+            {
+              "kind": "Extended",
+              "note": "",
+              "on": "2026-04-24",
+              "value": "2026-06-13"
+            },
+            {
+              "kind": "IdAsked",
+              "note": "DLCANARY-D25-123",
+              "on": "2026-04-27",
+              "value": null
+            }
+          ],
+          "late_days": null,
+          "law": "GDPR",
+          "letter_chars": 971,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-16",
+          "status": "WaitingOnId"
         }
       ]
     },
@@ -611,7 +666,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -629,7 +684,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 792,
+          "letter_chars": 950,
           "received_on": null,
           "rights": [
             "access"
@@ -654,7 +709,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 1082,
+          "letter_chars": 1360,
           "received_on": null,
           "rights": [
             "access",
@@ -673,7 +728,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -691,7 +746,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -771,7 +826,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -789,7 +844,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 792,
+          "letter_chars": 950,
           "received_on": null,
           "rights": [
             "access"
@@ -807,7 +862,7 @@
           "events": [],
           "late_days": 42,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -825,7 +880,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -843,7 +898,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -885,7 +940,7 @@
           "events": [],
           "late_days": null,
           "law": "GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -965,7 +1020,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 787,
+          "letter_chars": 945,
           "received_on": null,
           "rights": [
             "access"
@@ -983,7 +1038,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 792,
+          "letter_chars": 950,
           "received_on": null,
           "rights": [
             "access"
@@ -1014,7 +1069,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 1082,
+          "letter_chars": 1360,
           "received_on": null,
           "rights": [
             "access",
@@ -1033,7 +1088,7 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 785,
+          "letter_chars": 943,
           "received_on": null,
           "rights": [
             "access"
@@ -1051,7 +1106,159 @@
           "events": [],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 786,
+          "letter_chars": 944,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        }
+      ]
+    },
+    "downlink-wait-post-sent": {
+      "companies": [
+        {
+          "domains": [
+            "brightkettle.test"
+          ],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "mosspike.test"
+          ],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "quillon.test"
+          ],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 5,
+        "requests": 5
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 945,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": "2026-05-25",
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 950,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "post",
+          "sent_on": "2026-04-20",
+          "status": "Sent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 945,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 943,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 944,
           "received_on": null,
           "rights": [
             "access"
@@ -1128,7 +1335,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 843,
+          "letter_chars": 1001,
           "received_on": null,
           "rights": [
             "access"
@@ -1205,7 +1412,7 @@
           ],
           "late_days": null,
           "law": "UK GDPR",
-          "letter_chars": 843,
+          "letter_chars": 1001,
           "received_on": null,
           "rights": [
             "access"
@@ -1213,6 +1420,178 @@
           "sent_by": "email",
           "sent_on": "2026-04-20",
           "status": "WaitingOnId"
+        }
+      ]
+    },
+    "downlink-wait-uk-extended-asked": {
+      "companies": [
+        {
+          "domains": [
+            "brightkettle.test"
+          ],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "mosspike.test"
+          ],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "quillon.test"
+          ],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 5,
+        "requests": 5
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 945,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 950,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": null,
+          "edited": false,
+          "events": [
+            {
+              "kind": "Acknowledged",
+              "note": "DLCANARY-D25-121",
+              "on": "2026-04-30",
+              "value": "TEST-REF-LR-01"
+            },
+            {
+              "kind": "Extended",
+              "note": "DLCANARY-D25-122",
+              "on": "2026-05-12",
+              "value": "2026-08-28"
+            },
+            {
+              "kind": "IdAsked",
+              "note": "DLCANARY-D25-124",
+              "on": "2026-05-13",
+              "value": null
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 1360,
+          "received_on": null,
+          "rights": [
+            "access",
+            "erasure"
+          ],
+          "sent_by": "form",
+          "sent_on": "2026-04-28",
+          "status": "WaitingOnId"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 943,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 944,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
         }
       ]
     }

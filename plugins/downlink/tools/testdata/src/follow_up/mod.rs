@@ -52,6 +52,8 @@ pub const DATASETS: [Dataset; 1] = [Dataset {
         "downlink-gb-closed-set",
         "downlink-fu-erasure-answered",
         "downlink-fu-closed-full-note",
+        "downlink-fu-de-by-part-reminded",
+        "downlink-fu-pl-late",
     ],
     data: dataset_data,
 }];

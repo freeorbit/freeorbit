@@ -21,7 +21,7 @@ use crate::dates::Date;
 use crate::laws::law_of;
 use crate::laws::RightId;
 use crate::residence::Residence;
-pub use files::{save_follow_file, save_letter_file, LETTER_FILE};
+pub use files::{letter_path, save_follow_file, save_letter_file, LETTER_FILE};
 pub use follow::{
     check_again, close, default_check, reopen, set_check, Attachment, CloseOutcome, Closed,
     DefaultCheck, FollowView,
@@ -356,18 +356,9 @@ pub fn undo(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, Pl
             "Use Reopen, or Close, to take that back.".into(),
         ));
     }
-    let (target, kind) = (last.id.to_string(), last.kind.as_str());
-    ctx.with_db(|conn| {
-        insert_event(
-            conn,
-            id,
-            EventKind::Undone,
-            today,
-            "",
-            Some(&target),
-            Some(kind),
-        )
-    })?;
+    // The undo keeps only the id of the event it takes back; its kind is read through it.
+    let target = last.id.to_string();
+    ctx.with_db(|conn| insert_event(conn, id, EventKind::Undone, today, "", Some(&target), None))?;
     request(ctx, id, today)
 }
 
@@ -551,11 +542,38 @@ pub fn due_preview(
     Ok(law_of(law_id.as_deref()).map(|law| due_for(law, sent, by)))
 }
 
+/// When the answer would be due if proof of who I am went on `on`, by the
+/// law's rule: under the GDPR the days left resume, under the UK GDPR a new
+/// month starts, each from the day it arrives (DR-11, D-DR-074). None when
+/// the request has no law or was not sent.
+pub fn proof_preview(ctx: &PluginContext, id: u32, on: Date) -> Result<Option<Date>, PluginError> {
+    let (row, mut events) =
+        ctx.with_db(|conn| Ok((stored(conn, id)?, store::events_for(conn, id)?)))?;
+    let next = events.iter().map(|event| event.id).max().unwrap_or(0) + 1;
+    events.push(Event {
+        id: next,
+        kind: EventKind::ProofSent,
+        on,
+        note: String::new(),
+        value: None,
+        letter: None,
+    });
+    Ok(
+        match (law_of(row.law_id.as_deref()), row.sent_on, row.sent_by) {
+            (Some(law), Some(sent), Some(by)) => {
+                progress::deadline(law, sent, by, row.received_on, &events).due
+            }
+            _ => None,
+        },
+    )
+}
+
 #[cfg(test)]
 mod move_tests;
 
 #[cfg(test)]
 mod tests {
+    use super::files::keep_letter_for_post as letter_for_post;
     use super::letter::{BLANK_ACCOUNT, BLANK_NAME};
     use super::*;
     use crate::companies::mine::Contact;
@@ -632,6 +650,62 @@ mod tests {
             Some(day("2026-07-06")),
             "4 July 2026 is a Saturday"
         );
+    }
+
+    #[test]
+    fn a_letter_saved_for_post_names_its_arrival_due_date_and_is_kept() {
+        // DR-07.14 (D-DR-075, D-DR-085), d23-posted-later
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let company = add_with(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
+        let written = day("2026-05-04");
+        let id = start_request(&ctx, company, written).unwrap();
+        set_rights(&ctx, id, &[RightId::Access], "", written).unwrap();
+        set_details(
+            &ctx,
+            id,
+            &details("Rhea Marlow", "rhea@example.org"),
+            written,
+        )
+        .unwrap();
+        // By email it would be due Thursday 4 June; by post it arrives 7 May,
+        // so 7 June, a Sunday, moved to Monday 8 June.
+        assert!(request(&ctx, id, written)
+            .unwrap()
+            .letter
+            .contains("4 June 2026"));
+        let saved = letter_for_post(&ctx, id, written).unwrap();
+        assert!(saved.contains("by 8 June 2026"), "{saved}");
+        let later = day("2026-05-14");
+        let view = request(&ctx, id, later).unwrap();
+        assert_eq!(view.letter, saved, "the saved letter is not drafted again");
+        assert!(!view.edited && view.check.no_deadline.is_none());
+        // Posted ten days later: the letter as sent is the saved one, and the
+        // request's own due date counts from its sent day (D-DR-085).
+        let sent = mark_sent(&ctx, id, later, SentBy::Post, later).unwrap();
+        assert_eq!(sent.letter, saved);
+        assert_eq!(
+            sent.deadline.and_then(|line| line.due),
+            Some(day("2026-06-17"))
+        );
+    }
+
+    #[test]
+    fn an_edited_letter_saved_for_post_takes_the_post_due_date() {
+        // DR-07.14
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let company = add_with(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
+        let written = day("2026-05-04");
+        let id = start_request(&ctx, company, written).unwrap();
+        set_rights(&ctx, id, &[RightId::Access], "", written).unwrap();
+        let own = format!("{} Thank you.", request(&ctx, id, written).unwrap().letter);
+        set_letter(&ctx, id, Some(&own), written).unwrap();
+        let saved = letter_for_post(&ctx, id, written).unwrap();
+        assert!(saved.contains("by 8 June 2026") && saved.ends_with("Thank you."));
+        assert!(request(&ctx, id, written).unwrap().edited);
     }
 
     #[test]
@@ -874,7 +948,6 @@ mod tests {
         assert_eq!(view.status, Status::AnsweredInFull);
         let row = row_of(&ctx);
         assert!(!row.can_complain && !view.follow.can_complain);
-        assert_eq!(row.complain_from, Some(day("2026-05-11")));
     }
 
     fn sent_request(ctx: &PluginContext, sent: &str) -> u32 {
@@ -929,6 +1002,12 @@ mod tests {
                 && letter.contains("Rhea Marlow"),
             "{letter}"
         );
+        // DR-12.10: the UK reminder is also a complaint to the company (D-DR-079).
+        assert!(
+            letter.contains("section 164A of the Data Protection Act 2018"),
+            "{letter}"
+        );
+        // DR-12.11: the reminder as marked sent is kept.
         let mut sent = marked(EventKind::ReminderSent, "2026-04-27", None, &[]);
         sent.letter = Some("My reminder as sent".into());
         let view = mark(&ctx, id, &sent, today).unwrap();
@@ -938,7 +1017,8 @@ mod tests {
             "a reminder does not move the due date"
         );
         assert_eq!(view.follow.reminded_on, Some(day("2026-04-27")));
-        assert_eq!(view.follow.complain_from, Some(day("2026-05-11")));
+        // The UK waits 30 days after the reminder, the GDPR 14 (D-DR-079).
+        assert_eq!(view.follow.complain_from, Some(day("2026-05-27")));
         assert!(!view.follow.can_remind, "one reminder is suggested");
         assert!(view.follow.remind_again, "more go by hand");
         assert!(view
@@ -1018,21 +1098,22 @@ mod tests {
                 .map(|r| r.complaint_page.starts_with("https://")),
             Some(true)
         );
-        let view = mark(
-            &ctx,
-            id,
-            &marked(
-                EventKind::ComplaintSent,
-                "2026-05-14",
-                Some("TEST-REG-20417"),
-                &[],
-            ),
-            today,
-        )
-        .unwrap();
+        // DR-13.13: the complaint as marked sent is kept with its event.
+        let mut complaint = marked(
+            EventKind::ComplaintSent,
+            "2026-05-14",
+            Some("TEST-REG-20417"),
+            &[],
+        );
+        complaint.letter = Some("My complaint as sent".into());
+        let view = mark(&ctx, id, &complaint, today).unwrap();
         assert_eq!(
             view.follow.complaint_reference.as_deref(),
             Some("TEST-REG-20417")
+        );
+        assert_eq!(
+            view.events.last().unwrap().letter.as_deref(),
+            Some("My complaint as sent")
         );
         assert!(!view.follow.can_complain);
         mark(
@@ -1290,6 +1371,31 @@ mod tests {
     }
 
     #[test]
+    fn the_proof_box_previews_the_due_date_by_the_law_s_rule() {
+        // DR-11.3: a UK request sent 2 Mar, ID asked 9 Mar; proof on 20 Mar
+        // starts a new month, to 20 Apr.
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = sent_request(&ctx, "2026-03-02");
+        let today = day("2026-05-14");
+        mark(
+            &ctx,
+            id,
+            &marked(EventKind::IdAsked, "2026-03-09", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(
+            proof_preview(&ctx, id, day("2026-03-20")).unwrap(),
+            Some(day("2026-04-20"))
+        );
+        assert_eq!(
+            request(&ctx, id, today).unwrap().status,
+            Status::WaitingOnId
+        );
+    }
+
+    #[test]
     fn proof_and_the_reply_about_it_need_a_request_for_proof() {
         // DR-11.4
         let (_dir, core) = installed();
@@ -1315,6 +1421,10 @@ mod tests {
             .id_reply
             .starts_with("Dear Northwind Air privacy team,"));
         assert!(view.id_reply.contains("2 March 2026"));
+        // Sent by email, so the reply says it comes from the account's address (D-DR-078).
+        assert!(view
+            .id_reply
+            .contains("I am writing from the address I use with you"));
         let view = mark(
             &ctx,
             id,
@@ -1385,7 +1495,9 @@ mod tests {
             Some(day("2026-06-15")),
             "13 Jun 2026 is a Saturday"
         );
+        // DR-09.9: an arrival before the sent day, or after today, is refused.
         assert!(set_dates(&ctx, id, day("2026-05-12"), Some(day("2026-05-11")), today).is_err());
+        assert!(set_dates(&ctx, id, day("2026-05-11"), Some(day("2026-05-15")), today).is_err());
         assert!(set_dates(&ctx, id, day("2026-05-15"), None, today).is_err());
         mark(
             &ctx,

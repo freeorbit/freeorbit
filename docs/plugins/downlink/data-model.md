@@ -137,7 +137,7 @@ One letter to one company, from choosing what to ask to closing it. `AUTOINCREME
 | law_code | text | yes | | The law's code in the shipped laws list. Null: kept by hand, with no law |
 | country_code | text | no | check (country_code <> '') | Where the user lived when it was made |
 | state_code | text | yes | | As residence |
-| letter | text | yes | | The user's own words. Null: the letter is made from the template each time |
+| letter | text | yes | | What the letter holds, by state:<br>• is_edited: the user's own words<br>• not edited and not sent: as saved for post (D-DR-085)<br>• sent_on set: the letter as sent<br>• Null: made from the template each time |
 | is_edited | integer | no | default 0 | The user edited the letter |
 | moved_from_law | text | yes | | The law an edited, unsent letter was written under before the user moved. Null: no note to show, or written by hand when is_moved |
 | is_moved | integer | no | default 0 | The user moved under an edited, unsent letter (DR-02). Check: moved_from_law only when is_moved |

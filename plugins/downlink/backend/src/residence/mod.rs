@@ -29,6 +29,8 @@ pub struct RegulatorView {
     pub complaint_page: String,
     /// For a complaint by post, where the law file gives one (DR-13).
     pub address: Option<String>,
+    /// The one language it takes complaints in, which the complaint step names (DR-13, D-DR-080).
+    pub complaint_language: Option<String>,
 }
 
 /// A state of a country that has a regulator per state.
@@ -87,6 +89,7 @@ fn regulator_view(regulator: &Regulator) -> RegulatorView {
         name: regulator.name.clone(),
         complaint_page: regulator.complaint_page.clone(),
         address: regulator.address.clone(),
+        complaint_language: regulator.complaint_language.clone(),
     }
 }
 
@@ -111,11 +114,7 @@ fn choices_in(laws: &Laws) -> Vec<CountryChoice> {
         .map(|country| CountryChoice {
             code: country.code.clone(),
             name: country.name.clone(),
-            in_sentence: if country.the {
-                format!("the {}", country.name)
-            } else {
-                country.name.clone()
-            },
+            in_sentence: country.in_sentence(),
             group: match laws.law_for(&country.code) {
                 Some(law) => format!("Covered: {}", law.name),
                 None => "Other countries".to_owned(),
@@ -155,11 +154,7 @@ fn view(laws: &Laws, country: &str, state: Option<&str>) -> Option<Residence> {
     Some(Residence {
         country: named.code.clone(),
         country_name: named.name.clone(),
-        country_in_sentence: if named.the {
-            format!("the {}", named.name)
-        } else {
-            named.name.clone()
-        },
+        country_in_sentence: named.in_sentence(),
         state: regulator.and_then(|regulator| regulator.state.clone()),
         state_name: regulator.and_then(|regulator| regulator.state_name.clone()),
         law: law.map(law_view),

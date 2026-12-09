@@ -14,9 +14,26 @@ fn every_follow_up_state_opens_with_its_letters() {
     let (_dir, core) = build("downlink-fu-reminded-day14");
     let bright = view(&core, "Bright Kettle").follow;
     assert_eq!(bright.reminded_on, Some(day("2026-04-30")));
-    assert_eq!(bright.complain_from, Some(day(TODAY)), "day 14");
+    // The UK waits 30 days after a reminder, so today is day 14 of 30 (D-DR-079).
+    assert_eq!(
+        bright.complain_from,
+        Some(day("2026-05-30")),
+        "day 14 of 30"
+    );
     let quillon = view(&core, "Quillon Bank").follow;
     assert!(quillon.complain_from.unwrap() > day(TODAY), "day 13");
+    // Under the GDPR the wait is 14 days, so today is the day (DR-12.4).
+    let (_dir, core) = build("downlink-fu-de-by-part-reminded");
+    let wurm = view(&core, "Bücherwurm");
+    assert_eq!(wurm.status, downlink::Status::AnsweredInPart);
+    assert_eq!(wurm.follow.complain_from, Some(day(TODAY)), "day 14 of 14");
+    // A regulator that takes complaints in Polish only says so (DR-13.12).
+    let (_dir, core) = build("downlink-fu-pl-late");
+    let bright = view(&core, "Bright Kettle");
+    assert_eq!(bright.law.as_deref(), Some("GDPR"));
+    let regulator = bright.follow.regulator.expect("UODO");
+    assert_eq!(regulator.complaint_language.as_deref(), Some("Polish"));
+    assert!(bright.follow.complaint.contains("UODO"));
     let (_dir, core) = build("downlink-fu-complaint-sent");
     let hollin = view(&core, "Hollin & Daughters").follow;
     assert_eq!(hollin.complaint_reference.as_deref(), Some("TEST-REG-0001"));

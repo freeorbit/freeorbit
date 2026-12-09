@@ -3,7 +3,7 @@
 Flows: Ask
 Covers: DR-06, DR-07, DR-08
 
-DR-07 (privacy) and DR-08 (irreversible) are high risk, so they have edge-case fixtures. DR-06 has no Risk line: datasets and rules only. Every dataset here runs with AI off and no model, and the assistant stub records zero calls (R-DR-29).
+DR-07 (privacy, evidence) and DR-08 (irreversible) are high risk, so they have edge-case fixtures. DR-06 has no Risk line: datasets and rules only. Every dataset here runs with AI off and no model, and the assistant stub records zero calls (R-DR-29).
 
 The format classes Ask relies on are in [formats.md](formats.md).
 
@@ -61,6 +61,7 @@ A passing run shows only each company's ways, nothing sent by the plugin, and th
 | `d23-moved-twice` | From `DE-BY`: back to GB, or on to `CH`; Larkspur Rail's letter edited with `DLCANARY-D23-5`, the others unedited | Unedited unsent letters end on UK GDPR.<br>• Under `CH` they become kept by hand, with no due date<br>• The edited one keeps its text and canary, with a note to check it<br>• Under `CH` it also becomes kept by hand<br>• Bright Kettle's sent letter never changes | DR-02, DR-07 | R-DR-88 | stored in `downlink-ask-moved-de-by`, change where I live |
 | `d23-after-event` | Moss & Pike's sent date corrected to 2026-04-19, 2026-04-22, and 2026-04-23 | The first two kept; 2026-04-23, after the acknowledgement, refused with the reason | DR-08, DR-10 | R-DR-34 | typed at `downlink-gb-in-flight`, correct sent date |
 | `d23-twice` | Mark sent twice, or quit between the dialog and its save | One sent event; after a restart, sent or not sent, never half | DR-08 | none | stored in `downlink-ask-four-drafted`, mark sent |
+| `d23-posted-later` | Hollin & Daughters' post letter saved on 2026-05-04 × marked sent on 2026-05-04 or 2026-05-14 | The letter as sent is the one saved, never drafted again.<br>• It keeps its date and due date<br>• Days left, late, and the reminder follow the request's own due date | DR-07 | | date at `downlink-ask-four-drafted`, save for post, then mark sent on 2026-05-14 |
 
 ## Journey states
 

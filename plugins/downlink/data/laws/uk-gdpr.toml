@@ -1,6 +1,6 @@
-# UK GDPR, for the United Kingdom. Draft until the legal reading (see docs/log/open-questions.md):
-# the rule, the numbers, and the regulators are checked against the law and
-# the regulators' own guidance before this ships.
+# UK GDPR, for the United Kingdom. The rule, the letters, and the regulators were checked
+# against the law and the regulators' own guidance in the legal reading,
+# docs/research/legal-reading.md (2026-12-06, D-DR-074 to D-DR-083).
 #
 # Regulators are from datarequests.org's supervisory-authorities records
 # (CC0 1.0), https://github.com/datenanfragen/data at 4f739ae4862aae2bf6420d81627d18a60960ac05, on 2026-11-04.
@@ -8,15 +8,17 @@
 id = "uk-gdpr"
 name = "UK GDPR"
 full_name = "UK General Data Protection Regulation"
-checked = "2026-11-04"
+checked = "2026-12-09"
 
 [rule]
 months = 1
 extension_months = 2
 post_days = 3
 id_rule = "restart"
-words = "One month from the day the company gets your request. If that day is a Saturday or Sunday, it moves to the Monday, and a public holiday can add a day."
-extension_words = "Up to two more months for a complex request, if the company tells you why within the first month."
+complaint_wait_days = 30
+words = "One month from the day the company gets your request. If the last day is a Saturday, Sunday, or public holiday, they have until the next working day."
+extension_words = "Up to two more months if the request is complex or they have many requests, but only if they tell you, with the reasons, within the first month."
+reminder_words = "Under the UK GDPR it is also a complaint to the company. If nothing comes within a month, a complaint to the regulator is the next step."
 
 # The request letter, adapted from datarequests.org's English templates
 # (templates/en, CC0 1.0, commit 4f739ae). Blanks in braces are filled by the
@@ -36,19 +38,21 @@ Kind regards,
 id_reply = """
 Dear {company} privacy team,
 
-You asked for proof of who I am for my request of {sent_date}. The UK GDPR lets you ask only for what you need to be sure the request is mine. I am writing from the address I use with you, which should be enough. Please answer my request without further proof.
+You asked for proof of who I am for my request of {sent_date}. The UK GDPR lets you ask only for what you need to be sure the request is mine. {id_basis} Please answer my request without further proof.
 
 Kind regards,
 {name}"""
+# What the ID reply says the company already has, by how the request went (D-DR-078).
+id_basis_email = "I am writing from the address I use with you, which should be enough."
+id_basis_other = "The details in my request match the account I have with you, which should be enough."
 # The reminder and the complaint, adapted from datarequests.org's English
 # admonition and complaint templates (templates/en, CC0 1.0, commit 4f739ae).
-# Drafts until the legal reading (decided 2026-11-05).
 reminder = """
 Dear {company} privacy team,
 
 On {sent_date} I asked, under article {articles} of the UK GDPR, for {asked}. {problem}
 
-Please send it now. If I do not hear from you, I will complain to the {regulator}.
+Please send it now. Please treat this letter as a complaint under section 164A of the Data Protection Act 2018. If I do not hear from you, I will complain to the {regulator}.
 
 My name: {name}
 The address I use with you: {account}{reference_line}
@@ -76,7 +80,7 @@ does_not = "It does not change anything."
 article = "15"
 answer = ["A copy of the data", "Why they use it", "Who they shared it with", "How long they keep it", "Where it came from, if not from you", "Your rights, and how to complain"]
 part = """
-Under article 15 of the UK GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling."""
+Under article 15 of the UK GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, naming each recipient, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling, and if you do, how they work and what they mean for me. If you send my data outside the UK, please tell me the safeguards you rely on."""
 
 [[right]]
 id = "erasure"
@@ -88,7 +92,7 @@ does_not = "They may keep what another law makes them keep, such as invoices, an
 article = "17"
 answer = ["Confirmation that the data is deleted", "What they kept, and the law that makes them keep it", "Who they told to delete it too"]
 part = """
-Under article 17 of the UK GDPR, please delete all personal data you hold about me. Where I gave consent, I withdraw it. If you shared my data with others, please pass this request on to them, as article 19 requires, and tell me who they are. If you keep any data, please tell me what and why."""
+Under article 17 of the UK GDPR, please delete all personal data you hold about me. Where I gave consent, I withdraw it. If you shared my data with others, please pass this request on to them, as article 19 requires, and tell me who they are. If you keep any data, please tell me what and why. I also object, under article 21, to any use of my data based on your legitimate interests, and to any direct marketing."""
 
 [[right]]
 id = "objection"
@@ -119,6 +123,6 @@ If you shared it with others, please pass the correction on to them, as article 
 [[regulator]]
 country = "GB"
 name = "The Information Commissioner’s Office"
-complaint_page = "https://ico.org.uk/make-a-complaint/data-protection-complaints/data-protection-complaints/"
+complaint_page = "https://ico.org.uk/make-a-complaint/data-protection-complaints/"
 address = "Wycliffe House\nWater Lane\nWilmslow\nCheshire\nSK9 5AF\nUnited Kingdom"
 source = "gbico"

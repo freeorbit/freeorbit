@@ -8,9 +8,9 @@ use freeorbit_downlink as downlink;
 use downlink::{EventKind, RightId, SentBy};
 
 use crate::shared::companies::named;
-use crate::shared::states::{closed_set_with, gb_in_flight};
+use crate::shared::states::{closed_set_with, gb_in_flight, in_flight_with, InFlight};
 use crate::shared::{
-    add, ask, at, day, on_requests, record, request_of, sent, DOWNLINK, P_UK, TODAY,
+    add, ask, at, day, on_requests, record, request_of, sent, Persona, DOWNLINK, P_EU, P_UK, TODAY,
 };
 use crate::testkit::Scenario;
 
@@ -41,8 +41,27 @@ pub fn all() -> Vec<Scenario> {
             states: &["downlink-fu-closed-full-note"],
             build: closed_full_note,
         },
+        Scenario {
+            name: "downlink-fu-de-by-part-reminded",
+            about: "From downlink-wait-de-by-sent: Bücherwurm answered in part on 28 Apr 2026, three of six access items ticked; a reminder naming the three missing items and the due date, 20 May, sent on 30 Apr with an edit carrying DLCANARY-D28-122. Today is the 14th day after it, under the GDPR's 14.",
+            states: &["downlink-fu-de-by-part-reminded"],
+            build: de_by_part_reminded,
+        },
+        Scenario {
+            name: "downlink-fu-pl-late",
+            about: "As downlink-gb-in-flight, for the EU persona living in Poland under the GDPR: Bright Kettle late 34 days, its complaint to UODO, which takes complaints in Polish only (D-DR-080).",
+            states: &["downlink-fu-pl-late"],
+            build: pl_late,
+        },
     ]
 }
+
+/// The EU persona, living in Poland, whose regulator takes complaints in Polish only (D-DR-080).
+const P_PL: Persona = Persona {
+    country: "PL",
+    state: None,
+    ..P_EU
+};
 
 /// The reminder or complaint the plugin drafts for a request, with an edit.
 fn drafted_letter(core: &Core, id: u32, complaint: bool, edit: &str) -> Result<String, CoreError> {
@@ -59,6 +78,28 @@ fn remind(core: &Core, name: &str, on: &'static str, edit: &str) -> Result<(), C
     let id = request_of(core, name)?;
     let letter = drafted_letter(core, id, false, edit)?;
     record(core, id, at(EventKind::ReminderSent, on).letter(letter))
+}
+
+fn de_by_part_reminded(core: &Core) -> Result<(), CoreError> {
+    crate::prepare::states::wurm_sent(core)?;
+    let id = request_of(core, "Bücherwurm")?;
+    record(
+        core,
+        id,
+        at(EventKind::Answered, "2026-04-28").ticks(&[0, 1, 2]),
+    )?;
+    remind(core, "Bücherwurm", "2026-04-30", "DLCANARY-D28-122")?;
+    on_requests(core)
+}
+
+fn pl_late(core: &Core) -> Result<(), CoreError> {
+    in_flight_with(
+        core,
+        InFlight {
+            persona: Some(&P_PL),
+            ..InFlight::default()
+        },
+    )
 }
 
 fn reminded_day14(core: &Core) -> Result<(), CoreError> {
