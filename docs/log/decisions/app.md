@@ -4,6 +4,8 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-174 | 2026-12-09 | The unchecked macOS build is kept as a Build artifact for 30 days, downloadable like the Linux and Windows test builds, and linked from nowhere (G-APP-54). | Ken, 2026-12-09: the same as the other test builds; it is in no release. | active |
+| D-APP-173 | 2026-12-09 | macOS comes in two chunks: CH-92 builds it in CI for Apple Silicon only, ad-hoc signed, never released; CH-93 tests on a real Mac, decides notarization, then releases it. | Ken, 2026-12-09: no Mac to test on (an iPad cannot run Mac apps); notarization costs an Apple account, so it waits until macOS ships. | active |
 | D-APP-172 | 2026-12-09 | The roadmap's Now holds the build order's next chunks in plain words for a visitor, replacing D-APP-136's Now (the launch, shipped in CH-53). Updates between releases moves to Done. | Ken, 2026-12-09: chunks can be technical, so their roadmap lines are client-facing. 0.1.0 installed 0.2.0 on Linux with its data kept (Q-056). | active |
 | D-APP-171 | 2026-12-06 | CH-88 builds only app-confirm-update's scenario (Q-155); gm-move and gm-move-check-imap stay unreachable, since each needs the screens' GreenMail. | A built state keeps a sign-in only when its server outlasts the build; for writable IMAP that is GreenMail. Ken chose it 2026-12-06. | active |
 | D-APP-169 | 2026-12-06 | After launch, Freeorbit is released on Flathub (CH-71), updated by Flathub in place of the app's own update check; there is no AUR package. | Ken, 2026-12-06: the AUR package (CH-70) will not be made. | active |

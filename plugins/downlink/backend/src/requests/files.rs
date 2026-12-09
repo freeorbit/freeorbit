@@ -51,10 +51,10 @@ pub(super) fn keep_letter_for_post(
     })?;
     let company = my_company(ctx, row.company_id)?;
     let law = law_of(row.law_id.as_deref());
-    if row.sent_on.is_some() || law.is_none() {
+    // A sent letter, or one under no law, is kept as it is (ERR-110).
+    let Some(law) = law.filter(|_| row.sent_on.is_none()) else {
         return Ok(letter_of(law, &company.name, &row, &details, today).text);
-    }
-    let law = law.expect("checked above");
+    };
     let text = match (&row.letter, row.edited) {
         (Some(own), true) => own.replace(
             &long_date(letter_due(law, today, None)),

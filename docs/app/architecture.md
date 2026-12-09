@@ -217,7 +217,9 @@ APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing
 - **Supported systems.** Linux with glibc 2.39 or newer, which the 24.04 build sets: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. 64-bit Windows 10 and 11. The README and every release's notes list them. The list changes only with the build runner.
 - **Build.** `.github/workflows/build.yml` runs on a tag `v*`. It holds no key, and does not run `pnpm check`, which stays local.
   1. The version check.
-  2. One job per platform, side by side, each on `ubuntu-24.04`: `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner. A new platform, such as macOS, is one more matrix entry (research/macos.md).
+  2. One job per platform, side by side, each on `ubuntu-24.04`: `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner.
+     - A third job builds the macOS app for Apple Silicon on `macos-15`, ad-hoc signed, opens it once, and keeps a screenshot.
+     - Its failure does not fail Build, and Sign and stage takes none of its files until CH-93 (D-APP-173).
   3. Each job keeps its installer as its own artifact, `installers-<tag>-<platform>`.
   - Swatinem/rust-cache, pinned to a commit, speeds the build jobs only, with one cache per platform.
 - **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed. Pressing Run is the approval. The steps stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.

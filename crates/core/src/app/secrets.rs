@@ -1,5 +1,6 @@
 //! Credentials live only in the OS keychain: Secret Service on Linux,
-//! Credential Manager on Windows. Tests use [`MemorySecrets`].
+//! Credential Manager on Windows, the login Keychain on macOS. Tests use
+//! [`MemorySecrets`].
 //!
 //! [`TrackedSecrets`] writes each key a plugin sets into the app database, so
 //! uninstall and delete data can remove those entries without asking the

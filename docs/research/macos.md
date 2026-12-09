@@ -2,6 +2,8 @@
 
 What a macOS release of Freeorbit would take, researched 2026-12-09 from the repo. Nothing here is decided: macOS is later (D-APP-006), and the roadmap lists it under Later. [repo] marks a finding read from the code or docs, [unchecked] one from general knowledge not checked on the web or on a Mac.
 
+Built so far: CH-92 builds the app in CI for Apple Silicon, ad-hoc signed, opens it once on the runner, and pins llama.cpp for it. On 2026-12-09 the runner's screenshot showed the privacy promise in Nebula, with the sky, the system frame, and the menu bar; the rest waits for CH-93 and a Mac (D-APP-173).
+
 ## Summary
 
 The app code is close to portable; the work is a Mac to build and test on, a release pipeline for it, and Apple's signing. Two choices decide whether it happens, both the owner's: a Mac to test on, and whether to pay for Apple's notarization.
@@ -23,7 +25,7 @@ The app code is close to portable; the work is a Mac to build and test on, a rel
 | Local assistant | A pinned llama.cpp build for macOS, likely Metal; until then a Mac lists no local runner | `crates/core/src/ai/local/catalog.rs` [repo] |
 | Title bar | Whether the app's own bar uses Overlay with the traffic lights at the left | Q-154 [repo] |
 | Solid panels | Whether they follow the system's reduce-transparency setting | Q-168 [repo] |
-| Menu bar | A Mac app is expected to have the top menu: About, Quit, Edit's copy and paste; the app has none | [unchecked] |
+| Menu bar | Tauri's default menu shows on macOS: Freeorbit, File, Edit, View, Window, and Help, seen in CH-92's runner screenshot; its items are checked on a Mac | [repo] |
 | Linux-only parts | Add to the app menu (APP-48) and the GNOME keychain messages hidden on a Mac; the data folder and save dialogs checked against macOS paths | [repo] |
 | Testing | A Mac pass of `docs/app/desktop-checklist.md`, run so far on Linux; a macOS test job in CI. Screen review and media capture run on Linux under Xvfb and would stay there | [repo] |
 

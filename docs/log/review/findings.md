@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 2b441eeb on 2026-12-09, diff, plus uncommitted changes.
+Last reviewed: 5126d227 on 2026-12-09, diff, plus uncommitted changes.
 Deep reviewed: 2b441eeb on 2026-12-09.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `2b441eeb..5126d227` and uncommitted | 2026-12-09 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,11 +28,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-429](#mod-429) | Low | deferred | CloseDialog is 103 lines, and its check-again panel carries its own state | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:17 |
+| [MOD-428](#mod-428) | Low | deferred | The text of a letter saved for post is decided in two files | plugins/downlink/backend/src/requests/view.rs:291 |
+| [MOD-425](#mod-425) | Low | deferred | requests/mod.rs holds 1,125 lines of tests | plugins/downlink/backend/src/requests/mod.rs:583 |
 | [PERF-108](#perf-108) | Low | deferred | Choosing rights and Check again build a full request view for each other request to the company | plugins/downlink/backend/src/requests/mod.rs:383 |
 | [PERF-107](#perf-107) | Low | deferred | Each Requests row copies every right's wording and sorts its events about seven times | plugins/downlink/backend/src/requests/rows.rs:121 |
 | [ERR-109](#err-109) | Low | deferred | Test-data tools' public functions return bare String errors | tools/testdata/src/coverage.rs:157 |
 | [MOD-426](#mod-426) | Low | deferred | WaitStep lays out four statuses in one 110-line component | plugins/downlink/ui/src/pages/requests/wait/WaitStep.tsx:101 |
-| [MOD-425](#mod-425) | Low | deferred | requests/mod.rs holds 1,125 lines of tests | plugins/downlink/backend/src/requests/mod.rs:583 |
 | [MOD-422](#mod-422) | Low | deferred | The latest event of a kind is worked out six ways | plugins/downlink/backend/src/requests/follow.rs:54 |
 | [MOD-421](#mod-421) | Low | deferred | compose_by and compose_plain are the same letter builder twice | plugins/downlink/backend/src/requests/letter.rs:116 |
 | [MOD-414](#mod-414) | Low | deferred | The scope's import reader lives in the trace module | tools/design/screen-scope.mjs:24 |
@@ -57,28 +61,58 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [NAME-033](#name-033) | Low | fixed | faint is two different greys in two Requests stylesheets | plugins/downlink/ui/src/pages/requests/follow/Follow.module.css:60 |
-| [ERR-108](#err-108) | Low | fixed | Install's job list read floats, so a failure reads as nothing running | apps/desktop/src/routes/settings/UpdatesGroup.tsx:117 |
-| [TEST-089](#test-089) | Low | fixed | The UK's 30-day wait is checked again in two caller tests | plugins/downlink/backend/src/requests/mod.rs:960 |
-| [MOD-427](#mod-427) | Low | fixed | The the-Netherlands form of a country name is built twice | plugins/downlink/backend/src/residence/mod.rs:117 |
-| [MOD-424](#mod-424) | Low | fixed | Laws::parse is public, returns a bare String, and is used only inside the crate | plugins/downlink/backend/src/laws.rs:193 |
-| [MOD-423](#mod-423) | Low | fixed | save_letter_file repeats save_follow_file's write | plugins/downlink/backend/src/requests/files.rs:13 |
-| [MOD-420](#mod-420) | Low | fixed | By post it arrives post_days later is written in three places, and the due date in two | plugins/downlink/backend/src/requests/progress.rs:135 |
-| [MOD-419](#mod-419) | Low | fixed | undo passes the taken-back kind as a letter that insert_event drops | plugins/downlink/backend/src/requests/mod.rs:359 |
-| [CMT-124](#cmt-124) | Low | fixed | releaseNotes.ts's description of the reader sits on the NotesBlock type | packages/ui-kit/src/content/ReleaseNotes/releaseNotes.ts:1 |
-| [CMT-123](#cmt-123) | Low | fixed | The data model still says a non-null request.letter is the user's own words | docs/plugins/downlink/data-model.md:140 |
-| [CMT-122](#cmt-122) | Low | fixed | Comments still give the complaint wait as two weeks, and one is orphaned | plugins/downlink/backend/src/requests/follow.rs:18 |
-| [CMT-121](#cmt-121) | Low | fixed | request()'s doc comment now sits on letter_for_post | plugins/downlink/backend/src/requests/view.rs:463 |
-| [MOD-418](#mod-418) | Low | fixed | letter_for_post writes to the database from view.rs, which mod.rs keeps for reads | plugins/downlink/backend/src/requests/view.rs:469 |
-| [UI-058](#ui-058) | Medium | fixed | Follow up says Two weeks have passed when a UK request waited 30 days | plugins/downlink/ui/src/pages/requests/wait/WaitStep.tsx:47 |
-| [SEC-131](#sec-131) | Low | fixed | Downlink's storage line says Nothing is sent anywhere while the assistant sends the letter | plugins/downlink/manifest.toml:10 |
-| [SEC-130](#sec-130) | Low | fixed | downlink_save_follow_letter writes text from the webview to a path from the webview | apps/desktop/src-tauri/src/commands/downlink/requests.rs:155 |
-| [DEP-032](#dep-032) | Low | fixed | serde, serde_core and serde_derive 1.0.229 are yanked | Cargo.lock:431 |
-| [DEP-031](#dep-031) | Medium | fixed | serde_json 1.0.154: undefined behaviour on a bool map key (RUSTSEC-2026-0659) | RUSTSEC-2026-0659 |
-| [DEP-030](#dep-030) | Medium | fixed | serde_json 1.0.154: RawValue read from a Map skips JSON checks (RUSTSEC-2026-0649) | RUSTSEC-2026-0649 |
-| [DEP-029](#dep-029) | High | fixed | serde_json 1.0.154: a crafted reply can overflow the stack (RUSTSEC-2026-0650) | RUSTSEC-2026-0650 |
+| [ERR-110](#err-110) | Low | fixed | keep_letter_for_post unwraps a law it has just checked | plugins/downlink/backend/src/requests/files.rs:742 |
 
 ## Open
+
+### MOD-429
+
+**CloseDialog is 103 lines, and its check-again panel carries its own state**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-12-09 |
+| Evidence | Lines 84-115 hold a self-contained panel with its own check, suggested, picked, and suggestError state and the downlinkDefaultCheck effect, apart from the closing outcome and note. |
+| Why it matters | A reader must hold two concerns, how it ended and when to check again, in one function over the 100-line guideline. |
+| Suggestion | Move the check-again panel and its state into a CheckAgain component that reports checkOn and waiting to the dialog. |
+| Decision | Defer, with MOD-426, to a Downlink chunk, 2026-12-09. |
+
+### MOD-428
+
+**The text of a letter saved for post is decided in two files**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-12-09 |
+| Evidence | view.rs:291-292 and :327 decide saved = letter && !edited && !sent; files.rs:742-764 decides it again with sent_on/law and match (&row.letter, row.edited). |
+| Why it matters | A change to what saved for post means (D-DR-085) must be made in both places, and nothing ties them together. |
+| Suggestion | One function beside letter_of says which text a request holds and whether it is saved; keep_letter_for_post calls it and writes only what it returns. |
+| Decision | Defer to the next Downlink chunk, 2026-12-09. |
+
+### MOD-425
+
+**requests/mod.rs holds 1,125 lines of tests**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | 2026-12-09: CH-89 added about 100 more lines of tests; the non-test part is 571 lines, near the limit. |
+| Found | 2026-12-09 |
+| Evidence | One mod tests of 28 tests, including chunk_38h; move_tests.rs is already split out. |
+| Why it matters | Above the 1,000-line test file limit; tests are hard to find. |
+| Suggestion | Split into follow_tests.rs, wait_tests.rs, and chunk_38h's own file. |
+| Decision | Defer to a later chunk, 2026-12-09. |
 
 ### PERF-108
 
@@ -142,22 +176,6 @@ Three groups, by what is left to do:
 | Evidence | Four return branches, each its own layout. |
 | Why it matters | A change to one status means reading all four. |
 | Suggestion | One component per status, chosen by WaitStep. |
-| Decision | Defer to a later chunk, 2026-12-09. |
-
-### MOD-425
-
-**requests/mod.rs holds 1,125 lines of tests**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Found | 2026-12-09 |
-| Evidence | One mod tests of 28 tests, including chunk_38h; move_tests.rs is already split out. |
-| Why it matters | Above the 1,000-line test file limit; tests are hard to find. |
-| Suggestion | Split into follow_tests.rs, wait_tests.rs, and chunk_38h's own file. |
 | Decision | Defer to a later chunk, 2026-12-09. |
 
 ### MOD-422
@@ -505,343 +523,20 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### NAME-033
+### ERR-110
 
-**faint is two different greys in two Requests stylesheets**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | Follow's .faint uses --color-text-muted; Requests' .faint uses --color-text-faint, and its .muted equals Follow's .faint. |
-| Why it matters | One word means one thing. |
-| Suggestion | Use Requests' .muted in Follow and drop the copy. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### ERR-108
-
-**Install's job list read floats, so a failure reads as nothing running**
+**keep_letter_for_post unwraps a law it has just checked**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | TS-ERR |
-| Note | Fixed in CH-89, 2026-12-09. |
+| Rule | RS-ERR |
+| Note | Fixed in CH-92 with a let-else, 2026-12-09. |
 | Found | 2026-12-09 |
-| Evidence | void unwrap(commands.listJobs()).then(...) with no catch; running stays empty, so the dialog leaves out the pause line. |
-| Why it matters | A failed read is unhandled and the dialog may be untrue (APP-20). |
-| Suggestion | Catch and show the ErrorLine, or a line that does not claim nothing is running. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### TEST-089
-
-**The UK's 30-day wait is checked again in two caller tests**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | laws.rs and follow.rs test 14 and 30; mod.rs:960-961 and :1028-1029 and the test-data test assert 2026-05-27 again. |
-| Why it matters | A change to the wait breaks four tests for one fact. |
-| Suggestion | Keep :1029 as the caller's check and drop :960-961. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-427
-
-**The the-Netherlands form of a country name is built twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | in_sentence (:117-121) and country_in_sentence (:161-165) repeat the rule. |
-| Why it matters | One rule about how a country is written. |
-| Suggestion | Country::in_sentence() in laws.rs. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-424
-
-**Laws::parse is public, returns a bare String, and is used only inside the crate**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-PUB |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | pub fn parse -> Result<Self, String>, re-exported by lib.rs:43, called only in the crate. |
-| Why it matters | It widens the crate API with an error type the rubric does not allow. |
-| Suggestion | Make it pub(crate). |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-423
-
-**save_letter_file repeats save_follow_file's write**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | Both write text then a newline through ctx.save_file(LETTER_FILE). |
-| Why it matters | A change to how letter files are written is made twice. |
-| Suggestion | save_letter_file calls save_follow_file, or one save_text_file. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-420
-
-**By post it arrives post_days later is written in three places, and the due date in two**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | progress.rs:135 and :171-174 and letter.rs:92-95 each add post_days; view.rs due_for and letter.rs letter_due both compute due_date(arrival, months). |
-| Why it matters | A change to the arrival rule must touch every copy, or the letter and the Wait screen disagree (D-DR-075). |
-| Suggestion | One arrives(law, day, by) in progress.rs used by all three, and due_for uses letter_due. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-419
-
-**undo passes the taken-back kind as a letter that insert_event drops**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | undo passes Some(kind) as letter; store.rs:534-535 keeps letter only for reminder and complaint; the kind is read back through a join. |
-| Why it matters | It reads as if the kind were stored on the undo row. |
-| Suggestion | Pass None and drop kind. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### CMT-124
-
-**releaseNotes.ts's description of the reader sits on the NotesBlock type**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | The reader's JSDoc is attached to NotesBlock; readReleaseNotes (:18) has none. |
-| Why it matters | Hover and readers see the wrong doc. |
-| Suggestion | Give NotesBlock its own line and move the block above readReleaseNotes. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### CMT-123
-
-**The data model still says a non-null request.letter is the user's own words**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | keep_saved_letter stores a letter saved for post with is_edited 0 (D-DR-085); view.rs reads that as saved for post. |
-| Why it matters | The data model hides a third state of the column. |
-| Suggestion | Describe the three states: own words when edited, saved for post when not edited and not sent, as sent once sent_on is set. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### CMT-122
-
-**Comments still give the complaint wait as two weeks, and one is orphaned**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-CMT |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | follow.rs:18 described the removed COMPLAIN_AFTER_DAYS; follow.rs:125 and rows.rs:44 say two weeks after the reminder; also followLines.ts:16,24 and overviewParts.ts:18. |
-| Why it matters | They contradict D-DR-079, two on the type the UI reads. |
-| Suggestion | Delete follow.rs:18 and word the rest as the law's wait after the reminder. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### CMT-121
-
-**request()'s doc comment now sits on letter_for_post**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-CMT |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | The CMT-020 comment for request runs into letter_for_post's doc; pub fn request at :504 has none. |
-| Why it matters | The crate's main read lost its doc. |
-| Suggestion | Put lines 463-465 back above request. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### MOD-418
-
-**letter_for_post writes to the database from view.rs, which mod.rs keeps for reads**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | letter_for_post calls keep_saved_letter, an UPDATE; mod.rs:2-3 says writes are in mod.rs. Its only caller is files.rs:15. |
-| Why it matters | A reader looks for writes in mod.rs; a getter-like name changes stored data. |
-| Suggestion | Move it beside save_letter_file in files.rs, pub(super), named for keeping the letter. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### UI-058
-
-**Follow up says Two weeks have passed when a UK request waited 30 days**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-STATUS |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | ready is complainFrom <= today, and the text is always Two weeks have passed...; the UK wait is 30 days (uk-gdpr.toml, D-DR-079). |
-| Why it matters | A UK user sees a false two-week claim on day 30. |
-| Suggestion | Word it without a length, or from the law; fix the comment at :45 and test the UK case. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### SEC-131
-
-**Downlink's storage line says Nothing is sent anywhere while the assistant sends the letter**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | The manifest's storage line, shown on the site (downlink.astro:75-76), says nothing is sent; assistant.rs:61-64 sends the masked letter to the chosen model for reword-letter. |
-| Why it matters | A claim must hold in every state; with a cloud assistant on, it does not. |
-| Suggestion | Narrow it: Downlink sends no letter itself, and there is no telemetry; the assistant, if on, gets only what each action lists. Check Uplink's manifest:11 too. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### SEC-130
-
-**downlink_save_follow_letter writes text from the webview to a path from the webview**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-PATH |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | The command takes path and text; note_save_target (crates/core/src/plugin_host/files.rs:254-288) only checks the parent folder exists; save_follow_file writes the text. Only the UI calls the dialog first (FollowStep.tsx:71-77). |
-| Why it matters | Beyond SEC-007: a UI script bug could write any text to any user-writable file, such as an autostart entry. |
-| Suggestion | Open the save dialog in Rust for save targets, as SEC-007 suggests; until then refuse a letter-file target not ending in .txt. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### DEP-032
-
-**serde, serde_core and serde_derive 1.0.229 are yanked**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-DEP |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | cargo-audit warnings.yanked and deny-advisories list serde 1.0.229 (Cargo.lock:431,433,434); 1.0.230 is newest. |
-| Why it matters | The lockfile pins a release its author withdrew. |
-| Suggestion | cargo update -p serde to 1.0.230. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### DEP-031
-
-**serde_json 1.0.154: undefined behaviour on a bool map key (RUSTSEC-2026-0659)**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | RS-DEP |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | Same version and path. No map with bool keys in our code; dependencies not checked. |
-| Why it matters | A known advisory on a shipped crate. |
-| Suggestion | The same serde_json bump. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### DEP-030
-
-**serde_json 1.0.154: RawValue read from a Map skips JSON checks (RUSTSEC-2026-0649)**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | RS-DEP |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | Same version and path as the stack overflow advisory. No code of ours reads RawValue; the feature comes from tauri. |
-| Why it matters | A known advisory on a shipped crate. |
-| Suggestion | The same serde_json bump. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
-
-### DEP-029
-
-**serde_json 1.0.154: a crafted reply can overflow the stack (RUSTSEC-2026-0650)**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | High |
-| Rule | RS-DEP |
-| Note | Fixed in CH-89, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | cargo-audit, cargo deny and OSV report RUSTSEC-2026-0650 on serde_json 1.0.154 (Cargo.lock:436, fuzz/Cargo.lock). Tauri turns on raw_value, and the app reads server replies into Value (crates/core/src/ai/claude/client.rs:97,114-119; ai/tool_server.rs:9 through rmcp). |
-| Why it matters | A tool server, model, or cloud service could crash the app; the threat model's Server to app boundary requires no crash. |
-| Suggestion | cargo update -p serde_json to 1.0.157 or later, in Cargo.lock and fuzz/Cargo.lock; it also clears the next two. |
-| Decision | Accept, fix in CH-89, 2026-12-09. |
+| Evidence | It returns early when row.sent_on.is_some() \|\| law.is_none(), then runs law.expect("checked above"), on a user path that is not a startup invariant or a shipped file. |
+| Why it matters | Nothing in the types ties the guard to the unwrap, so a later edit to the guard could turn it into a panic. |
+| Suggestion | let Some(law) = law.filter(\|_\| row.sent_on.is_none()) else { return Ok(letter_of(...).text) }; |
+| Decision | Accept, fix now, 2026-12-09. |
 

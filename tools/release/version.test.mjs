@@ -39,6 +39,7 @@ test("Cargo.lock's workspace crates are the packages with no source", () => {
   assert.deepEqual(lockedWorkspace(lock), [{ name: "app", version: "0.1.0" }]);
 });
 
+// APP-34.3: a copy, the lock, or the tag that disagrees stops the build.
 test("every copy, the lock, and the tag must match the source", () => {
   const copies = [{ path: "a.json", version: "0.2.0" }, { path: "b.toml", version: "0.1.0" }];
   const locked = [{ name: "app", version: "0.1.0" }];
