@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 5126d227 on 2026-12-09, diff, plus uncommitted changes.
+Last reviewed: d7326053 on 2026-12-09, diff, plus uncommitted changes.
 Deep reviewed: 2b441eeb on 2026-12-09.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5126d227..d7326053` and uncommitted | 2026-12-09 | diff |
 | `2b441eeb..5126d227` and uncommitted | 2026-12-09 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -61,7 +62,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-110](#err-110) | Low | fixed | keep_letter_for_post unwraps a law it has just checked | plugins/downlink/backend/src/requests/files.rs:742 |
+| [MOD-430](#mod-430) | Low | fixed | The window's frame is read twice on the setup page | apps/desktop/src/routes/setup/Setup.tsx:34 |
 
 ## Open
 
@@ -523,20 +524,20 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### ERR-110
+### MOD-430
 
-**keep_letter_for_post unwraps a law it has just checked**
+**The window's frame is read twice on the setup page**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | RS-ERR |
-| Note | Fixed in CH-92 with a let-else, 2026-12-09. |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-93: the page reads the frame once and passes it to TitleBarRow, 2026-12-09. |
 | Found | 2026-12-09 |
-| Evidence | It returns early when row.sent_on.is_some() \|\| law.is_none(), then runs law.expect("checked above"), on a user path that is not a startup invariant or a shipped file. |
-| Why it matters | Nothing in the types ties the guard to the unwrap, so a later edit to the guard could turn it into a panic. |
-| Suggestion | let Some(law) = law.filter(\|_\| row.sent_on.is_none()) else { return Ok(letter_of(...).text) }; |
+| Evidence | Setup calls useFrame() and titleBarNote(...).waiting, and the TitleBarRow it renders calls useFrame() and titleBarNote(...) again: four IPC calls on one page, and the restart decision made in two places. |
+| Why it matters | A change to how fixed or waiting works must be made in both places. |
+| Suggestion | Let Setup pass its frame down to TitleBarRow, so the frame is read once per page. |
 | Decision | Accept, fix now, 2026-12-09. |
 

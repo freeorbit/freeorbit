@@ -31,7 +31,7 @@ export function Setup({ again = false }: { again?: boolean }) {
   const navigate = useNavigate();
   const { busy, error, run } = useAction();
   const [local, setLocal] = useState<Step>("look");
-  const { framed, fixed } = useFrame();
+  const frame = useFrame();
   const [updates, setUpdates] = useState<UpdateState | null>(null);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function Setup({ again = false }: { again?: boolean }) {
   const index = STEPS.indexOf(step);
   const save = (action: () => Promise<AppState>) => run(async () => setState(await action()));
   const { choose, setLook } = useLookSave(save);
-  const restartWaits = titleBarNote(state.look.titleBar, framed, fixed).waiting;
+  const restartWaits = titleBarNote(state.look.titleBar, frame.framed, frame.fixed).waiting;
 
   async function go(to: Step) {
     if (again) setLocal(to);
@@ -93,6 +93,7 @@ export function Setup({ again = false }: { again?: boolean }) {
             <MotionRow motion={state.look.motion} reduced={reducedMotion} busy={busy} onChange={(on) => setLook("motion", on ? "reduce" : "full")} />
             <TitleBarRow
               titleBar={state.look.titleBar}
+              frame={frame}
               busy={busy}
               restart={false}
               onChange={(on) => setLook("titleBar", on ? "system" : "own")}

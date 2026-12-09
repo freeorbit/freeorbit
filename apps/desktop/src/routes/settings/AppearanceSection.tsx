@@ -229,8 +229,10 @@ export function MotionRow({
  * How the window was framed at launch, and whether the system always frames
  * it here, as on macOS (D-DS-220). `framed` is null until the window has said.
  */
-export function useFrame(): { framed: boolean | null; fixed: boolean } {
-  const [frame, setFrame] = useState<{ framed: boolean | null; fixed: boolean }>({ framed: null, fixed: false });
+export type Frame = { framed: boolean | null; fixed: boolean };
+
+export function useFrame(): Frame {
+  const [frame, setFrame] = useState<Frame>({ framed: null, fixed: false });
   useEffect(() => {
     let live = true;
     Promise.all([appWindow.framed(), appWindow.titleBarFixed()])
@@ -248,20 +250,23 @@ export function useFrame(): { framed: boolean | null; fixed: boolean } {
  * with, so a change waits for the next launch, and Restart now applies it
  * (D-DS-176). The setup offers the restart once it is finished instead (APP-46).
  * Where the system always draws the frame, the row is not shown (APP-39.15).
+ * The page reads `frame` once, with `useFrame`, and passes it in (MOD-430).
  */
 export function TitleBarRow({
   titleBar,
+  frame,
   busy,
   onChange,
   restart = true,
 }: {
   titleBar: Look["titleBar"];
+  frame: Frame;
   busy: boolean;
   onChange: (on: boolean) => void;
   restart?: boolean;
 }) {
-  const { framed, fixed } = useFrame();
-  const { waiting, note } = titleBarNote(titleBar, framed, fixed);
+  const { fixed } = frame;
+  const { waiting, note } = titleBarNote(titleBar, frame.framed, fixed);
   if (fixed) return null;
   return (
     <FormRow label="Use the system title bar" note={note}>
@@ -301,6 +306,7 @@ function PanelsRow({
 // applied at once; APP-39 is the look and the title bar.
 export function AppearanceSection({ busy, save }: SaveGroupProps) {
   const { state, reducedMotion: reduced } = useAppState();
+  const frame = useFrame();
 
   const { choose, setLook } = useLookSave(save);
 
@@ -344,7 +350,7 @@ export function AppearanceSection({ busy, save }: SaveGroupProps) {
           busy={busy}
           onChange={(on) => setLook("motion", on ? "reduce" : "full")}
         />
-        <TitleBarRow titleBar={state.look.titleBar} busy={busy} onChange={(on) => setLook("titleBar", on ? "system" : "own")} />
+        <TitleBarRow titleBar={state.look.titleBar} frame={frame} busy={busy} onChange={(on) => setLook("titleBar", on ? "system" : "own")} />
       </GroupBox>
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
