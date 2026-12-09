@@ -54,7 +54,7 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 | A clearer list in Uplink | CH-80, D-GM-228, D-GM-232 |
 | Community looks and themes | Chunk 36, APP-40 to APP-43, D-APP-128 |
 | The site in more languages | D-APP-126 |
-| macOS | D-APP-006, Q-154 |
+| macOS | D-APP-006, Q-154, research/macos.md |
 | Downlink's later lines | docs/plugins/downlink/overview.md, research/data-requests.md |
 | Several mailboxes | docs/plugins/uplink/overview.md |
 | Community plugins and guides | APP-28, Q-075 to Q-077 |

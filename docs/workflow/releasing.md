@@ -58,7 +58,7 @@ The steps stay here for a release by hand.
    git push origin v0.2.0
    ```
 
-6. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup, and keeps them as the artifact `installers-v0.2.0` for 30 days.
+6. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup in two jobs side by side, and keeps each as its own artifact, `installers-v0.2.0-linux` and `installers-v0.2.0-windows`, for 30 days.
 7. When Build has passed, start Sign and stage from the Actions tab with the tag, or:
 
    ```bash
@@ -175,7 +175,7 @@ The TXT challenge verifies the domain for the org, so no one else's Pages site c
 
 ## Test build
 
-To try the pipeline without a release, start Build by hand from the Actions tab, on any branch. It runs the version check without a tag and keeps the files as `test-installers-<commit>`. A test build is never signed or published.
+To try the pipeline without a release, start Build by hand from the Actions tab, on any branch. It runs the version check without a tag and keeps the files as `test-installers-<commit>-linux` and `test-installers-<commit>-windows`. A test build is never signed or published.
 
 ## Build tools
 
@@ -194,7 +194,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 | --- | --- |
 | `pnpm release:check` and `pnpm check --all --fresh` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
-| AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
+| AppImage and Windows setup | Build: one `ubuntu-24.04` job per platform, side by side. The setup is cross-built with `cargo-xwin` |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |
 | The draft check, and publishing | Publish, started by hand |
 

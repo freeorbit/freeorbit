@@ -22,7 +22,7 @@ GNOME Boxes or virt-manager runs both. Give each 4 GB of memory and 2 cores.
 
 Only synthetic data, as [test-data-process.md](../workflow/test-data-process.md) says: no real mailbox, address, or account.
 
-- **The installers** from a test build: run `build.yml` by hand on the branch, then download its `test-installers-` artifact.
+- **The installers** from a test build: run `build.yml` by hand on the branch, then download its `test-installers-<commit>-linux` or `-windows` artifact.
 - **A test Takeout archive**, made on the development VM, then copied in:
 
 ```bash

@@ -1,8 +1,12 @@
-# Builds the Linux AppImage and the Windows NSIS setup on one Linux runner
-# (APP-34). A v* tag makes a release build. A run started by hand makes a test
-# build from any branch, which the sign-and-stage run never accepts. This job
-# holds no secrets, and does not repeat the checks: `pnpm check` and the Check
-# workflow run them on each pull request.
+# Builds each platform's installer in its own job, side by side (APP-34): the
+# Linux AppImage, and the Windows NSIS setup cross-built on Linux. Each job
+# keeps its installer as its own artifact, installers-<tag>-<platform>, and
+# the sign-and-stage run gathers them all. A new platform, such as macOS, is
+# one more matrix entry and its own steps. A v* tag makes a release build. A
+# run started by hand makes a test build from any branch, which the
+# sign-and-stage run never accepts. These jobs hold no secrets, and do not
+# repeat the checks: `pnpm check` and the Check workflow run them on each pull
+# request.
 name: Build
 
 on:
@@ -19,9 +23,23 @@ concurrency:
 
 jobs:
   build:
-    # 24.04 has NSIS 3.09, which Tauri's installer script needs. It also sets
-    # the AppImage's glibc floor at 2.39, the supported systems in the README.
-    runs-on: ubuntu-24.04
+    name: build (${{ matrix.platform }})
+    strategy:
+      # One platform's failure leaves the others to finish, so a test build
+      # shows every platform's result. Sign and stage needs them all anyway.
+      fail-fast: false
+      matrix:
+        include:
+          # 24.04 sets the AppImage's glibc floor at 2.39, the supported
+          # systems in the README.
+          - platform: linux
+            runner: ubuntu-24.04
+            files: target/release/bundle/appimage/*.AppImage
+          # 24.04 has NSIS 3.09, which Tauri's installer script needs.
+          - platform: windows
+            runner: ubuntu-24.04
+            files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
       CI: "true"
@@ -55,7 +73,10 @@ jobs:
             node tools/release/version.mjs check
           fi
 
+      # The same list on both Linux jobs: the Windows setup's build scripts run
+      # on Linux, so it keeps what the AppImage needs as well as NSIS and LLVM.
       - name: Install the build packages
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -63,13 +84,15 @@ jobs:
             libssl-dev libdbus-1-dev patchelf file nsis lld llvm clang
 
       - name: Add the Windows target
+        if: matrix.platform == 'windows'
         run: rustup target add x86_64-pc-windows-msvc
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: release
+          shared-key: release-${{ matrix.platform }}
 
       - name: Install cargo-xwin
+        if: matrix.platform == 'windows'
         run: |
           if ! cargo xwin --version 2>/dev/null | grep -q " $CARGO_XWIN_VERSION$"; then
             cargo install --locked "cargo-xwin@$CARGO_XWIN_VERSION"
@@ -79,6 +102,7 @@ jobs:
       # accepts Microsoft's licence. xwin checks each package against the hash
       # in Microsoft's manifest, which is what the Windows setup trusts.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.platform == 'windows'
         with:
           path: .cache/xwin
           key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}
@@ -88,6 +112,7 @@ jobs:
       # Tauri's AppImage bundler downloads these tools unless they are already
       # in its tools folder, so each is fetched and checked here first.
       - name: Fetch and check the AppImage tools
+        if: matrix.platform == 'linux'
         run: |
           set -euo pipefail
           dir="$HOME/.cache/tauri"
@@ -100,6 +125,7 @@ jobs:
           done
 
       - name: Build the AppImage
+        if: matrix.platform == 'linux'
         run: pnpm tauri build --bundles appimage -- --locked
 
       # The bundler used the checked files only if they are still there,
@@ -107,6 +133,7 @@ jobs:
       # zeroes the AppImage magic at byte 8 of linuxdeploy on every build, so
       # each AppImage is compared with that magic put back in a copy.
       - name: Check the bundler used those tools
+        if: matrix.platform == 'linux'
         run: |
           set -euo pipefail
           dir="$HOME/.cache/tauri"
@@ -130,6 +157,7 @@ jobs:
           done
 
       - name: Build the Windows setup
+        if: matrix.platform == 'windows'
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
       - name: Name the artifact
@@ -138,11 +166,12 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+          PLATFORM: ${{ matrix.platform }}
         run: |
           if [ "$REF_TYPE" = tag ]; then
-            echo "artifact=installers-$REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "artifact=installers-$REF_NAME-$PLATFORM" >> "$GITHUB_OUTPUT"
           else
-            echo "artifact=test-installers-${SHA::8}" >> "$GITHUB_OUTPUT"
+            echo "artifact=test-installers-${SHA::8}-$PLATFORM" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -150,6 +179,4 @@ jobs:
           name: ${{ steps.name.outputs.artifact }}
           if-no-files-found: error
           retention-days: 30
-          path: |
-            target/release/bundle/appimage/*.AppImage
-            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          path: ${{ matrix.files }}

@@ -72,9 +72,12 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
+      # Each platform's job kept its own artifact; all of them land in one
+      # folder. feed.mjs fails a platform with no installer, or with two.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: installers-${{ inputs.tag }}
+          pattern: installers-${{ inputs.tag }}-*
+          merge-multiple: true
           run-id: ${{ steps.build.outputs.run }}
           github-token: ${{ github.token }}
           path: .cache/artifact
