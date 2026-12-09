@@ -9,25 +9,23 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 
 - **A home for every job.** A catalog that shows what a plugin will use before you install it, and lets you turn it off, uninstall it, or delete its data.
 - **Pause any time.** Every move keeps its place through restarts, and offers to take you back.
-- **Your data, kept safe.** Encrypted backups, restore on a new computer, and a data folder you choose.
-- **Leave Gmail.** Uplink moves your mail, contacts, and calendar to a provider you pick, finds the services tied to your old address, most important first, tells your contacts, and retires Gmail when you are ready.
+- **Your data, kept safe.** Encrypted backups, restore on a new computer, a data folder you choose, and one button that removes every sign-in Freeorbit saved.
+- **Leave Gmail.** Uplink moves your mail, contacts, and calendar to a provider you pick, finds the services tied to your old address, most important first, with step-by-step guides for banks, phone companies, and government services in six countries, tells your contacts, and retires Gmail when you are ready.
 - **Ask what they hold.** Downlink writes the requests the GDPR and the UK GDPR give you, and keeps every deadline, reminder, and complaint.
 - **An assistant, only if you want one.** On your computer, on another one, a cloud service, or Claude for guides, within a cap you set.
-- **Make it yours.** Two looks, light and dark, your own title bar or the system's, reduce motion, and signed updates.
+- **Make it yours.** Two looks, Nebula and Breeze, each light and dark, solid panels if you prefer them to glass, your own title bar or the system's, a sidebar that folds to its icons, reduce motion, and a short setup when you first start.
+- **Updates in the app.** Turn update checks on, and Freeorbit offers each signed release, shows what changed, and installs it with your data kept.
+- **Open to everyone.** The source is public, with releases for Linux and Windows, a short film of a move, and a support note in the app at most once a year.
 
 ## Now
 
-- **A short video** of a move, with captions and no voice.
-- **A fuller README,** with the video at the top.
-- **Support in the app,** in About, with at most one reminder a year.
-- **Going public:** the source open to everyone, and the first public release.
+- **Flatpak.** Freeorbit on Flathub, updated by your system like any other app.
+- **A clearer list in Uplink.** The services still to move count only the ones that matter most, and lead with how many already have a guide.
 
 ## Next
 
-- **Updates between releases.** The app updates itself once there are two public releases to move between.
 - **Community looks and themes.** Find, install, and make looks for Freeorbit.
 - **The site in more languages,** translated by people who speak them.
-- **Flatpak.** Freeorbit on Flathub, updated by your system like any other app.
 
 ## Later
 
@@ -49,12 +47,13 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 
 | Line | Why it is here |
 | --- | --- |
-| Done | docs/log/chunks-done.md, to CH-67 |
-| Now | The build order: CH-51, CH-65, CH-52, CH-53 |
-| Updates between releases | 19j, Q-056: no copy updates itself until the repo is public and two releases exist |
+| Done | docs/log/chunks-done.md, to CH-91 |
+| Updates in the app | APP-20, CH-91, Q-056: 0.1.0 installed 0.2.0 on Linux with its data kept, 2026-12-07; Windows and the GitHub fallback are still to check |
+| Now | The build order's next chunks, in plain words (D-APP-172): CH-71, CH-80 |
+| Flatpak | D-APP-169, CH-71 |
+| A clearer list in Uplink | CH-80, D-GM-228, D-GM-232 |
 | Community looks and themes | Chunk 36, APP-40 to APP-43, D-APP-128 |
 | The site in more languages | D-APP-126 |
-| Flatpak | D-APP-169, CH-71 |
 | macOS | D-APP-006, Q-154 |
 | Downlink's later lines | docs/plugins/downlink/overview.md, research/data-requests.md |
 | Several mailboxes | docs/plugins/uplink/overview.md |
