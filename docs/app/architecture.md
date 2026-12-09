@@ -217,11 +217,11 @@ APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing
 - **Supported systems.** Linux with glibc 2.39 or newer, which the 24.04 build sets: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. 64-bit Windows 10 and 11. The README and every release's notes list them. The list changes only with the build runner.
 - **Build.** `.github/workflows/build.yml` runs on a tag `v*`. It holds no key, and does not run `pnpm check`, which stays local.
   1. The version check.
-  2. In one `ubuntu-24.04` job, `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner.
-  3. Both are kept as workflow artifacts.
-  - Swatinem/rust-cache, pinned to a commit, speeds the build job only.
+  2. One job per platform, side by side, each on `ubuntu-24.04`: `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner. A new platform, such as macOS, is one more matrix entry (research/macos.md).
+  3. Each job keeps its installer as its own artifact, `installers-<tag>-<platform>`.
+  - Swatinem/rust-cache, pinned to a commit, speeds the build jobs only, with one cache per platform.
 - **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed. Pressing Run is the approval. The steps stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.
-  1. Take that build's artifacts.
+  1. Take that build's artifacts, every `installers-<tag>-*` into one folder.
   2. Sign each installer with `tauri signer sign`, using the app key and its password from repo secrets.
   3. Run `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto. It writes the notes, and `latest.json` with each file's full address on its GitHub release, so the feed works from either address.
      - The notes are the changelog text and a footer: the supported systems from `README.md`, and, while `UPDATE_ADDRESS` in `update.rs` is unset, that this version does not update itself. `latest.json` carries the changelog text only.

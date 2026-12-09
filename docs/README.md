@@ -122,6 +122,7 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/theming-analysis.md](research/theming-analysis.md) | What a look could not reach in the UI on 2026-11-08, and the suggested token tiers and rules for looks and themes. |
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
+| [research/macos.md](research/macos.md) | What a macOS release would take, 2026-12-09: what is ready, the build, signing, update feed, local assistant, and Mac-only checks, and its rough size (D-APP-006, Q-154). |
 | [research/roadmap.md](research/roadmap.md) | Candidates for the public roadmap, 2026-11-29: shipped, launch, planned, ranked plugin ideas, and what it must not say (CH-68). |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
 | [research/legal-reading.md](research/legal-reading.md) | Legal reading of Downlink, 2026-12-06: its letters, deadline rules, and regulators checked against GDPR, 1182/71, the EDPB, the UK GDPR after the DUAA, and the ICO (Q-079, Q-081). |
