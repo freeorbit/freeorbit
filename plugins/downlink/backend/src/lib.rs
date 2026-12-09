@@ -45,12 +45,12 @@ pub use laws::{
 };
 pub use remove::{removal, remove, Removal};
 pub use requests::{
-    check_again, close, default_check, due_preview, letter_check, mark, mark_sent, new_choices,
-    reopen, request, requests, save_follow_file, save_letter_file, set_check, set_dates,
-    set_details, set_draft, set_letter, set_rights, start_request, undo, ways, AnswerCount,
-    Attachment, CloseOutcome, Closed, Deadline, DefaultCheck, Details, Draft, Due, Event,
-    EventKind, FollowView, LastAnswer, LetterCheck, MoveNote, NewChoices, Offer, Periods,
-    RequestMark, RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
+    check_again, close, default_check, due_preview, letter_check, letter_path, mark, mark_sent,
+    new_choices, proof_preview, reopen, request, requests, save_follow_file, save_letter_file,
+    set_check, set_dates, set_details, set_draft, set_letter, set_rights, start_request, undo,
+    ways, AnswerCount, Attachment, CloseOutcome, Closed, Deadline, DefaultCheck, Details, Draft,
+    Due, Event, EventKind, FollowView, LastAnswer, LetterCheck, MoveNote, NewChoices, Offer,
+    Periods, RequestMark, RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,

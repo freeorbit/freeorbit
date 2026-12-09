@@ -7,7 +7,7 @@ summary = "Ask companies what they hold about you. Downlink writes each request 
 storage = [
   "Where you live, which picks the law, the deadlines, and the regulator.",
   "The companies on your list, with their privacy contacts, and the name and account you use with each.",
-  "Each request: what you asked, the letter as sent, its dates, its statuses, and your notes. Nothing is sent anywhere, and there is no telemetry.",
+  "Each request: what you asked, the letter as sent, its dates, its statuses, and your notes. Downlink sends no letter itself, and there is no telemetry. The assistant, if you turn it on, gets only what each action below lists.",
 ]
 
 [[takes]]

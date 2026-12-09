@@ -140,7 +140,7 @@ fn a_move_to_a_country_not_covered_keeps_unsent_letters_by_hand() {
 
 #[test]
 fn a_complaint_goes_to_the_regulator_for_where_i_live_now_under_the_law_it_was_sent_under() {
-    // DR-02.8
+    // DR-02.8, DR-13.2, DR-13.9
     let (_dir, core) = installed();
     let ctx = core.context(ID).unwrap();
     let sent = day("2026-03-30");

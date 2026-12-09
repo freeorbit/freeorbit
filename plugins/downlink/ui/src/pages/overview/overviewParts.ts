@@ -15,7 +15,7 @@ export interface Suggestion {
  * The one next step, the first of these that applies: say where you live, a
  * late request (the most late), a due erasure check, the earliest due however far off, a request not
  * sent, then picking another company (DR-01). A late request's button names
- * its follow-up: the reminder, or the complaint two weeks after it (DR-12, DR-13).
+ * its follow-up: the reminder, or the complaint after the law's wait (DR-12, DR-13).
  */
 export function suggest(residence: Residence | null, rows: RequestRow[], today: string): Suggestion {
   if (!residence) return { block: "prepare", action: "Say where you live", row: null };

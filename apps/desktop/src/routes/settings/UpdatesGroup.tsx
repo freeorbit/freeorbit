@@ -112,12 +112,14 @@ export function UpdatesGroup() {
 // names come from the job list, so this holds for any plugin.
 function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: () => void }) {
   const [running, setRunning] = useState<string[]>([]);
+  // When the job list cannot be read, the dialog cannot say nothing is running (ERR-108).
+  const [unknown, setUnknown] = useState(false);
   const { busy, error, run } = useAction();
 
   useEffect(() => {
-    void unwrap(commands.listJobs()).then((jobs) =>
-      setRunning(jobs.filter((job) => job.state === "running").map((job) => job.title)),
-    );
+    void unwrap(commands.listJobs())
+      .then((jobs) => setRunning(jobs.filter((job) => job.state === "running").map((job) => job.title)))
+      .catch(() => setUnknown(true));
   }, []);
 
   const label = running.length > 0 ? "Pause and install" : "Install";
@@ -136,6 +138,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
         {running.length > 0 && (
           <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: {running.join(", ")}.</li>
         )}
+        {unknown && <li>Anything running pauses at a safe point, and offers to resume afterward.</li>}
         <li>The update is checked against our signature.</li>
         <li>The app restarts.</li>
         <li>A plugin that asks for something new stays off until you accept it.</li>

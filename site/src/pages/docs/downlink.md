@@ -26,4 +26,4 @@ The due date is worked out from the day they got it. Mark what happens: they ask
 
 A late or poor answer gets a reminder, then a complaint to the regulator, each written for you. Close a request when you are done, or export your requests as a spreadsheet.
 
-The letters follow the law's own text. They are not legal advice, and a legal review of them is still to come.
+The letters follow the law's own text and the regulators' guidance. They are not legal advice.

@@ -126,6 +126,42 @@ mod tests {
         }
     }
 
+    /// Runs of ASCII digits in `text` exactly `len` long, not part of a longer run.
+    fn digit_runs(text: &str, len: usize) -> Vec<String> {
+        text.split(|c: char| !c.is_ascii_digit())
+            .filter(|run| run.len() == len)
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// A UK National Insurance number: two letters, six digits, A to D.
+    fn ni_numbers(text: &str) -> Vec<String> {
+        text.split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|word| {
+                let b = word.as_bytes();
+                b.len() == 9
+                    && b[..2].iter().all(u8::is_ascii_uppercase)
+                    && b[2..8].iter().all(u8::is_ascii_digit)
+                    && (b'A'..=b'D').contains(&b[8])
+            })
+            .map(str::to_owned)
+            .collect()
+    }
+
+    #[test]
+    fn no_fixture_holds_an_id_number() {
+        // R-DR-03: no real or format-valid passport, ID card, national ID, or
+        // tax number in the committed fixtures: no nine-digit run, as a UK
+        // passport or a US SSN without dashes is, and no NI number.
+        for (name, bytes) in files() {
+            let text = String::from_utf8_lossy(&bytes);
+            assert_eq!(digit_runs(&text, 9), Vec::<String>::new(), "{name}");
+            assert_eq!(ni_numbers(&text), Vec::<String>::new(), "{name}");
+        }
+        assert_eq!(digit_runs("a 123456789 b 1234567890", 9), ["123456789"]);
+        assert_eq!(ni_numbers("QQ123456C and AB12345C"), ["QQ123456C"]);
+    }
+
     #[test]
     fn every_fixture_id_is_unique_and_names_a_story_and_a_reach() {
         let all = edge_fixtures();

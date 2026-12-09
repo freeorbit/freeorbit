@@ -8,7 +8,7 @@ use specta::Type;
 
 use super::SentBy;
 use crate::dates::{due_date, Date};
-use crate::laws::Law;
+use crate::laws::{IdRule, Law};
 
 /// Something the company did, or the user did in reply, after the letter went (DR-10, DR-11).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -128,12 +128,21 @@ pub struct Deadline {
     pub claimed: Option<Date>,
 }
 
+/// The day something sent on `sent` reaches the company: by post the law's
+/// guess of `post_days` later, else the same day. The letter, the Wait step,
+/// and proof of who I am all count from it (D-DR-074, D-DR-075).
+pub(super) fn arrives(law: &Law, sent: Date, by: SentBy) -> Date {
+    match by {
+        SentBy::Post => sent.add_days(i64::from(law.rule.post_days)),
+        SentBy::Email | SentBy::Form => sent,
+    }
+}
+
 /// The day the company got a letter: the day the user gave, or the law's rule.
 pub(super) fn received(law: &Law, sent: Date, by: SentBy, entered: Option<Date>) -> (Date, bool) {
-    match (entered, by) {
-        (Some(day), _) => (day, false),
-        (None, SentBy::Post) => (sent.add_days(i64::from(law.rule.post_days)), true),
-        (None, SentBy::Email | SentBy::Form) => (sent, false),
+    match entered {
+        Some(day) => (day, false),
+        None => (arrives(law, sent, by), by == SentBy::Post),
     }
 }
 
@@ -148,35 +157,61 @@ pub(super) fn deadline(
     let (received, guess) = received(law, sent, by, entered);
     let months = law.rule.months;
     let longest = months + law.rule.extension_months;
-    let mut start = received;
-    let first_due = due_date(start, months);
-    let mut due = Some(first_due);
-    let mut cap = due_date(start, longest);
+    let first_due = due_date(received, months);
+    // The month's end and the law's limit before any weekend move: a pause
+    // lengthens the period, and only its last day moves (D-DR-086).
+    let mut end = received.add_months(months);
+    let mut limit = received.add_months(longest);
     let mut claimed = None;
+    // Days a pause has added since the company claimed more time, so the claim moves with them.
+    let mut claim_shift = 0;
+    let mut asked: Option<Date> = None;
+    let mut due = Some(first_due);
     for event in ordered(events) {
         match event.kind {
-            EventKind::IdAsked => due = None,
+            EventKind::IdAsked => {
+                // A second ask while paused keeps the first ask's day.
+                asked.get_or_insert(event.on);
+                due = None;
+            }
             EventKind::ProofSent => {
-                // The clock starts again from the day the proof went, by the
-                // law's rule, and a time claimed before it is dropped (DR-11).
-                start = event.on;
-                claimed = None;
-                due = Some(due_date(start, months));
-                cap = due_date(start, longest);
+                // The proof counts from the day it reaches them: for post, the
+                // law's guess, as for the letter (D-DR-074).
+                let arrived = arrives(law, event.on, by);
+                match law.rule.id_rule {
+                    // A new period from its arrival, and a time claimed before it is dropped.
+                    IdRule::Restart => {
+                        end = arrived.add_months(months);
+                        limit = arrived.add_months(longest);
+                        claimed = None;
+                        claim_shift = 0;
+                    }
+                    // The days from the ask to the arrival are added, and the days left resume.
+                    IdRule::Pause => {
+                        let paused = asked.map_or(0, |day| day.days_until(arrived).max(0));
+                        end = end.add_days(paused);
+                        limit = limit.add_days(paused);
+                        claim_shift += paused;
+                    }
+                }
+                asked = None;
+                due = Some(running_due(end, limit, claimed, claim_shift));
             }
             EventKind::Extended => {
-                let asked = event
+                let date = event
                     .value
                     .as_deref()
                     .and_then(|text| text.parse::<Date>().ok());
-                claimed = asked;
-                if let Some(asked) = asked {
-                    due = Some(asked.min(cap));
+                claimed = date;
+                claim_shift = 0;
+                if date.is_some() {
+                    due = Some(running_due(end, limit, claimed, claim_shift));
                 }
             }
             _ => {}
         }
     }
+    let cap = limit.off_weekend();
     Deadline {
         received,
         received_is_guess: guess && entered.is_none(),
@@ -184,6 +219,15 @@ pub(super) fn deadline(
         due,
         cap,
         claimed,
+    }
+}
+
+/// The due date while the clock runs: the company's claimed date, moved on by
+/// any pause since and held to the law's limit, or else the month's end, moved off a weekend.
+fn running_due(end: Date, limit: Date, claimed: Option<Date>, claim_shift: i64) -> Date {
+    match claimed {
+        Some(date) => date.add_days(claim_shift).min(limit.off_weekend()),
+        None => end.off_weekend(),
     }
 }
 
@@ -328,9 +372,13 @@ mod tests {
         }
     }
 
+    fn uk() -> &'static Law {
+        shipped().law("uk-gdpr").unwrap()
+    }
+
     #[test]
-    fn a_request_for_proof_pauses_the_clock_and_proof_starts_it_again() {
-        // DR-11.8
+    fn a_request_for_proof_pauses_the_clock_and_proof_resumes_it() {
+        // DR-11.1, DR-11.3, DR-11.8 (D-DR-074)
         // R2 and R3: sent 2 Mar, ID asked 9 Mar, proof sent 20 Mar.
         let asked = [event(1, EventKind::IdAsked, "2026-03-09", None)];
         let paused = deadline(law(), day("2026-03-02"), SentBy::Email, None, &asked);
@@ -344,14 +392,25 @@ mod tests {
             asked[0].clone(),
             event(2, EventKind::ProofSent, "2026-03-20", None),
         ];
-        let restarted = deadline(law(), day("2026-03-02"), SentBy::Email, None, &proved);
-        assert_eq!(restarted.due, Some(day("2026-04-20")));
+        // GDPR: due 2 Apr, plus the 11 days from the ask to the proof.
+        let resumed = deadline(law(), day("2026-03-02"), SentBy::Email, None, &proved);
+        assert_eq!(resumed.due, Some(day("2026-04-13")));
+        // The limit, 2 Jun plus 11 days, is Saturday 13 Jun, moved to Monday.
+        assert_eq!(resumed.cap, day("2026-06-15"));
         assert_eq!(status(true, &proved, 6), Status::Sent);
+        assert_eq!(
+            days_late(Status::Sent, Some(&resumed), day("2026-05-14")),
+            Some(31)
+        );
+        // UK GDPR: a new month from the day the proof arrived.
+        let restarted = deadline(uk(), day("2026-03-02"), SentBy::Email, None, &proved);
+        assert_eq!(restarted.due, Some(day("2026-04-20")));
         assert_eq!(
             days_late(Status::Sent, Some(&restarted), day("2026-05-14")),
             Some(24)
         );
-        // T16: a second ask while paused keeps it paused, and proof goes back to Sent.
+        // T16: a second ask while paused keeps it paused, counts from the first
+        // ask, and proof goes back to Sent.
         let twice = [
             asked[0].clone(),
             event(2, EventKind::IdAsked, "2026-03-12", None),
@@ -359,11 +418,54 @@ mod tests {
         ];
         assert_eq!(status(true, &twice[..2], 6), Status::WaitingOnId);
         assert_eq!(status(true, &twice, 6), Status::Sent);
+        let twice_due = deadline(law(), day("2026-03-02"), SentBy::Email, None, &twice);
+        assert_eq!(twice_due.due, Some(day("2026-04-13")));
+    }
+
+    #[test]
+    fn proof_by_post_counts_from_its_guessed_arrival() {
+        // DR-11.3: proof posted 20 Mar arrives 23 Mar by the law's three days.
+        let proved = [
+            event(1, EventKind::IdAsked, "2026-03-09", None),
+            event(2, EventKind::ProofSent, "2026-03-20", None),
+        ];
+        // Sent 2 Mar by post, so got 5 Mar and due 7 Apr (a Sunday 5 Apr, moved).
+        let gdpr = deadline(law(), day("2026-03-02"), SentBy::Post, None, &proved);
+        // 5 Apr plus the 14 days from 9 Mar to 23 Mar is Sunday 19 Apr, moved to Monday.
+        assert_eq!(gdpr.due, Some(day("2026-04-20")));
+        let uk = deadline(uk(), day("2026-03-02"), SentBy::Post, None, &proved);
+        // 23 Apr, a new month from 23 Mar.
+        assert_eq!(uk.due, Some(day("2026-04-23")));
+    }
+
+    #[test]
+    fn a_pause_adds_its_days_before_the_weekend_move_and_moves_a_claim() {
+        // DR-11.8, D-DR-086, d25-proof-resume: sent 16 Apr, due Saturday 16 May,
+        // shown Monday 18 May; more time claimed to Saturday 13 Jun; ID asked 27 Apr.
+        let events = [
+            event(1, EventKind::Extended, "2026-04-24", Some("2026-06-13")),
+            event(2, EventKind::IdAsked, "2026-04-27", None),
+            event(3, EventKind::ProofSent, "2026-05-03", None),
+        ];
+        let before = deadline(law(), day("2026-04-16"), SentBy::Email, None, &events[..1]);
+        assert_eq!(before.first_due, day("2026-05-18"));
+        assert_eq!(before.due, Some(day("2026-06-13")));
+        let after = deadline(law(), day("2026-04-16"), SentBy::Email, None, &events);
+        // The claim moves six days with the pause, to Friday 19 Jun, not 22 Jun.
+        assert_eq!(after.due, Some(day("2026-06-19")));
+        assert_eq!(after.claimed, Some(day("2026-06-13")));
+        // The law's limit, 16 Jul, also moves six days, to 22 Jul.
+        assert_eq!(after.cap, day("2026-07-22"));
+        assert_eq!(status(true, &events, 6), Status::Extended);
+        // Under the UK GDPR, proof drops the claim and starts a new month from 3 May.
+        let uk = deadline(uk(), day("2026-04-16"), SentBy::Email, None, &events);
+        assert_eq!(uk.due, Some(day("2026-06-03")));
+        assert_eq!(uk.claimed, None);
     }
 
     #[test]
     fn an_extension_moves_the_due_date_only_as_far_as_the_law_allows() {
-        // DR-09.4
+        // DR-09.4, DR-09.8
         // R4 and R5: sent 16 Mar, three months at most is 16 Jun.
         let within = [event(
             1,

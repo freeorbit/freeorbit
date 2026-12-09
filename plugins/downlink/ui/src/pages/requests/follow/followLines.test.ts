@@ -32,7 +32,7 @@ const view = (over: object, follow: object = {}) =>
     ...over,
   }) as unknown as RequestView;
 
-test("a sent request opens on the reminder when late, the complaint from two weeks after it, else on Wait (DR-12, DR-13, TEST-007)", () => {
+test("a sent request opens on the reminder when late, the complaint after the law's wait, else on Wait (DR-12, DR-13, TEST-007)", () => {
   assert.equal(openingFollow(view({}), "2026-05-14"), null);
   assert.equal(openingFollow(view({ sentOn: null, lateDays: 5 }, { canRemind: true }), "2026-05-14"), null);
   assert.equal(openingFollow(view({ lateDays: 14 }, { canRemind: true, canComplain: true }), "2026-05-14"), "reminder");

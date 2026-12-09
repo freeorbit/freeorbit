@@ -61,4 +61,4 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 | Community plugins and guides | APP-28, Q-075 to Q-077 |
 | Ideas | Q-070, research/next-plugin.md, research/roadmap.md |
 
-Left out on purpose (research/roadmap.md): Windows code signing (D-ST-079), logging in to a service for you, any telemetry, a model in the installer, and data broker opt-outs. Real-provider checks, a legal reading of Downlink's letters, and a run on real Windows are work before they are promises, so they stay in the open questions.
+Left out on purpose (research/roadmap.md): Windows code signing (D-ST-079), logging in to a service for you, any telemetry, a model in the installer, and data broker opt-outs. Real-provider checks and a run on real Windows are work before they are promises, so they stay in the open questions. The legal reading's fixes shipped in CH-89 (D-DR-084).

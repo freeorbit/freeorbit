@@ -4,6 +4,8 @@
 use serde::Serialize;
 use specta::Type;
 
+use super::progress::arrives;
+use super::SentBy;
 use crate::dates::{due_date, Date};
 use crate::laws::{Law, Plain, RightId};
 
@@ -84,8 +86,20 @@ fn or_blank(value: &str, blank: &'static str, open: &mut Vec<&'static str>) -> S
     }
 }
 
-/// The law's letter for these rights, filled in. `written` is the day the
-/// letter is written, from which the due date in it is worked out.
+/// The due date a letter written on `written` names: a month from the day
+/// it reaches the company, which for post is the law's guess of a few days
+/// later, as the Wait step counts it (DR-07, D-DR-075).
+pub fn letter_due(law: &Law, written: Date, by: Option<SentBy>) -> Date {
+    due_date(
+        arrives(law, written, by.unwrap_or(SentBy::Email)),
+        law.rule.months,
+    )
+}
+
+#[cfg(test)]
+/// The law's letter for these rights, filled in, as sent by email or a web
+/// form. `written` is the day the letter is written, from which the due date
+/// in it is worked out.
 pub fn compose(
     law: &Law,
     company: &str,
@@ -94,10 +108,24 @@ pub fn compose(
     details: &Details,
     written: Date,
 ) -> Composed {
+    compose_by(law, company, rights, correction, details, written, None)
+}
+
+/// The law's letter as it goes by `by`: by post it names the due date from
+/// the day it should arrive (D-DR-075).
+pub fn compose_by(
+    law: &Law,
+    company: &str,
+    rights: &[RightId],
+    correction: &str,
+    details: &Details,
+    written: Date,
+    by: Option<SentBy>,
+) -> Composed {
     let mut blanks = Vec::new();
     let name = or_blank(&details.name, BLANK_NAME, &mut blanks);
     let account = or_blank(&details.account, BLANK_ACCOUNT, &mut blanks);
-    let due = due_date(written, law.rule.months);
+    let due = letter_due(law, written, by);
     // The letter says when it was written, above the greeting (DR-07, E2E-010).
     let mut parts = vec![
         long_date(written),
@@ -246,6 +274,18 @@ const ARTICLE_REACH: usize = 40;
 /// Check `text` against the template's required lines: each chosen right's
 /// article number after "article", and the due date as the template writes it.
 pub fn check(law: &Law, rights: &[RightId], text: &str, written: Date) -> LetterCheck {
+    check_by(law, rights, text, written, None)
+}
+
+/// The same check for a letter going by `by`, which by post looks for the
+/// date from the day it should arrive (D-DR-075).
+pub fn check_by(
+    law: &Law,
+    rights: &[RightId],
+    text: &str,
+    written: Date,
+    by: Option<SentBy>,
+) -> LetterCheck {
     let named = article_numbers(text);
     let missing = law
         .rights
@@ -253,7 +293,7 @@ pub fn check(law: &Law, rights: &[RightId], text: &str, written: Date) -> Letter
         .filter(|right| rights.contains(&right.id) && !named.contains(&right.article.as_str()))
         .map(|right| right.label.clone())
         .collect();
-    let due = long_date(due_date(written, law.rule.months));
+    let due = long_date(letter_due(law, written, by));
     LetterCheck {
         missing,
         no_deadline: (!text.contains(&due)).then_some(due),

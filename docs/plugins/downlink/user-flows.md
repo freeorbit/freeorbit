@@ -120,7 +120,7 @@ flowchart TD
   event -->|answer| answer[Tick what came]
   event -->|refused| refused[Note the reason]
   event -->|nothing by the due date| late[Late]
-  id --> proof[Proof sent. Deadline starts again]
+  id --> proof[Proof sent. Deadline runs again when it arrives]
   proof --> due
   ack --> due
   ext --> due
@@ -140,7 +140,7 @@ flowchart TD
   remind[Reminder letter] --> remindSent[Mark sent]
   remindSent --> answered{Answered in full?}
   answered -->|yes| done[Close as done]
-  answered -->|no, after about two weeks| complaint[Complaint to the regulator]
+  answered -->|no, after 14 days, or 30 in the UK| complaint[Complaint to the regulator]
   complaint --> complaintSent[Mark sent, note the reference]
   complaintSent --> outcome{Outcome}
   outcome -->|resolved| done

@@ -132,7 +132,7 @@ export function nextStep(view: RequestView, today: string): { what: string; late
   if (follow.remindedOn && follow.complainFrom) {
     return daysBetween(today, follow.complainFrom) > 0
       ? { what: `Next: if nothing comes by ${shortDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
-      : { what: "Next: two weeks since the reminder, so complain", late: Boolean(view.lateDays) };
+      : { what: "Next: the wait after the reminder is over, so complain", late: Boolean(view.lateDays) };
   }
   // A part answer says what is missing and what to do, late or not (D-DR-064); its
   // list row still says how late (E2E-004).

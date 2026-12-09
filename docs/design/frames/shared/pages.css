@@ -1390,7 +1390,7 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-.dr-Follow-faint {
+.dr-Follow-muted {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -1426,6 +1426,18 @@ label.dr-Requests-choice {
 .dr-Follow-complaint {
   min-height: 192px;
   resize: vertical;
+}
+
+/* A regulator that takes complaints only in its own language says so (DR-13, D-DR-080). */
+.dr-Follow-languageNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dr-Follow-languageNote > :is(svg, .i) {
+  flex: none;
+  color: var(--color-status-waiting);
 }
 /* The letter step's own styles, split from Requests.module.css (MOD-106). */
 

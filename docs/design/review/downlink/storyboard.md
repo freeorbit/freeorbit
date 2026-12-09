@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../plugins/downlink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send](#ask-and-send) (7) · [Wait](#wait) (7) · [Follow up](#follow-up) (2) · [Close and remove](#close-and-remove) (3) · [With the assistant](#with-the-assistant) (3)
+Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send](#ask-and-send) (7) · [Wait](#wait) (7) · [Follow up](#follow-up) (3) · [Close and remove](#close-and-remove) (3) · [With the assistant](#with-the-assistant) (3)
 
 ## Overview
 
@@ -240,6 +240,9 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send
 <td width="50%" valign="top"><a href="follow-up/dr-requests-reminder.png"><img src="follow-up/dr-requests-reminder.png" alt="dr-requests-reminder" width="100%"></a><br><b>29. dr-requests-reminder</b><br>DR-12</td>
 <td width="50%" valign="top"><a href="follow-up/dr-requests-complaint.png"><img src="follow-up/dr-requests-complaint.png" alt="dr-requests-complaint" width="100%"></a><br><b>30. dr-requests-complaint</b><br>DR-13</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="follow-up/dr-requests-complaint-language.png"><img src="follow-up/dr-requests-complaint-language.png" alt="dr-requests-complaint-language" width="100%"></a><br><b>31. dr-requests-complaint-language</b><br>DR-13</td>
+</tr>
 </table>
 
 29. **dr-requests-reminder** (DR-12). Bright Kettle, sent 10 Mar, due 10 Apr, late 34 days, at Follow up.
@@ -254,25 +257,29 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send
    - Sent 10 Mar, due 10 Apr, nothing by 14 May
    - What to attach: the request, kept by Downlink; no reminder or reply
    - Copy, "Open the complaint page", and "Mark complaint sent"
+31. **dr-requests-complaint-language** (DR-13). Bright Kettle, complaint, for `p-eu` living in Poland under the GDPR.
+   - The complaint to UODO, signed by Małgorzata Kühn-Wiśniewska
+   - Under its heading: "This regulator takes complaints in Polish." (D-DR-080)
+   - The rest as `dr-requests-complaint`
 
 ## Close and remove
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="close-and-remove/dr-close.png"><img src="close-and-remove/dr-close.png" alt="dr-close" width="100%"></a><br><b>31. dr-close</b><br>DR-14, DR-15</td>
-<td width="50%" valign="top"><a href="close-and-remove/dr-requests-closed.png"><img src="close-and-remove/dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>32. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-close.png"><img src="close-and-remove/dr-close.png" alt="dr-close" width="100%"></a><br><b>32. dr-close</b><br>DR-14, DR-15</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-requests-closed.png"><img src="close-and-remove/dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>33. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="close-and-remove/dr-confirm-remove.png"><img src="close-and-remove/dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>33. dr-confirm-remove</b><br>DR-17</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-confirm-remove.png"><img src="close-and-remove/dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>34. dr-confirm-remove</b><br>DR-17</td>
 </tr>
 </table>
 
-31. **dr-close** (DR-14, DR-15). Dialog over Requests: close the request to Fjordlys.
+32. **dr-close** (DR-14, DR-15). Dialog over Requests: close the request to Fjordlys.
    - An erasure, answered in full on 12 May
    - Done or given up, and a note
    - For a deletion, "Check again later"
    - 6 months (14 Nov 2026), Pick a date, or No check
-32. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed, three requests.
+33. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed, three requests.
    - Netflix done, its check due today
    - Tamarind Outfitters done, with a check ahead
    - Ostrava Lamps given up
@@ -281,7 +288,7 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send
    - "Check again on 3 Aug 2026" with Change and Drop it
    - The overview lists it from that day, with no notification
    - "Ask for a copy now", Reopen, and Remove in danger red
-33. **dr-confirm-remove** (DR-17). Dialog: remove Netflix, with its one request and the check on 14 May.
+34. **dr-confirm-remove** (DR-17). Dialog: remove Netflix, with its one request and the check on 14 May.
    - What is deleted from Freeorbit; older backups still hold it
    - A sent letter is not unsent, and the company is not contacted
    - Export first, Keep it, and Remove
@@ -291,24 +298,24 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (12) · [Ask and send
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-reply-ai.png"><img src="with-the-assistant/dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>34. dr-requests-reply-ai</b><br>DR-18</td>
-<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-rights-ai.png"><img src="with-the-assistant/dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>35. dr-requests-rights-ai</b><br>DR-19</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-reply-ai.png"><img src="with-the-assistant/dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>35. dr-requests-reply-ai</b><br>DR-18</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-rights-ai.png"><img src="with-the-assistant/dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>36. dr-requests-rights-ai</b><br>DR-19</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-letter-ai.png"><img src="with-the-assistant/dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>36. dr-requests-letter-ai</b><br>DR-20</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-letter-ai.png"><img src="with-the-assistant/dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>37. dr-requests-letter-ai</b><br>DR-20</td>
 </tr>
 </table>
 
-34. **dr-requests-reply-ai** (DR-18). Quillon Bank, answered in part, with the assistant open.
+35. **dr-requests-reply-ai** (DR-18). Quillon Bank, answered in part, with the assistant open.
    - The list narrows, each status under its name
    - "Is it complete?" beside What came; the user pasted the reply
    - The answer names what seems answered and what seems missing
    - It is a reading: ticks unchanged, text not kept
-35. **dr-requests-rights-ai** (DR-19). Larkspur Rail at Wait, due 28 May, with the assistant open.
+36. **dr-requests-rights-ai** (DR-19). Larkspur Rail at Wait, due 28 May, with the assistant open.
    - Two suggested prompts for the step, at the assistant's foot
    - The user asked whether a fee is allowed
    - The answer uses the UK GDPR and this request, and is not legal advice
-36. **dr-requests-letter-ai** (DR-20). Bright Kettle's letter, for a copy and a correction, reworded.
+37. **dr-requests-letter-ai** (DR-20). Bright Kettle's letter, for a copy and a correction, reworded.
    - The panel warns rewording can change what the letter asks in law
    - The name, address, and reference fields above the letters
    - The reworded letter sits above the user's own

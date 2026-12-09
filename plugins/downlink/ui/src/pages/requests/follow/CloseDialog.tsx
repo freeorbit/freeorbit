@@ -101,7 +101,7 @@ export function CloseDialog({
                 value={check}
                 onChange={setCheck}
               />
-              {check === "default" && suggested && <span className={styles.faint}>{shortDate(suggested.on)}</span>}
+              {check === "default" && suggested && <span className={styles.muted}>{shortDate(suggested.on)}</span>}
               {check === "pick" && (
                 <DateField optional
                   label="The day to check again"

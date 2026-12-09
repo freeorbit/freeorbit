@@ -20,16 +20,24 @@ pub struct Rule {
     pub extension_months: u32,
     pub post_days: u32,
     pub id_rule: IdRule,
+    /// Days after a reminder before Follow up turns to the complaint (DR-12, D-DR-079).
+    pub complaint_wait_days: u32,
     pub words: String,
     pub extension_words: String,
+    /// What the reminder's help says comes next, and in the UK that it is a
+    /// complaint to the company too (DR-12, D-DR-079).
+    pub reminder_words: String,
 }
 
 /// What proof of identity does to the deadline (DR-11).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum IdRule {
-    /// The clock starts again from the day the proof went.
+    /// A new period starts from the day the proof reaches the company (UK GDPR Art. 12A(2)).
     Restart,
+    /// The clock stops while the company waits for proof, and the days left
+    /// resume when it arrives (EDPB 01/2022 para. 159, D-DR-074).
+    Pause,
 }
 
 /// Where a complaint goes, for one country or one German state.
@@ -42,6 +50,9 @@ pub struct Regulator {
     pub name: String,
     pub complaint_page: String,
     pub address: Option<String>,
+    /// The language the regulator takes complaints in, when it takes no
+    /// other, such as "Polish" (DR-13, D-DR-080).
+    pub complaint_language: Option<String>,
     /// The datarequests.org record it was drafted from.
     pub source: String,
 }
@@ -127,6 +138,10 @@ pub struct LetterParts {
     pub sign_off: String,
     /// The reply when a company asks for more proof than it needs (DR-11).
     pub id_reply: String,
+    /// The ID reply's `{id_basis}` for a request sent by email (D-DR-078).
+    pub id_basis_email: String,
+    /// The same for a request sent by post or a web form.
+    pub id_basis_other: String,
     /// The reminder to a late or part answer (DR-12).
     pub reminder: String,
     /// The complaint to the regulator (DR-13).
@@ -165,6 +180,17 @@ pub struct Country {
     pub the: bool,
 }
 
+impl Country {
+    /// The name as a sentence says it, "the Netherlands" where it takes "the".
+    pub fn in_sentence(&self) -> String {
+        if self.the {
+            format!("the {}", self.name)
+        } else {
+            self.name.clone()
+        }
+    }
+}
+
 /// Every law, every country, and which law covers each country.
 #[derive(Debug)]
 pub struct Laws {
@@ -175,7 +201,7 @@ pub struct Laws {
 
 impl Laws {
     /// Read law files and a country list, checking that they agree.
-    pub fn parse(files: &[(&str, &str)], countries: &str) -> Result<Self, String> {
+    pub(crate) fn parse(files: &[(&str, &str)], countries: &str) -> Result<Self, String> {
         let mut laws = Vec::new();
         for (name, text) in files {
             let law: Law = toml::from_str(text).map_err(|err| format!("{name}: {err}"))?;
@@ -369,6 +395,43 @@ mod tests {
     }
 
     #[test]
+    fn the_gdpr_pauses_for_proof_and_the_uk_restarts_and_waits_a_month() {
+        // DR-11.8, DR-12.4, DR-12.10
+        let gdpr = shipped().law("gdpr").unwrap();
+        let uk = shipped().law("uk-gdpr").unwrap();
+        assert_eq!(gdpr.rule.id_rule, IdRule::Pause);
+        assert_eq!(uk.rule.id_rule, IdRule::Restart);
+        assert_eq!(gdpr.rule.complaint_wait_days, 14);
+        assert_eq!(uk.rule.complaint_wait_days, 30);
+        assert!(uk.letter.reminder.contains("section 164A"));
+        assert!(!gdpr.letter.reminder.contains("164A"));
+    }
+
+    #[test]
+    fn four_regulators_take_complaints_in_their_own_language_only() {
+        let languages: Vec<(&str, &str)> = shipped()
+            .laws
+            .iter()
+            .flat_map(|law| law.regulators.iter())
+            .filter_map(|regulator| {
+                regulator
+                    .complaint_language
+                    .as_deref()
+                    .map(|language| (regulator.country.as_str(), language))
+            })
+            .collect();
+        assert_eq!(
+            languages,
+            [
+                ("BG", "Bulgarian"),
+                ("HU", "Hungarian"),
+                ("LT", "Lithuanian"),
+                ("PL", "Polish")
+            ]
+        );
+    }
+
+    #[test]
     fn every_complaint_page_is_https() {
         for law in &shipped().laws {
             for regulator in &law.regulators {
@@ -421,6 +484,7 @@ mod tests {
             assert!(
                 law.letter.id_reply.contains("{sent_date}")
                     && law.letter.id_reply.contains("{name}")
+                    && law.letter.id_reply.contains("{id_basis}")
             );
             for blank in [
                 "{company}",
@@ -472,9 +536,9 @@ mod tests {
         let law = |id: &str| {
             format!(
                 "id = \"{id}\"\nname = \"x\"\nfull_name = \"x\"\nchecked = \"2026-11-04\"\n\
-                 [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\n\
-                 words = \"x\"\nextension_words = \"x\"\n\
-                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nreference_regulator = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\nid_reply = \"x\"\nreminder = \"x\"\ncomplaint = \"x\"\n\
+                 [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\ncomplaint_wait_days = 14\n\
+                 words = \"x\"\nextension_words = \"x\"\nreminder_words = \"x\"\n\
+                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nreference_regulator = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\nid_reply = \"x\"\nid_basis_email = \"x\"\nid_basis_other = \"x\"\nreminder = \"x\"\ncomplaint = \"x\"\n\
                  {rights}\
                  [[regulator]]\ncountry = \"NL\"\nname = \"x\"\ncomplaint_page = \"https://x.test\"\nsource = \"x\"\n"
             )

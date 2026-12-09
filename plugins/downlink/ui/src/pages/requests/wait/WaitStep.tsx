@@ -10,7 +10,7 @@ import type { FollowMode } from "../follow/followLines.ts";
 import { DueBox } from "./DueBox.tsx";
 import { IdBox } from "./IdBox.tsx";
 import { MarkForm } from "./MarkForm.tsx";
-import { canComplain, capLine, deadlineHelp, extensionHelp, marksFor } from "./dueLines.ts";
+import { canComplain, capLine, deadlineHelp, extensionHelp, idHelp, marksFor } from "./dueLines.ts";
 import { STATUS_LABEL } from "./progressLines.ts";
 import { Timeline } from "./Timeline.tsx";
 import { WhatCame } from "./WhatCame.tsx";
@@ -42,12 +42,12 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
         ),
     };
   } else if (follow.remindedOn) {
-    // A complaint can be started at any time; it is only suggested two weeks after the reminder (DR-12).
+    // A complaint can be started at any time; it is suggested once the law's wait after the reminder has passed (DR-12, D-DR-079).
     if (!follow.complainAny) return null;
     const ready = follow.complainFrom != null && follow.complainFrom <= today();
     title = `Reminder sent ${dayMonth(follow.remindedOn)}`;
     text = ready
-      ? "Two weeks have passed with nothing in full, so a complaint is the next step."
+      ? "The wait after your reminder has passed with nothing in full, so a complaint is the next step."
       : `If nothing comes by ${shortDate(follow.complainFrom ?? today())}, a complaint is the next step. You can complain now.`;
     action = { label: ready ? "Write the complaint" : "Complain now", go: () => onFollow("complaint") };
   } else if (view.status === "refused" && follow.canComplain) {
@@ -121,9 +121,7 @@ export function WaitStep({
     return (
       <div className={styles.panelBody}>
         <StepHelp stepId="wait-id" title="About proof of who you are">
-          A company may ask for proof when it is not sure the request is yours. The deadline pauses until you send it, then
-          starts again. It should ask only for what it needs: for an online account, a reply from your account's address or
-          a login is usually enough.
+          {idHelp(view)}
         </StepHelp>
         <RightsAsk id={view.id} step="wait" />
         <Timeline view={view} onView={onView} />

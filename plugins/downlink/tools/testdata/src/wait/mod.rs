@@ -115,6 +115,9 @@ pub const DATASETS: [Dataset; 1] = [Dataset {
         "downlink-medium-mix",
         "downlink-wait-proof-asked",
         "downlink-wait-proof-pushback",
+        "downlink-wait-post-sent",
+        "downlink-wait-de-by-weekend-asked",
+        "downlink-wait-uk-extended-asked",
     ],
     data: dataset_data,
 }];

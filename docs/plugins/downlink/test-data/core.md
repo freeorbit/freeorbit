@@ -28,3 +28,4 @@ The rules every flow area shares. Redrawn as tables on 2026-11-14 in chunk 38f. 
 | R-DR-91 | Never sent or stored | safety | After any company is removed, only its skip-list entry stays:<br>• its registered domains and its folded name, either of which matches<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
 | R-DR-68 | State | product | Details given to one company are offered to another as a choice, never filled in; that letter's fields stay blank until I pick | DR-07 | 2026-11-14 |
 | R-DR-88 | Evidence and citations | craft | Where-I-live fixtures hold a sent request, an unsent unedited letter, and an unsent edited letter with a canary, all at once, and assert each after every move | DR-02, DR-07 | 2026-11-14 |
+| R-DR-146 | Shipping | craft | A test that changes a law row, such as its regulator or its post days, loads a test copy, not the shipped rows, and never writes the copy into them | DR-09, DR-13 | 2026-12-09 |

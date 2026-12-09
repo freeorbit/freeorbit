@@ -107,7 +107,7 @@ test("after a reminder, a complaint, or closing, the next step says what comes (
   );
   assert.equal(
     nextStep(view({ ...late, follow: follow({ remindedOn: "2026-11-01", complainFrom: "2026-11-15" }) }), "2026-11-15").what,
-    "Next: two weeks since the reminder, so complain",
+    "Next: the wait after the reminder is over, so complain",
   );
   assert.equal(nextStep(view({ follow: follow({ complainedOn: "2026-11-20" }) }), "2026-11-21").what, "Next: wait for the regulator, which may take months");
   assert.equal(

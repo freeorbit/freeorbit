@@ -13,7 +13,7 @@ const row = (name: string, over: object) =>
 const late = (name: string, days: number) => row(name, { sentOn: "2026-09-29", due: "2026-10-29", status: "sent", lateDays: days, canRemind: true, canComplain: true });
 const due = (name: string, on: string) => row(name, { sentOn: "2026-10-09", due: on, status: "sent" });
 
-test("a late request's button names its follow-up: remind, then complain two weeks after (DR-12, DR-13)", () => {
+test("a late request's button names its follow-up: remind, then complain after the law's wait (DR-12, DR-13)", () => {
   const reminded = late("Brightcart", 20);
   Object.assign(reminded, { remindedOn: "2026-10-30", complainFrom: "2026-11-13", canRemind: false });
   assert.equal(suggest(lives, [reminded], "2026-11-05").action, "Open Brightcart");

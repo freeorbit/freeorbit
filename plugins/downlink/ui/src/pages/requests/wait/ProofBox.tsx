@@ -23,12 +23,12 @@ export function ProofBox({
   const [proofOn, setProofOn] = useState(today());
   const [thenDue, setThenDue] = useState<string | null>(null);
 
-  // The clock starts again from the proof's day, by the same rule as a letter by email.
+  // The clock runs again from the day the proof reaches them, by the law's rule (D-DR-074).
   useEffect(() => {
     let gone = false;
-    void unwrap(commands.downlinkDuePreview(view.id, proofOn, "email"))
+    void unwrap(commands.downlinkProofPreview(view.id, proofOn))
       .then((due) => {
-        if (!gone) setThenDue(due?.due ?? null);
+        if (!gone) setThenDue(due ?? null);
       })
       .catch(() => {
         // The preview is a help, so a failed one shows nothing; marking still reports its own error.

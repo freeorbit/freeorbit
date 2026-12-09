@@ -15,11 +15,13 @@ import {
   marksFor,
   monthWords,
   moreMonthWords,
+  idHelp,
   proofLines,
   wayWords,
 } from "./dueLines.ts";
 
-const gdpr = { months: 1, extensionMonths: 2, extensionWords: "Up to two more months for a complex request." };
+const gdpr = { months: 1, extensionMonths: 2, extensionWords: "Up to two more months.", idRule: "pause", reminderWords: "" } as const;
+const uk = { ...gdpr, idRule: "restart" } as const;
 const view = (over: object) =>
   ({
     sentOn: "2026-10-18",
@@ -39,12 +41,21 @@ test("periods are said from the law's own numbers (MOD-063)", () => {
   assert.equal(monthWords(3), "three months");
   assert.equal(moreMonthWords(2), "two more months");
   assert.equal(moreMonthWords(1), "one more month");
-  assert.equal(dueRuleLine(gdpr), "One month from the day they got it.");
-  assert.equal(dueRuleLine({ ...gdpr, months: 3 }), "Three months from the day they got it.");
+  assert.equal(dueRuleLine(gdpr), "One month from the day they got it, or the next working day.");
+  assert.equal(dueRuleLine({ ...gdpr, months: 3 }), "Three months from the day they got it, or the next working day.");
   assert.equal(dueRuleLine(null), "A request kept by hand has no due date.");
   assert.match(deadlineHelp("Northwind", gdpr), /within one month of getting your request\. It can take up to two more months .* within the first month\./);
   assert.match(deadlineHelp("Northwind", { ...gdpr, months: 3 }), /within three months .* within the first three months\./);
-  assert.equal(proofLines(gdpr).then, "Then it is due one month from that day.");
+  assert.match(deadlineHelp("Northwind", gdpr), /off a weekend, not a public holiday/);
+});
+
+test("proof resumes the days left under the GDPR and starts a new month in the UK (DR-11.3, D-DR-074)", () => {
+  assert.equal(proofLines(gdpr).paused, "The deadline is paused. When they get your proof, the days left start again.");
+  assert.equal(proofLines(uk).paused, "The deadline is paused. When they get your proof, a new month starts.");
+  assert.equal(proofLines(uk).then, "Then it is due one month from the day they get it.");
+  const help = idHelp(view({ law: "UK GDPR", periods: uk }));
+  assert.match(help, /under the UK GDPR a new month then starts\. If they asked for proof late, the clock may not have stopped at all\./);
+  assert.match(idHelp(view({ law: "GDPR", periods: gdpr })), /then the days left start again\./);
 });
 
 test("the due box says how it went and when they got it", () => {
