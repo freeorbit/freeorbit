@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-12-07
+Updated: 2026-12-09
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -53,6 +53,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-12-09: DS-APP-12 gains the macOS runs and what stays out of a release; rl-01 gains the macOS failure axis; G-APP-54 answered by D-APP-174 and G-APP-55 by D-APP-173; two glossary rows (APP-34, CH-92).
 - 2026-11-25: chunk 36's stories first covered at 39g2b's start: DS-APP-11 and DS-APP-13 widen, the `catalog-look-entry` classes, fixtures `appearance-catalog-reach`, `appearance-catalog-swapped` and `appearance-installed-tampered`, states `app-look-prefs`, `app-look-dusk` and `app-look-dim`, and R-APP-56 and R-APP-57, accepted 2026-11-26. G-APP-50 to G-APP-53 answered by D-APP-095 and APP-40.10, APP-41.8, APP-42.7 and .8; APP-39.13, APP-41.6 and .7 added (APP-26, APP-39 to APP-42).
 - 2026-11-25: APP-43 first covered at 39g2's start: DS-APP-13, the `look-file` and `look-file-pick` classes, fixtures `appearance-local-changed` and `appearance-local-same-name`, states `app-look-local` and `app-look-harbor`, and R-APP-55. G-APP-47 to G-APP-49 answered by D-APP-094 and APP-43.6 to .8; APP-43.9 and .10 added (APP-43).
 - 2026-11-25: DS-APP-1 gains the launch setting and four states, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume` and `app-paused-waiting-resume`; G-APP-12 widens to Resume; R-APP-05 dropped from launch.md's rules line. The designer's gap on Resume with the plugin off or waiting was already answered by D-APP-092 (APP-11).

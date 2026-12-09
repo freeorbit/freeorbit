@@ -608,6 +608,7 @@ As the maintainer, I want pushing a version tag to build the installers, so that
 Acceptance:
 
 - A tag `vX.Y.Z` on `main` builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build. Risk: high (irreversible)
+- Each build also makes the macOS app for Apple Silicon, and launches it once on the build machine. It stays out of every release until it is checked on a real Mac, and its failure does not stop the others.
 - The version is kept in one place. A version bump updates every copy, and the build stops when a copy or the tag disagrees. Risk: high (irreversible)
 - The checks run with `pnpm check` before a pull request, and again on GitHub for each pull request and each merge to main, in the Check workflow. The build does not repeat them.
 - Releases are cut from `main`. A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on.

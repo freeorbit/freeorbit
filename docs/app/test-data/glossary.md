@@ -4,6 +4,8 @@ Plain meanings for the words the app's test-data rows use.
 
 | Term | Plain meaning |
 | --- | --- |
+| Apple Silicon | Macs with Apple's own chips, M1 and later, rather than the older Intel ones |
+| AppImage and NSIS setup | The Linux app as one file that runs without installing, and the Windows installer program |
 | Journey | One user's path through a plugin, which can be paused for days |
 | Phase | One stage of a plugin's journey, such as Assess in Uplink or Ask in Downlink |
 | Promise | The first screen, saying what stays on this computer and what is sent only by choice |

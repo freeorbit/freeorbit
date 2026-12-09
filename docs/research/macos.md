@@ -2,6 +2,8 @@
 
 What a macOS release of Freeorbit would take, researched 2026-12-09 from the repo. Nothing here is decided: macOS is later (D-APP-006), and the roadmap lists it under Later. [repo] marks a finding read from the code or docs, [unchecked] one from general knowledge not checked on the web or on a Mac.
 
+Built so far: CH-92 builds the app in CI for Apple Silicon, ad-hoc signed, opens it once on the runner, and pins llama.cpp for it; the rest waits for CH-93 and a Mac (D-APP-173).
+
 ## Summary
 
 The app code is close to portable; the work is a Mac to build and test on, a release pipeline for it, and Apple's signing. Two choices decide whether it happens, both the owner's: a Mac to test on, and whether to pay for Apple's notarization.

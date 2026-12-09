@@ -54,6 +54,13 @@ fn shipped_runner() -> Option<CatalogRunner> {
             37_514_219,
             "e3d43788fed7b2e5983320975cb21d91fbc2579698a497f0f8cecbe9c029312b",
         )
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        // Metal on Apple Silicon, built in (CH-92).
+        (
+            "llama-b12017-bin-macos-arm64.tar.gz",
+            16_508_951,
+            "4cfa51501cc3c602b404f43682e713405b4b946847876c5081d0a3f93ff26914",
+        )
     } else {
         return None;
     };

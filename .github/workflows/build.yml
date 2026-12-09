@@ -39,7 +39,17 @@ jobs:
           - platform: windows
             runner: ubuntu-24.04
             files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          # Apple Silicon only, ad-hoc signed, and never released yet: Sign
+          # and stage takes no macOS file until a Mac has checked it (CH-93,
+          # D-APP-173). The smoke run's screenshot is kept beside it.
+          - platform: macos
+            runner: macos-14
+            files: |
+              target/release/bundle/dmg/*.dmg
+              .cache/smoke/*.png
     runs-on: ${{ matrix.runner }}
+    # A macOS failure leaves Build passing, so it never holds up a release.
+    continue-on-error: ${{ matrix.platform == 'macos' }}
     timeout-minutes: 60
     env:
       CI: "true"
@@ -160,6 +170,32 @@ jobs:
         if: matrix.platform == 'windows'
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
+      - name: Build the macOS app
+        if: matrix.platform == 'macos'
+        run: pnpm tauri build --bundles app,dmg -- --locked
+
+      # No one has a Mac to try it on yet, so the runner's own desktop opens
+      # the built app, checks it is still running after 20 s, and keeps a
+      # screenshot of what it drew. A fresh data folder shows the privacy
+      # promise first.
+      - name: Open the macOS app once
+        if: matrix.platform == 'macos'
+        run: |
+          set -euo pipefail
+          app=$(find target/release/bundle/macos -maxdepth 1 -name '*.app' | head -n 1)
+          [ -n "$app" ] || { echo "No .app was built."; exit 1; }
+          name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
+          codesign --verify --verbose=2 "$app"
+          mkdir -p .cache/smoke
+          open "$app"
+          sleep 20
+          if ! pgrep -x "$name" > /dev/null; then
+            echo "$name was not running 20 s after it opened."
+            exit 1
+          fi
+          screencapture -x .cache/smoke/macos-first-run.png || echo "No screenshot: the runner refused screen capture."
+          pkill -x "$name" || true
+
       - name: Name the artifact
         id: name
         env:
@@ -171,7 +207,7 @@ jobs:
           if [ "$REF_TYPE" = tag ]; then
             echo "artifact=installers-$REF_NAME-$PLATFORM" >> "$GITHUB_OUTPUT"
           else
-            echo "artifact=test-installers-${SHA::8}-$PLATFORM" >> "$GITHUB_OUTPUT"
+            echo "artifact=test-installers-${SHA:0:8}-$PLATFORM" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
