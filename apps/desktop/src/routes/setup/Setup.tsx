@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import {
-  appWindow,
   commands,
   unwrap,
   useAction,
@@ -17,7 +16,7 @@ import { openingStep, STEPS, type Step } from "../../app/setupRules.ts";
 import { AppLogo } from "../../shell/AppLogo.tsx";
 // The setup is part of first run, drawn on the same full-screen layout (D-DS-185).
 import styles from "../first-run/FirstRun.module.css";
-import { AccentRow, LookChoiceRow, LookPicker, MotionRow, ThemeRow, TitleBarRow, useLookSave } from "../settings/AppearanceSection.tsx";
+import { AccentRow, LookChoiceRow, LookPicker, MotionRow, ThemeRow, TitleBarRow, useFrame, useLookSave } from "../settings/AppearanceSection.tsx";
 import { UpdateCheckRow } from "../settings/UpdatesGroup.tsx";
 import { settingsLink } from "../settings/sections.ts";
 
@@ -32,14 +31,10 @@ export function Setup({ again = false }: { again?: boolean }) {
   const navigate = useNavigate();
   const { busy, error, run } = useAction();
   const [local, setLocal] = useState<Step>("look");
-  const [framed, setFramed] = useState<boolean | null>(null);
+  const frame = useFrame();
   const [updates, setUpdates] = useState<UpdateState | null>(null);
 
   useEffect(() => {
-    appWindow
-      .framed()
-      .then(setFramed)
-      .catch(() => setFramed(null));
     unwrap(commands.updateState())
       .then(setUpdates)
       .catch(() => setUpdates(null));
@@ -49,7 +44,7 @@ export function Setup({ again = false }: { again?: boolean }) {
   const index = STEPS.indexOf(step);
   const save = (action: () => Promise<AppState>) => run(async () => setState(await action()));
   const { choose, setLook } = useLookSave(save);
-  const restartWaits = titleBarNote(state.look.titleBar, framed).waiting;
+  const restartWaits = titleBarNote(state.look.titleBar, frame.framed, frame.fixed).waiting;
 
   async function go(to: Step) {
     if (again) setLocal(to);
@@ -98,6 +93,7 @@ export function Setup({ again = false }: { again?: boolean }) {
             <MotionRow motion={state.look.motion} reduced={reducedMotion} busy={busy} onChange={(on) => setLook("motion", on ? "reduce" : "full")} />
             <TitleBarRow
               titleBar={state.look.titleBar}
+              frame={frame}
               busy={busy}
               restart={false}
               onChange={(on) => setLook("titleBar", on ? "system" : "own")}

@@ -25,6 +25,8 @@ export const commands = {
 	windowMenu: () => __TAURI_INVOKE<void>("window_menu"),
 	/**  Restart the app, so a changed Title bar takes effect (D-DS-176). */
 	restartApp: () => __TAURI_INVOKE<void>("restart_app"),
+	/**  Whether the Title bar choice is hidden, as the system's frame is fixed. */
+	titleBarFixed: () => __TAURI_INVOKE<boolean>("title_bar_fixed"),
 	/**
 	 *  What the app needs at launch: the privacy answer, the look, and the AI
 	 *  settings (APP-01).

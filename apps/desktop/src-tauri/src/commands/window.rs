@@ -21,7 +21,7 @@ pub fn open_main(app: &AppHandle, still: bool) -> tauri::Result<()> {
         .try_state::<Core>()
         .and_then(|core| core.app_state().ok())
         .is_none_or(|state| state.look.title_bar == TitleBar::Own);
-    let framed = cfg!(target_os = "macos") || !own;
+    let framed = TITLE_BAR_FIXED || !own;
     let builder = WebviewWindowBuilder::from_config(app, &config)?.decorations(framed);
     // A debug build the test tools start holds still, so a screen is shot at
     // rest, as its frame is drawn: no transition is caught halfway.
@@ -33,6 +33,18 @@ pub fn open_main(app: &AppHandle, still: bool) -> tauri::Result<()> {
     let window = builder.build()?;
     keep_clicks(&window);
     Ok(())
+}
+
+/// Whether the system always draws the window's frame here, so the Title bar
+/// choice is not offered: macOS, until a Mac can test the app's own (Q-154,
+/// D-DS-220).
+const TITLE_BAR_FIXED: bool = cfg!(target_os = "macos");
+
+/// Whether the Title bar choice is hidden, as the system's frame is fixed.
+#[tauri::command]
+#[specta::specta]
+pub fn title_bar_fixed() -> bool {
+    TITLE_BAR_FIXED
 }
 
 /// Restart the app, so a changed Title bar takes effect (D-DS-176).

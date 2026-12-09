@@ -41,16 +41,32 @@ export function releaseUrl(tag, name) {
   return `${RELEASES}/${tag}/${encodeURIComponent(name)}`;
 }
 
+/**
+ * Whether a release takes the macOS app: off until a real Mac has checked it
+ * (CH-94, D-APP-177). Build makes it either way; Sign and stage gathers only
+ * the endings `INSTALLERS` names, so it never reaches a draft or the feed.
+ */
+export const MACOS_RELEASED = false;
+
 // The updater platform each installer serves, by how its file name ends. The
 // site's download button reads the same platform names (site/src/scripts/feed.ts).
-export const INSTALLERS = [
+// The macOS entry is the updater's packed app, which Build makes beside the dmg.
+export const PLATFORMS = [
   { platform: "linux-x86_64", ending: ".AppImage" },
   { platform: "windows-x86_64", ending: "-setup.exe" },
+  { platform: "darwin-aarch64", ending: ".app.tar.gz", macos: true },
 ];
 
+/** The platforms a release takes, as `MACOS_RELEASED` says. */
+export function released(macos = MACOS_RELEASED) {
+  return PLATFORMS.filter((entry) => macos || !entry.macos).map(({ platform, ending }) => ({ platform, ending }));
+}
+
+export const INSTALLERS = released();
+
 /** The one installer for each platform in a list of file names. Throws when one is missing or doubled. */
-export function installers(names) {
-  return INSTALLERS.map(({ platform, ending }) => {
+export function installers(names, list = INSTALLERS) {
+  return list.map(({ platform, ending }) => {
     const found = names.filter((name) => name.endsWith(ending));
     if (found.length !== 1) throw new Error(`expected one *${ending}, found ${found.length}`);
     return { platform, name: found[0] };
@@ -99,10 +115,15 @@ export async function stage(dir, tag, publicKey, { changelog, readme, updateSour
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { dir: { type: "string" }, tag: { type: "string" } } });
+  const { values } = parseArgs({ options: { dir: { type: "string" }, tag: { type: "string" }, endings: { type: "boolean" } } });
+  // Sign and stage gathers only these, one ending a line.
+  if (values.endings) {
+    for (const { ending } of INSTALLERS) console.log(ending);
+    return;
+  }
   const publicKey = process.env.UPDATE_PUBLIC_KEY ?? "";
   if (!values.dir || !values.tag || !publicKey) {
-    console.log("Use: UPDATE_PUBLIC_KEY=<key> feed.mjs --dir <folder> --tag <vX.Y.Z>");
+    console.log("Use: UPDATE_PUBLIC_KEY=<key> feed.mjs --dir <folder> --tag <vX.Y.Z>, or feed.mjs --endings");
     process.exit(1);
   }
   try {

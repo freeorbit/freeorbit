@@ -4,6 +4,7 @@ Plain meanings for the words the app's test-data rows use.
 
 | Term | Plain meaning |
 | --- | --- |
+| Title bar | The strip along the top of a window with its name and its close, minimise, and maximise buttons; the system's is drawn by the desktop, not the app |
 | Apple Silicon | Macs with Apple's own chips, M1 and later, rather than the older Intel ones |
 | AppImage and NSIS setup | The Linux app as one file that runs without installing, and the Windows installer program |
 | Journey | One user's path through a plugin, which can be paused for days |

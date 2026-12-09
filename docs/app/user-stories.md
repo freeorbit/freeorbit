@@ -511,6 +511,8 @@ Acceptance:
 - The step finishes with AI off.
 - Reset to defaults keeps every look and theme I installed or loaded; it only stops using them.
 - Each look draws the window's title bar, with the window's buttons in the page's header row. Under Appearance, Use the system title bar shows my system's own frame instead, from the next time the app opens.
+- On macOS the system always draws the window's frame, so Use the system title bar is not offered there.
+- Changing the title bar says, beside the choice, that it applies the next time the app opens.
 
 ### APP-40. Find and install a community look or theme
 
@@ -537,12 +539,12 @@ Acceptance:
 
 - An update to an installed look or theme shows in the catalog as for plugins (APP-05). It does not install until I say so.
 - An update that would fail the checks of APP-40 is not offered, and the version I have keeps working.
-- Removing the look I use puts back Breeze and its default theme, and says so. Removing a theme I use under a community look keeps that look with its own default theme. My accent, density, text size, and font stay.
+- Removing the look I use puts back Freeorbit, the default look, and says so. Removing a theme I use under a community look keeps that look with its own default theme. My accent, density, text size, and font stay.
 - Removing deletes nothing else: no plugin data, no journey, no other setting.
 - The step finishes with AI off.
 - Looking for updates to my looks and themes sends nothing about me, not even which ones I have.
 - If installing an update stops partway, the version I had is still installed and still in use.
-- If an app update tightens the checks and a look I installed no longer passes, it is set aside: Breeze comes back with one sentence why, and the look works again when a version that passes comes.
+- If an app update tightens the checks and a look I installed no longer passes, it is set aside: Freeorbit, the default look, comes back with one sentence why, and the look works again when a version that passes comes.
 
 ### APP-42. A look or theme cannot harm me
 

@@ -46,6 +46,7 @@ jobs:
             runner: macos-15
             files: |
               target/release/bundle/dmg/*.dmg
+              target/release/bundle/macos/*.app.tar.gz
               .cache/smoke/*.png
     runs-on: ${{ matrix.runner }}
     # A macOS failure leaves Build passing, so it never holds up a release.
@@ -174,27 +175,34 @@ jobs:
         if: matrix.platform == 'macos'
         run: pnpm tauri build --bundles app,dmg -- --locked
 
+      # The updater installs a packed app, named after the dmg so each version
+      # differs. COPYFILE_DISABLE keeps macOS's ._ files out of the archive.
+      - name: Pack the macOS app for the updater
+        if: matrix.platform == 'macos'
+        run: |
+          set -euo pipefail
+          dmg=$(find target/release/bundle/dmg -maxdepth 1 -name '*.dmg' | head -n 1)
+          app=$(find target/release/bundle/macos -maxdepth 1 -name '*.app' | head -n 1)
+          packed="target/release/bundle/macos/$(basename "${dmg%.dmg}").app.tar.gz"
+          COPYFILE_DISABLE=1 tar -czf "$packed" -C "$(dirname "$app")" "$(basename "$app")"
+          tar -tzf "$packed" | grep -q '/Contents/MacOS/' || { echo "The packed app has no Contents/MacOS."; exit 1; }
+
+      # The test-data tool seeds the scenarios the shots open on. A release
+      # build shares the app's compiled crates, so it adds little time.
+      - name: Build the test-data tool
+        if: matrix.platform == 'macos'
+        run: cargo build --release --locked -p freeorbit-testdata
+
       # No one has a Mac to try it on yet, so the runner's own desktop opens
-      # the built app, checks it is still running after 20 s, and keeps a
-      # screenshot of what it drew. A fresh data folder shows the privacy
-      # promise first.
-      - name: Open the macOS app once
+      # the built app on a fresh install and on a few scenarios, checks each is
+      # still running after 20 s, and keeps a screenshot of each (D-APP-177).
+      - name: Open the macOS app and shoot its screens
         if: matrix.platform == 'macos'
         run: |
           set -euo pipefail
           app=$(find target/release/bundle/macos -maxdepth 1 -name '*.app' | head -n 1)
           [ -n "$app" ] || { echo "No .app was built."; exit 1; }
-          name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
-          codesign --verify --verbose=2 "$app"
-          mkdir -p .cache/smoke
-          open "$app"
-          sleep 20
-          if ! pgrep -x "$name" > /dev/null; then
-            echo "$name was not running 20 s after it opened."
-            exit 1
-          fi
-          screencapture -x .cache/smoke/macos-first-run.png || echo "No screenshot: the runner refused screen capture."
-          pkill -x "$name" || true
+          tools/release/mac-shots.sh "$app" target/release/freeorbit-testdata .cache/smoke
 
       - name: Name the artifact
         id: name

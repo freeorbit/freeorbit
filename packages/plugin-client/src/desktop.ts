@@ -122,6 +122,8 @@ export const appWindow = {
   close: () => getCurrentWindow().close(),
   /** Whether the system draws the window's frame; false when the app draws its own title bar. */
   framed: () => getCurrentWindow().isDecorated(),
+  /** Whether the system always draws the frame here, so the Title bar choice is hidden (D-DS-220). */
+  titleBarFixed: () => commands.titleBarFixed(),
   /** The system's window menu, where the drag area was right-clicked. */
   menu: () => commands.windowMenu(),
   watch(onChange: (state: { maximized: boolean; focused: boolean }) => void): () => void {

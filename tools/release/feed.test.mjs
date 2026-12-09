@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { feed, installers, keyProblem, RELEASES, stage, updateConstant } from "./feed.mjs";
+import { feed, INSTALLERS, installers, keyProblem, MACOS_RELEASED, released, RELEASES, stage, updateConstant } from "./feed.mjs";
 import { changelogSection, NO_UPDATES, notesFooter, notesProblems, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { signedFolder, testKey, testSignature } from "./test-keys.mjs";
@@ -44,6 +44,17 @@ test("each platform needs exactly one installer", () => {
   ]);
   assert.throws(() => installers(["a.AppImage"]), /setup\.exe, found 0/);
   assert.throws(() => installers(["a.AppImage", "b.AppImage", "a-setup.exe"]), /AppImage, found 2/);
+});
+
+test("a release takes no macOS file until a Mac has checked it (APP-34.2, D-APP-177)", () => {
+  assert.equal(MACOS_RELEASED, false);
+  assert.deepEqual(INSTALLERS.map(({ platform }) => platform), ["linux-x86_64", "windows-x86_64"]);
+  // A packed Mac app beside the others is left out, not counted against them.
+  const names = ["a.AppImage", "a_x64-setup.exe", "a_aarch64.app.tar.gz"];
+  assert.equal(installers(names).length, 2);
+  // Once switched on, it is one more platform that must be there.
+  assert.deepEqual(installers(names, released(true))[2], { platform: "darwin-aarch64", name: "a_aarch64.app.tar.gz" });
+  assert.throws(() => installers(names.slice(0, 2), released(true)), /app\.tar\.gz, found 0/);
 });
 
 test("the feed gives each file its full address on the release", () => {

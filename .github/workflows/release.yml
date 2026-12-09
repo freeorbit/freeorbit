@@ -82,10 +82,15 @@ jobs:
           github-token: ${{ github.token }}
           path: .cache/artifact
 
+      # Only the endings feed.mjs names: the macOS app waits for MACOS_RELEASED
+      # (D-APP-177), so its dmg, packed app, and screenshot stay behind.
       - name: Gather the installers
         run: |
+          set -euo pipefail
           mkdir -p "$STAGE"
-          find .cache/artifact -type f \( -name '*.AppImage' -o -name '*-setup.exe' \) -exec mv -t "$STAGE" {} +
+          node tools/release/feed.mjs --endings | while read -r ending; do
+            find .cache/artifact -type f -name "*$ending" -exec mv -t "$STAGE" {} +
+          done
 
       - name: Sign
         env:

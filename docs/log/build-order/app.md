@@ -208,5 +208,9 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 
 ### CH-93
 
-- Scope, beyond the row: on macOS the Title bar row and the setup's title bar step wait for a restart forever, as the window is always framed there (`open_main`), so they hide or say so, with Q-154; Settings › Updates finds no `darwin-aarch64` in the feed until the release adds one; the glass panels' `backdrop-filter` needs its `-webkit-` form before Safari 18; the menu bar, the data folder, and save dialogs checked on the Mac.
+- Done 2026-12-09: run 48233043509 opened the Mac app on a fresh install, the resume offer, Uplink's Accounts, and the catalog; the deep screen run held 12 older screens under Q-170.
+- Scope: a `title_bar_fixed` flag hides the Title bar row and setup's choice on macOS (D-DS-220); `minimumSystemVersion` 14.0; the macOS job also packs the updater's `.app.tar.gz`; `feed.mjs` lists `darwin-aarch64` behind a switch left off, and Sign and stage gathers only what the switch lets in; the Mac runner seeds a few scenarios and shoots each first screen. The glass needs no `-webkit-` change: the one `backdrop-filter`, the status bar's, has both forms.
 
+### CH-94
+
+- Scope: on a real Mac, the desktop checklist, the keychain prompt, the menu bar, the data folder, and save dialogs; Q-154 and Q-168; the release switch on; the site's macOS download with the System Settings steps (D-APP-175); Settings › Updates against a feed with `darwin-aarch64`.

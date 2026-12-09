@@ -2,7 +2,7 @@
 
 What a macOS release of Freeorbit would take, researched 2026-12-09 from the repo. Nothing here is decided: macOS is later (D-APP-006), and the roadmap lists it under Later. [repo] marks a finding read from the code or docs, [unchecked] one from general knowledge not checked on the web or on a Mac.
 
-Built so far: CH-92 builds the app in CI for Apple Silicon, ad-hoc signed, opens it once on the runner, and pins llama.cpp for it. On 2026-12-09 the runner's screenshot showed the privacy promise in Nebula, with the sky, the system frame, and the menu bar; the rest waits for CH-93 and a Mac (D-APP-173).
+Built so far: CH-92 builds the app in CI for Apple Silicon, ad-hoc signed, and pins llama.cpp for it; CH-93 hides the title bar choice, sets macOS 14 as the floor, adds macOS to the feed behind `MACOS_RELEASED`, and shoots four screens on the runner. Notarization is declined (D-APP-175). On 2026-12-09 the runner's screenshot showed the privacy promise in Nebula, with the sky, the system frame, and the menu bar; the rest waits for CH-93 and a Mac (D-APP-173).
 
 ## Summary
 

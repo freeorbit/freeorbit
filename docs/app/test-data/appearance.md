@@ -10,21 +10,24 @@ It relies on the `look-file` classes in [formats.md](formats.md#input-classes). 
 ### DS-APP-11. Windows and long text
 
 Covers: APP-22, APP-25, APP-26, APP-39
-Starts from: `app-small`, `app-medium`, `app-look-prefs`, `app-look-dusk`
+Starts from: `app-small`, `app-medium`, `app-look-prefs`, `app-look-dusk`, `app-look-system-bar`
 
 | | |
 | --- | --- |
 | Seed and size | `1114`, medium |
 | Window sizes | 800×560, 1099×700, 1100×700, 1920×1080 |
 | Long text | A 300-character service name with no spaces; a 40-column table; an 8-task guide (DS-APP-3) |
-| Edges | Each at 1100×700 and 1920×1080:<br>• Uplink's Checklist with its list and the open service<br>• Uplink's Tell with 12 people and a 40-line message<br>• one person's name 300 characters with no spaces<br>• the assistant panel open |
+| Edges | The page's header row with the window's buttons, in each look, at 800×560<br>Each at 1100×700 and 1920×1080:<br>• Uplink's Checklist with its list and the open service<br>• Uplink's Tell with 12 people and a 40-line message<br>• one person's name 300 characters with no spaces<br>• the assistant panel open |
 | Widths dragged | Each edge at and one past its limits:<br>• list 239, 240, 600, 601<br>• assistant panel 279, 280, 600, 601<br>• a list's item held at 480, tried at 479<br>• the page beside the assistant held at 720, tried at 719<br>• at 1100×700, the list and the assistant panel both open |
-| Appearance choices | Pairwise, on each edge at 800×560 and 1920×1080:<br>• look: Breeze, or Harbor from `app-look-dusk`, with its corners<br>• its themes, and Light or Dark<br>• the accent, density, text size, and font<br>The system font is `Tidewater Sans`, set in the run's temp home (R-APP-06)<br>Contrast is checked for every theme, mode, and accent: 32 in all |
+| Appearance choices | Pairwise, on each edge at 800×560 and 1920×1080:<br>• look: Freeorbit, the default, with Nebula and its own corners<br>• or Breeze, or Harbor from `app-look-dusk`, with its corners<br>• its themes, and Light or Dark<br>• the accent, density, text size, and font<br>The system font is `Tidewater Sans`, set in the run's temp home (R-APP-06)<br>Contrast is checked for every theme, mode, and accent; Nebula's 8 join the count |
+| Title bar | Linux and Windows: the look's own, or the system's<br>• set under Appearance<br>• seen only after a real quit and relaunch (R-APP-17)<br>macOS: no choice under Appearance; the system's frame in every look |
 | AI | Off, no model downloaded |
 
 A passing run shows each dragged width inside its limits, a long name wrapping in a 240-wide list, and the same widths after a real quit and relaunch. A double-click or Enter puts the default width back. With AI off, the list and Tell edges work the same.
 
-Each screen holds the same things in the same order in Breeze and Harbor. Reset to defaults gives Breeze with its Breeze theme, Dark, Blue, Comfortable, Noto Sans, Normal, and Breeze corners. The data folder's hash changes only in the appearance setting (R-APP-40).
+Each screen holds the same things in the same order in Freeorbit, Breeze, and Harbor, and with the system's title bar after a relaunch, still fitting at 800×560; until the relaunch, choosing it changes nothing on screen. The data folder's hash changes only in the appearance setting (R-APP-40).
+
+Reset to defaults gives Freeorbit with Nebula, Dark, Amber, Comfortable, Noto Sans, Normal, and its own corners, and the look's own title bar from the next launch. Harbor, Harbor Dusk, and Fjord stay listed, after Freeorbit and Breeze, but unused.
 
 ### DS-APP-13. Look and theme files
 
@@ -86,6 +89,7 @@ A passing run shows:
 | `app-look-harbor` | `app-small`; Harbor installed from `catalog.test` and in use; Tide not loaded |
 | `app-look-prefs` | `app-small`; Light, Amber, Compact, Large text, the system font, the Sage theme, and Round corners; `catalog.test` on its first index |
 | `app-look-dusk` | `app-look-prefs`; Harbor 1.0, Harbor Dusk 1.0, and Fjord 1.0 installed from `catalog.test`; Harbor in use with Harbor Dusk and Square corners |
+| `app-look-system-bar` | `app-small` on Linux or Windows; Use the system title bar turned on, then a real quit |
 | `app-look-dim` | `app-look-prefs` with Small text; `tide-dim` loaded from `Looks/` and in use |
 
 ## Rules

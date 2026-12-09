@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-221 | 2026-12-09 | Removing or setting aside the community look in use puts back Freeorbit, the default look, as Reset to defaults does (G-APP-56). | Ken, 2026-12-09: Freeorbit is the default since D-DS-164; the flow and APP-41 still said Breeze. | active |
+| D-DS-220 | 2026-12-09 | On macOS the Use the system title bar row and setup's title bar choice are hidden, as the system always draws the frame there until Q-154. | Ken, 2026-12-09: the row would wait for a restart forever; it hides as Add to the app menu does off Linux (APP-48). | active |
 | D-DS-219 | 2026-12-07 | Accept the redrawn Update row, with the notes in a scrolling box? Accept as drawn | Summary, headings as section labels, bulleted entries, bold area names, in the Inset well, at most 240px tall, then it scrolls. | active |
 | D-DS-218 | 2026-12-06 | app-confirm-update's frame is redrawn from the app with a Guides run running: Running now names it, and the button says Pause and install. | The frame drew the no-job dialog its row did not describe (Q-145); Ken chose the redraw 2026-12-06, CH-88. | active |
 | D-DS-217 | 2026-12-06 | Below the breakpoint the catalog's list shows whole above the open plugin; other list-detail pages keep it at most 42% of the window (CH-87, Q-131). | The catalog's few rows are the page's point; at 800 by 560 the 42% box cut Downlink and hid Coming later. Ken, ch87-start page, 2026-12-06. | active |

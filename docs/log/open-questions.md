@@ -59,6 +59,7 @@ None.
 | Q-155 | Which scenarios should hold two moments their frames draw: a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
 | Q-158 | On GNOME on Wayland, does Reduce motion follow the system when its animations are off? | developer | developer | none | 2026-12-01 |
 | Q-168 | On Windows and macOS, should Solid panels follow the system's reduce-transparency setting, as Reduce motion follows its own? | designer | developer | APP-26 | 2026-12-06 |
+| Q-170 | Which of the 12 screens CH-93's deep run held are faults to fix, and which frames to redraw? | designer | developer | none | 2026-12-09 |
 
 - **Q-047.** The checks only Ken can run, with a real account at each provider and his own Takeout (D-WF-011). Everything passes on synthetic data and GreenMail today, so these stay unverified for real use until done. Merged from 19 questions on 2026-11-27; each keeps its old ID here.
   - Q-047: Are the providers' privacy and encryption lines right? The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
@@ -108,3 +109,7 @@ None.
   - Revisit when: an installed GNOME on Wayland is available, or a chunk changes how the app reads the system's motion setting.
 - **Q-168.** D-DS-215 keeps Solid panels a plain Off and On, since WebKitGTK on Linux matches neither value of `prefers-reduced-transparency`. Windows has Transparency effects, and WebView2 may report it; neither was checked.
   - Revisit when: a Windows machine or a Mac is available, or a chunk prepares the first published Windows or macOS release.
+- **Q-170.** Revisit when: a screen-fix chunk starts, or one of these pages changes
+  - Held by CH-93's deep run, 2026-12-09, each read in full; no CH-93 change reaches them.
+  - State faults: `gmail-imap-connected` and `gmail-imap-over-takeout` show Disconnected (a live IMAP stand-in?); `gmail-move-skipped-both` offers Connect again with mail done; `gmail-copy-fast-live` says 11% in the step and 10% on the bar; `app-confirm-update`'s status bar has no counts; `gmail-retire-delete-warned` shows no warning.
+  - Scroll or frame drifts: `gm-accounts-added` (list scrolled to the add row), `gm-accounts-tell-guided` (help strip hidden), `app-catalog-tools` (tools scrolled), `gmail-move-label-dropped` (no failing folder in view), `gm-overview-running` (the frame shows nothing running; the app is right).

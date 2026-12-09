@@ -93,6 +93,12 @@ pub fn all() -> Vec<Scenario> {
             build: uplink_off,
         },
         Scenario {
+            name: "app-look-system-bar",
+            about: "app-small with Use the system title bar on (APP-39.14): on Linux and Windows the next launch draws the system's frame.",
+            states: &["app-look-system-bar"],
+            build: look_system_bar,
+        },
+        Scenario {
             name: "app-uplink-kept",
             about: "app-small with Uplink uninstalled and its data kept.",
             states: &["app-uplink-kept"],
@@ -207,6 +213,13 @@ fn downlink_listed(core: &Core) -> Result<(), CoreError> {
 fn uplink_off(core: &Core) -> Result<(), CoreError> {
     small(core)?;
     core.set_enabled(UPLINK, false)
+}
+
+fn look_system_bar(core: &Core) -> Result<(), CoreError> {
+    small(core)?;
+    let mut look = core.app_state()?.look;
+    look.title_bar = freeorbit_core::TitleBar::System;
+    core.set_look(&look).map(|_| ())
 }
 
 fn uplink_kept(core: &Core) -> Result<(), CoreError> {
