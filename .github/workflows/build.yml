@@ -43,7 +43,7 @@ jobs:
           # and stage takes no macOS file until a Mac has checked it (CH-93,
           # D-APP-173). The smoke run's screenshot is kept beside it.
           - platform: macos
-            runner: macos-14
+            runner: macos-15
             files: |
               target/release/bundle/dmg/*.dmg
               .cache/smoke/*.png
