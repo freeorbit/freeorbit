@@ -45,6 +45,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app_menu::remove_app_menu,
         commands::window::window_menu,
         commands::window::restart_app,
+        commands::window::title_bar_fixed,
         commands::app::app_state,
         commands::app::accept_privacy,
         commands::app::set_setup_step,

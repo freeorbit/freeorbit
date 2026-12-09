@@ -226,9 +226,28 @@ export function MotionRow({
 }
 
 /**
+ * How the window was framed at launch, and whether the system always frames
+ * it here, as on macOS (D-DS-220). `framed` is null until the window has said.
+ */
+export function useFrame(): { framed: boolean | null; fixed: boolean } {
+  const [frame, setFrame] = useState<{ framed: boolean | null; fixed: boolean }>({ framed: null, fixed: false });
+  useEffect(() => {
+    let live = true;
+    Promise.all([appWindow.framed(), appWindow.titleBarFixed()])
+      .then(([framed, fixed]) => live && setFrame({ framed, fixed }))
+      .catch(() => live && setFrame({ framed: null, fixed: false }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return frame;
+}
+
+/**
  * Use the system title bar (APP-39.14). The window keeps the frame it opened
  * with, so a change waits for the next launch, and Restart now applies it
  * (D-DS-176). The setup offers the restart once it is finished instead (APP-46).
+ * Where the system always draws the frame, the row is not shown (APP-39.15).
  */
 export function TitleBarRow({
   titleBar,
@@ -241,14 +260,9 @@ export function TitleBarRow({
   onChange: (on: boolean) => void;
   restart?: boolean;
 }) {
-  const [framed, setFramed] = useState<boolean | null>(null);
-  useEffect(() => {
-    appWindow
-      .framed()
-      .then(setFramed)
-      .catch(() => setFramed(null));
-  }, []);
-  const { waiting, note } = titleBarNote(titleBar, framed);
+  const { framed, fixed } = useFrame();
+  const { waiting, note } = titleBarNote(titleBar, framed, fixed);
+  if (fixed) return null;
   return (
     <FormRow label="Use the system title bar" note={note}>
       <Switch label="Use the system title bar" checked={titleBar === "system"} disabled={busy} showState onChange={onChange} />

@@ -182,7 +182,7 @@ flowchart TD
   prefs --> applied[Shell and every plugin drawn in it at once]
   applied --> nextLaunch[Still in effect next launch]
   applied --> reset{Reset to defaults?}
-  reset -->|yes| breeze[Breeze, its default theme, default preferences]
+  reset -->|yes| freeorbit[Freeorbit, Nebula, default preferences]
 ```
 
 A look changes how pieces are drawn, never what a screen holds. No plugin changes.
@@ -201,7 +201,7 @@ flowchart TD
   listed --> use[I choose it there, APP-39]
   listed --> remove[Remove later]
   remove --> back{It was in use?}
-  back -->|yes| breeze[Breeze and its default theme]
+  back -->|yes| freeorbit[Freeorbit, the default look]
   back -->|no| gone[Removed, nothing else changes]
 ```
 

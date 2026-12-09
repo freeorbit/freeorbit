@@ -195,7 +195,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 | `pnpm release:check` and `pnpm check --all --fresh` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job per platform, side by side. The setup is cross-built with `cargo-xwin` |
-| macOS app, not released yet | Build: a `macos-15` job, Apple Silicon only, ad-hoc signed, opened once with a screenshot; it may fail without failing Build (D-APP-173) |
+| macOS app, not released yet | Build: a `macos-15` job, Apple Silicon only, ad-hoc signed<br>• opened on a fresh install and three scenarios, with a screenshot each<br>• may fail without failing Build<br>• kept out of the draft by `MACOS_RELEASED` in `feed.mjs` (D-APP-173, D-APP-177) |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |
 | The draft check, and publishing | Publish, started by hand |
 

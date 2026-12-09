@@ -150,6 +150,7 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `app-small` | `app-small` | Launch with two paused journeys: the resume offer for Downlink, used last, with Uplink listed under Also paused (APP-11.4). |
 | `app-paused-off` | `app-paused-off` | The resume offer for Uplink, turned off: Turn on and resume, with Downlink listed (APP-11.5). |
 | `app-paused-waiting` | `app-paused-waiting` | The resume offer for Uplink, waiting on a new line: Review in the catalog (APP-11.5). |
+| `app-look-system-bar` | `app-look-system-bar › go #/settings/appearance` | Appearance after a relaunch with Use the system title bar on: the system's frame drawn, no window buttons in the header, the switch on with no Restart now (APP-39.14, APP-39.16). |
 | `app-paused-uninstalled` | `app-paused-uninstalled` | Uplink uninstalled with its data kept: the resume offer is for Downlink only (APP-11.5). |
 | `app-paused-resume` | `app-paused-resume` | Resume chosen in Settings: launch opens Uplink's Accounts with no question (APP-11.6). |
 | `app-paused-catalog` | `app-paused-catalog` | Go to the catalog chosen in Settings: launch opens the catalog, the moves kept (APP-11.6). |

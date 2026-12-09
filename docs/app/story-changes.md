@@ -53,6 +53,8 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-41.6 | added | 2026-11-26 |  |
 | APP-41.7 | added | 2026-11-26 |  |
 | APP-41.8 | added | 2026-11-26 | D-APP-095 |
+| APP-41.3 | changed | 2026-12-09 | D-DS-221 |
+| APP-41.8 | changed | 2026-12-09 | D-DS-221 |
 | APP-42.7 | added | 2026-11-26 | D-APP-095 |
 | APP-42.8 | added | 2026-11-26 | D-APP-095 |
 | APP-43.6 | added | 2026-11-25 | D-APP-094 |
@@ -68,6 +70,8 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-39.2 | changed | 2026-11-28 | D-DS-164 |
 | APP-39.10 | changed | 2026-11-28 | D-DS-164 |
 | APP-39.14 | added | 2026-11-29 | D-DS-173 |
+| APP-39.15 | added | 2026-12-09 | D-DS-220 |
+| APP-39.16 | added | 2026-12-09 | |
 | APP-19.1 | changed | 2026-11-29 | D-DS-177 |
 | APP-25.10 | added | 2026-11-29 | D-DS-181 |
 | APP-32.1 | changed | 2026-11-29 | D-DS-177 |

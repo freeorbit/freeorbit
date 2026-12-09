@@ -29,6 +29,12 @@ test("a title bar choice the window does not have yet waits for a restart (APP-3
   assert.equal(titleBarNote("system", null).waiting, false);
 });
 
+test("where the system always frames the window, nothing waits for a restart (APP-39.15, D-DS-220)", () => {
+  // macOS: the window is framed whatever was saved.
+  assert.equal(titleBarNote("own", true, true).waiting, false);
+  assert.equal(titleBarNote("system", true, true).waiting, false);
+});
+
 test("Solid panels says so on a look with no glass (APP-26.15, D-DS-214)", () => {
   assert.equal(hasGlass("freeorbit"), true);
   assert.equal(hasGlass("breeze"), false);
