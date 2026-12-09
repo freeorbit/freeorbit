@@ -373,7 +373,8 @@
           "plugins/*/backend/**",
           "plugins/*/tools/**",
           "tools/testdata/**",
-          "tools/testdata-base/**"
+          "tools/testdata-base/**",
+          "rustfmt.toml"
         ]
       },
       {
@@ -388,7 +389,10 @@
           "plugins/*/backend/**",
           "plugins/*/tools/**",
           "tools/testdata/**",
-          "tools/testdata-base/**"
+          "tools/testdata-base/**",
+          "plugins/*/data/**",
+          "plugins/*/manifest.toml",
+          "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts"
         ]
       },
       {
@@ -403,7 +407,13 @@
           "plugins/*/backend/**",
           "plugins/*/tools/**",
           "tools/testdata/**",
-          "tools/testdata-base/**"
+          "tools/testdata-base/**",
+          "plugins/*/data/**",
+          "plugins/*/manifest.toml",
+          "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts",
+          "tools/check/rust-changed.mjs",
+          "tools/check/rust-tests.mjs",
+          "tools/check/rust-binaries.mjs"
         ]
       },
       {
@@ -420,7 +430,26 @@
         "name": "rust tests",
         "group": "rust-tests",
         "command": "node tools/check/rust-tests.mjs",
-        "slow": true
+        "slow": true,
+        "paths": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "apps/desktop/src-tauri/**",
+          "crates/**",
+          "plugins/*/backend/**",
+          "plugins/*/tools/**",
+          "tools/testdata/**",
+          "tools/testdata-base/**",
+          "plugins/*/data/**",
+          "plugins/*/manifest.toml",
+          "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts",
+          "docs/app/**",
+          "docs/plugins/**",
+          "docs/log/build-order.md",
+          "docs/log/chunks-done.md",
+          "tools/check/rust-tests.mjs",
+          "tools/check/rust-binaries.mjs"
+        ]
       },
       {
         "name": "build",

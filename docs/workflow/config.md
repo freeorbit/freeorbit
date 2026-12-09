@@ -1123,7 +1123,8 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
 
   // The check workflow's command and the shell steps before it.
   "check": {
-    // The command the check workflow runs, such as npx wf check --all.
+    // The command the check workflow runs, such as npx wf check, npx wf check --slow, or npx wf
+    // check --all.
     "command": "",
 
     // Shell steps before it, such as installing a toolchain; another Node goes in a folder of its
@@ -1162,7 +1163,8 @@ The quick, chunk, and area tracks that wf ready and wf done check.
   // The project's quick check, for the quick track.
   "check": "",
 
-  // The project's whole check, for the chunk track, run before its pull request.
+  // The project's whole check, for the chunk track, run before its pull request. npx wf check --all
+  // runs every step; npx wf check --slow runs a step with paths only when the branch changed one.
   "fullCheck": "",
 
   // A quick change stays within these paths; one that reaches further is a chunk.
@@ -1194,14 +1196,16 @@ The project's checks for wf check.
 "check": {
   // The checks, in order: { name, command, slow?, paths?, group? }. A step's group puts it in one
   // parallel job of the check workflow; a step with none is in rest. A slow step runs only with
-  // --all. A step with paths, globs such as ["infra/**"], runs only when the branch changes a
-  // matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a
-  // clone with no base, saying why.
+  // --all or --slow. A step with paths, globs such as ["infra/**"], runs only when the branch
+  // changes a matching file since its merge-base with design.base, or prints SKIP. --all runs it,
+  // as does a clone with no base, and --slow in CI outside a pull request, saying why. Outside CI,
+  // one that passed before with the same inputs is not run again, unless --fresh is given.
   // Why: Each project's checks differ by stack, so the kit runs the list and the project names its
   //      steps; slow ones wait for --all so a check while working stays quick.
   "steps": [],
 
-  // Where each step's output is saved.
+  // Where each step's output is saved, with each step's last time and the passes wf check
+  // remembers.
   "logs": ".cache/check"
 }
 ```

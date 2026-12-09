@@ -20,9 +20,16 @@ import { lastTimes, runAll } from "./rust-tests.mjs";
 const EVERYTHING = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"];
 
 /**
+ * A plugin's files that its Rust packages compile in or read, outside any
+ * package folder: its data and its manifest. Group 1 is the plugin's id.
+ */
+const PLUGIN_SHARED = /^plugins\/([^/]+)\/(?:data\/|manifest\.toml$)/;
+
+/**
  * The packages whose tests a change touches, from changed paths and the
  * workspace's packages ({ name, dir }, dir relative to the root). A file
- * belongs to the package whose folder holds it most closely.
+ * belongs to the package whose folder holds it most closely. A plugin's data
+ * or manifest belongs to every package in that plugin's folder.
  */
 export function touchedPackages(files, packages) {
   if (files.some((file) => EVERYTHING.includes(file))) return packages.map((p) => p.name).sort();
@@ -31,6 +38,8 @@ export function touchedPackages(files, packages) {
   for (const file of files) {
     const owner = byDepth.find((p) => file === p.dir || file.startsWith(`${p.dir}/`));
     if (owner) touched.add(owner.name);
+    const plugin = owner ? null : PLUGIN_SHARED.exec(file)?.[1];
+    if (plugin) for (const p of packages) if (p.dir.startsWith(`plugins/${plugin}/`)) touched.add(p.name);
   }
   return [...touched].sort();
 }
