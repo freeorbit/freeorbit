@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-09: CH-92 macOS build in CI; next CH-80, with CH-82's launch posts open |
+| [App](build-order/app.md) | Done 2026-11-04; APP-46 first-run setup added 2026-11-29 | Done 2026-11-04; APP-46's frames accepted 2026-11-29 (D-DS-185); the Nebula look approved on four key screens 2026-12-05 (D-DS-200) and built in CH-83 | Done 2026-11-03 | In progress 2026-12-09: CH-92 macOS build done; next CH-80, with CH-82's launch posts open and CH-93 waiting on a Mac |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | Done 2026-12-06: CH-88 test data refresh (Takeout flags, GT21); CH-80 after CH-53 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-12-09: CH-89 legal fixes; next none planned |
 
@@ -24,7 +24,6 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CH-82 | Launch posts | none | App | Where to post and what each post says, researched first (Q-162), then posted by Ken. | None | In progress | After CH-53. |
-| CH-92 | macOS build | APP-34 | App | Build gains a macOS job for Apple Silicon, ad-hoc signed, with a launch-and-screenshot smoke run on the runner; a pinned llama.cpp runner for macOS; nothing macOS goes into a release or the feed (D-APP-173). | None | In progress | Before CH-80. research/macos.md. |
 
 ### Waiting
 

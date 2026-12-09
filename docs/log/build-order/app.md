@@ -203,6 +203,7 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 
 ### CH-92
 
+- Done 2026-12-09: the macOS job and llama.cpp pin built; run 48226795382 built all three platforms in 8 min and opened the Mac app on the privacy promise; APP-34.1 walked.
 - Scope: a `macos` entry in Build's matrix on `macos-15`, `aarch64-apple-darwin` only, `--bundles dmg`, ad-hoc signing (`signingIdentity` `-`); its job may fail without failing Build, so Linux and Windows still release. The runner launches the built app, checks it stays up, and keeps a screenshot. llama.cpp b12017's macOS arm64 build pinned. Sign and stage and `feed.mjs` take no macOS file yet.
 
 ### CH-93

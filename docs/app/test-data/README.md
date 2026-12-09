@@ -46,6 +46,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 | APP-19.2 | walk |
 | APP-20.1 | walked CH-91 |
 | APP-25.6 | walked 37r |
+| APP-34.1 | walked CH-92 |
 | APP-36.3 | walk |
 | APP-44.15 | 37b2 |
 
