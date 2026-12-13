@@ -4,12 +4,13 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-124, DATA-010, DEP-032, E2E-051, ERR-110, MOD-429, NAME-033, PERF-108, SEC-131, STD-025, STYLE-001, TEST-089, TYPES-002, UI-058.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-126, DATA-010, DEP-035, E2E-051, ERR-110, MOD-432, NAME-034, PERF-108, SEC-131, STD-025, STYLE-001, TEST-090, TYPES-002, UI-062.
 
 ## Summary
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-035](closed/2026-W50.md#dep-035) | Low | accepted-risk | css-what 7.0.0 in the site build carries three advisories | pnpm-lock.yaml:1328 |
 | [MOD-408](closed/2026-W49.md#mod-408) | Low | rejected | Each look choice is listed five times in look.rs, plus a re-export | crates/core/src/app/look.rs:81 |
 | [UI-057](closed/2026-W49.md#ui-057) | Info | rejected | The accent swatches list Amber last, though it is now the default | apps/desktop/src/routes/settings/AppearanceSection.tsx:13 |
 | [PERF-070](closed/2026-W49.md#perf-070) | Low | accepted-cost | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |

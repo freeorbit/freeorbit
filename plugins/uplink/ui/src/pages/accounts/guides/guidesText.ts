@@ -21,6 +21,8 @@ export type PickRow = {
   estimateCents: number;
   ticked: boolean;
   held: string | null;
+  /** A key service: counted, and listed before Other services (D-GM-236, D-GM-237). Check existing's rows are all key. */
+  key: boolean;
 };
 
 /** A Find new row's line: why it is listed, then the tasks a run would ask. */
@@ -59,7 +61,7 @@ export function checkRow(row: GuideCheckRow): PickRow {
   const parts = [...reasons].map(([why, tasks]) => (row.tasks.length > 1 ? `${tasks.join(", ")}: ${why}` : why));
   const line = row.held ? `${row.held} · not listed for checking` : parts.join(" · ");
   const tasks = row.tasks.map((task) => task.task);
-  return { ...row, held: row.held ?? null, tasks, taskNames: row.tasks.map((task) => task.label), line };
+  return { ...row, held: row.held ?? null, tasks, taskNames: row.tasks.map((task) => task.label), line, key: true };
 }
 
 /** Cents as dollars, with no cents when whole, such as "$100" or "$0.10". */

@@ -15,7 +15,8 @@ Starts from: `gmail-gtab-first-open`, `gmail-gtab-no-claude`, `gmail-gtab-confir
 | Markers | Stub pages and the guides it writes carry DS-GM-40's own `DLPH-` range, after DS-GM-39's (R-GM-29) |
 | Canaries | DS-GM-23's mail canaries, plus the Claude-key, own-guide, edited-found-guide, and flag-reason canaries (R-GM-21) |
 | Where canaries may show | Key: nowhere after save.<br>• Own guide and edited found guide: on screen and in an export<br>• Neither in a stub request<br>• Mail: never on the tab, the confirmation, or a request<br>• Flag reason: on screen on its guide only<br>• Never in a stub request or an export (D-GM-128) |
-| Counts | `small` only: 31 services in the roles below. `typical` and `large` are not run here |
+| Counts | `small` only: 33 services in the roles below, GT23 being two more of DS-GM-23's `small` services in no other role. `typical` and `large` are not run here |
+| Expected counts | For `gmail-gtab-first-open`, in the manifest:<br>• the key services Find new lists: to find, and the line's gap<br>• all key services: the line's total<br>• the Other services, which neither counts |
 | Catalog copy | GM-41 only. A scratch copy of the fixture catalog folder (R-GM-41) holding the current files of the GT1 I moved, GT10, and GT18, plus one README. Never the shipped catalog |
 | Checked in | The stub's request log, the stored guides after a restart, the export, the Check existing list, and the catalog copy's files |
 
@@ -30,7 +31,7 @@ The generator gives DS-GM-23's services these roles. Each one has mail that carr
 | GT5 Added by name, no domains | 1 | Left out, with the reason |
 | GT6 Catalog lists a domain the mail never used; the stub's page is there | 1 | That domain not allowed |
 | GT7 My own guide on Change email; Other emails missing | 1 | Listed and sent for Other emails only |
-| GT8 Newsletters; one more with a task I added | 2 | Not listed; listed for the added task only |
+| GT8 Newsletters; one more with a task I added | 2 | Neither counted in to find:<br>• first: not listed; its row shows no no-guide mark (GM-16)<br>• second: listed for the added task only, under Other services, unticked |
 | GT9 Marked done | 1 | Unticked, says why |
 | GT10 Our shipped guide; a found guide newer than ours | 1 | The switch opens on Found |
 | GT11 Reply with a non-https link; reply citing a page not read | 2 | Guide not kept, its service says why |
@@ -45,6 +46,7 @@ The generator gives DS-GM-23's services these roles. Each one has mail that carr
 | GT20 My own guide written by hand; another saved from the panel with every source removed | 2 | Neither listed. Neither shows Add to shipped catalog |
 | GT21 Only mail I wrote.<br>• One to a person at its domain<br>• One to its `support@`<br>• One to a person, with the assistant's stored yes to an account | 3 | First: listed in its place, not ticked on first open, and the rows below it still ticked. Second and third: ticked by their score. No address in a request (R-GM-22) |
 | GT22 A Subscriptions service whose help pages on its domain cover Other emails and say nothing on changing email | 1 | Done, counted as found, not failed.<br>• Other emails from its sources<br>• Change email kept as not in its sources; it leaves Find new (G-GM-41)<br>• Its Review row warns Change email was not covered<br>• A check of it keeps its guide (G-GM-37) |
+| GT23 Shopping and Unsorted, no guide; the Shopping one's mail has an unsubscribe link | 2 | Folded under Other services, unticked on first open while the GT1s are ticked to the cap; counted in neither to find nor the progress line |
 
 A passing run's stub log holds, for each service, only its name, its own domains, and its task names. Each found guide is still there after a restart, matched by its marker (R-GM-235).
 

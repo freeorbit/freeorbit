@@ -153,6 +153,11 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-15.7 | added | 2026-11-26 | D-GM-187 |
 | GM-15.8 | added | 2026-11-26 | D-GM-187 |
 | GM-15.9 | added | 2026-11-26 | D-GM-189 |
+| GM-16.21 | added | 2026-12-13 | D-GM-238 |
+| GM-35.1 | changed | 2026-12-13 | D-GM-236 |
+| GM-35.3 | changed | 2026-12-13 | D-GM-237 |
+| GM-35.5 | changed | 2026-12-13 | D-GM-236 |
+| GM-35.9 | changed | 2026-12-13 | D-GM-236 |
 | GM-36.3 | changed | 2026-11-26 | D-GM-188 |
 | GM-36.10 | changed | 2026-11-26 | D-GM-188 |
 | GM-36.11 | added | 2026-11-26 | D-GM-188 |
@@ -160,6 +165,7 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-42.11 | added | 2026-11-26 | D-GM-196 |
 | GM-42.12 | added | 2026-11-26 | D-GM-196 |
 | GM-36.12 | added | 2026-11-27 | D-GM-223 |
+| GM-36.3 | changed | 2026-12-13 | D-GM-237 |
 | GM-37.20 | added | 2026-11-27 | D-GM-222 |
 | GM-40.1 | changed | 2026-11-27 | D-GM-224 |
 | GM-40.2 | changed | 2026-11-27 | D-GM-224 |

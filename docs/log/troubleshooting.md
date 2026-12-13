@@ -1091,3 +1091,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `StepHelp` draws nothing until the step's hidden flag is read (`hidden === null`). In that scenario the read can land after the page has settled for 150 ms, so the run shoots first. With `wait 1500` the strip is there.
 - **Fix.** The Reach ends `until "About telling your contacts"`. Suspect the same when a help strip is missing on one run and not the next.
 - **Flakes, not hunted.** In the same run gm-guides-edit stopped at `click Guides` and gmail-ask-why-no-model showed a blank Checklist; both shot right by name straight after.
+
+### A test citation the trace did not see
+
+2026-12-13. Fixed in CH-80.
+
+- **Symptom.** After CH-80 joined four `default_ticks` tests into one table (TEST-090), `wf testdata trace --chunk CH-80` held GM-36.10 as proven by nothing, though `wf id GM-36.10` listed the comment that cites it.
+- **Cause.** The trace takes a test's citations from the few comment lines right above it. The table's comment ran to eight lines, and GM-36.10 sat on its second, past what the trace reads.
+- **Fix.** Keep the IDs in a short comment right above `#[test]`, and put each case's notes on the case itself.
+- **Check.** `wf testdata trace --chunk <chunk>` lists the line under "proven".

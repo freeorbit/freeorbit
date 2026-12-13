@@ -37,3 +37,9 @@ test("a row leaves out what is not there", () => {
   assert.deepEqual(names({ ...base, categorySource: "none", guide: "none" }), ["guideNone"]);
   assert.deepEqual(names({ ...base, added: true, categorySource: "you" }), ["sourceYou"]);
 });
+
+// GM-16.21, D-GM-238: a row its unsubscribe link covers is not a gap, so it shows no guide mark.
+test("a row covered by its unsubscribe link has no guide mark", () => {
+  assert.deepEqual(names({ ...base, guide: "unsubscribe", categoryId: "shopping" }), ["sourceList"]);
+  assert.deepEqual(names({ ...base, guide: "none", categoryId: "shopping" }), ["guideNone", "sourceList"]);
+});

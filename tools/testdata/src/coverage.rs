@@ -15,6 +15,7 @@ pub struct StoryId {
 }
 
 impl StoryId {
+    /// A story id from its prefix and number, such as `GM` and 16.
     pub fn new(prefix: &str, number: u32) -> Self {
         Self {
             prefix: prefix.to_owned(),
@@ -30,6 +31,8 @@ impl StoryId {
         self.number
     }
 
+    /// A story id such as `GM-16`: an uppercase prefix, a dash, and a
+    /// number. Anything else is None.
     pub fn parse(text: &str) -> Option<Self> {
         let (prefix, number) = text.trim().split_once('-')?;
         if prefix.is_empty() || !prefix.chars().all(|c| c.is_ascii_uppercase()) {
@@ -169,6 +172,8 @@ pub fn read_covered(text: &str) -> Result<BTreeMap<StoryId, String>, String> {
         .collect()
 }
 
+/// The coverage file's text: each story's acceptance hash when the spec
+/// last covered it, under a header that says what the file is.
 pub fn write_covered(plugin: &str, covered: &BTreeMap<StoryId, String>) -> String {
     let mut out = format!(
         "# The acceptance hash of each story when the test-data spec last covered it.\n\
@@ -221,11 +226,14 @@ pub fn mark(
     Ok(())
 }
 
+/// The repository's root, from this crate's folder.
 pub fn repo_root() -> PathBuf {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     root.canonicalize().unwrap_or(root)
 }
 
+/// An area's user stories: its docs folder from the config, else
+/// `docs/plugins/<area>`.
 pub fn stories_path(area: &str) -> PathBuf {
     let root = repo_root();
     crate::areas::docs(&root, area)
@@ -233,6 +241,7 @@ pub fn stories_path(area: &str) -> PathBuf {
         .join("user-stories.md")
 }
 
+/// An area's `coverage.toml`, in its test-data folder.
 pub fn coverage_path(area: &str) -> PathBuf {
     crate::areas::folder(&repo_root(), area).join("coverage.toml")
 }

@@ -9,13 +9,10 @@ use crate::services::guide_store::store::{RunTask, TaskPicks};
 pub fn tasks_for(category: Category) -> Vec<TaskId> {
     match category {
         Category::Newsletters => Vec::new(),
-        Category::Finance
-        | Category::Government
-        | Category::Health
-        | Category::Work
-        | Category::Social
-        | Category::Subscriptions => vec![TaskId::ChangeEmail, TaskId::OtherEmails],
-        Category::Shopping | Category::Unsorted => vec![TaskId::ChangeEmail],
+        // The key categories are those Other emails matters for, so the two
+        // cannot drift apart (D-GM-236, MOD-432).
+        category if category.is_key() => vec![TaskId::ChangeEmail, TaskId::OtherEmails],
+        _ => vec![TaskId::ChangeEmail],
     }
 }
 

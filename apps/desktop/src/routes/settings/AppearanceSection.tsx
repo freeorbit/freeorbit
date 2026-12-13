@@ -231,6 +231,8 @@ export function MotionRow({
  */
 export type Frame = { framed: boolean | null; fixed: boolean };
 
+/** Reads, once a page, how the window was framed at launch and whether the
+ *  system fixes the frame here; a failed read counts as not known, not fixed. */
 export function useFrame(): Frame {
   const [frame, setFrame] = useState<Frame>({ framed: null, fixed: false });
   useEffect(() => {

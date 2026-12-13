@@ -1,4 +1,6 @@
 import type { GuidesView, ScanPhase } from "@freeorbit/plugin-client";
+
+import { finishedCount } from "./guides/guidesText.ts";
 import { percent } from "@freeorbit/plugin-client/format";
 import type { StatusState } from "@freeorbit/ui-kit";
 
@@ -22,12 +24,11 @@ export function tellNote(summary: string): TabNote {
   return { text: summary };
 }
 
-/** The Guides tab: "Fetching 5 of 12" while a run goes, else how many to find (GM-35.1). */
+/** The Guides tab: "Fetching 5 of 12" while a run goes, else how many key services to find (GM-35.1, D-GM-236). */
 export function guidesNote(view: GuidesView): TabNote {
   const run = view.run;
   if (run?.state === "running") {
-    const done = run.services.filter((s) => s.state !== "waiting" && s.state !== "searching").length;
-    return { text: `Fetching ${done} of ${run.services.length}` };
+    return { text: `Fetching ${finishedCount(run)} of ${run.services.length}` };
   }
-  return { text: `${view.lists.findNew.length} to find` };
+  return { text: `${view.lists.keyToFind} to find` };
 }

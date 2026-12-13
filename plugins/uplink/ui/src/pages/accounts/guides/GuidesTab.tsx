@@ -148,13 +148,14 @@ export function GuidesTab({
       />
     ) : null;
 
-  if (!connected) return <NoClaude help={helpStrip} rows={lists.findNew} />;
+  // Without Claude nothing is picked, so only key services are listed (D-GM-236).
+  if (!connected) return <NoClaude help={helpStrip} rows={lists.findNew.filter((row) => row.key)} />;
 
   return (
     <section className={styles.tab}>
       {helpStrip}
       <ViewSwitch
-        counts={{ find: lists.findNew.length, check: check.length, review: reviewServices.length, ship: shipCount }}
+        counts={{ find: lists.keyToFind, check: check.length, review: reviewServices.length, ship: shipCount }}
         view={view}
         onView={setView}
         tools={filters}
