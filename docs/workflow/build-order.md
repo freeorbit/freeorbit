@@ -69,7 +69,7 @@ A chunk can be split so a front-end and a back-end developer build it at once, e
 
 <!-- wf:local rules -->
 - **App before plugins.** App pieces come before the plugins that need them. Every plugin needs the shell, the catalog, and the plugin lifecycle, and they produce the first ui-kit pieces.
-- **Stand-ins live in `tools/testdata`.** A mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer gets its app-usable stand-in there. Each chunk adds scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Real personal data is never used.
+- **Stand-ins live in `testdata/base`.** A mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer gets its app-usable stand-in there. Each chunk adds scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Real personal data is never used.
 - **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
 <!-- /wf:local rules -->
 

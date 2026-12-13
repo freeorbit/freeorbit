@@ -31,11 +31,11 @@ options:
   --fixtures all|none     Same as the fixtures argument.
   --profile-out PATH      Directory, or a .zip/.tgz file when one profile is selected.
                           Default: ${DEFAULT_PROFILE_OUT}/<plugin>/<profile>.<format>
-  --fixtures-out PATH     Default: plugins/<plugin>/tools/testdata/fixtures
+  --fixtures-out PATH     Default: plugins/<plugin>/testdata/fixtures
   --format zip|tgz        Default: ${DEFAULT_FORMAT}
   --seed N                Default: the generator's seed (20261028)
 
-Profiles are not committed. Fixtures under plugins/<plugin>/tools/testdata/fixtures are committed.
+Profiles are not committed. Fixtures under plugins/<plugin>/testdata/fixtures are committed.
 EOF
 }
 
@@ -154,6 +154,6 @@ if [[ "$skip_profiles" -eq 0 ]]; then
 fi
 
 if [[ "$skip_fixtures" -eq 0 ]]; then
-  out="${fixtures_out:-plugins/$plugin/tools/testdata/fixtures}"
+  out="${fixtures_out:-plugins/$plugin/testdata/fixtures}"
   cargo run -p freeorbit-testdata -- fixtures "$plugin" --out "$out"
 fi

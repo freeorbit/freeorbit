@@ -2,7 +2,7 @@ import { downlink } from "@freeorbit/downlink-ui";
 import { uplink } from "@freeorbit/uplink-ui";
 import type { PluginUi } from "@freeorbit/plugin-client";
 
-// The only place, with src-tauri/src/lib.rs, that names plugins.
+// The only place, with crates/builtin-plugins, that names plugins.
 export const plugins: PluginUi[] = [uplink, downlink];
 
 export function findPlugin(id: string): PluginUi | undefined {

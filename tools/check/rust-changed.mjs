@@ -23,13 +23,13 @@ const EVERYTHING = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/c
  * A plugin's files that its Rust packages compile in or read, outside any
  * package folder: its data and its manifest. Group 1 is the plugin's id.
  */
-const PLUGIN_SHARED = /^plugins\/([^/]+)\/(?:data\/|manifest\.toml$)/;
+const PLUGIN_SHARED = /^plugins\/([^/]+)\/(?:data\/|testdata\/fixtures\/|manifest\.toml$)/;
 
 /**
  * The packages whose tests a change touches, from changed paths and the
  * workspace's packages ({ name, dir }, dir relative to the root). A file
- * belongs to the package whose folder holds it most closely. A plugin's data
- * or manifest belongs to every package in that plugin's folder.
+ * belongs to the package whose folder holds it most closely. A plugin's data,
+ * fixtures (D-APP-184), or manifest belongs to every package in that plugin's folder.
  */
 export function touchedPackages(files, packages) {
   if (files.some((file) => EVERYTHING.includes(file))) return packages.map((p) => p.name).sort();

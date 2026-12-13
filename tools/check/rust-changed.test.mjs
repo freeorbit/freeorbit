@@ -42,9 +42,10 @@ test("files outside every package touch none", () => {
   assert.deepEqual(touchedPackages(["docs/README.md", "plugins/uplink/ui/src/a.ts", "crates/corex/a.rs"], packages), []);
 });
 
-test("a plugin's data or manifest touches every package in that plugin", () => {
+test("a plugin's data, fixtures, or manifest touches every package in that plugin", () => {
   const both = ["freeorbit-companies", "freeorbit-downlink"];
   assert.deepEqual(touchedPackages(["plugins/downlink/data/laws/gdpr.toml"], packages), both);
+  assert.deepEqual(touchedPackages(["plugins/downlink/testdata/fixtures/d17-manifest.json"], packages), both);
   assert.deepEqual(touchedPackages(["plugins/downlink/manifest.toml"], packages), both);
   assert.deepEqual(touchedPackages(["plugins/uplink/data/providers.toml"], packages), ["freeorbit-uplink"]);
   assert.deepEqual(touchedPackages(["plugins/downlink/datas/a.toml", "plugins/downlink/ui/manifest.toml"], packages), []);

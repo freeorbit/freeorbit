@@ -54,7 +54,7 @@ The kit's `app-testing` skill (the `stack-tauri-rust` plugin) lets the agent run
 
 ## Test data
 
-Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data-process.md](test-data-process.md). To try the app yourself at a point in a journey:
+Development and tests use only the synthetic data in `testdata/` and each plugin's `testdata/`. When the spec changes, update the generator, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data-process.md](test-data-process.md). To try the app yourself at a point in a journey:
 
 ```sh
 pnpm try                         # pick a plugin, then a scenario
@@ -73,8 +73,8 @@ A new command is added to `commands/app.rs`, or for a plugin to its part file in
 
 1. Create `plugins/<plugin-id>/` with `manifest.toml`, `backend/`, `ui/`, and `data/`, copying `uplink`.
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
-3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
+3. Register the backend in `plugins()` in `crates/builtin-plugins/src/lib.rs`, and add it to that crate's dependencies. The shell and the test data both read that list (D-APP-185).
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.
-5. Add `plugins/<plugin-id>/tools/testdata`, the crate `freeorbit-testdata-<plugin-id>`, for its generator, fixtures, model script, and scenarios, copying Uplink's, and add it to the workspace members and dependencies. Add the backend to `plugins()` in `tools/testdata-base/src/lib.rs`, and the crate's `plugin()` to `test_data_plugins()` in `tools/testdata/src/lib.rs`. The CLI, `scenarios.rs`, GreenMail, and `try-hooks.mjs` then pick it up from that list (D-APP-075).
+5. Add `plugins/<plugin-id>/testdata/`, copying Uplink's (D-APP-184): `generator/`, the crate `freeorbit-testdata-<plugin-id>`; `fixtures/`; and `scenario-tests/`, the test-only crate `freeorbit-<plugin-id>-scenario-tests`. Add both crates to the workspace, and the generator's `plugin()` to `test_data_plugins()` in `testdata/app/src/lib.rs`. The CLI, `scenarios.rs`, GreenMail, and `try-hooks.mjs` then pick it up from that list (D-APP-075).
 
 These are the only places outside the plugin folder that name it.

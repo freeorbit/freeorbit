@@ -5,4 +5,4 @@ description: "Runs freeorbit-testdata to write one Freeorbit plugin's synthetic 
 
 Load the `make-test-files` skill with the `skill` tool and follow its instructions.
 
-The arguments (<plugin> [profile=all|none] [fixtures=all|none] [--profile-out target/testdata/<plugin>] [--fixtures-out plugins/<plugin>/tools/testdata/fixtures] [--format zip|tgz] [--seed N]): $ARGUMENTS
+The arguments (<plugin> [profile=all|none] [fixtures=all|none] [--profile-out target/testdata/<plugin>] [--fixtures-out plugins/<plugin>/testdata/fixtures] [--format zip|tgz] [--seed N]): $ARGUMENTS

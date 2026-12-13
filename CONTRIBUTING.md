@@ -24,7 +24,7 @@ Most help needs no Rust. Issues labelled [good first issue](https://github.com/f
 
 [docs/workflow/development.md](docs/workflow/development.md) says what to install, how to run the app, and how to run the checks. Run `pnpm check` before you open a pull request.
 
-- **No real personal data.** Tests and fixtures use only the synthetic data from `tools/testdata`, as [test-data-process.md](docs/workflow/test-data-process.md) says. Never put a real mailbox, address, or account in an issue, a test, or a screenshot.
+- **No real personal data.** Tests and fixtures use only the synthetic data in `testdata/` and each plugin's `testdata/`, as [test-data-process.md](docs/workflow/test-data-process.md) says. Never put a real mailbox, address, or account in an issue, a test, or a screenshot.
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 
 ## Pull requests

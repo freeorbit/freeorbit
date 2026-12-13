@@ -59,7 +59,7 @@ It drafts the hot-paths doc beside it, from the kit's `templates/hot-paths.md`, 
 - With `review.hotPaths` set, `npx wf doc:check` fails while an area is past Step 3 and that doc is missing or still the template. `wf init` sets it; a project without it has no hot-paths check.
 
 <!-- wf:local step-3 -->
-In Freeorbit, Step 3 also says how a plugin is loaded and how the frontend and backend of a plugin talk, and the stand-ins live in `tools/testdata`.
+In Freeorbit, Step 3 also says how a plugin is loaded and how the frontend and backend of a plugin talk, and the stand-ins live in `testdata/base`.
 <!-- /wf:local step-3 -->
 
 ### Step 4. Implementation
@@ -76,7 +76,7 @@ For a plugin:
 1. Stories and flows for that plugin's journey.
 2. Design frames for that plugin's UI.
 3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data/` folder, one file per flow area with its rules and datasets, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](../log/build-order.md).
-4. Implementation. Each chunk builds the test data its stories need in `tools/testdata`, from that spec, and tests against what the tool writes.
+4. Implementation. Each chunk builds the test data its stories need in `testdata/` and each plugin's `testdata/`, from that spec, and tests against what the tool writes.
 <!-- /wf:local per-area -->
 
 ## Steps can be revisited
@@ -132,7 +132,7 @@ A chunk split into lanes runs chunk start and end once per lane, as in [build-or
 
 <!-- wf:local chunk-start -->
 - Run `npx wf testdata stale <area> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `npx wf testdata journeys <area> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk. Ask about each spec edit and each proposed test-data rule with the questions below.
-- Freeorbit's stand-ins are in `tools/testdata`, as GreenMail and the stand-in model are.
+- Freeorbit's stand-ins are in `testdata/base`, as GreenMail and the stand-in model are.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 <!-- /wf:local chunk-start -->

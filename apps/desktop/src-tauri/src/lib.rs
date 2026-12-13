@@ -4,17 +4,7 @@ use std::sync::Arc;
 
 use freeorbit_core::data_folder::location::{self, Located};
 use freeorbit_core::{Core, FileSecrets, KeyringSecrets, SecretStore, TestFolderSecrets};
-use freeorbit_plugin_api::Plugin;
 use tauri::{Emitter, Manager};
-
-/// The only place, with `apps/desktop/src/plugins.ts`, that lists the
-/// built-in plugins. Each plugin crate exports its own id.
-fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![
-        Arc::new(freeorbit_uplink::Uplink::new()),
-        Arc::new(freeorbit_downlink::Downlink::new()),
-    ]
-}
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 
@@ -370,7 +360,11 @@ pub fn run() {
                 && real_data_dir(app).as_deref() != Some(default_dir.as_path());
             let missing = match location::locate(&default_dir)? {
                 Located::Ready(dir) => {
-                    app.manage(Core::open(&dir, plugins(), secrets_for(app, &default_dir))?);
+                    app.manage(Core::open(
+                        &dir,
+                        freeorbit_builtin_plugins::plugins(),
+                        secrets_for(app, &default_dir),
+                    )?);
                     None
                 }
                 Located::Missing(dir) => Some(dir.display().to_string()),

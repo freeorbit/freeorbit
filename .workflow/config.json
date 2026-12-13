@@ -51,8 +51,9 @@
         "crates/**/*.rs",
         "plugins/*/backend/**/*.rs",
         "plugins/*/tools/**/*.rs",
-        "tools/testdata/**/*.rs",
-        "tools/testdata-base/**/*.rs",
+        "plugins/*/testdata/**/*.rs",
+        "tools/testdata-cli/**/*.rs",
+        "testdata/**/*.rs",
         "fuzz/**/*.rs"
       ],
       "typescript": [
@@ -94,7 +95,7 @@
     "diffExclude": [
       "docs/**",
       "**/bindings.ts",
-      "plugins/*/tools/testdata/fixtures/**",
+      "plugins/*/testdata/fixtures/**",
       "Cargo.lock",
       "fuzz/Cargo.lock",
       "pnpm-lock.yaml"
@@ -199,6 +200,7 @@
     }
   ],
   "testdata": {
+    "dir": "tools/testdata-cli",
     "reads": [
       "docs/app/personas.md",
       "docs/workflow/test-data-lean.md"
@@ -252,7 +254,7 @@
     },
     "instanceEnv": "FREEORBIT_AGENT_INSTANCE",
     "sizeEnv": "FREEORBIT_WINDOW_SIZE",
-    "hooks": "tools/testdata/app-hooks.mjs",
+    "hooks": "tools/testdata-cli/app-hooks.mjs",
     "try": {
       "command": [
         "pnpm",
@@ -372,8 +374,9 @@
           "crates/**",
           "plugins/*/backend/**",
           "plugins/*/tools/**",
-          "tools/testdata/**",
-          "tools/testdata-base/**",
+          "plugins/*/testdata/**",
+          "tools/testdata-cli/**",
+          "testdata/**",
           "rustfmt.toml"
         ]
       },
@@ -388,8 +391,9 @@
           "crates/**",
           "plugins/*/backend/**",
           "plugins/*/tools/**",
-          "tools/testdata/**",
-          "tools/testdata-base/**",
+          "plugins/*/testdata/**",
+          "tools/testdata-cli/**",
+          "testdata/**",
           "plugins/*/data/**",
           "plugins/*/manifest.toml",
           "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts"
@@ -406,14 +410,26 @@
           "crates/**",
           "plugins/*/backend/**",
           "plugins/*/tools/**",
-          "tools/testdata/**",
-          "tools/testdata-base/**",
+          "plugins/*/testdata/**",
+          "tools/testdata-cli/**",
+          "testdata/**",
           "plugins/*/data/**",
           "plugins/*/manifest.toml",
           "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts",
           "tools/check/rust-changed.mjs",
           "tools/check/rust-tests.mjs",
           "tools/check/rust-binaries.mjs"
+        ]
+      },
+      {
+        "name": "shipped deps",
+        "group": "rust-lint",
+        "command": "node tools/check/shipped-deps.mjs",
+        "paths": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "**/Cargo.toml",
+          "tools/check/shipped-deps.mjs"
         ]
       },
       {
@@ -438,8 +454,9 @@
           "crates/**",
           "plugins/*/backend/**",
           "plugins/*/tools/**",
-          "tools/testdata/**",
-          "tools/testdata-base/**",
+          "plugins/*/testdata/**",
+          "tools/testdata-cli/**",
+          "testdata/**",
           "plugins/*/data/**",
           "plugins/*/manifest.toml",
           "plugins/uplink/ui/src/pages/accounts/tell/useTell.ts",
@@ -488,8 +505,9 @@
           "tools/design/screen-scope.mjs",
           "crates/**",
           "plugins/*/tools/**",
-          "tools/testdata/**",
-          "tools/testdata-base/**"
+          "plugins/*/testdata/generator/**",
+          "tools/testdata-cli/**",
+          "testdata/**"
         ]
       },
       {

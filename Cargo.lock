@@ -1577,6 +1577,15 @@ name = "freeorbit-build-lists"
 version = "0.3.1"
 
 [[package]]
+name = "freeorbit-builtin-plugins"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-downlink",
+ "freeorbit-plugin-api",
+ "freeorbit-uplink",
+]
+
+[[package]]
 name = "freeorbit-companies"
 version = "0.3.1"
 dependencies = [
@@ -1620,6 +1629,7 @@ dependencies = [
 name = "freeorbit-desktop"
 version = "0.3.1"
 dependencies = [
+ "freeorbit-builtin-plugins",
  "freeorbit-core",
  "freeorbit-downlink",
  "freeorbit-plugin-api",
@@ -1657,6 +1667,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-downlink-scenario-tests"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-downlink",
+ "freeorbit-testdata-base",
+ "freeorbit-testdata-downlink",
+ "tempfile",
+ "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
 name = "freeorbit-plugin-api"
 version = "0.3.1"
 dependencies = [
@@ -1674,9 +1696,7 @@ name = "freeorbit-testdata"
 version = "0.3.1"
 dependencies = [
  "freeorbit-core",
- "freeorbit-downlink",
- "freeorbit-plugin-api",
- "freeorbit-testdata-base",
+ "freeorbit-testdata-app",
  "freeorbit-testdata-downlink",
  "freeorbit-testdata-uplink",
  "freeorbit-uplink",
@@ -1686,14 +1706,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-testdata-app"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-downlink",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "freeorbit-testdata-downlink",
+ "freeorbit-testdata-uplink",
+ "freeorbit-uplink",
+ "tempfile",
+]
+
+[[package]]
 name = "freeorbit-testdata-base"
 version = "0.3.1"
 dependencies = [
  "flate2",
+ "freeorbit-builtin-plugins",
  "freeorbit-core",
- "freeorbit-downlink",
  "freeorbit-plugin-api",
- "freeorbit-uplink",
  "serde_json",
  "sha2 0.10.9",
  "tar",
@@ -1760,6 +1793,19 @@ dependencies = [
  "url",
  "webpki-roots",
  "zip",
+]
+
+[[package]]
+name = "freeorbit-uplink-scenario-tests"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "freeorbit-testdata-uplink",
+ "freeorbit-uplink",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

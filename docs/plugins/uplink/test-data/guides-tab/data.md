@@ -59,7 +59,7 @@ This is not a test of the tab. It is the developer's starting point for shipping
 
 | Part | Value |
 | --- | --- |
-| Seed and archive | Seed 20261202. One Takeout holding 3 account mails from each target in `plugins/uplink/tools/testdata/catalog-targets.toml`, sent from that target's `domain` to DS-GM-23's persona |
+| Seed and archive | Seed 20261202. One Takeout holding 3 account mails from each target in `plugins/uplink/testdata/generator/catalog-targets.toml`, sent from that target's `domain` to DS-GM-23's persona |
 | Services | Public service names and domains only, never `.test`. Each target is placed in its listed category. A target with `flag` has our guide flagged with that reason |
 | Fixed today | None: the app's own day, so a shipped guide's checked date is the day it was checked |
 | Stand-ins | None. Claude is not connected and no key is seeded, so the developer's key goes to the keychain. Each run is real and paid, and is confirmed at Fetch |
