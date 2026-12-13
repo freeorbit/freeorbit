@@ -86,6 +86,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [log/build-order/app.md](log/build-order/app.md) | The app area's chunk notes: what a chunk row holds that its row has no room for. |
 | [log/build-order/uplink.md](log/build-order/uplink.md) | The uplink area's chunk notes: what a chunk row holds that its row has no room for. |
 | [log/build-order/downlink.md](log/build-order/downlink.md) | The downlink area's chunk notes: what a chunk row holds that its row has no room for. |
+| [log/build-order/crosslink.md](log/build-order/crosslink.md) | The crosslink area's chunk notes: what a chunk row holds that its row has no room for. |
 | [log/open-questions.md](log/open-questions.md) | Every question not settled yet, under the chunk it blocks. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
@@ -97,6 +98,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [log/decisions/app.md](log/decisions/app.md) | Decisions for the app area, `D-APP-`, newest on top. |
 | [log/decisions/uplink.md](log/decisions/uplink.md) | Decisions for the uplink area, `D-GM-`, newest on top. |
 | [log/decisions/downlink.md](log/decisions/downlink.md) | Decisions for the downlink area, `D-DR-`, newest on top. |
+| [log/decisions/crosslink.md](log/decisions/crosslink.md) | Decisions for the crosslink area, `D-PW-`, newest on top. |
 | [log/decisions/stack.md](log/decisions/stack.md) | Decisions about stack, `D-ST-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
 | [log/decisions/design.md](log/decisions/design.md) | Decisions about design, `D-DS-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
 | [log/decisions/workflow.md](log/decisions/workflow.md) | Decisions about workflow, `D-WF-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
@@ -226,6 +228,11 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [plugins/downlink/test-data/records.md](plugins/downlink/test-data/records.md) | Downlink test data for Records: DS-DR-30, one file. |
 | [plugins/downlink/test-data/optional-ai/README.md](plugins/downlink/test-data/optional-ai/README.md) | Downlink test data for Optional AI: DS-DR-32, a folder of one-screen files. |
 | [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
+| [plugins/crosslink/overview.md](plugins/crosslink/overview.md) | Crosslink, the passwords and two-factor plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |
+| [plugins/crosslink/user-stories.md](plugins/crosslink/user-stories.md) | `PW-` stories, grouped by block. |
+| [plugins/crosslink/story-changes.md](plugins/crosslink/story-changes.md) | When each `PW-` acceptance line was added or changed, and its decision. |
+| [plugins/crosslink/user-flows.md](plugins/crosslink/user-flows.md) | Mermaid flows per block: a browser's move, two-factor codes, clean up, and Strengthen. |
+| [plugins/crosslink/design/screens.md](plugins/crosslink/design/screens.md) | Crosslink frames, mapped to `PW-` stories, from Step 2. |
 
 ## Adding something
 

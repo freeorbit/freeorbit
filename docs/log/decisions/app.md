@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-190 | 2026-12-13 | Crosslink is the plugin's final name, after Ken's own search, with story prefix PW. | Ken, 2026-12-13: the name checks out (naming.md, step 4); D-APP-188 named it as working. | active |
 | D-APP-189 | 2026-12-13 | Crosslink reads a password export once, in memory, keeping only sites, usernames, browser, and shared-password groups; never a browser's store, a TOTP secret, or a stored or sent secret. | Ken, 2026-12-13 (research/passwords-plugin.md): the landing check and Strengthen list need no kept secret; reading a browser's store is what password stealers do. | active |
 | D-APP-188 | 2026-12-13 | Next plugin: passwords from every desktop browser, two-factor codes, guided passkeys, and an optional Strengthen list; working name Crosslink, prefix PW, until Ken searches the name (Q-070). | Ken, 2026-12-13, from research/passwords-plugin.md: Strengthen makes it a journey; Crosslink completes Uplink and Downlink, and no security product uses it. | active |
 | D-APP-187 | 2026-12-13 | CH-96: test data is not under tools/. Shared data is in testdata/base and testdata/app; tools/testdata-cli holds only the freeorbit-testdata tool. | The tool crate mixed the CLI with the app's states, and test data sat among maintainer tools. Ken asked for data and tools apart (2026-12-13). | active |

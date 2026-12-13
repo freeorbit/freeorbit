@@ -130,10 +130,10 @@ Ken, 2026-12-13:
 - [x] This is the next plugin (D-APP-188).
 - [x] Scope: passwords, two-factor codes, passkeys as a guided step, and Strengthen.
 - [x] Secret handling: reads, never keeps (D-APP-189).
-- [ ] Name: Ken's own search of Crosslink before it is final (naming.md, step 4).
+- [x] Name: Crosslink, final after Ken's own search (D-APP-190).
 - [x] First-pass sources: every desktop browser.
-- [ ] First-pass managers in the comparison, and whether the list stays neutral as Uplink's providers do.
-- [ ] Assistant: none on this plugin, or help text only, never an export.
+- [x] First-pass managers: Bitwarden, KeePassXC, and Proton Pass, neutral (D-PW-001).
+- [x] Assistant: step help only (D-PW-004).
 
 ### Research left
 
@@ -144,14 +144,14 @@ Ken, 2026-12-13:
 
 ### Setup, once decided
 
-- [ ] Add the area to `areas` in `.workflow/config.json`, and `docs/plugins/<id>/` with its overview.
-- [ ] A row in the Areas table in `build-order.md`.
-- [ ] Rows in `docs/README.md`, and Q-070 updated in `open-questions.md`.
+- [x] Add the area to `areas` in `.workflow/config.json`, and `docs/plugins/crosslink/` with its overview.
+- [x] A row in the Areas table in `build-order.md`.
+- [x] Rows in `docs/README.md`, and Q-070 updated in `open-questions.md`.
 - [ ] Roadmap: "Move your passwords out of Chrome" moves from Ideas to Next. The catalog's Coming later list follows in the plugin's first chunk, since it is app code with a test.
 
 ### Carried into later steps
 
-- [ ] Step 1: stories with `Risk: high` lines on every secret, and the blind designer's story check.
+- [x] Step 1: stories with `Risk: high` lines on every secret, and the blind designer's story check (PW-01 to PW-24).
 - [ ] Step 2: frames in the Nebula look, reusing the guide, checklist, and comparison pieces.
 - [ ] Step 3: threat-model rows for the export file and secrets in memory (a CSV-to-parser boundary under SEC-PARSE, no secret past memory), a core command to read a chosen file once and keep nothing, and hand-over kinds to and from Uplink and Downlink.
 - [ ] Step 3: synthetic exports in each browser's format, with edge fixtures (quotes and new lines in notes, `android://` entries, `httpRealm`, the same site twice, the same password on many sites, a huge file), and a synthetic Google migration QR.
