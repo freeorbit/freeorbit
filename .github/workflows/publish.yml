@@ -1,11 +1,12 @@
 # Publishes a tried draft release on GitHub (APP-27). Ken starts it by hand for
 # a tag whose draft he has tried, and that is the approval, as for Sign and
-# stage. It checks the draft first: both installers, their signatures against
-# the public key as downloaded (SEC-045), the notes footer from the tag's own
-# README and update.rs, and latest.json for a release, with those signatures,
-# or none for a pre-release. A pre-release is published as one and
-# never becomes the latest release. A release's latest.json is then pushed to
-# freeorbit.org with the site's deploy key, the only secret read.
+# stage. It checks the draft first: each installer and the Mac disk image, with
+# its signature against the public key as downloaded (SEC-045, SEC-132), the
+# notes footer from the tag's own README and update.rs, and latest.json for a
+# release, with those signatures, or none for a pre-release. A pre-release is
+# published as one and never becomes the latest release. A release's
+# latest.json is then pushed to freeorbit.org with the site's deploy key, the
+# only secret read.
 name: Publish
 
 on:
@@ -56,7 +57,8 @@ jobs:
             exit 1
           fi
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/draft" \
-            --pattern '*.AppImage' --pattern '*.AppImage.sig' --pattern '*-setup.exe' --pattern '*-setup.exe.sig' --pattern latest.json
+            --pattern '*.AppImage' --pattern '*.AppImage.sig' --pattern '*-setup.exe' --pattern '*-setup.exe.sig' \
+            --pattern '*.app.tar.gz' --pattern '*.app.tar.gz.sig' --pattern '*.dmg' --pattern '*.dmg.sig' --pattern latest.json
           node tools/release/publish.mjs --tag "$TAG" --release "$RUNNER_TEMP/release.json" --dir "$RUNNER_TEMP/draft"
 
       - name: Publish

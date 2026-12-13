@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { INSTALLERS, RELEASES } from "../../../tools/release/feed.mjs";
+import { RELEASES, released } from "../../../tools/release/feed.mjs";
 import { DOWNLOADS, FEED_PLATFORMS, feedVersion, installerFrom } from "./feed.ts";
 
 const feed = {
@@ -13,7 +13,9 @@ const feed = {
 };
 
 test("the site reads the platform names and address the release tools write (MOD-350)", () => {
-  const written = (INSTALLERS as { platform: string }[]).map((i) => i.platform).sort();
+  // The Mac's download is its disk image, which the feed never names (D-APP-179),
+  // so the button takes only the Linux and Windows installers from the feed.
+  const written = (released(false) as { platform: string }[]).map((i) => i.platform).sort();
   assert.deepEqual(Object.values(FEED_PLATFORMS).sort(), written);
   assert.equal(DOWNLOADS, `${RELEASES}/`);
 });

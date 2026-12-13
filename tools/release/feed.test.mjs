@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { feed, INSTALLERS, installers, keyProblem, MACOS_RELEASED, released, RELEASES, stage, updateConstant } from "./feed.mjs";
+import { DOWNLOADS, downloads, extras, feed, INSTALLERS, installers, keyProblem, MACOS_RELEASED, released, RELEASES, stage, updateConstant } from "./feed.mjs";
 import { changelogSection, NO_UPDATES, notesFooter, notesProblems, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { signedFolder, testKey, testSignature } from "./test-keys.mjs";
@@ -38,23 +38,27 @@ test("a final version's notes are its own section, and a pre-release falls back 
 });
 
 test("each platform needs exactly one installer", () => {
-  assert.deepEqual(installers(["a.AppImage", "a.AppImage.sig", "a_x64-setup.exe"]), [
+  assert.deepEqual(installers(["a.AppImage", "a.AppImage.sig", "a_x64-setup.exe", "a.app.tar.gz", "a.app.tar.gz.sig"]), [
     { platform: "linux-x86_64", name: "a.AppImage" },
     { platform: "windows-x86_64", name: "a_x64-setup.exe" },
+    { platform: "darwin-aarch64", name: "a.app.tar.gz" },
   ]);
-  assert.throws(() => installers(["a.AppImage"]), /setup\.exe, found 0/);
-  assert.throws(() => installers(["a.AppImage", "b.AppImage", "a-setup.exe"]), /AppImage, found 2/);
+  assert.throws(() => installers(["a.AppImage", "a.app.tar.gz"]), /setup\.exe, found 0/);
+  assert.throws(() => installers(["a.AppImage", "b.AppImage", "a-setup.exe", "a.app.tar.gz"]), /AppImage, found 2/);
 });
 
-test("a release takes no macOS file until a Mac has checked it (APP-34.2, D-APP-177)", () => {
-  assert.equal(MACOS_RELEASED, false);
-  assert.deepEqual(INSTALLERS.map(({ platform }) => platform), ["linux-x86_64", "windows-x86_64"]);
-  // A packed Mac app beside the others is left out, not counted against them.
-  const names = ["a.AppImage", "a_x64-setup.exe", "a_aarch64.app.tar.gz"];
-  assert.equal(installers(names).length, 2);
-  // Once switched on, it is one more platform that must be there.
-  assert.deepEqual(installers(names, released(true))[2], { platform: "darwin-aarch64", name: "a_aarch64.app.tar.gz" });
-  assert.throws(() => installers(names.slice(0, 2), released(true)), /app\.tar\.gz, found 0/);
+test("a release takes the macOS app and its disk image (APP-34.2, D-APP-181)", () => {
+  assert.equal(MACOS_RELEASED, true);
+  assert.deepEqual(INSTALLERS.map(({ platform }) => platform), ["linux-x86_64", "windows-x86_64", "darwin-aarch64"]);
+  assert.deepEqual(DOWNLOADS, [".dmg"]);
+  const names = ["a.AppImage", "a_x64-setup.exe", "a_aarch64.app.tar.gz", "a_aarch64.dmg"];
+  assert.deepEqual(installers(names)[2], { platform: "darwin-aarch64", name: "a_aarch64.app.tar.gz" });
+  assert.throws(() => installers(names.slice(0, 2)), /app\.tar\.gz, found 0/);
+  assert.deepEqual(extras(names), ["a_aarch64.dmg"]);
+  assert.throws(() => extras(names.slice(0, 3)), /expected one \*\.dmg, found 0/);
+  // Switched off, the Mac files are left out, not counted against the others.
+  assert.equal(installers(names, released(false)).length, 2);
+  assert.deepEqual(downloads(false), []);
 });
 
 test("the feed gives each file its full address on the release", () => {
@@ -143,4 +147,12 @@ test("update.rs's GitHub fallback is the latest release of the repo the feed add
   const source = readFileSync(new URL("../../apps/desktop/src-tauri/src/commands/update.rs", import.meta.url), "utf8");
   assert.equal(updateConstant(source, "UPDATE_FALLBACK"), RELEASES.replace(/\/download$/, "/latest/download/latest.json"));
   assert.match(updateConstant(source, "UPDATE_ADDRESS"), /^https:\/\/freeorbit\.org\/app\/latest\.json$/);
+});
+
+test("a swapped Mac disk image stages nothing (SEC-132)", async () => {
+  const key = testKey();
+  const dir = signedFolder(key);
+  writeFileSync(join(dir, "App_0.2.0_aarch64.dmg"), "swapped after signing");
+  await assert.rejects(stage(dir, "v0.2.0", key.pub, withKey(key)), /signature of App_0\.2\.0_aarch64\.dmg is bad/);
+  assert.equal(existsSync(join(dir, "latest.json")), false);
 });

@@ -34,8 +34,9 @@ A free desktop app that puts your data and your choices back in your hands.</p>
 | --- | --- |
 | Linux, 64-bit | The `.AppImage` from the [latest release](https://github.com/freeorbit/freeorbit/releases/latest). Make it executable, then open it. |
 | Windows 10 and 11, 64-bit | The `-setup.exe` from the [latest release](https://github.com/freeorbit/freeorbit/releases/latest). |
+| macOS 14 Sonoma and later, Apple silicon | The `.dmg` from the [latest release](https://github.com/freeorbit/freeorbit/releases/latest). Drag Freeorbit to Applications. The first time, macOS says it cannot check the app: open System Settings, then Privacy & Security, and choose Open Anyway. |
 
-The app checks for updates only when you allow it, and installs one only when its signature is Freeorbit's. macOS comes later.
+The app checks for updates only when you allow it, and installs one only when its signature is Freeorbit's.
 
 ## Why
 
@@ -76,6 +77,7 @@ Every picture here is the real app on made-up data.
 
 - Linux, 64-bit, with glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. The app is an AppImage. On an older system it does not start.
 - Windows 10 and 11, 64-bit. The installer is not code-signed, so Windows warns about an unknown publisher.
+- macOS 14 Sonoma and later, on Apple silicon. The app is not notarized by Apple, so macOS asks you to allow it once. It has not yet been tried on a real Mac.
 
 ## Questions
 

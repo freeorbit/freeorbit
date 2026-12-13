@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0b74fbca on 2026-12-13, diff, plus uncommitted changes.
+Last reviewed: 970a0d36 on 2026-12-13, diff, plus uncommitted changes.
 Deep reviewed: 0b74fbca on 2026-12-13.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `0b74fbca..970a0d36` and uncommitted | 2026-12-13 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-433](#mod-433) | Low | deferred | FindNew is 103 lines, and the Other-services fold inverts a shared hook | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:31 |
 | [NAME-034](#name-034) | Low | accepted | dueLines' canComplain means the deadline passed, not the backend's canComplain | plugins/downlink/ui/src/pages/requests/wait/dueLines.ts:128 |
 | [UI-062](#ui-062) | Low | accepted | The timeline says the deadline started again after proof, under the GDPR too | plugins/downlink/ui/src/pages/requests/wait/progressLines.ts:58 |
 | [UI-059](#ui-059) | Medium | accepted | After a reminder, a request answered in full is still offered a complaint | plugins/downlink/ui/src/pages/requests/wait/WaitStep.tsx:44 |
@@ -61,11 +64,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-132](#sec-132) | Low | fixed | The Mac disk image is not checked against the public key at stage or at publish | tools/release/feed.mjs:131 |
 | [CMT-126](#cmt-126) | Low | fixed | coverage.rs' public functions lack doc comments | tools/testdata/src/coverage.rs:18 |
 | [CMT-125](#cmt-125) | Low | fixed | useFrame's comment sits on the Frame type | apps/desktop/src/routes/settings/AppearanceSection.tsx:228 |
 | [TEST-090](#test-090) | Low | fixed | Four default_ticks tests share one shape | plugins/uplink/backend/src/services/guides/list.rs:542 |
-| [MOD-432](#mod-432) | Low | fixed | The key categories repeat tasks_for's Other emails list | plugins/uplink/backend/src/services/catalog/types.rs:46 |
-| [MOD-431](#mod-431) | Low | fixed | The Guides tab note counts finished services again | plugins/uplink/ui/src/pages/accounts/tabLabels.ts:31 |
 | [UI-061](#ui-061) | Low | fixed | The Guides for N line subtracts a UI count from a backend count | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:254 |
 | [UI-060](#ui-060) | Low | fixed | The unsubscribe guide mark rereads links without merged parts | plugins/uplink/backend/src/services/guide/mod.rs:508 |
 | [DEP-034](#dep-034) | Low | fixed | p521 0.14.0 is yanked and carries RUSTSEC-2026-0662 | Cargo.lock:3745 |
@@ -73,6 +75,22 @@ Three groups, by what is left to do:
 | [UI-044](#ui-044) | Low | fixed | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 
 ## Open
+
+### MOD-433
+
+**FindNew is 103 lines, and the Other-services fold inverts a shared hook**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-12-13 |
+| Evidence | The scan flags FindNew at 103 lines; CH-80 added the closed memo (lines 83-89) where a toggled OTHER means opened, inverting the set every other group reads as shut. |
+| Why it matters | The function grew past the line with this change, and the next reader must learn that toggled means shut for every group but Other services; the fold rule has no home or test of its own. |
+| Suggestion | Move the fold state into a small hook such as useFoldedGroups() beside foldedGroups and OTHER, and the tick handlers into another, bringing FindNew under 100. |
+| Decision | Defer to the next chunk that touches the Guides tab, 2026-12-13. |
 
 ### NAME-034
 
@@ -563,6 +581,23 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### SEC-132
+
+**The Mac disk image is not checked against the public key at stage or at publish**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-045 |
+| Note | 2026-12-13: stage and publish verify the .dmg against its .sig; publish.yml downloads both; tests cover a swapped disk image. |
+| Found | 2026-12-13 |
+| Evidence | stage counts the .dmg with downloadProblems but only installers() goes through verifyFile; publish.yml downloads no *.dmg or *.dmg.sig, so publish.mjs only checks a *.dmg name exists. Sign signs every staged file, so a .dmg.sig is uploaded and nothing reads it. |
+| Why it matters | The .dmg is the file a new Mac user downloads (D-APP-179), and the one installer whose bytes the release tools never check; a swapped or empty .dmg in the draft would pass publish. |
+| Suggestion | Verify the .dmg against its .sig in stage and in publish, and download both in publish.yml. |
+| Decision | Accept, fix now, 2026-12-13. |
+
 ### CMT-126
 
 **coverage.rs' public functions lack doc comments**
@@ -612,40 +647,6 @@ Three groups, by what is left to do:
 | Evidence | first_ticks_pass_over_other_services and three others each build rows, call default_ticks, and assert the ticks. |
 | Why it matters | Cases of one shape are meant to be one table; D-GM-237 added a fourth copy. |
 | Suggestion | One table of (rows, cap, expected ticks). |
-| Decision | Accept, fix now, 2026-12-13. |
-
-### MOD-432
-
-**The key categories repeat tasks_for's Other emails list**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | is_key lists the same six categories as tasks_for's Other emails arm (guides/tasks.rs:12); its test pins a literal list; FindNew.tsx names Shopping and Unsorted in words. |
-| Why it matters | If a category moves in or out of Other emails, the key set and the counts drift apart silently (D-GM-236). |
-| Suggestion | Derive is_key from tasks_for(self).contains(&TaskId::OtherEmails), and have the lead say the rest. |
-| Decision | Accept, fix now, 2026-12-13. |
-
-### MOD-431
-
-**The Guides tab note counts finished services again**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | run.services.filter(waiting or searching out).length is finishedCount's body (guidesText.ts:127), which RunPanel uses; guidesNote has no test. |
-| Why it matters | A new run state must be added twice, or the tab and the panel count apart. |
-| Suggestion | Use finishedCount(run) and add guidesNote's two cases to tabLabels.test.ts. |
 | Decision | Accept, fix now, 2026-12-13. |
 
 ### UI-061

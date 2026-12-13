@@ -7,6 +7,9 @@ Plain meanings for the words the app's test-data rows use.
 | Title bar | The strip along the top of a window with its name and its close, minimise, and maximise buttons; the system's is drawn by the desktop, not the app |
 | Apple Silicon | Macs with Apple's own chips, M1 and later, rather than the older Intel ones |
 | AppImage and NSIS setup | The Linux app as one file that runs without installing, and the Windows installer program |
+| Disk image | The usual Mac download: a file that opens like a disk holding the app, to drag into Applications |
+| Packed app | The Mac app packed into one `.tar.gz` file, which the app's updater downloads and checks against its signature |
+| `latest.json` | The update feed file a release carries, listing each system's update file and its signature |
 | Journey | One user's path through a plugin, which can be paused for days |
 | Phase | One stage of a plugin's journey, such as Assess in Uplink or Ask in Downlink |
 | Promise | The first screen, saying what stays on this computer and what is sent only by choice |
