@@ -177,6 +177,7 @@
     "app",
     "uplink",
     "downlink",
+    "crosslink",
     "release",
     "design",
     "testdata",
@@ -197,6 +198,11 @@
       "id": "downlink",
       "prefix": "DR",
       "docs": "docs/plugins/downlink"
+    },
+    {
+      "id": "crosslink",
+      "prefix": "PW",
+      "docs": "docs/plugins/crosslink"
     }
   ],
   "testdata": {
