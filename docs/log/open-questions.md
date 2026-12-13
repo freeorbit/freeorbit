@@ -85,6 +85,7 @@ None.
   - Revisit when: a chunk tests against a real model, or changes the assistant's prompts, or the llama.cpp runner is first run for real.
 - **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
   - Downlink's table is done. Ken kept it open on 2026-12-06 (next-plugin-dec) to come back to later.
+  - 2026-12-13: Ken picked passwords and two-factor codes as the next plugin, working name Crosslink (D-APP-188, D-APP-189, [passwords-plugin.md](../research/passwords-plugin.md)). Close this when its Step 1 starts and Coming later is updated.
   - Revisit when: Ken comes back to it, or a new plugin's Step 1 starts.
 - **Q-075.** Narrowed 2026-12-06 (Ken, open-questions-dec): the repo is public (D-APP-160) under the licence in D-APP-099, so only community plugin trust is open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces), and whether it can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
   - Revisit when: a chunk starts APP-28 or the plugin marketplace.
