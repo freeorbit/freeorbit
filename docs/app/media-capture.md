@@ -37,7 +37,7 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 
 - **Take a Reach from a screen list.** The screen lists (`docs/app/design/screens.md` and each plugin's) already hold a Reach for every screen.
 - **Live services need time.** A scenario that starts GreenMail, such as `gmail-overview-running-live`, needs `wait 8000` before the server answers.
-- **Synthetic data only.** Every scenario is built from `tools/testdata`, so no shot holds a real person's mail or name.
+- **Synthetic data only.** Every scenario is built from the synthetic test data in `testdata/`, so no shot holds a real person's mail or name.
 
 ## The videos
 

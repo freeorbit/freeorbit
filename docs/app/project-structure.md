@@ -41,6 +41,7 @@ freeorbit/
     core/                 Storage, permissions, jobs, secrets, backup, updates, model runner
       migrations/         The app database's schema, one NNNN-name.sql per step
     build-lists/          What a build.rs uses to put a folder's files into the binary
+    builtin-plugins/      The one list of built-in plugin backends, for the shell and the test data
     plugin-api/           Plugin trait, manifest types, steps, the context a plugin is given
   packages/
     ui-kit/               Shared React pieces by role (controls, layout, content, feedback) and the design tokens
@@ -52,14 +53,19 @@ freeorbit/
         migrations/       The plugin database's schema, one NNNN-name.sql per step
       ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
-      tools/testdata/     Rust crate: Uplink's synthetic data, fixtures, model script, and scenarios
+      testdata/           Uplink's test data, never shipped (D-APP-184)
+        generator/        Rust crate: the seeded generator, model script, and scenarios
+        fixtures/         Committed edge fixtures the generator writes. Data only, no code
+        scenario-tests/   Test-only Rust crate: Uplink's behaviour tests on its test data
     downlink/
+      testdata/           Downlink's test data, in the same three parts
       tools/companies/    Imports datarequests.org's records into the company list. Not shipped
-      tools/testdata/     Rust crate: Downlink's synthetic data, fixtures, model script, and scenarios
+  testdata/               Test data shared by the app and every plugin, never shipped (D-APP-187)
+    base/                 Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
+    app/                  Rust crate: the app's own states, the shell scenarios, and the list of every plugin's test data
   tools/                  Tools for the whole repo
     site/                 Puts the built site into the site repo, keeping CNAME and the update feed
-    testdata/             Rust crate: the test-data tool, the app's own states, and tests across plugins
-    testdata-base/        Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
+    testdata-cli/         Rust crate: the freeorbit-testdata tool, its wf hooks, and the scenario picker
     design/               Renders the design frames, checks them, and writes the icon sheet
     release/              Version bump and check, and the update feed writer
     capture/              Shoots media/ from the real app on a hidden display, and joins it into the videos
@@ -80,7 +86,7 @@ Workspace files, the README, `docs/`, `AGENTS.md`, the `CLAUDE.md` shim, `.claud
 The one program the user installs.
 
 - `src-tauri` is the Tauri entry. It stays thin. No migration logic lives here.
-  - It opens the window, loads config and Tauri capabilities, and registers the built-in plugins in `src/lib.rs`.
+  - It opens the window, loads config and Tauri capabilities, and opens the core with the built-in plugins from `crates/builtin-plugins`.
   - It maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, and `assistant.rs` for the panel.
   - Each plugin has one folder there, with a file per journey part.
   - One exception holds its own rules: `app_menu.rs` writes the AppImage's menu entry (APP-48). It reads the AppImage's environment and touches only the desktop, so it stays out of core (ARCH-016).
@@ -142,6 +148,10 @@ What a `build.rs` uses to put a folder's files into the binary, so a new file ne
 - `write_migrations` lists `migrations/` in number order and stops the build on a gap, a repeat, or a file with no name after its number.
 - `write_named_files` lists a data folder as name and text pairs, such as Uplink's `data/services/` and Downlink's `data/laws/`.
 
+### `crates/builtin-plugins`
+
+The one list of built-in plugin backends (D-APP-185). The shell opens the core with `plugins()`, and `testdata/base` opens every scenario with the same list, so a new plugin is added here once. It depends on `plugin-api` and each plugin backend, and nothing else.
+
 ### Migrations
 
 A migration is one schema step for one SQLite file (D-APP-035). Each crate that owns a file keeps its steps in its own `migrations/` folder (D-APP-030, D-APP-031).
@@ -200,32 +210,43 @@ Everything one plugin needs, in one folder.
   - `src/text/` holds the plugin's text helpers that several pages use, such as Uplink's `format` and Downlink's `dates` and `today`.
   - `src/pages/<part>/` has one folder per journey part, with `overview/` first. Uplink has `prepare/`, `move/`, `accounts/`, and `finish/`, and Downlink has `prepare/` and `requests/`.
 - `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
-- `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Downlink's `tools/companies`, and its test data, `tools/testdata`. A maintainer tool writes files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
+- `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Downlink's `tools/companies`. A maintainer tool writes files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
+- `testdata` is the plugin's test data and the tests that run on it, as below. It is not a tool (D-APP-187).
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
 
-### Test data: `tools/testdata`, `tools/testdata-base`, and each plugin's `tools/testdata`
+### Test data: `testdata/`, each plugin's `testdata/`, and the tool
 
-Synthetic test data, so development never uses real personal data. The process is in [test-data-process.md](../workflow/test-data-process.md). Each plugin owns its own, as a third-party plugin would (D-APP-075).
+Synthetic test data, so development never uses real personal data. The process is in [test-data-process.md](../workflow/test-data-process.md). Each plugin owns its own, as a third-party plugin would (D-APP-075). Test data is kept apart from tools (D-APP-187), and the shipped app depends on none of it, which a check holds (D-APP-186).
 
-- **`plugins/<plugin-id>/tools/testdata`** is the plugin's crate, `freeorbit-testdata-<plugin-id>`.
+Each plugin's `plugins/<plugin-id>/testdata/` has three parts, kept apart (D-APP-184):
+
+- **`generator/`** is the crate `freeorbit-testdata-<plugin-id>`. Its own tests check only the generator, such as the same seed writing the same bytes and the committed fixtures matching a fresh write.
   - Its seeded generator: the same seed gives the same bytes. Profiles, named mailboxes, and edge fixtures all come from here.
-  - Its journey scenarios, and `testkit.rs`, which finds and builds them for its tests.
-  - `fixtures/`, rewritten by the fixtures command when the generator changes, and `model.toml`, the stand-in model's answers for its screens.
+  - Its journey scenarios, and `testkit.rs`, which finds and builds them for its tests and the plugin's scenario tests.
+  - `model.toml`, the stand-in model's answers for its screens.
   - `lib.rs` holds its stamp, which records when its spec and generator were last updated, and its one `TestDataPlugin`: id and name, profiles, the generate, fixtures, and shape-report entry points, its scenarios and their mail-server hints, and what it seeds on the mail server.
-- **`tools/testdata-base`** is what every plugin's crate shares: `rng.rs`, the stand-ins, GreenMail, the `Scenario` and `TestDataPlugin` types, the scenario cache, and `testkit.rs`, which each plugin's own `testkit.rs` calls with its plugin.
+- **`fixtures/`** is the committed data: edge fixtures, rewritten by the fixtures command when the generator changes. It holds no code. The plugin's backend tests read a file from it by path.
+- **`scenario-tests/`** is a test-only crate, `freeorbit-<plugin-id>-scenario-tests`, with the plugin's behaviour tests on a real core, built from the generator's scenarios and stand-ins. Every dependency is a dev dependency, so a normal build of it holds nothing.
+
+The shared parts are in the root `testdata/`:
+
+- **`testdata/base`** is what every plugin's generator shares: `rng.rs`, the stand-ins, GreenMail, the `Scenario` and `TestDataPlugin` types, the scenario cache, and `testkit.rs`, which each plugin's own `testkit.rs` calls with its plugin.
   - The stand-in model and GreenMail serve the plugins registered in the process. The tool registers every plugin; a plugin's tests register their own.
-- **`tools/testdata`** is the tool, `freeorbit-testdata`, which selects a plugin before generating profiles, fixtures, or a shape report.
-  - `test_data_plugins()` in `src/lib.rs` lists each plugin's crate, so the CLI, `scenarios.rs`, and `try-hooks.mjs` stay free of plugin names.
-  - It also holds the app's own states, the stamp check, and the tests that cross plugins, such as the AI-off walk and the e2e files.
-  - `app-hooks.mjs` is the workflow kit's `wf app` and `wf try` hooks: it builds a scenario before a start and stops the stand-in and GreenMail after, as in [app-testing.md](app-testing.md).
-  - `try-hooks.mjs` is what `wf try` adds: the scenarios from `list --tsv`, grouped by `picker.mjs` like the storyboard, and each plugin's archive question from `profiles <plugin> --tsv` and its fixtures.
-- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states that need no plugin are in the tool's `scenarios.rs`. Plugin states, and app states built on a plugin's data, are in that plugin's crate, and the list in `scenarios.rs` takes them from `test_data_plugins()`.
+- **`testdata/app`** is `freeorbit-testdata-app`: the app's own states in `app/`, the shell scenarios in `scenarios.rs`, and `test_data_plugins()`, which lists each plugin's generator so the tool, `scenarios.rs`, and `try-hooks.mjs` stay free of plugin names.
+  - Scenarios: a data folder set to a journey point, built through core and plugin calls. Shell states that need no plugin are in `scenarios.rs`. Plugin states, and app states built on a plugin's data, are in that plugin's generator, and the list in `scenarios.rs` takes them from `test_data_plugins()`.
   - The App spec's own states install both built-ins (D-APP-052). They are in `app/`, listed as "The app, with Uplink and Downlink".
   - Each registry row says which of its scenarios turn the assistant on.
 
-- **Dependencies.** The app never depends on these crates. They depend on `core` and on the plugin backends, like `src-tauri` does, so a plugin backend does not depend on them. A plugin's crate depends on the base; the tool depends on every plugin's crate.
-- **Tests.** Plugin tests open the fixture files. Tests that build a profile live here.
+The tool is in `tools/testdata-cli`:
+
+- **`tools/testdata-cli`** is the tool, `freeorbit-testdata`, which selects a plugin before generating profiles, fixtures, or a shape report, and writes a scenario for the app-testing skill. It holds no data of its own.
+  - It also holds the stamp check, the spec coverage and journey routing, and the e2e files.
+  - `app-hooks.mjs` is the workflow kit's `wf app` and `wf try` hooks: it builds a scenario before a start and stops the stand-in and GreenMail after, as in [app-testing.md](app-testing.md).
+  - `try-hooks.mjs` is what `wf try` adds: the scenarios from `list --tsv`, grouped by `picker.mjs` like the storyboard, and each plugin's archive question from `profiles <plugin> --tsv` and its fixtures.
+
+- **Dependencies.** The app never depends on these crates. They depend on `core` and on the plugin backends, like `src-tauri` does, so a plugin backend does not depend on them. A plugin's generator depends on the base; `testdata/app` depends on every plugin's generator, and the tool on `testdata/app`.
+- **Tests.** Plugin tests open the fixture files. Tests that build a profile live in the generator; tests of the plugin's behaviour on that data live in its scenario tests.
 - **Inline data.** A very small parser string may stay inline in a plugin test: a few lines for one parsing rule, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive may not.
 
 ### `tools/design`
@@ -296,10 +317,14 @@ flowchart TD
   srcTauri --> pluginApi[crates/plugin-api]
   core -.->|"build"| buildLists[crates/build-lists]
   pluginBackend -.->|"build"| buildLists
-  testdata[tools/testdata] --> pluginTestdata[plugins/id/tools/testdata]
-  pluginTestdata --> testdataBase[tools/testdata-base]
+  srcTauri --> builtin[crates/builtin-plugins]
+  builtin --> pluginBackend
+  testdataCli[tools/testdata-cli] --> testdataApp[testdata/app]
+  testdataApp --> pluginTestdata[plugins/id/testdata/generator]
+  pluginTestdata --> testdataBase[testdata/base]
+  scenarioTests[plugins/id/testdata/scenario-tests] -.->|"tests only"| pluginTestdata
   testdataBase --> core
-  testdataBase --> pluginBackend
+  testdataBase --> builtin
   testdataBase --> pluginApi
   core --> pluginApi
   pluginBackend --> pluginApi
@@ -312,7 +337,7 @@ flowchart TD
 - The shell depends on each plugin UI, because it hosts them. `src-tauri` and the test-data crates depend on `plugin-api` as well as on `core`, for the plugin trait and the job types.
 - `build-lists` is a build dependency only, of `core` and each plugin backend. It depends on nothing, so it adds no path between them.
 - `plugin-client` is the only UI package with Tauri dependencies. `ui-kit` depends on nothing of ours, and takes React as a peer dependency.
-- `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata-base/src/lib.rs` repeats the backend list for test data.
+- `core` never names a plugin. Two files list which plugins are built in: `crates/builtin-plugins/src/lib.rs` for the backends, which the shell and the test data both use (D-APP-185), and `apps/desktop/src/plugins.ts` for the UIs.
 - The UI reaches files and the network only through plugin commands.
 - The site reads the app's own lists at build, never its code (D-APP-132): each plugin's `manifest.toml`, Uplink's `data/providers.toml`, and the catalog's `later.ts`. `later.ts` holds plain data and imports nothing, so the site can read it (ARCH-015).
 

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 970a0d36 on 2026-12-13, diff, plus uncommitted changes.
+Last reviewed: 9a626ee3 on 2026-12-13, diff, plus uncommitted changes.
 Deep reviewed: 0b74fbca on 2026-12-13.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `970a0d36..9a626ee3` and uncommitted | 2026-12-13 | diff |
 | `0b74fbca..970a0d36` and uncommitted | 2026-12-13 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-109](#err-109) | Low | deferred | Test-data tools' public functions return bare String errors | tools/testdata-cli/src/coverage.rs:160 |
 | [MOD-433](#mod-433) | Low | deferred | FindNew is 103 lines, and the Other-services fold inverts a shared hook | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:31 |
 | [NAME-034](#name-034) | Low | accepted | dueLines' canComplain means the deadline passed, not the backend's canComplain | plugins/downlink/ui/src/pages/requests/wait/dueLines.ts:128 |
 | [UI-062](#ui-062) | Low | accepted | The timeline says the deadline started again after proof, under the GDPR too | plugins/downlink/ui/src/pages/requests/wait/progressLines.ts:58 |
@@ -37,7 +39,6 @@ Three groups, by what is left to do:
 | [MOD-425](#mod-425) | Low | deferred | requests/mod.rs holds 1,125 lines of tests | plugins/downlink/backend/src/requests/mod.rs:583 |
 | [PERF-108](#perf-108) | Low | deferred | Choosing rights and Check again build a full request view for each other request to the company | plugins/downlink/backend/src/requests/mod.rs:383 |
 | [PERF-107](#perf-107) | Low | deferred | Each Requests row copies every right's wording and sorts its events about seven times | plugins/downlink/backend/src/requests/rows.rs:121 |
-| [ERR-109](#err-109) | Low | deferred | Test-data tools' public functions return bare String errors | tools/testdata/src/coverage.rs:157 |
 | [MOD-426](#mod-426) | Low | deferred | WaitStep lays out four statuses in one 110-line component | plugins/downlink/ui/src/pages/requests/wait/WaitStep.tsx:101 |
 | [MOD-422](#mod-422) | Low | deferred | The latest event of a kind is worked out six ways | plugins/downlink/backend/src/requests/follow.rs:54 |
 | [MOD-421](#mod-421) | Low | deferred | compose_by and compose_plain are the same letter builder twice | plugins/downlink/backend/src/requests/letter.rs:116 |
@@ -64,8 +65,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-126](#cmt-126) | Low | fixed | coverage.rs' public functions lack doc comments | tools/testdata-cli/src/coverage.rs:18 |
 | [SEC-132](#sec-132) | Low | fixed | The Mac disk image is not checked against the public key at stage or at publish | tools/release/feed.mjs:131 |
-| [CMT-126](#cmt-126) | Low | fixed | coverage.rs' public functions lack doc comments | tools/testdata/src/coverage.rs:18 |
 | [CMT-125](#cmt-125) | Low | fixed | useFrame's comment sits on the Frame type | apps/desktop/src/routes/settings/AppearanceSection.tsx:228 |
 | [TEST-090](#test-090) | Low | fixed | Four default_ticks tests share one shape | plugins/uplink/backend/src/services/guides/list.rs:542 |
 | [UI-061](#ui-061) | Low | fixed | The Guides for N line subtracts a UI count from a backend count | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:254 |
@@ -75,6 +76,23 @@ Three groups, by what is left to do:
 | [UI-044](#ui-044) | Low | fixed | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 
 ## Open
+
+### ERR-109
+
+**Test-data tools' public functions return bare String errors**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | RS-ERR-TYPE |
+| Note | 2026-12-13: CH-96 moved the file from tools/testdata to tools/testdata-cli; the scan now counts 91 bare String errors across testdata/base, the plugin generators, and the tool. |
+| Found | 2026-12-09 |
+| Evidence | Scan: assess/mod.rs:323,332,347,399; testdata-base stand_in/server.rs:189,196,206; tools/testdata coverage.rs:157,207. |
+| Why it matters | The rule asks for the crate's error type. |
+| Suggestion | One error type per tool crate, or a decision that tool crates may use String. |
+| Decision | Defer to a later chunk, 2026-12-09. |
 
 ### MOD-433
 
@@ -219,22 +237,6 @@ Three groups, by what is left to do:
 | Evidence | asked calls choices(law), cloning 16 strings per row to keep 1 to 4 labels; ordered(&events) runs about seven times a row. |
 | Why it matters | Work that grows with the data on the listed hot path (200 ms budget); probably within budget at 1,200 requests. |
 | Suggestion | Build asked from law.rights' labels; sort a row's events once and pass the slice. |
-| Decision | Defer to a later chunk, 2026-12-09. |
-
-### ERR-109
-
-**Test-data tools' public functions return bare String errors**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | RS-ERR-TYPE |
-| Found | 2026-12-09 |
-| Evidence | Scan: assess/mod.rs:323,332,347,399; testdata-base stand_in/server.rs:189,196,206; tools/testdata coverage.rs:157,207. |
-| Why it matters | The rule asks for the crate's error type. |
-| Suggestion | One error type per tool crate, or a decision that tool crates may use String. |
 | Decision | Defer to a later chunk, 2026-12-09. |
 
 ### MOD-426
@@ -581,6 +583,23 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### CMT-126
+
+**coverage.rs' public functions lack doc comments**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | RS-CMT |
+| Note | Fixed in CH-80, 2026-12-13. 2026-12-13: CH-96 moved the file to tools/testdata-cli. |
+| Found | 2026-12-13 |
+| Evidence | StoryId::new, StoryId::parse, write_covered, repo_root, stories_path, and coverage_path are pub with no ///. |
+| Why it matters | stories_path's fallback and parse's prefix rule are not obvious from their names. |
+| Suggestion | One-line /// comments, at least on parse, write_covered, and stories_path. |
+| Decision | Accept, fix now, 2026-12-13. |
+
 ### SEC-132
 
 **The Mac disk image is not checked against the public key at stage or at publish**
@@ -596,23 +615,6 @@ Three groups, by what is left to do:
 | Evidence | stage counts the .dmg with downloadProblems but only installers() goes through verifyFile; publish.yml downloads no *.dmg or *.dmg.sig, so publish.mjs only checks a *.dmg name exists. Sign signs every staged file, so a .dmg.sig is uploaded and nothing reads it. |
 | Why it matters | The .dmg is the file a new Mac user downloads (D-APP-179), and the one installer whose bytes the release tools never check; a swapped or empty .dmg in the draft would pass publish. |
 | Suggestion | Verify the .dmg against its .sig in stage and in publish, and download both in publish.yml. |
-| Decision | Accept, fix now, 2026-12-13. |
-
-### CMT-126
-
-**coverage.rs' public functions lack doc comments**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | RS-CMT |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | StoryId::new, StoryId::parse, write_covered, repo_root, stories_path, and coverage_path are pub with no ///. |
-| Why it matters | stories_path's fallback and parse's prefix rule are not obvious from their names. |
-| Suggestion | One-line /// comments, at least on parse, write_covered, and stories_path. |
 | Decision | Accept, fix now, 2026-12-13. |
 
 ### CMT-125

@@ -1,6 +1,6 @@
 //! One request to the Messages API by plain HTTPS (no Rust SDK exists). The
 //! address is fixed in the code, never a setting. Only a debug build takes the
-//! stand-in's loopback address from the environment (`tools/testdata`).
+//! stand-in's loopback address from the environment (`testdata/base`).
 
 use std::cell::RefCell;
 use std::io::Read;

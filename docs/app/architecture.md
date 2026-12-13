@@ -271,7 +271,7 @@ A cloud model is a second opt-in with its own confirmation for each address (APP
 
 Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/claude/` (D-APP-042), beside the OpenAI-compatible one: the request and reply in `messages.rs`, HTTPS in `client.rs`, the price table in `price.rs`, the spend record in `spend.rs`, and the web task in `task.rs`. Settings > Assistant has its own group. Added 2026-11-13, built in chunk 37a.
 
-- **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id, `claude-sonnet-5-5` (D-APP-069), and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`tools/testdata`).
+- **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id, `claude-sonnet-5-5` (D-APP-069), and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`testdata/base`).
 - **Key.** In the keychain under core's own entry, as the cloud key is. A plugin never sees it. Connect asks the APP-14 confirmation plus a line on web tools, then sends one fixed test message, and keeps the key only if Claude took it (D-APP-070). A debug build alone reads the stand-in's loopback address from `FREEORBIT_CLAUDE_ADDRESS`.
 - **Chat.** Claude can be the model in the panel, like any cloud model, with no tools (`claude/chat.rs`).
   - It is `claude` in the Model list once connected. Connect was its confirmation, so the cloud dialog does not ask again.

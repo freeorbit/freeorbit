@@ -1,6 +1,6 @@
 # App testing
 
-Freeorbit's part of agent app testing. The steps, the `wf app` commands, and the run steps are in the workflow kit's `app-testing` skill (the `stack-tauri-rust` plugin), which reads this doc. The driver's settings are `app` in `.workflow/config.json`, and Freeorbit's start and stop hooks are `tools/testdata/app-hooks.mjs`.
+Freeorbit's part of agent app testing. The steps, the `wf app` commands, and the run steps are in the workflow kit's `app-testing` skill (the `stack-tauri-rust` plugin), which reads this doc. The driver's settings are `app` in `.workflow/config.json`, and Freeorbit's start and stop hooks are `tools/testdata-cli/app-hooks.mjs`.
 
 The user is new to Rust and frontend tools, so test changes before handing back and say what was checked.
 
@@ -41,7 +41,7 @@ The smallest window is 800 by 560 (APP-25): check it with `start --size 800x560`
 
 | Option | What it does |
 | --- | --- |
-| `--scenario <name>` | With `--fresh`, seeds the throwaway data with a journey state from `tools/testdata`.<br>• A plugin that names a day (`scenario_today`) opens the app on it<br>• So the scenario's due dates read as the spec means |
+| `--scenario <name>` | With `--fresh`, seeds the throwaway data with a journey state from the test data.<br>• A plugin that names a day (`scenario_today`) opens the app on it<br>• So the scenario's due dates read as the spec means |
 | `--cache <dir>` | Builds each scenario once into `<dir>/<name>` and copies it after, for a run of many starts, as a screen review does. |
 
 `FREEORBIT_AGENT_INSTANCE=N` gives a second app its own state, data folder, unit, and inspector port (9333 + N). The `screen-review` skill uses it for parallel apps on virtual displays.
@@ -49,7 +49,7 @@ The smallest window is 800 by 560 (APP-25): check it with `start --size 800x560`
 ## Scenarios
 
 - To test a screen deep in a journey, start from a scenario instead of clicking there: `pnpm -s app start --fresh --scenario gmail-prepare-started`. `cargo run -p freeorbit-testdata -- list` names them.
-- A missing scenario is added in `tools/testdata`, following the `design-test-data` skill.
+- A missing scenario is added in the test data, `testdata/app` or the plugin's `testdata/generator`, following the `design-test-data` skill.
 - To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`.
 
 `pnpm -s app db` lists the tables in the throwaway `app.sqlite`; `pnpm -s app db uplink "<sql>"` queries that plugin's `plugin.sqlite`.
@@ -60,7 +60,7 @@ To test the assistant, start from a scenario that points it at the stand-in mode
 
 - Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it. A test binary serves its own on a free port instead, so binaries running side by side keep apart (D-APP-076).
 - The app reaches its Claude stand-in at `/paced`, where each guide reply takes 1.5 s so a screen can catch a Guides run in flight; tests use the root address and get replies at once (D-APP-074).
-- It answers from each plugin's `plugins/<plugin-id>/tools/testdata/model.toml`, by what the request says, and serves a search and a page reader at `/mcp`.
+- It answers from each plugin's `plugins/<plugin-id>/testdata/generator/model.toml`, by what the request says, and serves a search and a page reader at `/mcp`.
 - `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so.
 - Wait for an answer with `until <text>`. A stand-in left from an older build is restarted on the next start.
 - A scenario can name test settings for the app's start in `test-env.json` in its data folder, such as `update-ready`, which points the update check at the stand-in's feed. `start` passes each `FREEORBIT_` setting in it to the app.

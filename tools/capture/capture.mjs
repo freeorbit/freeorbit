@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { stopScreenMail } from "../testdata/app-hooks.mjs";
+import { stopScreenMail } from "../testdata-cli/app-hooks.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 export const MANIFEST = "media/shots.json";

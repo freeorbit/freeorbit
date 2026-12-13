@@ -52,7 +52,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for each area on its own. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
 - **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask once at the start, each question to the role that owns it, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
 <!-- wf:local data -->
-- **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
+- **No real personal data.** Development and tests use only the synthetic data in `testdata/` and each plugin's `testdata/`, following [test-data-process.md](docs/workflow/test-data-process.md).
 <!-- /wf:local data -->
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md), code on a hot path [performance-standards.md](docs/workflow/performance-standards.md), and schemas, migrations, and data models [data-standards.md](docs/workflow/data-standards.md).
 <!-- wf:local design -->

@@ -31,8 +31,8 @@ plugins/downlink/
     assistant.md
 ```
 
-- **Registration.** The backend is listed in `apps/desktop/src-tauri/src/lib.rs` and the UI in `apps/desktop/src/plugins.ts`. Commands are in `src-tauri/src/commands/downlink/`, one file per part, named `downlink_*`.
-- **Test data.** `plugins/downlink/tools/testdata` is Downlink's test-data crate, listed in the tool's `test_data_plugins()`, as the project structure asks (D-APP-075).
+- **Registration.** The backend is listed in `crates/builtin-plugins/src/lib.rs` and the UI in `apps/desktop/src/plugins.ts`. Commands are in `src-tauri/src/commands/downlink/`, one file per part, named `downlink_*`.
+- **Test data.** `plugins/downlink/testdata/` holds Downlink's generator, fixtures, and scenario tests (D-APP-184). The generator is listed in `test_data_plugins()` (D-APP-075).
 
 ## Manifest
 

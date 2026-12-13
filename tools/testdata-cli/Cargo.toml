@@ -1,0 +1,23 @@
+[package]
+name = "freeorbit-testdata"
+description = "The freeorbit-testdata tool: specs, coverage, stamps, journeys, and e2e files for the test data (D-APP-187)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+freeorbit-testdata-app.workspace = true
+freeorbit-core.workspace = true
+toml.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+freeorbit-uplink.workspace = true
+tempfile.workspace = true
+# The tool's e2e files describe states from the run's scenario cache (37i).
+freeorbit-testdata-uplink = { workspace = true, features = ["scenario-cache"] }
+freeorbit-testdata-downlink = { workspace = true, features = ["scenario-cache"] }
+
+[lints]
+workspace = true

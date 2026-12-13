@@ -313,11 +313,11 @@ pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
     (dir, core)
 }
 
-/// A fixture file the test-data tool wrote.
+/// A fixture file the test-data tool wrote, in `plugins/uplink/testdata/fixtures` (D-APP-184).
 #[cfg(test)]
 pub(crate) fn fixture(name: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../tools/testdata/fixtures")
+        .join("../testdata/fixtures")
         .join(name)
 }
 

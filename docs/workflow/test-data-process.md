@@ -24,7 +24,7 @@ Test data has two authors who never share context.
 - **The code side makes it.** The project's seeded generator implements that spec, including the edge fixtures. The same seed gives the same bytes, so a failing test fails the same way every time. Development and tests use that output.
 
 <!-- wf:local generator -->
-Freeorbit's generator is a seeded Rust crate per plugin, at `plugins/<plugin-id>/tools/testdata/`, with the shared parts in `tools/testdata-base/` and the tool in `tools/testdata/` (D-APP-075). It runs through `npx wf testdata`, with the commands in `testdata.commands` in `.workflow/config.json`.
+Each plugin's test data is in `plugins/<plugin-id>/testdata/`: the seeded generator crate in `generator/`, its committed data in `fixtures/`, and the behaviour tests on that data in `scenario-tests/` (D-APP-184). Shared parts are in `testdata/`, and the tool in `tools/testdata-cli/` (D-APP-187). It runs through `npx wf testdata`, with the commands in `testdata.commands` in `.workflow/config.json`.
 
 Its fixtures feed the cargo tests, and its seeded states start the app through `app-testing start --scenario`. A shape-only report of a real export, run by the data owner, checks the layout only.
 <!-- /wf:local generator -->
@@ -115,9 +115,9 @@ Input classes are not fixtures: a test reads their values from the spec's table,
 <!-- wf:local kinds -->
 | Kind | What it is | Where it lives | Committed |
 | --- | --- | --- | --- |
-| Fixture | A small archive the generator writes for an edge case the spec names.<br>• Such as a cut-off zip, a path leaving the archive, or no mail | `plugins/<plugin-id>/tools/testdata/fixtures/`, rewritten by `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
+| Fixture | A small archive the generator writes for an edge case the spec names.<br>• Such as a cut-off zip, a path leaving the archive, or no mail | `plugins/<plugin-id>/testdata/fixtures/`, rewritten by `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
 | Generated dataset | A profile or a named mailbox from the spec, such as `tiny` or the enumerated scan mailbox. | Written when a test or scenario builds it. `cargo run -p freeorbit-testdata -- generate <plugin-id> <profile>` writes one to a folder the caller picks. | No. Only the generator is. |
-| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened".<br>• Built through core and plugin calls, never raw SQL<br>• From a generated archive when the point needs one | Shell states in `tools/testdata/src/scenarios.rs`. A plugin's states in its crate, `plugins/<plugin-id>/tools/testdata/src/scenarios.rs`. | The code is |
+| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened".<br>• Built through core and plugin calls, never raw SQL<br>• From a generated archive when the point needs one | Shell states in `testdata/app/src/scenarios.rs`. A plugin's states in its generator, `plugins/<plugin-id>/testdata/generator/src/scenarios.rs`. | The code is |
 | Fake service | A local server that stands in for a real one, such as IMAP and SMTP for the new mailbox. | Chosen in the chunk that first needs it | Its setup is |
 <!-- /wf:local kinds -->
 
@@ -163,7 +163,7 @@ The app, a test, and a scenario all read data the generator produced. A test doe
 <!-- wf:local uses -->
 The plugin's test-data crate depends on the plugin, so the plugin does not depend on it. A plugin test opens a fixture file the crate wrote. A test that must build a profile or a named mailbox lives in the plugin's test-data crate, which can call the plugin. The running app reaches the same bytes through a scenario.
 
-A plugin test may keep a very small parser string inline: a few lines that exercise one parsing rule and stand for no dataset, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive goes through the tool, as a fixture or a test in `tools/testdata`.
+A plugin test may keep a very small parser string inline: a few lines that exercise one parsing rule and stand for no dataset, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive goes through the tool, as a fixture, or a test in the plugin's `testdata/`.
 <!-- /wf:local uses -->
 
 ## When the spec or the format changes
@@ -190,15 +190,15 @@ Until v0.69.0 the designer also wrote checks, `C-GM-41`, in tables beside the da
 <!-- wf:local building -->
 ## Building it in the test-data crates
 
-Each plugin's generator is its crate, `freeorbit-testdata-<plugin-id>`, in `plugins/<plugin-id>/tools/testdata/`. The shared parts are in `tools/testdata-base/`, and the tool, `freeorbit-testdata`, in `tools/testdata/`. The `design-test-data` skill's last step builds what the current chunk needs here.
+Each plugin's generator is its crate, `freeorbit-testdata-<plugin-id>`, in `plugins/<plugin-id>/testdata/generator/`. The shared parts are in `testdata/base/` and `testdata/app/`, and the tool, `freeorbit-testdata`, in `tools/testdata-cli/`. The `design-test-data` skill's last step builds what the current chunk needs here.
 
 - **Scenario** (a journey point to start the app from): add it in the plugin crate's `src/scenarios.rs`, or its flow's `states.rs`, which the tool lists through `test_data_plugins()`. Add a test that opens it, through the crate's `testkit::build`.
-  - A shell state, with no plugin, goes in the tool's `src/scenarios.rs`. An app state on both plugins' data goes in the tool's `src/app/`.
+  - A shell state, with no plugin, goes in `testdata/app/src/scenarios.rs`. An app state on both plugins' data goes in `testdata/app/src/app/`.
   - Build it with core and plugin calls, from a generated archive when the point needs one, never raw SQL.
-- **Generated dataset**: add a module in the plugin's crate that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in that crate.
-- **Fixture**: code in the plugin's crate writes it, into its `fixtures/`, through the `make-test-files` script: `.claude/skills/make-test-files/scripts/generate.sh <plugin-id> none all`. Commit the result.
+- **Generated dataset**: add a module in the plugin's crate that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in that crate, since it tests the generator.
+- **Fixture**: code in the plugin's generator crate writes it, into `plugins/<plugin-id>/testdata/fixtures/`, through the `make-test-files` script: `.claude/skills/make-test-files/scripts/generate.sh <plugin-id> none all`. Commit the result.
   - One line in that folder's `README.md` says what is wrong with it and which story it covers.
-- **Plugin tests** open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says.
+- **Plugin tests** open those fixture files. A test of the plugin's behaviour on a scenario goes in `plugins/<plugin-id>/testdata/scenario-tests/`. A test of the generator itself, such as same seed same bytes, stays in the generator crate. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says.
 - **Try it**: `cargo run -p freeorbit-testdata -- list`, then `pnpm -s app start --fresh --scenario gmail-fresh` (`--scenario` needs `--fresh`), and the `app-testing` skill for the rest.
 
 ## Using it

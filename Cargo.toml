@@ -3,15 +3,19 @@ resolver = "2"
 members = [
   "apps/desktop/src-tauri",
   "crates/build-lists",
+  "crates/builtin-plugins",
   "crates/core",
   "crates/plugin-api",
   "plugins/downlink/backend",
   "plugins/uplink/backend",
   "plugins/downlink/tools/companies",
-  "tools/testdata",
-  "tools/testdata-base",
-  "plugins/uplink/tools/testdata",
-  "plugins/downlink/tools/testdata",
+  "tools/testdata-cli",
+  "testdata/base",
+  "testdata/app",
+  "plugins/uplink/testdata/generator",
+  "plugins/uplink/testdata/scenario-tests",
+  "plugins/downlink/testdata/generator",
+  "plugins/downlink/testdata/scenario-tests",
 ]
 
 [workspace.package]
@@ -31,13 +35,15 @@ self_named_module_files = "warn"
 [workspace.dependencies]
 sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
 freeorbit-build-lists = { path = "crates/build-lists" }
+freeorbit-builtin-plugins = { path = "crates/builtin-plugins" }
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
 freeorbit-uplink = { path = "plugins/uplink/backend" }
 freeorbit-downlink = { path = "plugins/downlink/backend" }
-freeorbit-testdata-base = { path = "tools/testdata-base" }
-freeorbit-testdata-uplink = { path = "plugins/uplink/tools/testdata" }
-freeorbit-testdata-downlink = { path = "plugins/downlink/tools/testdata" }
+freeorbit-testdata-base = { path = "testdata/base" }
+freeorbit-testdata-app = { path = "testdata/app" }
+freeorbit-testdata-uplink = { path = "plugins/uplink/testdata/generator" }
+freeorbit-testdata-downlink = { path = "plugins/downlink/testdata/generator" }
 
 tauri = "2.12"
 tauri-build = "2.7"
