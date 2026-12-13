@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "ask-pages",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "wf",
+        "node_modules/freeorbit-workflow/bin/wf.mjs",
         "view",
         "serve"
       ],
@@ -14,7 +14,13 @@
     {
       "name": "site",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@freeorbit/site", "preview", "--port", "4321"],
+      "runtimeArgs": [
+        "--filter",
+        "@freeorbit/site",
+        "preview",
+        "--port",
+        "4321"
+      ],
       "port": 4321
     }
   ]

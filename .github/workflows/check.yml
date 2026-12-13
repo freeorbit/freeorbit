@@ -68,7 +68,7 @@ jobs:
           save-if: ${{ github.event_name == 'push' }}
           # The group's setup ran before it, so a tool that setup installed is not swapped for the base's.
           cache-bin: false
-      - run: "npx wf check --group rust-lint"
+      - run: "npx --no wf check --group rust-lint"
   group-rust-tests:
     name: check (rust-tests)
     needs: changes
@@ -95,7 +95,7 @@ jobs:
           save-if: ${{ github.event_name == 'push' }}
           # The group's setup ran before it, so a tool that setup installed is not swapped for the base's.
           cache-bin: false
-      - run: "npx wf check --group rust-tests"
+      - run: "npx --no wf check --group rust-tests"
   group-screens:
     name: check (screens)
     needs: changes
@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false
       - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
       - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
-      - run: "npx wf check --group screens"
+      - run: "npx --no wf check --group screens"
   group-design:
     name: check (design)
     needs: changes
@@ -127,7 +127,7 @@ jobs:
           persist-credentials: false
       - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
       - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
-      - run: "npx wf check --group design"
+      - run: "npx --no wf check --group design"
   group-rest:
     name: check (rest)
     runs-on: ubuntu-24.04
@@ -139,7 +139,7 @@ jobs:
           persist-credentials: false
       - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""
       - run: "node --version && corepack enable && pnpm install --frozen-lockfile"
-      - run: "npx wf check --group rest"
+      - run: "npx --no wf check --group rest"
   check:
     needs: [changes, group-rust-lint, group-rust-tests, group-screens, group-design, group-rest]
     if: always()
