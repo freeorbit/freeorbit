@@ -1574,7 +1574,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-build-lists"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 
 [[package]]
 name = "freeorbit-builtin-plugins"
@@ -1587,7 +1587,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-companies"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-downlink",
  "serde",
@@ -1598,7 +1598,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-core"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "age",
  "flate2",
@@ -1627,7 +1627,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-desktop"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-builtin-plugins",
  "freeorbit-core",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-downlink"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-build-lists",
  "freeorbit-core",
@@ -1680,7 +1680,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-plugin-api"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-testdata"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-core",
  "freeorbit-testdata-app",
@@ -1721,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-testdata-base"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "flate2",
  "freeorbit-builtin-plugins",
@@ -1736,7 +1736,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-testdata-downlink"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-core",
  "freeorbit-downlink",
@@ -1750,7 +1750,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-testdata-uplink"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "flate2",
  "freeorbit-core",
@@ -1768,7 +1768,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-uplink"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "async-imap",
  "flate2",
