@@ -31,6 +31,8 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-13)
+
 Downlink's letters and due dates now follow the law more closely, Uplink's Guides tab counts the services that matter most, and Settings shows an update's notes clearly.
 
 ### New
