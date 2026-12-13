@@ -31,6 +31,8 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+## 0.3.1 (2026-12-13)
+
 Freeorbit now comes for Macs with Apple silicon.
 
 ### New
