@@ -40,6 +40,21 @@ impl Category {
     /// "Suggested first" (GM-15, MOD-329).
     pub const LEADS: [Category; 3] = [Category::Finance, Category::Government, Category::Health];
 
+    /// Whether its services are key: counted in the Guides tab's "to find"
+    /// and the checklist's progress line, and ticked first (D-GM-236,
+    /// D-GM-237). The six whose guides also cover Other emails (GM-36.4).
+    pub fn is_key(self) -> bool {
+        matches!(
+            self,
+            Self::Finance
+                | Self::Government
+                | Self::Health
+                | Self::Work
+                | Self::Social
+                | Self::Subscriptions
+        )
+    }
+
     /// The category with this id.
     pub fn parse(value: &str) -> Option<Self> {
         Self::SUGGESTED
@@ -210,5 +225,31 @@ impl Service {
             .iter()
             .find(|(id, _)| *id == task)
             .map(|(_, guide)| guide)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Category;
+
+    // D-GM-236: the six categories whose guides cover Other emails are key.
+    #[test]
+    fn key_categories_are_the_six_that_ask_other_emails() {
+        let key: Vec<&str> = Category::SUGGESTED
+            .into_iter()
+            .filter(|category| category.is_key())
+            .map(Category::id)
+            .collect();
+        assert_eq!(
+            key,
+            [
+                "finance",
+                "government",
+                "health",
+                "subscriptions",
+                "social",
+                "work"
+            ]
+        );
     }
 }

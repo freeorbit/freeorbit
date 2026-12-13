@@ -292,6 +292,7 @@ Acceptance:
 - A service set to not to do still opens on its suggested tab, marked suggested.
 - Links from every List-Unsubscribe header are combined; the first https on the service's site wins, then mailto.
 - A mail with no or a bad Date cannot be the unsubscribe mail.
+- A Shopping or Newsletters service whose mail has an unsubscribe link is not missing a guide: its row shows no no-guide mark, and it is not counted as one.
 
 ### GM-34. See the suggested task
 
@@ -607,15 +608,15 @@ As an everyday user with the assistant on, I want one place that shows which ser
 
 Acceptance:
 
-- With AI on, Accounts has a Guides tab between Checklist and Tell your contacts. Its status says how many services have no guide, such as "38 to find". With AI off, the tab is not shown, and nothing else on Accounts changes.
+- With AI on, Accounts has a Guides tab between Checklist and Tell your contacts. Its status says how many key services have no guide, such as "5 to find". Key services are those in Finance, Government, Health, Work, Social, and Subscriptions. With AI off, the tab is not shown, and nothing else on Accounts changes.
 - The tab has three views: Find new, Check existing, and Review. Each view's name shows its count.
-- Find new lists the checklist's services with no guide on a task their category asks for (GM-36). Check existing lists services whose guide may be out of date (GM-39). Review lists guides found by the assistant that I have not checked yet (GM-40).
+- Find new lists the checklist's key services with no guide on a task their category asks for (GM-36), then the other such services, folded under Other services. Check existing lists services whose guide may be out of date (GM-39). Review lists guides found by the assistant that I have not checked yet (GM-40).
 - After a first scan, before anything is fetched, Find new opens first and says that services with our guide already have one. When Find new is empty, the tab opens on Review if it holds anything, else Check existing.
-- When the checklist has services with no guide, its progress bar has a line such as "38 services have no guide. Find guides", which opens the tab. I can hide that line, and hidden stays hidden after a restart.
+- When a key service has no guide, the checklist's progress bar has a line that leads with what is covered, such as "Guides for 9 of your 14 key services. Find guides", which opens the tab. I can hide that line, and hidden stays hidden after a restart.
 - A new scan or a service I add (GM-32) appears in Find new. A service I remove leaves the tab.
 - The tab explains itself in a help strip (APP-23): what is sent, that Claude chooses the pages it reads, that it costs money on my Claude account, and that every guide it finds is marked not checked until I check it. I can hide it.
 - If Claude is not connected, the tab says so, with a button to Settings (APP-44), and lists the services without selection boxes.
-- The "to find" count and the progress bar count every service Find new lists: no guide, or a guide missing a task its category asks for.
+- The "to find" count and the progress bar count the key services Find new lists: no guide, or a guide missing a task its category asks for. The services under Other services are not counted.
 
 ### GM-36. Pick what to fetch, most important first
 
@@ -625,7 +626,7 @@ Acceptance:
 
 - The list is in the checklist's order (GM-15), with my own reordering. Each row shows the service name, its category, why it is listed (no guide, or which tasks are missing), and its estimated cost.
 - The rows are grouped by category, as the checklist is. I can tick or untick a row, a whole category, or all. Services I marked done, skipped, or delete account instead are left unticked, and their row says why.
-- When I open Find new for the first time, the services with the highest score (GM-15) are ticked, whatever their category, until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them. Risk: high (money)
+- When I open Find new for the first time, the key services with the highest score (GM-15) are ticked, until their estimate reaches the run's cap (GM-37). The services under Other services start unticked. Once I change a tick, my ticks stay until a run uses them. Risk: high (money)
 - Which tasks are asked follows the category: Change email in full for every category but Newsletters, and a one-line Other emails for Finance, Government, Health, Work, Social, and Subscriptions. A Newsletter needs no fetch, since its unsubscribe link comes from my mail (GM-16), so it is not listed. I can add Delete account for one service on its row. A task I added myself (GM-31) can be ticked too.
 - A service whose tasks already have my own guide (GM-31) is not listed for those tasks.
 - Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate. Risk: high (money)

@@ -1435,6 +1435,11 @@ export type FindRow_Deserialize = {
 	onlyWrote: boolean,
 	/**  The user wrote to its team address, which the row says (D-GM-201). */
 	wroteTeam: boolean,
+	/**
+	 *  Its category is key: counted in "to find" and listed first; the rest
+	 *  fold under Other services and start unticked (D-GM-236, D-GM-237).
+	 */
+	key: boolean,
 };
 
 /**  One row of Find new. */
@@ -1468,6 +1473,11 @@ export type FindRow_Serialize = {
 	onlyWrote: boolean,
 	/**  The user wrote to its team address, which the row says (D-GM-201). */
 	wroteTeam: boolean,
+	/**
+	 *  Its category is key: counted in "to find" and listed first; the rest
+	 *  fold under Other services and start unticked (D-GM-236, D-GM-237).
+	 */
+	key: boolean,
 };
 
 /**  Why a service is in Find new (MOD-202). */
@@ -1930,6 +1940,16 @@ export type GuideLists_Deserialize = {
 	 *  line above a first Find new (GM-35.3).
 	 */
 	withGuide: number,
+	/**
+	 *  Key services left to do, for the progress line's "of your 14 key
+	 *  services" (GM-35.5, D-GM-239).
+	 */
+	keyServices: number,
+	/**
+	 *  Those with no guide for a task their category asks: the tab's "to
+	 *  find" and the line's gap, one count for both (GM-35.9, UI-061).
+	 */
+	keyToFind: number,
 	/**  The tasks the next run asks, for every ticked service (GM-36.12). */
 	taskPicks: TaskPicks,
 };
@@ -1948,6 +1968,16 @@ export type GuideLists_Serialize = {
 	 *  line above a first Find new (GM-35.3).
 	 */
 	withGuide: number,
+	/**
+	 *  Key services left to do, for the progress line's "of your 14 key
+	 *  services" (GM-35.5, D-GM-239).
+	 */
+	keyServices: number,
+	/**
+	 *  Those with no guide for a task their category asks: the tab's "to
+	 *  find" and the line's gap, one count for both (GM-35.9, UI-061).
+	 */
+	keyToFind: number,
 	/**  The tasks the next run asks, for every ticked service (GM-36.12). */
 	taskPicks: TaskPicks,
 };
@@ -1985,7 +2015,13 @@ export type GuideState = "ours" | "yours" |
  */
 "found" | 
 /**  The user flagged one of its guides as wrong (GM-39.2). */
-"flagged" | "none";
+"flagged" | 
+/**
+ *  No guide, but a Shopping or Newsletters service whose mail has an
+ *  unsubscribe link, which its Unsubscribe tab offers: not a gap, so the
+ *  row shows no mark (GM-16.21, D-GM-238).
+ */
+"unsubscribe" | "none";
 
 /**  One task tab of an open service (GM-16). */
 export type GuideTab = GuideTab_Serialize | GuideTab_Deserialize;

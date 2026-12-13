@@ -2,9 +2,8 @@ import { openSettings } from "@freeorbit/plugin-client";
 import type { ReactNode } from "react";
 
 import type { FindRow } from "@freeorbit/plugin-client";
-import { Button, Panel, Row, Status, WindowedRows } from "@freeorbit/ui-kit";
+import { Button, counted, Panel, Row, Status, WindowedRows } from "@freeorbit/ui-kit";
 
-import { services } from "./guidesText.ts";
 import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
@@ -32,7 +31,7 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
       <WindowedRows
         className={styles.runList}
         bodyClassName={styles.scroll}
-        head={`${services(rows.length)} have no guide`}
+        head={`${counted(rows.length, "key service", "key services")} ${rows.length === 1 ? "has" : "have"} no guide`}
         items={rows}
         rowKey={(row) => row.organization}
         estimate={36}

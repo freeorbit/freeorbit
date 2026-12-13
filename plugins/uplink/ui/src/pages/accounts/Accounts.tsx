@@ -193,6 +193,7 @@ function ChecklistTab({
   help,
   nudge,
   toFind,
+  keyServices,
   onFindGuides,
 }: {
   status: ScanStatus;
@@ -201,6 +202,8 @@ function ChecklistTab({
   help: ReturnType<typeof useHiddenHelp>;
   nudge: ReturnType<typeof useHiddenHelp>;
   toFind: number;
+  /** Key services left to do, the line's total (D-GM-239). */
+  keyServices: number;
   onFindGuides: () => void;
 }) {
   const services = status.services;
@@ -245,7 +248,10 @@ function ChecklistTab({
           progressNote={
             toFind > 0 && nudge.hidden === false ? (
               <>
-                <span>{counted(toFind, "service has", "services have")} no guide.</span>
+                {/* Leads with what is covered (GM-35.5, D-GM-236). */}
+                <span>
+                  Guides for {keyServices - toFind} of your {counted(keyServices, "key service", "key services")}.
+                </span>
                 <Button variant="text" size="small" onClick={onFindGuides}>
                   Find guides
                 </Button>
@@ -278,7 +284,8 @@ export function Accounts() {
   const help = useHiddenHelp(PLUGIN, "accounts.checklist");
   // GM-35.4: the nudge to the Guides tab, hidden for good once the user hides it.
   const nudge = useHiddenHelp(PLUGIN, "accounts.guides-nudge");
-  const toFind = guides?.lists.findNew.length ?? 0;
+  const toFind = guides?.lists.keyToFind ?? 0;
+  const keyServices = guides?.lists.keyServices ?? 0;
 
   return (
     <div className={styles.page}>
@@ -335,6 +342,7 @@ export function Accounts() {
           help={help}
           nudge={nudge}
           toFind={toFind}
+          keyServices={keyServices}
           onFindGuides={() => setTab("guides")}
         />
       )}

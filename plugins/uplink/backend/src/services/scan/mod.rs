@@ -489,7 +489,14 @@ pub(crate) fn load_visible(
             })
         })
         .collect();
-    crate::services::guide::mark_rows(ctx, &mut rows)?;
+    // The links as the Unsubscribe tab offers them, merged parts folded in,
+    // from the read above (UI-060, D-GM-238).
+    let unsubscribe: std::collections::BTreeSet<&str> = map
+        .iter()
+        .filter(|(_, org)| org.unsubscribe.is_some())
+        .map(|(organization, _)| organization.as_str())
+        .collect();
+    crate::services::guide::mark_rows(ctx, &mut rows, &unsubscribe)?;
     rows.sort_by(|a, b| {
         b.latest
             .as_deref()

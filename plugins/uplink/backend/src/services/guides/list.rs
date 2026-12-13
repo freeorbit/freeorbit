@@ -53,6 +53,9 @@ pub struct FindRow {
     pub only_wrote: bool,
     /// The user wrote to its team address, which the row says (D-GM-201).
     pub wrote_team: bool,
+    /// Its category is key: counted in "to find" and listed first; the rest
+    /// fold under Other services and start unticked (D-GM-236, D-GM-237).
+    pub key: bool,
 }
 
 /// Why a service is in Find new (MOD-202).
@@ -112,6 +115,14 @@ pub struct GuideLists {
     /// line above a first Find new (GM-35.3).
     #[specta(type = specta_typescript::Number)]
     pub with_guide: u32,
+    /// Key services left to do, for the progress line's "of your 14 key
+    /// services" (GM-35.5, D-GM-239).
+    #[specta(type = specta_typescript::Number)]
+    pub key_services: u32,
+    /// Those with no guide for a task their category asks: the tab's "to
+    /// find" and the line's gap, one count for both (GM-35.9, UI-061).
+    #[specta(type = specta_typescript::Number)]
+    pub key_to_find: u32,
     /// The tasks the next run asks, for every ticked service (GM-36.12).
     pub task_picks: TaskPicks,
 }
@@ -198,7 +209,8 @@ impl Pick for FindRow {
         self.score
     }
     fn passed_over(&self) -> bool {
-        self.only_wrote
+        // Other services start unticked (GM-36.3, D-GM-237).
+        self.only_wrote || !self.key
     }
 }
 
@@ -328,7 +340,15 @@ pub(super) fn lists(
     };
     let mut find_new = Vec::new();
     let mut with_guide = 0;
+    let mut key_services = 0;
+    let mut key_to_find = 0;
     for row in services {
+        let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
+        if category.is_key() && held(row.status).is_none() {
+            key_services += 1;
+            // A gap whatever the run's task picks leave out (UI-061).
+            key_to_find += u32::from(asks.needs_guide(row, category));
+        }
         match asks.find_row(row) {
             Listing::Listed(find) => find_new.push(*find),
             Listing::Covered { asked } => with_guide += u32::from(asked),
@@ -351,6 +371,8 @@ pub(super) fn lists(
         min_cap_cents: MIN_CAP_CENTS,
         max_cap_cents: MAX_CAP_CENTS,
         with_guide,
+        key_services,
+        key_to_find,
         task_picks,
     })
 }
@@ -378,6 +400,15 @@ enum Listing {
 }
 
 impl Asks<'_> {
+    /// Whether a service has no guide for a task its category asks (GM-35.9).
+    fn needs_guide(&self, row: &FoundService, category: Category) -> bool {
+        let tabs = self.reads.own.get(&row.organization);
+        let service = shipped_for(row, self.catalog);
+        tasks_for(category)
+            .into_iter()
+            .any(|task| !has_guide(task, row, service, tabs, &self.reads.found))
+    }
+
     /// One service's Find new row: the tasks with no guide, and the tasks the
     /// user added with none (GM-36.1, GM-36.4).
     fn find_row(&self, row: &FoundService) -> Listing {
@@ -447,6 +478,7 @@ impl Asks<'_> {
             score: row.score,
             only_wrote: row.only_wrote,
             wrote_team: row.wrote_team,
+            key: category.is_key(),
         }))
     }
 }
@@ -518,65 +550,86 @@ mod tests {
             score: 0,
             only_wrote: false,
             wrote_team: false,
+            key: true,
         }
     }
 
-    // GM-36.3, GM-36.10: tick in order up to the cap, stop at the first that
-    // would pass it, never skip to a cheaper one; held rows stay unticked.
-    #[test]
-    fn default_ticks_stop_at_the_first_past_the_cap() {
-        let mut rows = vec![
-            row(6, None),
-            row(8, Some("Marked done")),
-            row(8, None),
-            row(10, None),
-            row(1, None),
-        ];
-        default_ticks(&mut rows, 15);
-        let ticked: Vec<bool> = rows.iter().map(|r| r.ticked).collect();
-        assert_eq!(ticked, [true, false, true, false, false]);
-    }
-
-    fn scored(estimate: u32, score: i32, held: Option<&str>, only_wrote: bool) -> FindRow {
+    /// A Find new row with its estimate, score, hold, only-wrote, and key.
+    fn scored(
+        estimate: u32,
+        score: i32,
+        held: Option<&str>,
+        only_wrote: bool,
+        key: bool,
+    ) -> FindRow {
         FindRow {
             score,
             only_wrote,
+            key,
             ..row(estimate, held)
         }
     }
 
-    // GM-36.3, GM-36.10, D-GM-188: the gtab-first-ticks classes. Ticks follow
-    // the score, whatever the order; the next past the cap stops them.
+    // GM-36.3, GM-36.10, GM-36.2, GM-36.11, D-GM-188, D-GM-195, D-GM-237: the
+    // first ticks, one table of each case's rows, cap, and ticks.
     #[test]
-    fn first_ticks_follow_the_score_and_stop_at_the_cap() {
-        let mut rows = vec![
-            scored(250, 7, None, false),
-            scored(200, 9, None, false),
-            scored(90, 5, None, false),
-            scored(10, 3, None, false),
+    fn first_ticks() {
+        let done = Some("Marked done");
+        let cases: Vec<(&str, Vec<FindRow>, u32, Vec<bool>)> = vec![
+            // Up to the cap, stopping at the first that would pass it, never
+            // skipping to a cheaper one; a held row stays unticked.
+            (
+                "stop at the first past the cap",
+                vec![
+                    scored(6, 0, None, false, true),
+                    scored(8, 0, done, false, true),
+                    scored(8, 0, None, false, true),
+                    scored(10, 0, None, false, true),
+                    scored(1, 0, None, false, true),
+                ],
+                15,
+                vec![true, false, true, false, false],
+            ),
+            // The score, whatever the order (gtab-first-ticks).
+            (
+                "follow the score",
+                vec![
+                    scored(250, 7, None, false, true),
+                    scored(200, 9, None, false, true),
+                    scored(90, 5, None, false, true),
+                    scored(10, 3, None, false, true),
+                ],
+                500,
+                vec![true, true, false, false],
+            ),
+            // Held rows and mail I only wrote stay unticked in their place.
+            (
+                "pass over held and only-wrote rows",
+                vec![
+                    scored(10, 9, done, false, true),
+                    scored(10, 8, None, true, true),
+                    scored(10, 7, None, false, true),
+                    scored(10, 6, None, false, true),
+                ],
+                500,
+                vec![false, false, true, true],
+            ),
+            // Other services start unticked, and ticking goes on past them.
+            (
+                "pass over Other services",
+                vec![
+                    scored(6, 9, None, false, false),
+                    scored(8, 4, None, false, true),
+                ],
+                10,
+                vec![false, true],
+            ),
         ];
-        default_ticks(&mut rows, 500);
-        assert_eq!(
-            rows.iter().map(|r| r.ticked).collect::<Vec<_>>(),
-            [true, true, false, false]
-        );
-    }
-
-    // GM-36.2, GM-36.11, D-GM-195: held rows and mail I only wrote stay
-    // unticked in their place, and ticking goes on below them.
-    #[test]
-    fn held_and_only_wrote_are_passed_over() {
-        let mut rows = vec![
-            scored(10, 9, Some("Marked done"), false),
-            scored(10, 8, None, true),
-            scored(10, 7, None, false),
-            scored(10, 6, None, false),
-        ];
-        default_ticks(&mut rows, 500);
-        assert_eq!(
-            rows.iter().map(|r| r.ticked).collect::<Vec<_>>(),
-            [false, false, true, true]
-        );
+        for (name, mut rows, cap, expected) in cases {
+            default_ticks(&mut rows, cap);
+            let ticked: Vec<bool> = rows.iter().map(|r| r.ticked).collect();
+            assert_eq!(ticked, expected, "{name}");
+        }
     }
 
     // D-GM-073: the user's own average after 10 services.

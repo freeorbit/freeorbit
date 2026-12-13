@@ -45,6 +45,7 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
     score: 0,
     onlyWrote: false,
     wroteTeam: false,
+    key: true,
   };
 }
 

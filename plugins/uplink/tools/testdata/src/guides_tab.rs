@@ -121,6 +121,18 @@ fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     })
 }
 
+/// Set Find new's ticks as `pick` says, as the user does by hand, such as
+/// opening Other services and ticking it (D-GM-237).
+fn tick_listed(
+    core: &Core,
+    pick: impl FnOnce(&[uplink::FindRow]) -> std::collections::BTreeMap<String, bool>,
+) -> Result<(), CoreError> {
+    let ctx = core.context(UPLINK)?;
+    let rows = uplink::guides_view(&ctx)?.lists.find_new;
+    uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &pick(&rows))?;
+    Ok(())
+}
+
 /// Run `f` on `day` in this app, then go back to the day it was on. Each
 /// test's app has its own day, so tests run side by side (37g).
 fn on_day<T>(core: &Core, day: &str, f: impl FnOnce() -> T) -> T {
@@ -230,8 +242,34 @@ fn cap_reached(core: &Core) -> Result<(), CoreError> {
 fn review(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
     found_beside_ours(core)?;
+    // The first run leaves three of the lowest key services unticked, so the
+    // checklist still has key services to find (gm-accounts-found: "Guides
+    // for 9 of your 12 key services"); the second is the Other services the
+    // user opened and ticked, since they start unticked (D-GM-237). It
+    // finishes within its cap (gm-guides-done).
+    tick_listed(core, |rows| {
+        // GT22 is fetched in the first run, so the three left out are others.
+        let gt22 = freeorbit_testdata_base::stand_in::claude::CHANGE_EMAIL_GAP;
+        let left_out: Vec<&str> = rows
+            .iter()
+            .rev()
+            .filter(|r| r.key && r.organization != gt22)
+            .take(3)
+            .map(|r| r.organization.as_str())
+            .collect();
+        rows.iter()
+            .map(|r| {
+                let on = r.key && !left_out.contains(&r.organization.as_str());
+                (r.organization.clone(), on)
+            })
+            .collect()
+    })?;
     run(core, 20, "2026-11-10")?;
-    // The second run finishes within its cap (gm-guides-done).
+    tick_listed(core, |rows| {
+        rows.iter()
+            .map(|r| (r.organization.clone(), !r.key))
+            .collect()
+    })?;
     run(core, 500, "2026-11-13")?;
     let ctx = core.context(UPLINK)?;
     let view = uplink::guides_view(&ctx)?;
@@ -762,9 +800,38 @@ mod tests {
     }
 
     // GT21, GM-36.11, GM-15.9, D-GM-234: a service with only mail I wrote
-    // to a person is listed in its place, not ticked on first open, and the
-    // rows below it stay ticked; mail to its team or the assistant's yes to
-    // an account ticks by score. What a run is built from names no address.
+    // to a person is listed in its place, not ticked on first open; the
+    // assistant's yes to an account ticks by score. Mail to a team, Unsorted
+    // here, waits under Other services, unticked (D-GM-237). What a run is
+    // built from names no address.
+    // GM-35.1, GM-35.5, GM-36.3, D-GM-236, D-GM-237, D-GM-239, DS-GM-40's
+    // expected counts: on first open only key services are ticked and
+    // counted; the Other services are listed, folded, and unticked; the line's
+    // total counts every key service left to do, those with our guide too.
+    #[test]
+    fn first_open_ticks_and_counts_key_services_only() {
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let ctx = core.context(UPLINK).unwrap();
+        let lists = uplink::guides_view(&ctx).unwrap().lists;
+        let key_to_find = lists.key_to_find;
+        assert!(key_to_find > 0, "key services to find");
+        assert!(
+            lists.find_new.iter().any(|row| !row.key),
+            "Other services listed"
+        );
+        assert!(lists
+            .find_new
+            .iter()
+            .filter(|row| !row.key)
+            .all(|row| !row.ticked));
+        assert!(
+            lists.key_services > key_to_find,
+            "some key services already have our guide: {} of {}",
+            key_to_find,
+            lists.key_services
+        );
+    }
+
     #[test]
     fn gt21_only_mail_i_wrote_is_ticked_by_its_kind() {
         let (_dir, core) = built("gmail-gtab-first-open");
@@ -775,13 +842,15 @@ mod tests {
                 .position(|r| r.organization == org)
                 .unwrap_or_else(|| panic!("{org} listed in Find new"))
         };
-        let person = at(GT21_PERSON);
-        assert!(!rows[person].ticked, "only mail I wrote to a person");
         assert!(
-            rows[person + 1..].iter().any(|r| r.ticked),
-            "rows below it still ticked"
+            !rows[at(GT21_PERSON)].ticked,
+            "only mail I wrote to a person"
         );
-        assert!(rows[at(GT21_TEAM)].ticked, "mail to its team");
+        let team = &rows[at(GT21_TEAM)];
+        assert!(
+            !team.key && !team.ticked,
+            "mail to its team, under Other services"
+        );
         assert!(rows[at(GT21_ASKED)].ticked, "the assistant's yes");
         for org in [GT21_PERSON, GT21_TEAM, GT21_ASKED] {
             let row = format!("{:?}", rows[at(org)]);

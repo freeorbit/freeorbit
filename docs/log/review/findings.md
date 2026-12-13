@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: d7326053 on 2026-12-09, diff, plus uncommitted changes.
-Deep reviewed: 2b441eeb on 2026-12-09.
+Last reviewed: 0b74fbca on 2026-12-13, diff, plus uncommitted changes.
+Deep reviewed: 0b74fbca on 2026-12-13.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `5126d227..d7326053` and uncommitted | 2026-12-09 | diff |
-| `2b441eeb..5126d227` and uncommitted | 2026-12-09 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-034](#name-034) | Low | accepted | dueLines' canComplain means the deadline passed, not the backend's canComplain | plugins/downlink/ui/src/pages/requests/wait/dueLines.ts:128 |
+| [UI-062](#ui-062) | Low | accepted | The timeline says the deadline started again after proof, under the GDPR too | plugins/downlink/ui/src/pages/requests/wait/progressLines.ts:58 |
+| [UI-059](#ui-059) | Medium | accepted | After a reminder, a request answered in full is still offered a complaint | plugins/downlink/ui/src/pages/requests/wait/WaitStep.tsx:44 |
 | [MOD-429](#mod-429) | Low | deferred | CloseDialog is 103 lines, and its check-again panel carries its own state | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:17 |
 | [MOD-428](#mod-428) | Low | deferred | The text of a letter saved for post is decided in two files | plugins/downlink/backend/src/requests/view.rs:291 |
 | [MOD-425](#mod-425) | Low | deferred | requests/mod.rs holds 1,125 lines of tests | plugins/downlink/backend/src/requests/mod.rs:583 |
@@ -55,16 +55,72 @@ Three groups, by what is left to do:
 | [PERF-104](#perf-104) | Low | accepted | Gate::wait_idle polls every 10 ms when the gate's condvar could wake it | crates/core/src/jobs/mod.rs:105 |
 | [PERF-103](#perf-103) | Low | accepted | Live pages keep re-reading while the window is hidden | packages/plugin-client/src/live.ts:58 |
 | [SEC-129](#sec-129) | Low | accepted | A friend's orange.fr or free.fr mail keys the shipped Orange or Free service | plugins/uplink/data/services/orange.toml:4 |
-| [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-430](#mod-430) | Low | fixed | The window's frame is read twice on the setup page | apps/desktop/src/routes/setup/Setup.tsx:34 |
+| [CMT-126](#cmt-126) | Low | fixed | coverage.rs' public functions lack doc comments | tools/testdata/src/coverage.rs:18 |
+| [CMT-125](#cmt-125) | Low | fixed | useFrame's comment sits on the Frame type | apps/desktop/src/routes/settings/AppearanceSection.tsx:228 |
+| [TEST-090](#test-090) | Low | fixed | Four default_ticks tests share one shape | plugins/uplink/backend/src/services/guides/list.rs:542 |
+| [MOD-432](#mod-432) | Low | fixed | The key categories repeat tasks_for's Other emails list | plugins/uplink/backend/src/services/catalog/types.rs:46 |
+| [MOD-431](#mod-431) | Low | fixed | The Guides tab note counts finished services again | plugins/uplink/ui/src/pages/accounts/tabLabels.ts:31 |
+| [UI-061](#ui-061) | Low | fixed | The Guides for N line subtracts a UI count from a backend count | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:254 |
+| [UI-060](#ui-060) | Low | fixed | The unsubscribe guide mark rereads links without merged parts | plugins/uplink/backend/src/services/guide/mod.rs:508 |
+| [DEP-034](#dep-034) | Low | fixed | p521 0.14.0 is yanked and carries RUSTSEC-2026-0662 | Cargo.lock:3745 |
+| [DEP-033](#dep-033) | Medium | fixed | lettre 0.11.24 carries five advisories, the body one reached | Cargo.lock:270 |
+| [UI-044](#ui-044) | Low | fixed | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 
 ## Open
+
+### NAME-034
+
+**dueLines' canComplain means the deadline passed, not the backend's canComplain**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-NAME |
+| Found | 2026-12-13 |
+| Evidence | It returns lateDays or lastAnswer.late, used only for The deadline has passed, so you can also complain; the backend's follow.canComplain is true for a part answer late or not. |
+| Why it matters | One word names two rules in one view. |
+| Suggestion | Rename it deadlinePassed, and its test. |
+| Decision | Accept, fix in a Downlink fix chunk, 2026-12-13. |
+
+### UI-062
+
+**The timeline says the deadline started again after proof, under the GDPR too**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Found | 2026-12-13 |
+| Evidence | Proof sent. The deadline started again. for every law; under IdRule::Pause (D-DR-074) the days left resume, only the UK restarts. proofLines words the two apart. The same words are in backend/tests/history-lines.txt for the export. |
+| Why it matters | A GDPR request's history says a new period began while its due date is the old one plus the paused days. |
+| Suggestion | Pass the law's idRule to eventLine, as proofLines does, and update history-lines.txt and the export together. |
+| Decision | Accept, fix in a Downlink fix chunk, 2026-12-13. |
+
+### UI-059
+
+**After a reminder, a request answered in full is still offered a complaint**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Found | 2026-12-13 |
+| Evidence | FollowBox's remindedOn branch sets ready from complainFrom only, never follow.canComplain, so an answered-in-full request says nothing came in full and offers Write the complaint; progressLines.ts:132 does the same; followLines.ts:19 reads canComplain, so the list says nothing is due. Four places work out whether a complaint is due. |
+| Why it matters | A late request, a reminder, then a full answer: the Wait panel and timeline point to a complaint the list does not. |
+| Suggestion | One complaintDue(follow, today) helper in followLines.ts reading canComplain and complainFrom, used in all four places, with a test of a reminder then a full answer. |
+| Decision | Accept, fix in a Downlink fix chunk, 2026-12-13. |
 
 ### MOD-429
 
@@ -488,23 +544,6 @@ Three groups, by what is left to do:
 | Suggestion | Add orange.fr, wanadoo.fr, free.fr (and rogers.com, virginmedia.com after checking) to PERSONAL; decide whether those services stay reachable by addresses or are dropped as gmx and web-de were; add a catalog test that no shipped domain is a personal host. |
 | Decision | Accept, fix in its own session after CH-83, 2026-12-05. |
 
-### UI-044
-
-**On macOS the title bar row would always say a change waits for the next launch**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-STATUS |
-| Note | 2026-11-30: the setup reads the same rule; on macOS its last step would always offer Finish and restart (Setup.tsx:52). |
-| Found | 2026-11-29 |
-| Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
-| Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
-| Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
-| Decision | Defer to the macOS port, with Q-154, 2026-12-02. |
-
 ### E2E-046
 
 **A localized Takeout is read as having no mail**
@@ -524,9 +563,60 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-430
+### CMT-126
 
-**The window's frame is read twice on the setup page**
+**coverage.rs' public functions lack doc comments**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | RS-CMT |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | StoryId::new, StoryId::parse, write_covered, repo_root, stories_path, and coverage_path are pub with no ///. |
+| Why it matters | stories_path's fallback and parse's prefix rule are not obvious from their names. |
+| Suggestion | One-line /// comments, at least on parse, write_covered, and stories_path. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### CMT-125
+
+**useFrame's comment sits on the Frame type**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | The JSDoc documents type Frame; export function useFrame has none, though Setup imports it. |
+| Why it matters | No hover text says it is two reads, or what a failed read falls back to. |
+| Suggestion | A one-line comment on useFrame. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### TEST-090
+
+**Four default_ticks tests share one shape**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | RS-TEST |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | first_ticks_pass_over_other_services and three others each build rows, call default_ticks, and assert the ticks. |
+| Why it matters | Cases of one shape are meant to be one table; D-GM-237 added a fourth copy. |
+| Suggestion | One table of (rows, cap, expected ticks). |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### MOD-432
+
+**The key categories repeat tasks_for's Other emails list**
 
 | Field | Value |
 | --- | --- |
@@ -534,10 +624,112 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Fixed in CH-93: the page reads the frame once and passes it to TitleBarRow, 2026-12-09. |
-| Found | 2026-12-09 |
-| Evidence | Setup calls useFrame() and titleBarNote(...).waiting, and the TitleBarRow it renders calls useFrame() and titleBarNote(...) again: four IPC calls on one page, and the restart decision made in two places. |
-| Why it matters | A change to how fixed or waiting works must be made in both places. |
-| Suggestion | Let Setup pass its frame down to TitleBarRow, so the frame is read once per page. |
-| Decision | Accept, fix now, 2026-12-09. |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | is_key lists the same six categories as tasks_for's Other emails arm (guides/tasks.rs:12); its test pins a literal list; FindNew.tsx names Shopping and Unsorted in words. |
+| Why it matters | If a category moves in or out of Other emails, the key set and the counts drift apart silently (D-GM-236). |
+| Suggestion | Derive is_key from tasks_for(self).contains(&TaskId::OtherEmails), and have the lead say the rest. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### MOD-431
+
+**The Guides tab note counts finished services again**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | run.services.filter(waiting or searching out).length is finishedCount's body (guidesText.ts:127), which RunPanel uses; guidesNote has no test. |
+| Why it matters | A new run state must be added twice, or the tab and the panel count apart. |
+| Suggestion | Use finishedCount(run) and add guidesNote's two cases to tabLabels.test.ts. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### UI-061
+
+**The Guides for N line subtracts a UI count from a backend count**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | keyServices - toFind: keyServices from the backend (list.rs:340), toFind from the UI's filter of Find new. A key service whose missing tasks Ask for leaves out is NotPicked: not in Find new, so counted as covered. The rule is retyped in the test data (guides_tab.rs:795). |
+| Why it matters | With Other emails unticked, a Finance service with no Other emails guide reads as covered; the figure is worked out in two layers and two languages. |
+| Suggestion | The backend sends the key count to find beside key_services; the tab, the line, and the test read it. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### UI-060
+
+**The unsubscribe guide mark rereads links without merged parts**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | mark_rows marks Unsubscribe from store::with_unsubscribe (store/own.rs:109), keyed on each organization with no fold of merged parts and no archive filter, while load_visible already holds each merged Org's unsubscribe and drops it. A second full pass over service_scan on each checklist and Guides read (PERF-BOUND). |
+| Why it matters | A merged Shopping row whose link came from a part shows No guide yet while its Unsubscribe tab offers the link, so it counts as a gap; and the read is done twice. |
+| Suggestion | Carry org.unsubscribe.is_some() from load_visible into mark_rows, drop with_unsubscribe, and add a merged-row case to the test. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### DEP-034
+
+**p521 0.14.0 is yanked and carries RUSTSEC-2026-0662**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | p521 0.14.0 <- hpke 0.15.2 <- age 0.13.0 <- freeorbit-core; nonce reuse in prehash ECDSA signing, fixed in 0.14.1. No ecdsa package in the lock: age uses the curve for key agreement only. |
+| Why it matters | The backup encryption does not reach the signing path, but the version is yanked and advised against. |
+| Suggestion | cargo update -p p521 to 0.14.1. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### DEP-033
+
+**lettre 0.11.24 carries five advisories, the body one reached**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | Fixed in CH-80, 2026-12-13. |
+| Found | 2026-12-13 |
+| Evidence | RUSTSEC-2026-0665 to 0669 on lettre 0.11.24 (Cargo.lock and fuzz/Cargo.lock), fixed in 0.11.26. Tell's send passes a String body (tell/send.rs:130), the quadratic line-ending path; the other four are not reached (no file transport, no custom headers or SMTP arguments, not wasm32). |
+| Why it matters | The body is the user's text or a capped model draft on a job thread, so no listed attacker controls it, but the advisory is reached. |
+| Suggestion | cargo update -p lettre to 0.11.26 in both lockfiles. |
+| Decision | Accept, fix now, 2026-12-13. |
+
+### UI-044
+
+**On macOS the title bar row would always say a change waits for the next launch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Note | 2026-11-30: the setup reads the same rule; on macOS its last step would always offer Finish and restart (Setup.tsx:52). Gone in CH-93: title_bar_fixed hides the row on macOS and nothing waits (D-DS-220); seen by CH-80's deep review, 2026-12-13. |
+| Found | 2026-11-29 |
+| Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
+| Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
+| Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
+| Decision | Defer to the macOS port, with Q-154, 2026-12-02. |
 

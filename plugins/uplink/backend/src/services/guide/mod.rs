@@ -66,6 +66,10 @@ pub enum GuideState {
     Found,
     /// The user flagged one of its guides as wrong (GM-39.2).
     Flagged,
+    /// No guide, but a Shopping or Newsletters service whose mail has an
+    /// unsubscribe link, which its Unsubscribe tab offers: not a gap, so the
+    /// row shows no mark (GM-16.21, D-GM-238).
+    Unsubscribe,
     None,
 }
 
@@ -499,8 +503,14 @@ pub fn clear_guide_with(
     service_guide_with(ctx, organization, catalog)
 }
 
-/// The guide and the suggested task each row shows, against the shipped catalog.
-pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Result<(), PluginError> {
+/// The guide and the suggested task each row shows, against the shipped
+/// catalog. `unsubscribe` is the rows whose mail has a link the Unsubscribe
+/// tab offers (D-GM-238).
+pub(crate) fn mark_rows(
+    ctx: &PluginContext,
+    rows: &mut [FoundService],
+    unsubscribe: &BTreeSet<&str>,
+) -> Result<(), PluginError> {
     let (own, found_rows) = ctx.with_db(|conn| {
         Ok((
             crate::services::store::with_own_guide(conn)?,
@@ -527,6 +537,10 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
             .is_some_and(|service| !service.sections.is_empty() || !service.tasks.is_empty())
         {
             GuideState::Ours
+        } else if matches!(category, Category::Shopping | Category::Newsletters)
+            && unsubscribe.contains(row.organization.as_str())
+        {
+            GuideState::Unsubscribe
         } else {
             GuideState::None
         };
@@ -982,6 +996,73 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         assert_eq!(guide(ORG), GuideState::Yours);
         clear_guide(&ctx, ORG, CE).unwrap();
         assert_eq!(guide(ORG), GuideState::None);
+    }
+
+    // GM-16.21, D-GM-238: a Shopping or Newsletters row with no guide whose
+    // mail has an unsubscribe link is not a gap; a Finance one still is.
+    #[test]
+    fn an_unsubscribe_link_covers_shopping_and_newsletters() {
+        let (_dir, core) = installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let link = || {
+            Some(crate::services::scan::Unsubscribe {
+                link: "https://shop.test/unsubscribe".into(),
+                date: "2026-05-01".into(),
+                at: None,
+                off_site: false,
+            })
+        };
+        ctx.with_db(|conn| {
+            for (domain, name) in [("shop.test", "Shop"), ("bank.test", "Bank")] {
+                let mut org = crate::services::store::test_org(name, 3, "receipt", domain, "");
+                org.unsubscribe = link();
+                crate::services::store::seed_scanned(conn, domain, &org)?;
+            }
+            crate::services::store::set_category(conn, "shop.test", "shopping")?;
+            crate::services::store::set_category(conn, "bank.test", "finance")?;
+            Ok(())
+        })
+        .unwrap();
+        let rows = crate::services::scan::status(&ctx, None).unwrap().services;
+        let guide = |org: &str| {
+            rows.iter()
+                .find(|row| row.organization == org)
+                .unwrap()
+                .guide
+        };
+        assert_eq!(guide("shop.test"), GuideState::Unsubscribe);
+        assert_eq!(guide("bank.test"), GuideState::None);
+    }
+
+    // UI-060: a merged row whose link came from a part is covered too, as
+    // its Unsubscribe tab offers that link (GM-43, D-GM-238).
+    #[test]
+    fn a_part_s_unsubscribe_link_covers_its_merged_row() {
+        let (_dir, core) = installed();
+        let ctx = core.context(crate::ID).unwrap();
+        ctx.with_db(|conn| {
+            let lead = crate::services::store::test_org("Shoppa", 9, "receipt", "shoppa.test", "");
+            crate::services::store::seed_scanned(conn, "shoppa.test", &lead)?;
+            let mut part =
+                crate::services::store::test_org("Shoppa", 3, "receipt", "shoppa.invalid", "");
+            part.unsubscribe = Some(crate::services::scan::Unsubscribe {
+                link: "https://shoppa.invalid/unsubscribe".into(),
+                date: "2026-05-01".into(),
+                at: None,
+                off_site: false,
+            });
+            crate::services::store::seed_scanned(conn, "shoppa.invalid", &part)?;
+            crate::services::store::merge_parts(conn)?;
+            crate::services::store::set_category(conn, "shoppa.test", "shopping")?;
+            Ok(())
+        })
+        .unwrap();
+        let rows = crate::services::scan::status(&ctx, None).unwrap().services;
+        let lead = rows
+            .iter()
+            .find(|row| row.organization == "shoppa.test")
+            .unwrap();
+        assert_eq!(lead.guide, GuideState::Unsubscribe);
     }
 
     #[test]

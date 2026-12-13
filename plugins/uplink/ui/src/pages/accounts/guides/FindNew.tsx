@@ -15,6 +15,16 @@ function groups(rows: PickRow[]): { id: string; label: string; rows: PickRow[] }
   return runsBy(rows, (row) => row.categoryId, (row) => row.category);
 }
 
+/** The group the services that are not key fold into, after the key categories (GM-35.3, D-GM-237). */
+const OTHER = "other";
+
+/** Key services by category, then the rest as one Other services group, which starts folded. */
+function foldedGroups(rows: PickRow[]): { id: string; label: string; rows: PickRow[] }[] {
+  const other = rows.filter((row) => !row.key);
+  const key = groups(rows.filter((row) => row.key));
+  return other.length > 0 ? [...key, { id: OTHER, label: "Other services", rows: other }] : key;
+}
+
 // gm-guides-find, gm-guides-check. Find new or Check existing, in the
 // checklist's order, ticked up to the cap (GM-36, GM-39). Nothing is sent
 // until Fetch or Check (GM-36.8).
@@ -56,7 +66,7 @@ export function FindNew({
     const words = search.trim().toLowerCase();
     return rows.filter((row) => (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(words));
   }, [rows, category, search]);
-  const shownGroups = useMemo(() => groups(shown), [shown]);
+  const shownGroups = useMemo(() => foldedGroups(shown), [shown]);
   // One handler for every row, so a tick or a re-read redraws only the rows that changed (PERF-014).
   const latest = useLatest({ onTick, onAskDelete });
   const tickOne = useCallback(
@@ -70,7 +80,13 @@ export function FindNew({
   const tickAll = (list: PickRow[], on: boolean) =>
     onTick(openRows(list).map((row) => ({ organization: row.organization, ticked: on })));
 
-  const [closed, toggle] = useShutGroups();
+  // Other services starts folded: for it, being in `toggled` means opened (D-GM-237).
+  const [toggled, toggle] = useShutGroups();
+  const closed = useMemo(() => {
+    const next = new Set(toggled);
+    if (!next.delete(OTHER)) next.add(OTHER);
+    return next;
+  }, [toggled]);
 
   return (
     <>
@@ -85,7 +101,8 @@ export function FindNew({
           indent
           head={
             <>
-              <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, true)}>
+              {/* Tick all ticks key services only; Other services by its own tick (D-GM-239). */}
+              <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown.filter((row) => row.key), true)}>
                 Tick all
               </Button>
               <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, false)}>
@@ -106,7 +123,7 @@ export function FindNew({
           rowKey={(row) => row.organization}
           estimate={52}
           renderRow={(row) => (
-            <PickItem row={row} showCategory={kind === "check"} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />
+            <PickItem row={row} showCategory={kind === "check" || !row.key} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />
           )}
           empty={<NoRows kind={kind} none={rows.length === 0} />}
         />
@@ -178,7 +195,8 @@ function Lead({
   return (
     <p className={styles.lead}>
       After your first scan: {counted(withGuide, "service already has", "services already have")} our guide.{" "}
-      {count === 1 ? "This one does not" : `These ${grouped(count)} do not`}, grouped as your checklist is. The highest scores are ticked up to your cap, whatever their category. Newsletters are not listed, since their
+      {count === 1 ? "This one does not" : `These ${grouped(count)} do not`}, grouped as your checklist is. Key services come first, the highest
+      scores ticked up to your cap; the rest wait under Other services, unticked. Newsletters are not listed, since their
       unsubscribe link comes from your mail.
     </p>
   );

@@ -10,6 +10,7 @@ Starts from: `gmail-prepare-started`
 | Seed | `20261028` |
 | Persona | Mara, AI off, fixed today 2026-11-13 |
 | Profiles | `tiny`: the 12 services below. `small`: those and 28 generated `.test` services, 40 in all. `typical`: 180 |
+| No-guide count | Each profile's count of rows marked as having no guide, in the manifest:<br>• services with no guide<br>• less Shopping and Newsletters ones with an unsubscribe link the Unsubscribe tab offers |
 | Markers | `DLPH-D23-` only; canaries `DLPH-D23-CANARY-<KIND>-<n>` (R-GM-21, R-GM-29) |
 | Catalog | Fixture catalog v1 and v2 for unit and tool runs (R-GM-41); the shipped catalog in the app (R-GM-89, [states](#journey-states)) |
 | Checked in | [service](cases.md), [list](cases.md), [own-guide](cases.md), [export](cases.md) |
@@ -34,6 +35,7 @@ Starts from: `gmail-prepare-started`
 - S7's newest mail (2026-10-20) has no link. The 2026-09-14 mail has https and `mailto:`, and older ones have other links.
 - S7's 2026-09-14 link carries the unsubscribe canary in its path. In `typical`, one generated Subscriptions extra has 120 sender addresses on its own two domains, and its catalog entry lists two it never uses.
 - The generated extras spread over all nine categories, and a third have a v1 guide. One Finance extra has Change email only, and one Newsletters extra has an added task (both kept for the Guides tab, parked until 37b).
+- In `small`, one Shopping extra and one Newsletters extra have no guide and no unsubscribe link in any mail, so their rows keep the no-guide mark. S6, S7, and S8 have no guide but have a link the Unsubscribe tab offers, so their rows show no mark.
 
 ## Journey states
 
