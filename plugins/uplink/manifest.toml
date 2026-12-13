@@ -1,6 +1,6 @@
 id = "uplink"
 name = "Uplink"
-version = "0.3.0"
+version = "0.3.1-rc.1"
 story_prefix = "GM"
 summary = "Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated."
 

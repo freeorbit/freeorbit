@@ -31,6 +31,15 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+Freeorbit now comes for Macs with Apple silicon.
+
+### New
+- A Mac download: a disk image for macOS 14 Sonoma and later, on Apple silicon. Open it and drag Freeorbit to Applications. Later updates arrive in the app, as on Linux and Windows.
+
+### Known issues
+- The Mac app is not notarized by Apple. The first time you open it, macOS says it cannot check the app: open System Settings, then Privacy & Security, and choose Open Anyway.
+- The Mac app has not yet been tried on a real Mac. If something goes wrong, please open an issue on GitHub.
+
 ## 0.3.0 (2026-12-13)
 
 Downlink's letters and due dates now follow the law more closely, Uplink's Guides tab counts the services that matter most, and Settings shows an update's notes clearly.
