@@ -512,7 +512,8 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   // A change to one of these, by file name, runs the dependency scans.
   "depFiles": ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"],
 
-  // Globs a review leaves out of its scope and diff; lockfiles are left to the scanners.
+  // Globs a review leaves out of its scope and diff, and the kit's structure and performance scans
+  // out of what they measure, such as test fixtures; lockfiles are left to the scanners.
   "diffExclude": [
     "docs/**",
     "**/package-lock.json",
@@ -551,7 +552,8 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   },
 
   // Shell commands, run from the project root with SCAN (the output folder), FILES (the scope),
-  // KIT, and PYTHON (the Python 3 to run a kit script with) set.
+  // KIT, PYTHON (the Python 3 to run a kit script with), WF_GIT (the git to run), and WF_EXCLUDE
+  // (review.diffExclude, as a JSON list of regular expressions) set.
   "scans": {
     // Scans every review runs, such as for secrets.
     "every": [],
@@ -596,14 +598,14 @@ Ask pages: what every page leaves out by default, and how the person is told an 
   "remind": 10,
 
   // Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's
-  // desktop pane, or the system's browser), or one of them always, or print to show the address
-  // only.
+  // desktop pane, or the system's browser), or one of them always, or print to open nothing, not
+  // even Claude's browser pane, and give the person the address.
   //   "auto": Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the
   //           system's browser
   //   "pane": the agent opens it in Claude's desktop app's browser pane
   //   "orca": a tab in Orca's built-in browser, for this worktree
   //   "system": the system's default browser
-  //   "print": nothing opens; the address is printed
+  //   "print": nothing opens, not even the browser pane; the address is printed for the person
   // Why: A developer using Orca runs Claude Code in Orca's terminals, with no desktop browser pane,
   //      and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one
   //      skill step opens the page wherever the person is.
@@ -719,11 +721,13 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
 ```jsonc
 "app": {
   // How wf app runs the app and its servers in the background.
-  //   "auto": systemd user units where systemd-run --user works, else detached process groups
+  //   "auto": systemd user units where systemd-run --user works, else detached process groups, or
+  //           process trees on Windows
   //   "systemd": systemd user units
-  //   "process": detached process groups
-  // Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto
-  //      falls back to process groups with the time limit kept and no memory cap.
+  //   "process": detached process groups, or process trees on Windows
+  // Why: systemd units give the memory cap and the journal on Linux; macOS and Windows have no
+  //      systemd, so auto falls back to process groups, or process trees on Windows, with the time
+  //      limit kept and no memory cap.
   "runner": "auto",
 
   // What kind of app wf app drives, and so how it starts and reads it.
@@ -736,7 +740,8 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
   // The project's app-testing doc: its checks, test data, test services, and stubs.
   "doc": "",
 
-  // Names the driver's units and its state folder, /tmp/<name>-agent.
+  // Names the driver's units and its state folder, /tmp/<name>-agent, or on Windows
+  // %TEMP%\<name>-agent.
   "name": "",
 
   // Tauri only: the debug binary, from the project root.
