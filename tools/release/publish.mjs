@@ -2,17 +2,18 @@
 // Checks a draft release before it is published (APP-27). The publish workflow
 // passes the draft as `gh release view --json` text, and a folder with the
 // draft's installers, .sig files, and latest.json as downloaded. The draft
-// must hold one AppImage and one Windows setup, each with a .sig that verifies
-// against the public key, latest.json for a final version, with those same
-// signatures, and none for a pre-release, and notes that end with the footer
-// the tag's own README and update.rs give. Nothing here calls GitHub.
+// must hold one AppImage, one Windows setup, one packed Mac app, and one Mac
+// disk image, each with a .sig that verifies against the public key, latest.json
+// for a final version, with those same signatures, and none for a
+// pre-release, and notes that end with the footer the tag's own README and
+// update.rs give. Nothing here calls GitHub.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { installers, keyProblem, readSources, releaseUrl } from "./feed.mjs";
+import { extras, installers, keyProblem, readSources, releaseUrl } from "./feed.mjs";
 import { notesFooter } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { tagVersion } from "./version.mjs";
@@ -39,6 +40,13 @@ export function problems(release, tag, footer) {
   } catch (error) {
     found.push(`The draft has the wrong installers: ${error.message}.`);
   }
+  try {
+    for (const name of extras(names)) {
+      if (!names.includes(`${name}.sig`)) found.push(`${name} has no ${name}.sig.`);
+    }
+  } catch (error) {
+    found.push(`The draft has the wrong downloads: ${error.message}.`);
+  }
   const hasFeed = names.includes("latest.json");
   if (preRelease && hasFeed) found.push("A pre-release must not hold latest.json.");
   if (!preRelease && !hasFeed) found.push("The draft has no latest.json.");
@@ -59,14 +67,20 @@ export async function signatureProblems(dir, publicKey, tag) {
   } catch (error) {
     return [`The downloaded files have the wrong installers: ${error.message}.`];
   }
+  let downloads;
+  try {
+    downloads = extras(names).map((name) => ({ platform: null, name }));
+  } catch (error) {
+    return [`The downloaded files have the wrong downloads: ${error.message}.`];
+  }
   const signatures = {};
-  for (const { platform, name } of signed) {
+  for (const { platform, name } of [...signed, ...downloads]) {
     if (!names.includes(`${name}.sig`)) {
       found.push(`${name} has no ${name}.sig.`);
       continue;
     }
     const signature = readFileSync(join(dir, `${name}.sig`), "utf8").trim();
-    signatures[platform] = signature;
+    if (platform) signatures[platform] = signature;
     const problem = await verifyFile(join(dir, name), signature, publicKey);
     if (problem) found.push(`The signature of ${name} is bad: ${problem}.`);
   }

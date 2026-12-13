@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Stages a signed release for the draft (APP-35, APP-36). It finds the AppImage
-// and the Windows setup in a folder, checks each signature against the public
+// Stages a signed release for the draft (APP-35, APP-36). It finds the AppImage,
+// the Windows setup, and the Mac's packed app and disk image in a folder, checks each signature against the public
 // key, and writes the notes with their footer, after a banner for a
 // pre-release. A final version also gets the
 // updater's latest.json, whose notes are the changelog text only. A
@@ -42,11 +42,11 @@ export function releaseUrl(tag, name) {
 }
 
 /**
- * Whether a release takes the macOS app: off until a real Mac has checked it
- * (CH-94, D-APP-177). Build makes it either way; Sign and stage gathers only
- * the endings `INSTALLERS` names, so it never reaches a draft or the feed.
+ * Whether a release takes the macOS app: on from 0.3.1, before a real Mac has
+ * checked it (CH-95, D-APP-181). Sign and stage gathers only the endings
+ * `INSTALLERS` and `DOWNLOADS` name, so turning it off keeps the Mac files out.
  */
-export const MACOS_RELEASED = false;
+export const MACOS_RELEASED = true;
 
 // The updater platform each installer serves, by how its file name ends. The
 // site's download button reads the same platform names (site/src/scripts/feed.ts).
@@ -63,6 +63,26 @@ export function released(macos = MACOS_RELEASED) {
 }
 
 export const INSTALLERS = released();
+
+// Files a release offers beside its installers that the feed never names: the
+// Mac disk image people download, while the updater takes the packed app.
+const EXTRAS = [{ ending: ".dmg", macos: true }];
+
+/** The endings of the extra downloads a release takes, as `MACOS_RELEASED` says. */
+export function downloads(macos = MACOS_RELEASED) {
+  return EXTRAS.filter((entry) => macos || !entry.macos).map(({ ending }) => ending);
+}
+
+export const DOWNLOADS = downloads();
+
+/** The one file for each extra download in a list of file names. Throws when one is missing or doubled. */
+export function extras(names, list = DOWNLOADS) {
+  return list.map((ending) => {
+    const found = names.filter((name) => name.endsWith(ending));
+    if (found.length !== 1) throw new Error(`expected one *${ending}, found ${found.length}`);
+    return found[0];
+  });
+}
 
 /** The one installer for each platform in a list of file names. Throws when one is missing or doubled. */
 export function installers(names, list = INSTALLERS) {
@@ -95,12 +115,15 @@ export async function stage(dir, tag, publicKey, { changelog, readme, updateSour
   if (version === null) throw new Error(`tag ${tag} is not vX.Y.Z or vX.Y.Z-rc.N`);
   const notes = releaseNotes(changelog, version);
   const footer = notesFooter(readme, updateSource);
+  const names = readdirSync(dir);
   const signed = [];
-  for (const { platform, name } of installers(readdirSync(dir))) {
+  // The extra downloads are signed and checked as the installers are, but the
+  // feed names only the installers (SEC-132).
+  for (const { platform, name } of [...installers(names), ...extras(names).map((name) => ({ platform: null, name }))]) {
     const signature = readFileSync(join(dir, `${name}.sig`), "utf8").trim();
     const problem = await verifyFile(join(dir, name), signature, publicKey);
     if (problem) throw new Error(`the signature of ${name} is bad: ${problem}`);
-    signed.push({ platform, name, signature });
+    if (platform) signed.push({ platform, name, signature });
   }
   const keyMismatch = keyProblem(updateSource, publicKey);
   if (keyMismatch) throw new Error(keyMismatch);
@@ -111,7 +134,7 @@ export async function stage(dir, tag, publicKey, { changelog, readme, updateSour
     const pubDate = now.toISOString().replace(/\.\d{3}Z$/, "Z");
     writeFileSync(join(dir, "latest.json"), `${JSON.stringify(feed(version, notes, pubDate, signed), null, 2)}\n`);
   }
-  return { version, preRelease, files: signed.map(({ name }) => name) };
+  return { version, preRelease, files: [...signed.map(({ name }) => name), ...extras(names)] };
 }
 
 async function main() {
@@ -119,6 +142,7 @@ async function main() {
   // Sign and stage gathers only these, one ending a line.
   if (values.endings) {
     for (const { ending } of INSTALLERS) console.log(ending);
+    for (const ending of DOWNLOADS) console.log(ending);
     return;
   }
   const publicKey = process.env.UPDATE_PUBLIC_KEY ?? "";

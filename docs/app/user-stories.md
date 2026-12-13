@@ -609,8 +609,8 @@ As the maintainer, I want pushing a version tag to build the installers, so that
 
 Acceptance:
 
-- A tag `vX.Y.Z` on `main` builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build. Risk: high (irreversible)
-- Each build also makes the macOS app for Apple Silicon, and launches it once on the build machine. It stays out of every release until it is checked on a real Mac, and its failure does not stop the others.
+- A tag `vX.Y.Z` on `main`, or on a `release/X.Y` branch, builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build. Risk: high (irreversible)
+- Each build also makes the macOS app for Apple Silicon, as a disk image and a packed app for the updater, and launches it once on the build machine. A release takes both. Its failure does not stop the others' build, but a release or pre-release without it is not staged.
 - The version is kept in one place. A version bump updates every copy, and the build stops when a copy or the tag disagrees. Risk: high (irreversible)
 - The checks run with `pnpm check` before a pull request, and again on GitHub for each pull request and each merge to main, in the Check workflow. The build does not repeat them.
 - Releases are cut from `main`. A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on.
@@ -643,7 +643,7 @@ As the maintainer, I want to publish a draft I have tried as a GitHub release, s
 
 Acceptance:
 
-- One step publishes a staged draft, after a check that it holds both installers, their signatures, and its notes, plus `latest.json` for a release. Risk: high (irreversible)
+- One step publishes a staged draft, after a check that it holds each installer, their signatures, the Mac disk image, and its notes, plus `latest.json` for a release. Risk: high (irreversible)
 - A pre-release is published as a pre-release. A release keeps its signed `latest.json` attached, though no app reads it yet.
 - Until the update address is set (APP-38), the notes say that this version does not update itself, and that the next one is installed by hand.
 

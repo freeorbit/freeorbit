@@ -219,8 +219,8 @@ APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing
   1. The version check.
   2. One job per platform, side by side, each on `ubuntu-24.04`: `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner.
      - A third job builds the macOS app for Apple Silicon on `macos-15`, ad-hoc signed, for macOS 14 and later, packs it for the updater, and opens it on a fresh install and three scenarios, keeping a screenshot of each (`tools/release/mac-shots.sh`).
-     - `MACOS_RELEASED` in `tools/release/feed.mjs` says whether a release takes it; Sign and stage gathers only the endings `feed.mjs --endings` prints.
-     - Its failure does not fail Build, and Sign and stage takes none of its files until CH-93 (D-APP-173).
+     - `MACOS_RELEASED` in `tools/release/feed.mjs` says whether a release takes it, on from 0.3.1 (D-APP-181); Sign and stage gathers only the endings `feed.mjs --endings` prints: the packed app for the feed, and the disk image people download (D-APP-179).
+     - Its failure does not fail Build, but Sign and stage then refuses the tag, since a release needs every platform.
   3. Each job keeps its installer as its own artifact, `installers-<tag>-<platform>`.
   - Swatinem/rust-cache, pinned to a commit, speeds the build jobs only, with one cache per platform.
 - **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed. Pressing Run is the approval. The steps stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.

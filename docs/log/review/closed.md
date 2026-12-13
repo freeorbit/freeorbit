@@ -4,7 +4,7 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-126, DATA-010, DEP-035, E2E-051, ERR-110, MOD-432, NAME-034, PERF-108, SEC-131, STD-025, STYLE-001, TEST-090, TYPES-002, UI-062.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-016, CMT-126, DATA-010, DEP-035, E2E-051, ERR-110, MOD-433, NAME-034, PERF-108, SEC-132, STD-025, STYLE-001, TEST-090, TYPES-002, UI-062.
 
 ## Summary
 

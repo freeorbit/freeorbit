@@ -27,10 +27,14 @@ export function testSignature({ privateKey, keyId }, bytes, comment = "timestamp
 /** A folder with an AppImage and a setup, each signed by the key. */
 export function signedFolder(key, version = "0.2.0") {
   const dir = mkdtempSync(join(tmpdir(), "feed-"));
-  for (const name of [`App_${version}_amd64.AppImage`, `App_${version}_x64-setup.exe`]) {
+  for (const name of [`App_${version}_amd64.AppImage`, `App_${version}_x64-setup.exe`, `App_${version}_aarch64.app.tar.gz`]) {
     const bytes = Buffer.from(`installer ${name}`);
     writeFileSync(join(dir, name), bytes);
     writeFileSync(join(dir, `${name}.sig`), testSignature(key, bytes));
   }
+  // The Mac disk image is signed too, but the feed never names it.
+  const image = Buffer.from("disk image");
+  writeFileSync(join(dir, `App_${version}_aarch64.dmg`), image);
+  writeFileSync(join(dir, `App_${version}_aarch64.dmg.sig`), testSignature(key, image));
   return dir;
 }

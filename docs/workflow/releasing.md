@@ -58,14 +58,14 @@ The steps stay here for a release by hand.
    git push origin v0.2.0
    ```
 
-6. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup in two jobs side by side, and keeps each as its own artifact, `installers-v0.2.0-linux` and `installers-v0.2.0-windows`, for 30 days.
+6. The Build workflow checks that the tag and every copy agree, builds the AppImage, the Windows setup, and the Mac app in three jobs side by side, and keeps each as its own artifact, such as `installers-v0.2.0-linux`, for 30 days.
 7. When Build has passed, start Sign and stage from the Actions tab with the tag, or:
 
    ```bash
    gh workflow run release.yml -f tag=v0.2.0
    ```
 
-   It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
+   It signs the installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, the Mac disk image, `latest.json`, and its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
 
    The notes are the changelog section, then the supported systems from `README.md`. While `UPDATE_ADDRESS` in `update.rs` is unset, they also say this version does not update itself.
 8. Try the draft's installers. Then start Publish from the Actions tab with the tag, or:
@@ -74,7 +74,7 @@ The steps stay here for a release by hand.
    gh workflow run publish.yml -f tag=v0.2.0
    ```
 
-   It checks that the draft holds both installers, their `.sig` files, `latest.json` for a release and none for a pre-release, and notes that end with the footer from the tag's README and `update.rs`. It downloads the files and checks every signature again.
+   It checks that the draft holds each installer, their `.sig` files, the Mac disk image, `latest.json` for a release and none for a pre-release, and notes that end with the footer from the tag's README and `update.rs`. It downloads the files and checks every signature again.
 
    Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. A release's `latest.json` then goes to `app/latest.json` in the site repo, and freeorbit.org serves it once Pages rebuilds, in a minute or two. Installed copies find it there, or on GitHub's latest release.
 
@@ -195,7 +195,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 | `pnpm release:check` and `pnpm check --all --fresh` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job per platform, side by side. The setup is cross-built with `cargo-xwin` |
-| macOS app, not released yet | Build: a `macos-15` job, Apple Silicon only, ad-hoc signed<br>• opened on a fresh install and three scenarios, with a screenshot each<br>• may fail without failing Build<br>• kept out of the draft by `MACOS_RELEASED` in `feed.mjs` (D-APP-173, D-APP-177) |
+| macOS app | Build: a `macos-15` job, Apple Silicon only, ad-hoc signed and not notarized (D-APP-175)<br>• a disk image for people and a packed app for the updater (D-APP-179)<br>• opened on a fresh install and three scenarios, with a screenshot each<br>• may fail without failing Build, but then Sign and stage refuses the tag<br>• in every release while `MACOS_RELEASED` in `feed.mjs` is on (D-APP-181) |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |
 | The draft check, and publishing | Publish, started by hand |
 
