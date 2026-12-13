@@ -1578,7 +1578,7 @@ version = "0.3.1"
 
 [[package]]
 name = "freeorbit-builtin-plugins"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-downlink",
  "freeorbit-plugin-api",
@@ -1668,7 +1668,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-downlink-scenario-tests"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-core",
  "freeorbit-downlink",
@@ -1707,7 +1707,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-testdata-app"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-core",
  "freeorbit-downlink",
@@ -1797,7 +1797,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-uplink-scenario-tests"
-version = "0.3.1-rc.1"
+version = "0.3.1"
 dependencies = [
  "freeorbit-core",
  "freeorbit-plugin-api",
