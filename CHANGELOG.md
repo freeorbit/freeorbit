@@ -31,6 +31,33 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
+Downlink's letters and due dates now follow the law more closely, Uplink's Guides tab counts the services that matter most, and Settings shows an update's notes clearly.
+
+### New
+- **Downlink:** Under the GDPR, sending proof of who you are pauses the deadline, and the days left resume when the proof arrives. Under the UK GDPR, a new month starts from its arrival. The proof box shows the new date before you send.
+- Settings › Updates shows an update's notes with headings and lists, and scrolls when they are long.
+
+### Changed
+- **Uplink:** The Guides tab and the progress line count your key services (finance, government, health, work, social and subscriptions), such as "Guides for 9 of your 12 key services".
+- **Uplink:** Find new lists key services first, already ticked, and folds the rest under Other services. Tick all ticks key services only.
+- **Uplink:** A shopping or newsletter row that has an unsubscribe link no longer shows a gap mark.
+- **Downlink:** Access and erasure letters ask for everything the law allows, and name the rule and any extension.
+- **Downlink:** A letter saved for post takes its due date from when it is likely to arrive, and keeps that date when you mark it sent later.
+- **Downlink:** The reply to a request for ID is worded to fit how the request went. In the UK, the reminder is a complaint to the company under section 164A, with a 30-day wait before you complain to the regulator.
+- **Downlink:** The complaint step says when a regulator takes complaints only in its own language.
+- **Downlink:** Letters save only as text files.
+
+### Fixed
+- **Downlink:** A deadline shows as passed only once it has.
+- **Downlink:** Corrected addresses and complaint pages for regulators.
+- **Downlink:** The note on what Downlink stores now says correctly what is sent.
+- The install dialog no longer says nothing is running when it can't read the job list.
+
+### Known issues
+- **Uplink:** Mail from a friend on orange.fr or free.fr can add an Orange or Free row to your checklist. If you have no account there, leave the row alone.
+- A Google Takeout made in a language other than English is read as having no mail.
+- Windows warns that the setup comes from an unknown publisher, because it isn't code-signed. Choose More info, then Run anyway.
+
 ## 0.2.0 (2026-12-06)
 
 Freeorbit has a new look, Nebula: a calm night sky with an amber accent and glass panels, and a pale light version, Daylight. A new Solid panels setting turns the sky and glass off.

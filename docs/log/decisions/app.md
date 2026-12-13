@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-178 | 2026-12-13 | Q-056 closes without the GitHub fallback and Windows update runs; a failing update reaches us as a user's GitHub issue. | Ken, 2026-12-13: an installed 0.1.0 found, installed, and restarted into 0.2.0 on Linux with its data kept; the rest is left to users' reports rather than holding releases. | active |
 | D-APP-177 | 2026-12-09 | CH-93 builds what macOS needs without a Mac, its release switch left off; CH-94 walks a real Mac and turns macOS releases on. | Ken, 2026-12-09: no Mac yet, so the walk and the release wait while the rest is built and shot on GitHub's Mac runner. | active |
 | D-APP-176 | 2026-12-09 | Freeorbit supports macOS 14 Sonoma and later, on Apple Silicon. | Ken, 2026-12-09: the Macs on a macOS that still gets security updates, so nothing older needs testing. | active |
 | D-APP-175 | 2026-12-09 | macOS is not notarized: the app is ad-hoc signed, as the Windows setup is not Authenticode-signed (D-ST-079), and the site says how to allow it in System Settings. | Ken, 2026-12-09: no Apple Developer account at about $99 a year; updates are still checked against the app key. | active |
