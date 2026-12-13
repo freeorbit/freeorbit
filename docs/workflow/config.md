@@ -597,6 +597,14 @@ Ask pages: what every page leaves out by default, and how the person is told an 
   //      that a page missed the first time does not hold a chunk for an hour.
   "remind": 10,
 
+  // Days an ask page that is answered, archived, or a finished status page is kept after anything
+  // last touched it; wf ask prune removes it then, and wf disk one not on a team server, never one
+  // an agent waits on.
+  // Why: wf disk removed the whole served folder each time it ran, ask pages, answers, and kept
+  //      rounds with the test output, a page an agent still waited on included (2026-12-13). Thirty
+  //      days matches how long the inbox shows an answered page.
+  "keep": 30,
+
   // Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's
   // desktop pane, or the system's browser), or one of them always, or print to open nothing, not
   // even Claude's browser pane, and give the person the address.
