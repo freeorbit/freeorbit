@@ -1109,3 +1109,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The trace takes a test's citations from the few comment lines right above it. The table's comment ran to eight lines, and GM-36.10 sat on its second, past what the trace reads.
 - **Fix.** Keep the IDs in a short comment right above `#[test]`, and put each case's notes on the case itself.
 - **Check.** `wf testdata trace --chunk <chunk>` lists the line under "proven".
+
+### Auto-fix seemed not to fire on a failed check
+
+2026-12-13. Not a fault; PR 424.
+
+- **Symptom.** `check (rest)` failed on PR 424 with Auto-fix on, and no event had woken the session two minutes later.
+- **Cause.** The app's Auto-fix engine waits for the whole check run to finish. The failing job ended at 22:19, but `check (rust-tests)` ran until 22:21:12, and the engine woke the session at 22:21:55 (`[AutoFixEngine] Waking ... 2 failure(s)` in `~/.config/Claude/logs/main.log`). Ken asked 17 seconds before that. On PR 422 a fix pushed before its run ended cancelled the run, so no wake was due.
+- **Check.** Before saying Auto-fix missed one, compare the run's last job's `completed_at` with the `AutoFixEngine` lines in that log.
+- **The failure itself, a flake not hunted.** `tools/design/snapshots.test.mjs` stopped at "Chromium did not start its debugging port within 30 seconds" on the runner. The kit's `headless.mjs` start code is unchanged on Linux from v1.46.0 to v1.50.0, main's last 15 check runs passed, and the rerun of the failed jobs passed.
