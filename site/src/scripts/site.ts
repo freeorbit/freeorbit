@@ -210,11 +210,13 @@ function system(): System | null {
   if (nav.userAgentData?.mobile || /android|iphone|ipad/.test(agent)) return null;
   const platform = (nav.userAgentData?.platform || agent).toLowerCase();
   if (platform.includes("win")) return "windows";
+  // An iPad asks for the desktop site as a Mac, but has a touch screen.
+  if (platform.includes("mac")) return navigator.maxTouchPoints > 1 ? null : "macos";
   if (platform.includes("linux") || platform.includes("x11")) return "linux";
   return null;
 }
 
-const NAMES: Record<System, string> = { linux: "Linux", windows: "Windows" };
+const NAMES: Record<System, string> = { linux: "Linux", windows: "Windows", macos: "Mac" };
 
 async function readFeed(): Promise<unknown> {
   try {
@@ -236,7 +238,7 @@ async function setUpDownloads() {
       b.textContent = `Download for ${NAMES[sys]}`;
       b.href = latestRelease;
     } else {
-      b.textContent = "Download for Linux or Windows";
+      b.textContent = "Download for Linux, Windows, or Mac";
     }
   }
   if (!buttons.length && !perSystem.length) return;

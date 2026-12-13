@@ -9,13 +9,12 @@ const feed = {
   platforms: {
     "linux-x86_64": { url: `${DOWNLOADS}v0.2.0/Freeorbit_0.2.0_amd64.AppImage`, signature: "s" },
     "windows-x86_64": { url: `${DOWNLOADS}v0.2.0/Freeorbit_0.2.0_x64-setup.exe`, signature: "s" },
+    "darwin-aarch64": { url: `${DOWNLOADS}v0.2.0/Freeorbit_0.2.0_aarch64.app.tar.gz`, signature: "s" },
   },
 };
 
 test("the site reads the platform names and address the release tools write (MOD-350)", () => {
-  // The Mac's download is its disk image, which the feed never names (D-APP-179),
-  // so the button takes only the Linux and Windows installers from the feed.
-  const written = (released(false) as { platform: string }[]).map((i) => i.platform).sort();
+  const written = (released(true) as { platform: string }[]).map((i) => i.platform).sort();
   assert.deepEqual(Object.values(FEED_PLATFORMS).sort(), written);
   assert.equal(DOWNLOADS, `${RELEASES}/`);
 });
@@ -23,6 +22,12 @@ test("the site reads the platform names and address the release tools write (MOD
 test("each system gets its own installer from the feed", () => {
   assert.match(installerFrom(feed, "linux") ?? "", /\.AppImage$/);
   assert.match(installerFrom(feed, "windows") ?? "", /-setup\.exe$/);
+});
+
+test("the Mac gets the disk image beside the feed's packed app (D-APP-179)", () => {
+  assert.equal(installerFrom(feed, "macos"), `${DOWNLOADS}v0.2.0/Freeorbit_0.2.0_aarch64.dmg`);
+  const odd = { platforms: { "darwin-aarch64": { url: `${DOWNLOADS}v0.2.0/Freeorbit.zip` } } };
+  assert.equal(installerFrom(odd, "macos"), null);
 });
 
 test("an address off the project's releases, or a missing entry, gives nothing (TEST-068)", () => {
