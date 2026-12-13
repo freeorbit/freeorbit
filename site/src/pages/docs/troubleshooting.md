@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: Troubleshooting
-description: What to do when Freeorbit does not start, Windows warns about it, or a copy stops.
+description: What to do when Freeorbit does not start, Windows or macOS warns about it, or a copy stops.
 order: 7
 ---
 
@@ -12,6 +12,10 @@ Freeorbit needs glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux M
 ## Windows warns about an unknown publisher
 
 The installer is not code-signed yet. Choose **More info**, then **Run anyway**. Download it only from the [Download page](/download/) or the project's GitHub releases.
+
+## macOS says it cannot check the app
+
+The Mac app is not notarized by Apple yet. Open **System Settings**, then **Privacy & Security**, and choose **Open Anyway**; macOS asks only the first time. Freeorbit runs only on a Mac with Apple silicon, on macOS 14 Sonoma or later.
 
 ## A copy stopped partway
 

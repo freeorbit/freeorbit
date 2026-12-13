@@ -1083,6 +1083,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Fix.** Check the new file before trusting it. GitHub's release API gives the asset's date and digest; a download's `sha256sum` must match that digest. Then record the new hash, and move the tag to the fixed commit. Ken chose this over pinning the older tagged release `1-alpha-20250213-1`, which has a fixed URL.
 - **Check.** The Build workflow passes "Fetch and check the AppImage tools", and the installers are tried before publishing.
 
+### The v0.3.1 Linux build failed at apt-get with a 403
+
+2026-12-13. Fixed by a rerun: a fault on GitHub's runner, not in Freeorbit.
+
+- **Symptom.** The Build workflow for `v0.3.1` stopped at "Install the build packages": `apt-get update` got `403 Forbidden` for `packages.microsoft.com/ubuntu/24.04/prod noble InRelease`, then `is no longer signed`, exit 100. The macOS and Windows jobs passed.
+- **Cause.** The Ubuntu runner image lists Microsoft's package source, which refused that runner for a while. The workflow installs nothing from it.
+- **Fix.** Once the run finished, `gh run rerun <id> --failed` ran the Linux job again, and it passed. If it comes back, removing that source before `apt-get update` is the lasting fix.
+- **Check.** The rerun's "Install the build packages" step passes, and Sign and stage finds every platform's files.
+
 ### A screen shot before its help strip loaded
 
 2026-12-06. Fixed in the Reach; two other one-off flakes logged.
