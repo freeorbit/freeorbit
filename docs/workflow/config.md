@@ -1540,11 +1540,14 @@ The client's board, which shows each story, its status, and its acceptance lines
   // from each listed area's plan doc. Off while no plan is listed.
   "workItems": {
     // Each area with a plan doc, by its id, and the doc's path, such as { "document-analysis":
-    // "docs/areas/document-analysis/playbook.md" }. Empty turns work items off.
+    // "docs/areas/document-analysis/playbook.md" }, or its plans by key, such as { "safe": { "aws":
+    // "docs/areas/safe/plans/aws-move.md" } }, whose phases are then W-SAFE-AWS-P1. Empty turns
+    // work items off.
     "plans": {},
 
     // The group title of an area's work items; {area} is the area's name as its stories' groups
-    // show it. On a flat board each phase gets its own group, this title and the phase's.
+    // show it, and {plan} the plan's title. A plan listed by key uses "{area} · {plan}" while this
+    // names no {plan}. On a flat board each phase gets its own group, this title and the phase's.
     "group": "{area} · Behind the scenes",
 
     // Names a step's "Waiting on <name>" may give, each with their monday user id. While a step
