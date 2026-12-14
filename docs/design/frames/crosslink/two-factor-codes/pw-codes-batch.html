@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pw-codes-batch</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="crosslink" data-plugins="all">
+<main class="content compact">
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/crosslink">Crosslink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Google Authenticator</span></span></nav>
+<h1 class="fo-PageHeader-title">Google Authenticator</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In Move</span></span><p class="fo-PageHeader-barLead">An authenticator app. Its codes go to Ente Auth, then its Google account sync ends.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><div class="mb-3"><div class="fo-Select-box fo-Select-wide"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Source"><span>Google Authenticator</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-SectionLabel-label">Move</div><button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle">Move the codes</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>By QR, in batches</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Site by site</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>None yet</span></span></span></button><div class="fo-SectionLabel-label">Clean up</div><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">End the old cloud</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Waits on the move</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Move the codes</h2>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About Google Authenticator's transfer</div>
+<p class="fo-HelpStrip-body">Its transfer screen shows QR codes of a few accounts each, which Ente Auth scans on the same phone or another. Crosslink never reads a code or a QR.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<ol class="fo-NumberedSteps-steps gm-MoveSteps-steps"><li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">In Google Authenticator, open the menu, then Transfer accounts, then Export accounts.</p>
+</div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Tick every account, then scan each QR it shows from Ente Auth's Import, Google Authenticator.</p>
+</div>
+</li>
+<li class="fo-NumberedSteps-step"><span class="fo-StepNumber-number" aria-hidden="true">3</span><div class="fo-NumberedSteps-body"><p class="gm-MoveSteps-line">Count the accounts in each app, and type them here.</p>
+<div class="hstack mt-2"><input class="fo-Field-field" aria-label="Accounts in Google Authenticator" type="text" value="18" style="width: 70px"><span class="small secondary">in Google Authenticator</span><input class="fo-Field-field" aria-label="Accounts in Ente Auth" type="text" value="16" style="width: 70px"><span class="small secondary">in Ente Auth</span></div></div>
+</li>
+</ol>
+<p class="fo-RefusedLine-line mb-3"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">2 fewer arrived. Mark the accounts that did not move, and they join the site-by-site list.</span></p>
+<div class="hstack mt-3"><input class="fo-Field-field" aria-label="Account name" type="text" value="" placeholder="Name, as Google Authenticator shows it" style="width: 300px"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Add to the list</button></div>
+<div class="gm-MoveSteps-row" style="flex-wrap: wrap"><button type="button" class="fo-Button-button fo-Button-primary">Mark codes moved</button></div>
+</div>
+</section>
+</div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

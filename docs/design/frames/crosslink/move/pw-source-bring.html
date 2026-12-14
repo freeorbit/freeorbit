@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pw-source-bring</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="crosslink" data-plugins="all">
+<main class="content compact">
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/crosslink">Crosslink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Chrome, work profile</span></span></nav>
+<h1 class="fo-PageHeader-title">Chrome, work profile</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In Move</span></span><p class="fo-PageHeader-barLead">Chrome on this computer, the work profile. Its passwords go to Bitwarden, then it is cleared.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><div class="mb-3"><div class="fo-Select-box fo-Select-wide"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Source"><span>Chrome, work profile</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-SectionLabel-label">Move</div><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Export</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done 3 Dec</span></span></span></button><button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle">Bring the export in</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Optional</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Import it</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Check it landed</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Passkeys</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Delete the export</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><div class="fo-SectionLabel-label">Clean up</div><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">What stays behind</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Sites signed in with another account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Remove from the browser</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Waits on the checks</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Bring the export in</h2>
+<span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Optional</span></span><span class="gm-MoveSteps-headAction"><button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">Skip it</button></span></div>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About bringing it in</div>
+<p class="fo-HelpStrip-body">Crosslink reads the file once, while this step is open, to count it and list your sites. It does not move, copy, or keep the file. Skip it and you type the count yourself, and Strengthen has no sites from this source.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="fo-Box-rows"><div class="fo-Box-strip fo-Box-head"><span class="fo-SectionLabel-label fo-SectionLabel-flush">What it keeps</span></div>
+<div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow">Each site's address, without its path, and the username</div>
+<div class="fo-Box-trail"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Kept</span></span></div>
+</div>
+<div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow">Which sites shared a password, as a group number</div>
+<div class="fo-Box-trail"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Kept</span></span></div>
+</div>
+<div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow">Passwords, notes, two-factor secrets, or anything made from a password</div>
+<div class="fo-Box-trail"><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Never kept</span></span></div>
+</div>
+</div>
+<div class="mt-4"></div><div class="gm-MoveSteps-row" style="flex-wrap: wrap"><button type="button" class="fo-Button-button fo-Button-primary">Choose the export file</button><button type="button" class="fo-Button-button fo-Button-quiet">Choose several</button></div>
+<p class="gm-MoveSteps-footnote">Known exports: Chrome, Edge, Brave, Vivaldi, and Opera; Firefox; Apple Passwords, and Safari's ZIP.</p>
+</div>
+</section>
+</div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>
