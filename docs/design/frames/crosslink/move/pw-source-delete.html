@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pw-source-delete</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="crosslink" data-plugins="all">
+<main class="content compact">
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/crosslink">Crosslink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Chrome, work profile</span></span></nav>
+<h1 class="fo-PageHeader-title">Chrome, work profile</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In Move</span></span><p class="fo-PageHeader-barLead">Chrome on this computer, the work profile. Its passwords go to Bitwarden, then it is cleared.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><div class="mb-3"><div class="fo-Select-box fo-Select-wide"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Source"><span>Chrome, work profile</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-SectionLabel-label">Move</div><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Export</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done 3 Dec</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Bring the export in</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>312 entries, 268 sites</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Import it</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Into Bitwarden, 3 Dec</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Check it landed</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Counts match</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Passkeys</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>2 moved</span></span></span></button><button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle">Delete the export</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>The file is still there</span></span></span></button><div class="fo-SectionLabel-label">Clean up</div><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">What stays behind</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Sites signed in with another account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle">Remove from the browser</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Waits on the export's delete</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><div class="gm-MoveSteps-pane"><div class="gm-MoveSteps-head"><h2 class="gm-MoveSteps-title">Delete the export</h2>
+<span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span></div>
+<p class="fo-RefusedLine-line mb-3"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">Chrome Passwords.csv is still in ~/Private. It holds every password in plain text.</span></p>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About deleting</div>
+<p class="fo-HelpStrip-body">Crosslink deletes this one file, without the trash, and nothing else. A delete is not a secure wipe on most drives, and a sync folder or a backup may hold a copy: delete it there too.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="fo-Table-wrap mt-2 mb-3"><table class="fo-Table-table fo-Table-named"><thead><tr><th>File</th><th>Folder</th><th>Brought in</th></tr></thead><tbody><tr><td>Chrome Passwords.csv</td><td>~/Private</td><td>3 Dec 2026</td></tr></tbody></table></div>
+<div class="gm-MoveSteps-row" style="flex-wrap: wrap"><button type="button" class="fo-Button-button fo-Button-dangerSolid"><span class="i i-trash-2"></span>Delete the file</button><button type="button" class="fo-Button-button fo-Button-quiet">I deleted it myself</button></div>
+<p class="gm-MoveSteps-footnote">Checked on 3 Dec: 312 entries arrived in Bitwarden.</p>
+</div>
+</section>
+</div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

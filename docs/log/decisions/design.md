@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-222 | 2026-12-14 | The icon set adds cleanUp (Lucide eraser), strengthen (shield-plus), and star (star). | Ken, 2026-12-14, crosslink-frames-extras page, as recommended: Clean up and Strengthen blocks get icons; star marks a starred site (PW-18). | active |
 | D-DS-221 | 2026-12-09 | Removing or setting aside the community look in use puts back Freeorbit, the default look, as Reset to defaults does (G-APP-56). | Ken, 2026-12-09: Freeorbit is the default since D-DS-164; the flow and APP-41 still said Breeze. | active |
 | D-DS-220 | 2026-12-09 | On macOS the Use the system title bar row and setup's title bar choice are hidden, as the system always draws the frame there until Q-154. | Ken, 2026-12-09: the row would wait for a restart forever; it hides as Add to the app menu does off Linux (APP-48). | active |
 | D-DS-219 | 2026-12-07 | Accept the redrawn Update row, with the notes in a scrolling box? Accept as drawn | Summary, headings as section labels, bulleted entries, bold area names, in the Inset well, at most 240px tall, then it scrolls. | active |

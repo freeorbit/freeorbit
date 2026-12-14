@@ -68,7 +68,7 @@ The plugin's overview groups the phases into four blocks:
 
 | Block | Phases inside it |
 | --- | --- |
-| Prepare | Where your sign-ins are, choose a manager, set it up |
+| Prepare | Where your sign-ins are, choose a manager, set it up, where codes go (D-PW-009) |
 | Move | Export, bring in, import, check, passkeys, delete the export, two-factor codes |
 | Clean up | What stays behind, sites signed in with another account, remove from the browser, end the old clouds |
 | Strengthen | The sites, site by site, over weeks |

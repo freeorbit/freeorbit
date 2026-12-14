@@ -4,4 +4,6 @@ The Crosslink area's chunk notes: what a chunk row in the [build order](../build
 
 ## Chunk notes
 
-None yet. Step 3 adds the area's chunks.
+### CH-97
+
+A placeholder for the whole build, so the frames' Reach can name the chunk that reaches them. Step 3 splits it into chunks and moves each frame's Reach to its own.

@@ -68,6 +68,14 @@ export const FREEORBIT_GLYPHS = {
     ],
     ["circle", { cx: "12", cy: "12", r: "5.5" }],
   ],
+  /** A key with an orbit round its bow: passwords, and the Crosslink plugin (D-PW-014). */
+  passwords: [
+    ["circle", { cx: "8.5", cy: "9.5", r: "3.5" }],
+    ["path", { d: "M11 12l9 9" }],
+    ["path", { d: "m16 17 2.2-2.2M18.3 19.3l1.6-1.6" }],
+    ["path", { d: "M2.5 13A7.5 7.5 0 0 1 13 3" }],
+    ["circle", { cx: "13", cy: "3", r: "1.7", ...DOT }],
+  ],
   /** A satellite parked on its orbit: the status bar, nothing running. */
   activity: [
     ["ellipse", { cx: "12", cy: "14", rx: "9.5", ry: "4.5" }],

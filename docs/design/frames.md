@@ -12,6 +12,7 @@ How to draw, render, check, and compare a frame is in the workflow kit's `design
 | `frames/app` | Every app-shell frame. `frames/app/gallery` is generated too, as [The gallery](#the-gallery) says. |
 | `frames/uplink` | Every Uplink frame. |
 | `frames/downlink` | Every Downlink frame. |
+| `frames/crosslink` | Every Crosslink frame. |
 
 A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plugin-id>/`). It does not share a folder with the app or with another plugin. Its PNGs go in `review/<plugin-id>/`.
 
@@ -44,8 +45,8 @@ Start from the closest existing frame and change only what the new state changes
 
 | Body attribute | Values |
 | --- | --- |
-| `data-nav` | `gmail`, `downlink`, `catalog`, `settings`, or absent. The highlighted item. |
-| `data-plugins` | `installed` (default, Uplink only), `both` (Uplink and Downlink), `none` ("None installed yet"), `off` ("None turned on"). |
+| `data-nav` | `gmail`, `downlink`, `crosslink`, `catalog`, `settings`, or absent. The highlighted item. |
+| `data-plugins` | `installed` (default, Uplink only), `both` (Uplink and Downlink), `all` (with Crosslink), `none` ("None installed yet"), `off` ("None turned on"). |
 | `data-ai-on` | Present when the assistant is on. The assistant button shows in the top right corner, filled if the frame has an `.ai-panel`. |
 | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
 | `data-title-bar` | `system` for the system's frame. Otherwise the window's own buttons are drawn in the top right corner, on every frame, `data-shell="none"` too (D-DS-173). |
@@ -136,6 +137,7 @@ Screen lists:
 - [App screens](../app/design/screens.md)
 - [Uplink screens](../plugins/uplink/design/screens.md)
 - [Downlink screens](../plugins/downlink/design/screens.md)
+- [Crosslink screens](../plugins/crosslink/design/screens.md)
 
 ## Review PNGs
 
@@ -146,5 +148,6 @@ Each area's review folder has a `storyboard.md`: a contents line with each secti
 - [docs/design/review/app](review/app), [storyboard](review/app/storyboard.md)
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
 - [docs/design/review/downlink](review/downlink), [storyboard](review/downlink/storyboard.md)
+- [docs/design/review/crosslink](review/crosslink), [storyboard](review/crosslink/storyboard.md)
 
 How a frame looks is in the [Freeorbit look](looks/freeorbit.md), and the icon sizes, which every look shares, in the [Breeze look](looks/breeze.md). Each piece's HTML is in the gallery, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

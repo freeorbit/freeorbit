@@ -141,7 +141,7 @@ As Deep orbit: the radii below, and outlined boxes with their titles on the fram
 
 ## Icons
 
-Eight concepts are drawn as Freeorbit's own, hand-drawn for the space theme: Uplink's mail, Downlink, the catalog, the assistant, running, Move, Finish, and the quiet status bar (D-DS-174). The rest stay Lucide. The list and how the look picks them are in [icons.md](../icons.md#the-freeorbit-looks-own-glyphs).
+Nine concepts are drawn as Freeorbit's own, hand-drawn for the space theme: Uplink's mail, Downlink, Crosslink's key, the catalog, the assistant, running, Move, Finish, and the quiet status bar (D-DS-174, D-PW-014). The rest stay Lucide. The list and how the look picks them are in [icons.md](../icons.md#the-freeorbit-looks-own-glyphs).
 
 - The Assistant's star is the one icon in the star yellow, `--icon-star`: `#fdbc4b` dark, `#946108` light (D-DS-175).
 - The app icon does not change.

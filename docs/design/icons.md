@@ -10,7 +10,7 @@ The list below is the ui-kit's map, in `packages/ui-kit/src/content/Icon/Icon.ts
 - **The frames draw the same glyphs**, from `shared/icons.css`, which `tools/design/icons.mjs` writes.
 - **Colors.** A status takes its status color; a row's mark takes the color of what it means, in [the Breeze look](looks/breeze.md#colors-of-the-row-icons). Every other icon takes its text's color.
 - **Held by a check.** `node tools/design/icon-set.mjs`, in `pnpm check`, fails a concept or glyph the map and this list disagree on, a glyph two concepts share, a frame drawing a glyph no concept names, and a page importing Lucide (D-DS-160). `icons.css` is built from the map and the kept list, so it cannot drift.
-- **Counted 2026-11-26.** 77 concepts, each its own glyph, and 8 kept for later. The Freeorbit look draws 8 of them its own way, [below](#the-freeorbit-looks-own-glyphs).
+- **Counted 2026-12-14.** 83 concepts, each its own glyph, and 8 kept for later. The Freeorbit look draws 9 of them its own way, [below](#the-freeorbit-looks-own-glyphs).
 
 ## The set
 
@@ -24,13 +24,16 @@ Where you are: the sidebar, page headers, and placeholders.
 | `activity` | `activity` | The status bar, what is running | its text |
 | `assistant` | `sparkles` | The assistant, and what it made | its text |
 | `catalog` | `layout-grid` | The plugin catalog | its text |
+| `cleanUp` | `eraser` | Clean up, removing what was moved from where it was (D-DS-222) | its text |
 | `dataRequests` | `satellite-dish` | Downlink, data requests | its text |
 | `finish` | `flag` | Finish, retiring the old mailbox | its text |
 | `mail` | `mail` | Mail, and the Uplink plugin | its text |
-| `move` | `arrow-right-left` | Moving mail | its text |
+| `move` | `arrow-right-left` | Moving mail, or sign-ins | its text |
+| `passwords` | `key-round` | Passwords and two-factor codes, and the Crosslink plugin (D-PW-014) | its text |
 | `prepare` | `clipboard-list` | Prepare | its text |
 | `settings` | `settings` | Settings | its text |
 | `setup` | `user-plus` | Setting up the new account | its text |
+| `strengthen` | `shield-plus` | Strengthen, making sign-ins safer site by site (D-DS-222) | its text |
 | `watch` | `eye` | Watching for stragglers | its text |
 
 ### Statuses
@@ -103,6 +106,7 @@ What a group box, a placeholder, or a step is about.
 | `retire` | `mail-x` | Retiring an address | its text |
 | `signIns` | `lock` | Sign-ins saved in the keychain (APP-49) | its text |
 | `size` | `gauge` | The size of the job | its text |
+| `star` | `star` | A star the user puts on an item, such as a site (D-DS-222) | its text |
 | `storage` | `hard-drive` | Storage | its text |
 | `support` | `heart` | Supporting Freeorbit (APP-47) | `--color-accent` |
 | `suggested` | `lightbulb` | Suggested: a task, a group first, a part next (D-DS-159) | `--color-accent` |
@@ -130,7 +134,7 @@ Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by 
 
 ## The Freeorbit look's own glyphs
 
-The Freeorbit look draws eight concepts with glyphs of its own, hand-drawn for its space theme (D-DS-174). Every other concept, and every concept in Breeze, stays Lucide (D-DS-169). The concept, its Lucide glyph, and what it means stay as above; only the drawing changes.
+The Freeorbit look draws nine concepts with glyphs of its own, hand-drawn for its space theme (D-DS-174, D-PW-014). Every other concept, and every concept in Breeze, stays Lucide (D-DS-169). The concept, its Lucide glyph, and what it means stay as above; only the drawing changes.
 
 | Concept | Drawn as |
 | --- | --- |
@@ -142,6 +146,7 @@ The Freeorbit look draws eight concepts with glyphs of its own, hand-drawn for i
 | `move` | A transfer from one planet to the next |
 | `finish` | A ringed planet, arrived |
 | `activity` | A satellite parked on its orbit |
+| `passwords` | A key with an orbit round its bow (D-PW-015) |
 
 - **The shapes** are in `packages/ui-kit/src/content/Icon/freeorbitGlyphs.ts`, on Lucide's 24px grid, round ends, and the look's stroke, so they sit beside the Lucide icons.
 - **The look picks.** `Icon` draws both glyphs, and the look's `--icon-own` and `--icon-standard` show one. Frames get the same shapes from `icons.css`, under the Lucide glyph's name.

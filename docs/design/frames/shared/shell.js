@@ -1,6 +1,6 @@
 // Draws the app shell at the left edge of a frame, from the body's data attributes:
-//   data-nav      gmail | downlink | catalog | settings   (the highlighted item, none if absent)
-//   data-plugins  installed (default, Uplink only) | both (Uplink and Downlink) | none | off
+//   data-nav      gmail | downlink | crosslink | catalog | settings   (the highlighted item, none if absent)
+//   data-plugins  installed (default, Uplink only) | both (Uplink and Downlink) | all (with Crosslink) | none | off
 //   data-ai-on    present when the assistant is on, so the assistant button shows.
 //                 It is filled while the frame has an .ai-panel open.
 //   data-sidebar  collapsed for the rail of icons (D-DS-181); otherwise the full
@@ -36,6 +36,7 @@
   if (plugins === "none") pluginList = `<p class="shell-empty">None installed yet</p>`;
   else if (plugins === "off") pluginList = `<p class="shell-empty">None turned on</p>`;
   else if (plugins === "both") pluginList = link("gmail", "mail", "Uplink") + link("downlink", "satellite-dish", "Downlink");
+  else if (plugins === "all") pluginList = link("gmail", "mail", "Uplink") + link("downlink", "satellite-dish", "Downlink") + link("crosslink", "key-round", "Crosslink");
   else pluginList = link("gmail", "mail", "Uplink");
 
   let status;

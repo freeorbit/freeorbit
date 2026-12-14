@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pw-source-delete-confirm</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="crosslink" data-plugins="all">
+<main class="content compact">
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/crosslink">Crosslink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Chrome, work profile</span></span></nav>
+<h1 class="fo-PageHeader-title">Chrome, work profile</h1>
+
+</header>
+<div class="ghost" style="height: 56px; margin-top: 24px"></div>
+<div class="split mt-3">
+<div class="ghost"></div>
+<div class="ghost"></div>
+</div>
+</main>
+<div class="fo-ConfirmDialog-overlay">
+<div class="fo-ConfirmDialog-dialog" role="alertdialog">
+<div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Delete Chrome Passwords.csv?</h2></div>
+<p class="secondary">It is deleted from ~/Private without the trash, so it cannot be brought back. Nothing else is deleted.</p>
+<p class="fo-ConsequenceList-label fo-ConsequenceList-danger">Deleted</p><ul class="fo-Box-inset fo-ConsequenceList-list"><li>Chrome Passwords.csv, in ~/Private</li></ul>
+<p class="small muted mt-3">Copies a sync folder or a backup made are not deleted. Delete them there too.</p>
+<div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-7)"><button type="button" class="fo-Button-button fo-Button-quiet">Keep it</button><button type="button" class="fo-Button-button fo-Button-dangerSolid">Delete the file</button></div>
+</div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>
