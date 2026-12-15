@@ -17,6 +17,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | The scan | Bound by the disk, like the read, with progress at least every second | Progress writes: one a message, about 5 ms each on ext4, before 37m1<br>• At most four a second after (PERF-003)<br>• Before CH-56, each 5 s save at 100,000 (`MAX_DISTINCT`): 3.4 s in debug<br>• After, a save writes only what changed since the last (PERF-086)<br>• Release optimizations, ext4 (`time_a_save_at_the_cap`): 1,000 changed, 13 ms<br>• 10,000 changed, 133 ms; all 100,000, 1.4 s |
 | A copy or a save | Bound by the network or the disk, with a checkpoint at least every 64 messages | Not measured yet |
 | Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | A Takeout read paused at 97% of `d27-huge`, 1,497 domains to save, on ext4<br>• 7,540 ms before 37m1, 17 ms after: one transaction (PERF-002)<br>• A scan's pause: one save of what changed in the last 5 s (PERF-086)<br>• About 13 µs an organization at 100,000: past 1 s only over 75,000 |
+| Reading a password export | 1 s for 10,000 entries, the step open while it reads (D-PW-023) | Not measured yet |
 | Waiting on a database lock | 1 s, then the statement fails, so a wait never outlasts a pause (PERF-054) | Not measured: one connection a file today |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 | An update check (Check now) | 10 s for each address, then the next, so at most 20 s with freeorbit.org hung (STD-022) | Not measured: the timeout is set in `commands/update.rs`, `CHECK_TIMEOUT` |
@@ -39,6 +40,8 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | Contacts | 400 (`d27-typical`) | 5,000 (guess) |
 | Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
 | Downlink company list | 300 | 5,000 (`large`) |
+| Crosslink entries in one export | 300 (guess) | 100,000 rows or 32 MB, the reader's cap (D-PW-023) |
+| Crosslink sites and usernames | 300 sites (guess) | 5,000 sites, 10,000 usernames (guess) |
 | A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
 | The shipping list, a developer build's | 20 services (guess) | 600, every checked found guide with Show them on (PERF-080) |
 | A picture or clip on freeorbit.org | A shot at 600, 900, or 1200 px WebP, 8 to 40 KB; a clip about 150 KB; the hero loop under 1 MB | `pnpm media:capture` prints each clip's size and warns over 150 KB (STD-024). The largest in `media/`: a 1200 px shot, 41 KB as WebP, and `uplink-copying-light`, 140 KB |
@@ -59,6 +62,8 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 | Guides tab lists and runs | `plugins/uplink/backend/src/services/guides/**`, `plugins/uplink/backend/src/services/guide_store/**`, `crates/core/src/ai/claude/**` | Each open of the tab; each run | The checklist, the catalog, `found_guide`; web tasks 3 at a time | Opening a page | PERF-LOOP, PERF-BOUND, PERF-IPC |
 | Downlink requests and overview | `plugins/downlink/backend/src/requests/**`, `plugins/downlink/backend/src/dates.rs`, `plugins/downlink/ui/src/pages/**` | Every open; late is worked out on each read | Up to 1,200 requests and 10,000 events | Opening a page | PERF-LOOP, PERF-IPC, PERF-RENDER |
 | Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |
+| Crosslink export read | `plugins/crosslink/backend/src/export/**` | Once per bring-in, while the person waits | Every row of each picked file, in memory | Reading a password export | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
+| Crosslink overview and Strengthen list | `plugins/crosslink/backend/src/sites/**`, `plugins/crosslink/backend/src/overview.rs`, `plugins/crosslink/ui/src/pages/sites/**` | Every open; order and gates worked out on each read | Up to 5,000 sites with their logins, groups, and tasks | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
 | Startup | `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src/main.tsx`, `apps/desktop/src/shell/**`, `crates/core/src/plugin_host/**` | Every launch | Migrations, the catalog, the journey place | Launch to the first screen | PERF-START, PERF-BLOCK |
 | Assistant chat stream | `crates/core/src/ai/chat.rs`, `crates/core/src/ai/stream.rs`, `apps/desktop/src/shell/assistant/**` | Each question | The reply as it streams | An assistant reply | PERF-BLOCK, PERF-RENDER |
 | Update check and install | `apps/desktop/src-tauri/src/commands/update.rs` | At launch when allowed, and on Check now; the install on Install | One small feed, from freeorbit.org then GitHub; then the app's installer, every job paused | An update check; installing an update | PERF-BOUND |

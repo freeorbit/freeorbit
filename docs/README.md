@@ -233,6 +233,15 @@ The efficiency log's rows whose change held or was dropped are in [log/efficienc
 | [plugins/crosslink/story-changes.md](plugins/crosslink/story-changes.md) | When each `PW-` acceptance line was added or changed, and its decision. |
 | [plugins/crosslink/user-flows.md](plugins/crosslink/user-flows.md) | Mermaid flows per block: a browser's move, two-factor codes, clean up, and Strengthen. |
 | [plugins/crosslink/design/screens.md](plugins/crosslink/design/screens.md) | Crosslink frames, mapped to `PW-` stories, from Step 2. |
+| [plugins/crosslink/architecture.md](plugins/crosslink/architecture.md) | Step 3: sources and gates, reading an export without keeping a password, deleting it, shipped data, Strengthen, the hand-over. |
+| [plugins/crosslink/data-model.md](plugins/crosslink/data-model.md) | Step 3: what Crosslink keeps in its `plugin.sqlite`: sources and steps, code accounts, sites, groups, and tasks. |
+| [plugins/crosslink/test-data/README.md](plugins/crosslink/test-data/README.md) | Step 3: the Crosslink test-data folder, written blind from stories and flows; the README indexes its flow areas. |
+| [plugins/crosslink/test-data/core.md](plugins/crosslink/test-data/core.md) | Crosslink test-data rules every area shares, with sources, personas, and size profiles. |
+| [plugins/crosslink/test-data/formats.md](plugins/crosslink/test-data/formats.md) | Crosslink test-data rules for the export formats, and their input classes. |
+| [plugins/crosslink/test-data/glossary.md](plugins/crosslink/test-data/glossary.md) | Plain meanings of the Crosslink test-data words. |
+| [plugins/crosslink/test-data/prepare.md](plugins/crosslink/test-data/prepare.md) | Crosslink test data for Overview and Prepare: fixtures, journey states, gaps. |
+| [plugins/crosslink/test-data/move.md](plugins/crosslink/test-data/move.md) | Crosslink test data for a browser's move: DS-PW-01, fixtures, journey states, gaps. |
+| [plugins/crosslink/test-data/codes.md](plugins/crosslink/test-data/codes.md) | Crosslink test data for two-factor codes: journey states. |
 
 ## Adding something
 

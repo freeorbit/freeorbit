@@ -36,11 +36,11 @@ Acceptance:
 - I can add the same browser more than once and name each, such as "Chrome, work profile", because each profile exports on its own.
 - Safari and Apple Passwords are offered on every computer. On a computer that is not a Mac, their guides say to export and import on the Mac, so the file never moves between computers. Risk: high (privacy)
 - A phone source says that most phones cannot export a file, and that its sign-ins move by syncing to a desktop browser that is a source, or by the manager's phone app.
-- I can remove a source. What the plugin kept for it goes. A site it held stays in Strengthen when another source holds it, or when I starred it, did a task on it, or sent it to Downlink, and then says it came from a removed source. Risk: high (irreversible)
+- I can remove a source. What the plugin kept for it goes. A site it held stays in Strengthen when another source holds it, or when I starred it, did a task on it, or sent it to Downlink, and then says it came from a removed source. Usernames only that source held go with it. Risk: high (irreversible)
 - I can add a source at any time, and the overview shows it.
 - The step's help says the plugin will not look in my browsers to find them, and why.
 - The step finishes with AI off.
-- If I remove a source whose export I brought in and have not deleted, the plugin first names the file and its folder and offers to delete it. Risk: high (privacy)
+- If I remove a source whose export I brought in and have not deleted, the plugin first names the file and its folder and offers to delete it. If I decline, the source is still removed, and the file stays where it is. Risk: high (privacy)
 
 ### PW-03. Choose a password manager
 
@@ -77,7 +77,7 @@ As an everyday user, I want the export steps for this browser on this computer, 
 
 Acceptance:
 
-- The guide is for the source's browser and this computer's system, and opens at the browser's own export page where the browser allows it.
+- The guide is for the source's browser and this computer's system, and shows the address of the browser's own export page, with Copy, where the browser has one.
 - Before the steps, it says the file holds every password in plain text, and to save it in a folder that is not synced or backed up, never to a cloud folder. Risk: high (privacy)
 - For a phone source, the guide is to sync that phone to a desktop browser that is a source and export there, or to use the manager's phone app.
 - I mark the source exported, with the date.
@@ -94,13 +94,18 @@ Acceptance:
 - I pick the file. The plugin reads only that file, once, while the step is open. It does not move, copy, or keep the file. Risk: high (privacy)
 - It knows the export of each browser by its columns: the Chromium shape, Firefox's, and Apple's, and Safari's ZIP with its CSV inside. Any other file is refused, naming the three shapes, and nothing is kept. Risk: high (outside input)
 - It keeps, per entry, the site's host, with no path or query, and the username. It never keeps a password, a note, a two-factor secret, or anything made from a password that could be checked against a guess. Risk: high (privacy)
-- It works out which sites share a password with another site among the files I bring in together, and keeps only that they share one, as a group number. Risk: high (privacy)
+- It works out which sites share exactly the same password, character for character, with another site among the files I bring in together, and keeps only that they share one, as a group number. Risk: high (privacy)
 - It shows the count of entries, sites, and entries with no username, and says what it kept and what it did not.
 - An Android app entry shows as its app name. A Firefox HTTP sign-in shows its site with "HTTP sign-in". An entry with no address is counted and named as such.
-- A file over the size limit, a broken row, or a quote that never closes is refused with the row number, and nothing is kept from that file. Risk: high (outside input)
+- A file over 32 MB (33,554,432 bytes), a Safari ZIP whose CSV unpacks past that, a broken row, or a quote that never closes is refused with the row number, and nothing is kept from that file. Risk: high (outside input)
 - I can bring in several files at once, from different sources.
 - The step finishes with AI off.
 - When I bring in several files and one is refused, the others are read, shared passwords are found among them, and the step names the file left out. Risk: high (outside input)
+- The plugin never opens a browser's own password store, or any file I did not pick. Risk: high (privacy)
+- Reading the file leaves it exactly as it was, so my import reads what I exported. Risk: high (irreversible)
+- When a file is refused, the step names it and its folder, and says to delete it if it holds passwords. Nothing of it is kept after. Risk: high (privacy)
+- On a computer that is not a Mac, a Safari or Apple Passwords source's bring-in step says the file belongs on the Mac, and offers no file to pick. Risk: high (privacy)
+- If the app stops during a bring-in, nothing from it is kept, and I bring the files in again. Risk: high (outside input)
 
 ### PW-07. Import into the manager
 
@@ -151,7 +156,7 @@ Acceptance:
 - The step says a delete is not a secure wipe on most drives, and that a sync folder or a backup may hold a copy, which I should delete there too. Risk: high (privacy)
 - I mark the export deleted, with the date.
 - The step finishes with AI off.
-- If the file is no longer where I brought it in from, or is not the same file, the plugin says so and deletes nothing. Risk: high (irreversible)
+- If the file is no longer where I brought it in from, or is not the same file, because its size, its modified time, or the system's id for it changed, the plugin says so and deletes nothing. Risk: high (irreversible)
 
 ### PW-11. Choose where my codes go
 
@@ -301,7 +306,7 @@ As an everyday user, I want to add a site the exports did not hold, so that my l
 Acceptance:
 
 - I can add a site by its address or name. It is marked as added by me.
-- A site already on the list, by the same host, is not added twice.
+- A site already on the list, by the same host, ignoring case, `www.`, and the default port, is not added twice.
 - The step finishes with AI off.
 
 ### PW-23. Bring in a newer export

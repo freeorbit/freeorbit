@@ -1,0 +1,15 @@
+# The acceptance hash of each story when the test-data spec last covered it.
+# A story whose hash differs is stale until the next chunk start.
+# Written by `cargo run -p freeorbit-testdata -- covered crosslink <ids>`.
+# Do not edit by hand. See docs/workflow/test-data-process.md.
+
+[stories]
+PW-01 = "76af53a6d55ba107"
+PW-02 = "fb1c724ef4fd398c"
+PW-03 = "a9694c4c2b1b0f8c"
+PW-04 = "b603941d85f23ba9"
+PW-05 = "e9305e9bbd6f0794"
+PW-06 = "bfbb9095ccd52313"
+PW-07 = "95ac1073d07388b6"
+PW-08 = "df216c7afbc0fb22"
+PW-11 = "6469323e80cf901f"

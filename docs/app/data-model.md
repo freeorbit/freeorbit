@@ -199,6 +199,8 @@ One file the user chose under a manifest key. A key holds an ordered list (D-APP
 | path | text | no | | Updated when the user finds a moved file |
 | name | text | no | | |
 | size_bytes | integer | no | check >= 0 | |
+| file_id | text | yes | | The OS's id for the file at the pick: device and inode, or Windows's file index. Added in CH-99 (D-PW-022) |
+| modified_at | text | yes | instant check | The file's modified time at the pick, CH-99. A delete refuses when it or `file_id` differs |
 | created_at | text | no | instant check | |
 | updated_at | text | no | instant check | |
 
@@ -280,6 +282,7 @@ Every table is small, so only keys and the hot path's lookups are indexed.
 | Remove a tool server | Its row, and every `plugin_tool_choice` on it, by cascade |
 | Restore a backup | Every `job` and `save_target`; each `plugin_tool_use` back to ask; any tool server no longer there |
 | Forget a chosen file | That `approved_file` row; the plugin clears its own note on it |
+| Delete a chosen file (CH-99, D-PW-022) | The file on disk, only when its id, size, and modified time match the pick; then that row |
 
 The plugin row itself is never deleted, so its cascades only matter if a later chunk removes plugins for good.
 
