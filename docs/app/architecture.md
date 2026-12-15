@@ -142,6 +142,9 @@ Copying mail and scanning run as background jobs in core. A model download shows
 - A key holds a list of picked files, each with an entry number never used again (D-APP-083). A Takeout comes as several files, and the user chooses each.
   - Core reads each file's export and part from its name. It offers the export's other files beside a chosen one, and adds them only on the user's word.
   - Core never joins files by itself. A file picked twice, by path or by bytes, is kept once.
+- A plugin deletes a picked file only by a `DeleteFile` step, for a key its manifest marks deletable (D-PW-022).
+  - Core records the file's id, size, and modified time at the pick, and refuses the delete when any differs or the file is gone.
+  - It is a plain remove: no trash, no overwrite, and no hash of the file kept.
 - A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. No manifest line is needed, because the user's pick is the approval.
   - Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder.
   - The plugin never sees the path. The app may show it to the user.

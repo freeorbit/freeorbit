@@ -9,6 +9,8 @@ What Freeorbit protects, who could attack it, and where. A security review start
 | Mail, contacts, and calendars | The Takeout the user picks, the plugin's folder, and IMAP | Read by anyone but the user, or lost |
 | Credentials | The OS keychain | An app password or a cloud key reaches someone else |
 | The list of services someone uses | The plugin's SQLite file and exports | It shows who they bank with, or where they get care |
+| Passwords in a browser export | The CSV or ZIP the user picks, and Crosslink's memory while it reads it | One reaches a log, a file, a backup, or the assistant, or the plain export is left behind |
+| Which sites someone has accounts on, and as whom | Crosslink's SQLite file | It shows where they bank or get care, and their usernames |
 | Conversations with the assistant | Memory only | They reach a service the user did not choose |
 | Claude spend | The user's Claude account | A run, a retry, or a page makes it spend more than the cap the user chose |
 | Guides users follow | Found guides in the plugin's SQLite file, and the shipped catalog | A wrong or planted step or link sends the user to the wrong site to change a sign-in |
@@ -39,6 +41,8 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 | --- | --- | --- | --- |
 | Archive to parser | Takeout, mbox, vCard, iCal, filters, tar and zip records | Limits on size, count, and depth.<br>• Bad input does not panic, and no path leaves its folder<br>• A stranger's mail cannot key a known service's row (SEC-112)<br>• Nor give that row its link unmarked | SEC-PARSE, SEC-PATH |
 | Backup to data folder | Every file and setting in a backup | A restored file is data. A setting from a backup decides nothing about where a secret goes, or what runs. | SEC-TRUST, SEC-PATH |
+| Export to Crosslink's reader | A browser's password export: CSV, or Safari's ZIP | Limits on size, rows, and cell length; a bad file is refused whole.<br>• No password, note, or code passes the command<br>• Not to SQLite, a log, an error, or the assistant<br>• The buffer is wiped when the read ends (D-PW-018)<br>• Only host and username are kept | SEC-PARSE, SEC-SECRET, SEC-MIN |
+| Plugin to a user's file, deleting | The export the user picked, deleted on their word | Only that path, only if its id, size, and modified time match the pick; nothing else is touched (D-PW-022) | SEC-PATH, SEC-FAIL |
 | Server to app | Replies from mail servers, model servers, and tools | The same limits as a file. A reply cannot move a request to another host. | SEC-PARSE, SEC-NET |
 | App to server | Mail, questions, service names, and keys | Only to a host the user chose or the manifest lists, over TLS, or on this computer, and only what the task needs. | SEC-NET, SEC-CLAIM, SEC-MIN |
 | App text to a protocol | IMAP and SMTP commands, CSV, Markdown, process arguments, SQL | Text from outside cannot change the structure it is put into. | SEC-INJECT |
@@ -70,6 +74,8 @@ Each is open until a review or a chunk closes it.
 
 - Files already in a data folder keep the permissions they had. New files are private, and the folder itself is closed to other accounts on Unix.
 - A partial mail file stays after a failed save, because the next try resumes it.
+- Crosslink wipes its own buffer after a read, but not copies the OS, the CSV parser, or the ZIP reader made, and memory can reach swap or a crash dump while the read runs (D-PW-018).
+- A deleted export may remain on an SSD, in a sync folder, or in a backup. The step says so; the plugin cannot reach those copies.
 - Plugins are compiled in, and nothing keeps one from another beyond the context core gives it. This is enough until community plugins exist.
 - The mbox and archive readers are fuzzed on full reviews only. The contact and calendar parsers inside an archive get whatever a fuzzed archive reaches.
 - SEC-025, accepted risk: the runner is checked once, at unpack. A data folder from an attacker could bring its own, but such a folder already controls everything else the app reads.
