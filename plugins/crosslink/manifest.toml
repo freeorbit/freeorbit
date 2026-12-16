@@ -1,0 +1,11 @@
+id = "crosslink"
+name = "Crosslink"
+version = "0.3.1"
+story_prefix = "PW"
+summary = "Move your passwords and two-factor codes to apps you choose. Crosslink keeps the list of what is done. It never holds a password, and never signs in for you."
+
+storage = [
+  "The places your sign-ins are saved, and the names you gave them.",
+  "The password manager and the authenticator you chose, and whether you set them up.",
+  "Each step's status and the day it was done. Never a password, a note, a code, or a passkey, and there is no telemetry.",
+]

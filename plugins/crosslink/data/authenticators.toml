@@ -1,0 +1,63 @@
+# The authenticators Where codes go offers (PW-11, D-PW-002), in a fixed
+# order. Each fact was read from the pages in its sources on `checked`.
+# Authy has no export: each app's line says how, if at all, it takes Authy.
+
+[[authenticator]]
+id = "ente-auth"
+name = "Ente Auth"
+runs_on = "Phones, Windows, Mac, Linux, web"
+open_source = "Yes"
+backup = "Encrypted, in Ente's cloud, or a file you keep"
+takes_from = "Google Authenticator, 2FAS, Aegis, Bitwarden, Proton. Not Authy or Microsoft directly"
+checked = "2026-12-16"
+[[authenticator.source]]
+label = "Ente Auth"
+address = "https://ente.com/auth/"
+[[authenticator.source]]
+label = "Moving codes to Ente Auth"
+address = "https://ente.com/help/auth/migration/"
+
+[[authenticator]]
+id = "2fas"
+name = "2FAS"
+runs_on = "Phones, with browser extensions"
+open_source = "Yes"
+backup = "Your own Google Drive or iCloud, or a file"
+takes_from = "Google Authenticator, Aegis. Authy and Microsoft by hand"
+checked = "2026-12-16"
+[[authenticator.source]]
+label = "2FAS"
+address = "https://2fas.com/auth/"
+[[authenticator.source]]
+label = "Imports 2FAS supports"
+address = "https://2fas.com/support/2fas-auth-mobile-app/which-imports-are-supported-in-the-2fas-app/"
+
+[[authenticator]]
+id = "aegis"
+name = "Aegis"
+runs_on = "Android only"
+open_source = "Yes"
+backup = "An encrypted file, backed up to a folder you pick"
+takes_from = "Google Authenticator, 2FAS, Ente Auth, Proton, Bitwarden. Authy and Microsoft only from a rooted phone"
+checked = "2026-12-16"
+[[authenticator.source]]
+label = "Aegis"
+address = "https://getaegis.app/"
+[[authenticator.source]]
+label = "Aegis on GitHub"
+address = "https://github.com/beemdevelopment/Aegis"
+
+[[authenticator]]
+id = "proton-authenticator"
+name = "Proton Authenticator"
+runs_on = "Phones, Windows, Mac, Linux"
+open_source = "Yes"
+backup = "Encrypted, with a Proton account, or a file"
+takes_from = "Google Authenticator, 2FAS, Aegis, Ente Auth, Bitwarden. Not Authy or Microsoft"
+checked = "2026-12-16"
+[[authenticator.source]]
+label = "Proton Authenticator"
+address = "https://proton.me/authenticator"
+[[authenticator.source]]
+label = "Importing codes"
+address = "https://proton.me/support/import-2fa-codes"

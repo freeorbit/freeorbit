@@ -14,23 +14,26 @@ The user does the export, the import, and every sign-in. The plugin keeps the li
 plugins/crosslink/
   manifest.toml
   backend/src/
-    lib.rs          The plugin trait, migrations, instructions
-    shell.rs        What the app's commands call
-    sources/        Sources, their steps, and the gates between them
-    choice.rs       The manager and where codes go (PW-03, PW-11)
+    lib.rs          The plugin trait, migrations, and what the app's commands call
+    sources/        Sources, their steps (one Step enum), and the gates between them
+    choice/         The manager, its set-up, and where codes go (PW-03, PW-04, PW-11)
+    names.rs        The names a user types, and their limits
+    day.rs          The page's day, checked
     export/         Reading an export: shapes, limits, groups (PW-06)
     codes/          Two-factor accounts, batch and site by site
     sites/          Strengthen: the list, its order, its tasks
-    shipped.rs      Reads data/: managers, authenticators, sites, guides
-    overview.rs     Block states and the next step (PW-01)
+    shipped/        Reads data/: managers, authenticators, sites, guides
+    overview/       Block states and the next step (PW-01)
     handover.rs     Sends sites to Downlink (PW-21)
     assistant.rs    The step topic, AI on only (PW-24)
-  ui/src/pages/
-    Overview.tsx
-    prepare/        Sources, Manager, Set up, Where codes go
-    source/         One page per source: Move and Clean up steps
-    codes/          Batch and site-by-site lists
-    sites/          Strengthen
+  ui/src/
+    pages/overview/ The overview
+    pages/prepare/  Sources, Manager, Set up, Where codes go
+    pages/source/   One page per source: Move and Clean up steps
+    pages/codes/    Batch and site-by-site lists
+    pages/sites/    Strengthen
+    parts/          Pieces several pages use, such as a card's facts
+    text/           Lines worked out from the data, each tested
   data/
     managers.toml
     authenticators.toml
@@ -39,7 +42,7 @@ plugins/crosslink/
     assistant.md
 ```
 
-- **Registration.** The backend is listed in `crates/builtin-plugins/src/lib.rs` and the UI in `apps/desktop/src/plugins.ts`. Commands are in `src-tauri/src/commands/crosslink/`, one file per part, named `crosslink_*`.
+- **Registration.** The backend is listed in `crates/builtin-plugins/src/lib.rs`, in debug builds only until CH-103 (D-PW-037), and the UI in `apps/desktop/src/plugins.ts`. Commands are in `src-tauri/src/commands/crosslink/`, one file per part, named `crosslink_*`.
 - **Test data.** `plugins/crosslink/testdata/` holds the generator, the synthetic exports, and the scenario tests (D-APP-184). The generator is listed in `test_data_plugins()` (D-APP-075).
 - **New crates.** `csv` reads the exports (D-PW-017) and `zeroize` wipes what the read held (D-PW-018). `zip` and `psl` are already in the workspace.
 
@@ -103,7 +106,7 @@ PW-10. Core deletes the file; the plugin asks for it.
 
 ## Shipped data
 
-TOML in `data/`, compiled in by `build.rs`, as Uplink's catalog is. Each fact has a source link and the date it was checked.
+TOML in `data/`, compiled in by `build.rs`, as Uplink's catalog is. Each fact has a source link and the date it was checked. The files use snake_case and are read into the types the page gets.
 
 - **Managers.** `managers.toml`: Bitwarden, KeePassXC, and Proton Pass in a fixed order, each with its plans and price, where it keeps passwords, open source, platforms, sync, codes and on which plan, and passkeys from another app (PW-03).
 - **Authenticators.** `authenticators.toml`: Ente Auth, 2FAS, Aegis, and Proton Authenticator, with platforms, open source, backup, and the apps each takes codes from (PW-11).
@@ -154,7 +157,7 @@ The helper's instructions are in `data/assistant.md`. With AI off, nothing shows
 | --- | --- | --- |
 | A file picked in a dialog | A scenario that has picked a synthetic export already | CH-98 |
 | A picked file deleted | The same, in a scenario's own folder | CH-99 |
-| The system the app runs on | A debug build's start setting, so Linux shows the Mac and Windows guides | CH-97 |
+| The system the app runs on | A debug build's start setting, so Linux shows the Mac and Windows guides | CH-98, whose export guides are the first to differ by system |
 | Downlink installed and on | The base scenario with both plugins | CH-103 |
 | A model, with AI on | The shell's assistant stand-in | CH-103 |
 

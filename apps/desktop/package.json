@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/noto-sans": "5.3.0",
+    "@freeorbit/crosslink-ui": "workspace:*",
     "@freeorbit/downlink-ui": "workspace:*",
     "@freeorbit/plugin-client": "workspace:*",
     "@freeorbit/ui-kit": "workspace:*",

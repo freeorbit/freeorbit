@@ -10,6 +10,7 @@ publish.workspace = true
 freeorbit-plugin-api.workspace = true
 freeorbit-uplink.workspace = true
 freeorbit-downlink.workspace = true
+freeorbit-crosslink.workspace = true
 
 [lints]
 workspace = true

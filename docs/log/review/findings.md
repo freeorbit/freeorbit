@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 9a626ee3 on 2026-12-13, diff, plus uncommitted changes.
-Deep reviewed: 0b74fbca on 2026-12-13.
+Last reviewed: 294027c7 on 2026-12-16, diff, plus uncommitted changes.
+Deep reviewed: 294027c7 on 2026-12-16.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `970a0d36..9a626ee3` and uncommitted | 2026-12-13 | diff |
-| `0b74fbca..970a0d36` and uncommitted | 2026-12-13 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-443](#mod-443) | Low | deferred | Uplink's generator has four *_states.rs files that could be one group | plugins/uplink/testdata/generator/src/app_states.rs:1 |
+| [MOD-441](#mod-441) | Low | deferred | Crosslink adds a fourth YYYY-MM-DD check | plugins/crosslink/backend/src/day.rs:17 |
+| [MOD-438](#mod-438) | Low | deferred | StepHelp is copied word for word into a third plugin | plugins/crosslink/ui/src/parts/StepHelp.tsx:1 |
+| [PERF-112](#perf-112) | Low | deferred | Guides lists look up each key service's shipped entry twice | plugins/uplink/backend/src/services/guides/list.rs:347 |
+| [SEC-133](#sec-133) | Low | accepted | The signing job installs the whole workspace and runs the root prepare script before the Sign step holds the key | .github/workflows/release.yml:52 |
+| [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
 | [ERR-109](#err-109) | Low | deferred | Test-data tools' public functions return bare String errors | tools/testdata-cli/src/coverage.rs:160 |
 | [MOD-433](#mod-433) | Low | deferred | FindNew is 103 lines, and the Other-services fold inverts a shared hook | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:31 |
 | [NAME-034](#name-034) | Low | accepted | dueLines' canComplain means the deadline passed, not the backend's canComplain | plugins/downlink/ui/src/pages/requests/wait/dueLines.ts:128 |
@@ -46,7 +49,6 @@ Three groups, by what is left to do:
 | [UI-048](#ui-048) | Low | deferred | Plugin stylesheets read or set ui-kit pieces' own tokens | plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css:18 |
 | [MOD-410](#mod-410) | Low | deferred | MarkForm reaches into the DOM from an effect and is over the function limit | plugins/downlink/ui/src/pages/requests/wait/MarkForm.tsx:22 |
 | [ERR-106](#err-106) | Low | deferred | AppStateProvider writes ten root attributes while it renders | apps/desktop/src/app/appState.tsx:124 |
-| [PERF-099](#perf-099) | Low | accepted | Each web-task round builds a new runtime, HTTP client, and TLS connection | crates/core/src/ai/claude/client.rs:132 |
 | [MOD-271](#mod-271) | Low | accepted | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
 | [MOD-288](#mod-288) | Low | accepted | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
 | [CMT-113](#cmt-113) | Info | accepted | RunTask::task has no doc comment | plugins/uplink/backend/src/services/guide_store/store.rs:262 |
@@ -65,17 +67,125 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-126](#cmt-126) | Low | fixed | coverage.rs' public functions lack doc comments | tools/testdata-cli/src/coverage.rs:18 |
-| [SEC-132](#sec-132) | Low | fixed | The Mac disk image is not checked against the public key at stage or at publish | tools/release/feed.mjs:131 |
-| [CMT-125](#cmt-125) | Low | fixed | useFrame's comment sits on the Frame type | apps/desktop/src/routes/settings/AppearanceSection.tsx:228 |
-| [TEST-090](#test-090) | Low | fixed | Four default_ticks tests share one shape | plugins/uplink/backend/src/services/guides/list.rs:542 |
-| [UI-061](#ui-061) | Low | fixed | The Guides for N line subtracts a UI count from a backend count | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:254 |
-| [UI-060](#ui-060) | Low | fixed | The unsubscribe guide mark rereads links without merged parts | plugins/uplink/backend/src/services/guide/mod.rs:508 |
-| [DEP-034](#dep-034) | Low | fixed | p521 0.14.0 is yanked and carries RUSTSEC-2026-0662 | Cargo.lock:3745 |
-| [DEP-033](#dep-033) | Medium | fixed | lettre 0.11.24 carries five advisories, the body one reached | Cargo.lock:270 |
+| [MOD-444](#mod-444) | Low | fixed | The Crosslink generator wraps an error conversion that ? already does | plugins/crosslink/testdata/generator/src/prepare/mod.rs:13 |
+| [CMT-128](#cmt-128) | Low | fixed | In testdata-cli, spec_areas' comment sits on is_dataset_id, and two pub functions have none | tools/testdata-cli/src/areas.rs:40 |
+| [MOD-442](#mod-442) | Low | fixed | kit-css.mjs lists each plugin's prefix by hand, though each manifest holds it | tools/design/kit-css.mjs:45 |
+| [CMT-127](#cmt-127) | Low | fixed | Crosslink's architecture Shape names files the code does not have | docs/plugins/crosslink/architecture.md:17 |
+| [TEST-091](#test-091) | Low | fixed | The typed manager name's limit has no test, and it repeats clean_name | plugins/crosslink/backend/src/choice/mod.rs:95 |
+| [MOD-440](#mod-440) | Low | fixed | The crosslink crate makes items pub that no other crate uses | plugins/crosslink/backend/src/choice/mod.rs:13 |
+| [MOD-439](#mod-439) | Low | fixed | Two Crosslink pieces nothing calls | plugins/crosslink/ui/src/text/lines.ts:19 |
+| [UI-063](#ui-063) | Low | fixed | The overview's Strengthen figures and Move notes are placeholders with no chunk named | plugins/crosslink/backend/src/overview/mod.rs:261 |
+| [ERR-111](#err-111) | Low | fixed | Prepare picks its opening step by copying state in an effect | plugins/crosslink/ui/src/pages/prepare/Prepare.tsx:101 |
+| [MOD-437](#mod-437) | Low | fixed | Facts and snapshotLine are shared with Codes but live in Manager.tsx, and snapshotLine is untested | plugins/crosslink/ui/src/pages/prepare/Manager.tsx:23 |
+| [MOD-436](#mod-436) | Low | fixed | Prepare's step lines and state tags are worked out twice in the UI, untested | plugins/crosslink/ui/src/pages/overview/Overview.tsx:17 |
+| [MOD-435](#mod-435) | Low | fixed | The Prepare UI retypes rules the backend owns | plugins/crosslink/ui/src/pages/prepare/Codes.tsx:30 |
+| [DATA-012](#data-012) | Low | fixed | source_step.status is free text and the data model does not say why | plugins/crosslink/backend/migrations/0001-schema.sql:47 |
+| [DATA-011](#data-011) | Low | fixed | source.kind is stored but never read; the read works it out from product | plugins/crosslink/backend/src/sources/mod.rs:59 |
+| [MOD-434](#mod-434) | Medium | fixed | A source's step names are typed as strings in four places | plugins/crosslink/backend/src/sources/mod.rs:42 |
+| [STD-026](#std-026) | Low | fixed | The hot-paths doc's Crosslink overview row names files that do not exist | docs/app/hot-paths.md:66 |
+| [PERF-111](#perf-111) | Low | fixed | Unticking a product removes each of its sources with its own call and transaction | plugins/crosslink/ui/src/pages/prepare/Sources.tsx:83 |
+| [PERF-110](#perf-110) | Low | fixed | Reading the sources runs one steps query per source, twice per Prepare read | plugins/crosslink/backend/src/sources/mod.rs:68 |
+| [PERF-109](#perf-109) | Medium | fixed | Crosslink Prepare re-reads itself about twice a second while idle | plugins/crosslink/ui/src/pages/prepare/Prepare.tsx:86 |
 | [UI-044](#ui-044) | Low | fixed | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 
 ## Open
+
+### MOD-443
+
+**Uplink's generator has four *_states.rs files that could be one group**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-12-16 |
+| Evidence | app_states.rs, live_states.rs, model_states.rs, shared_states.rs share a suffix and a job; the folder has 15 code files. |
+| Why it matters | CS-FOLDER asks to group three or more that share a job. |
+| Suggestion | Move them to states/ in a commit of their own. |
+| Decision | Defer, outside CH-97, 2026-12-16. |
+
+### MOD-441
+
+**Crosslink adds a fourth YYYY-MM-DD check**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-12-16 |
+| Evidence | day.rs is_day beside core lib.rs:118 (ranges), handover.rs:77 (shape, MOD-405), and Downlink dates.rs:129. |
+| Why it matters | Four rules for a day, three strictnesses; each new plugin writes its own. |
+| Suggestion | A Day type in plugin-api for both plugins and core, which would also settle MOD-405. |
+| Decision | Defer, outside CH-97, 2026-12-16. |
+
+### MOD-438
+
+**StepHelp is copied word for word into a third plugin**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-12-16 |
+| Evidence | Crosslink's, Uplink's, and Downlink's parts/StepHelp.tsx are identical but for PLUGIN. |
+| Why it matters | A fix to how hidden help loads must be made three times. |
+| Suggestion | One StepHelp taking the plugin id, in a package all three can use, or a usePluginHelp wrapper. |
+| Decision | Defer, outside CH-97, 2026-12-16. |
+
+### PERF-112
+
+**Guides lists look up each key service's shipped entry twice**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-ALLOC |
+| Found | 2026-12-16 |
+| Evidence | list.rs:347-352 calls needs_guide then find_row on the same row; each runs shipped_for, which clones domains and addresses into two BTreeSets, and has_guide clones the organization per lookup. |
+| Why it matters | Guides tab is a hot path over up to 600 rows; the allocations double per key row. |
+| Suggestion | Work out the row's service once and return the key-gap answer with its Listing, or pass the shipped_for result into both. |
+| Decision | Defer, outside CH-97, 2026-12-16. |
+
+### SEC-133
+
+**The signing job installs the whole workspace and runs the root prepare script before the Sign step holds the key**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Found | 2026-12-16 |
+| Evidence | release.yml:52 runs pnpm install --frozen-lockfile for the whole workspace; package.json:17's prepare runs `wf hooks install` (kit code) in that job; Sign (release.yml:95-106) then puts TAURI_SIGNING_PRIVATE_KEY in the environment and runs the @tauri-apps/cli from that install. SEC-061's accepted risk rested on no kit code running in release.yml. |
+| Why it matters | The signing key is the threat model's highest-impact asset: any package the install brings in shares the runner with the Sign step. |
+| Suggestion | Sign in a job that installs only the signer: --ignore-scripts --filter @freeorbit/desktop, or @tauri-apps/cli alone at its locked integrity, or a signer pinned by hash. |
+| Decision | Accept, a session of its own for the release job, 2026-12-16. |
+
+### PERF-099
+
+**Each web-task round builds a new runtime, HTTP client, and TLS connection**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-CONN |
+| Note | Fixed in CH-76, 2026-12-02. 2026-12-05, deep review: the thread-local runtime dies with each Guides task thread (guides/run.rs:247), so a 600-row run still builds up to 600 runtimes and clients; client.rs:132-134's comment holds only for Suggest. 2026-12-16: client.rs keeps the runtime and client per thread, but guides/run.rs:247 still spawns a scoped thread per web task, so a run still builds one per task. |
+| Found | 2026-12-02 |
+| Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
+| Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
+| Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
+| Decision | Accept, fix in its own session after CH-83, 2026-12-05. |
 
 ### ERR-109
 
@@ -353,23 +463,6 @@ Three groups, by what is left to do:
 | Suggestion | Move the root attributes into a useRootLook(state, systemReduced) hook with useLayoutEffect, so they are still set before paint. |
 | Decision | Defer: a provider refactor beyond CH-85, 2026-12-06. |
 
-### PERF-099
-
-**Each web-task round builds a new runtime, HTTP client, and TLS connection**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-CONN |
-| Note | Fixed in CH-76, 2026-12-02. 2026-12-05, deep review: the thread-local runtime dies with each Guides task thread (guides/run.rs:247), so a 600-row run still builds up to 600 runtimes and clients; client.rs:132-134's comment holds only for Suggest. |
-| Found | 2026-12-02 |
-| Evidence | send_until builds a current-thread runtime and calls no_redirect_async_client (net.rs:80) on every call; task.rs calls it once per round, up to 4 per task. net.rs:53's comment says Claude's rounds reuse a connection; only the blocking post path does. |
-| Why it matters | A guide run over a 600-row checklist can make up to 2,400 client builds and handshakes; within budget, but against PERF-CONN and the comment. |
-| Suggestion | Keep one async client per address and one runtime, reused across rounds and tasks; or correct the comment. |
-| Decision | Accept, fix in its own session after CH-83, 2026-12-05. |
-
 ### MOD-271
 
 **Uplink keeps one-line forwarders that only convert a store's error**
@@ -583,141 +676,328 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-126
+### MOD-444
 
-**coverage.rs' public functions lack doc comments**
+**The Crosslink generator wraps an error conversion that ? already does**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | fn plugin(err) -> CoreError { CoreError::from(err) } is used as .map_err(plugin)? six times. |
+| Why it matters | A wrapper that does nothing. |
+| Suggestion | Drop it and use a bare ?. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### CMT-128
+
+**In testdata-cli, spec_areas' comment sits on is_dataset_id, and two pub functions have none**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
 | Rule | RS-CMT |
-| Note | Fixed in CH-80, 2026-12-13. 2026-12-13: CH-96 moved the file to tools/testdata-cli. |
-| Found | 2026-12-13 |
-| Evidence | StoryId::new, StoryId::parse, write_covered, repo_root, stories_path, and coverage_path are pub with no ///. |
-| Why it matters | stories_path's fallback and parse's prefix rule are not obvious from their names. |
-| Suggestion | One-line /// comments, at least on parse, write_covered, and stories_path. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | areas.rs:40-43 runs spec_areas' line into is_dataset_id's comment; journeys.rs:76 parse and :175 scenarios_by_state have no ///. |
+| Why it matters | is_dataset_id's hover text is wrong. |
+| Suggestion | Move the line onto spec_areas; add one-line comments. |
+| Decision | Accept, fix now, 2026-12-16. |
 
-### SEC-132
+### MOD-442
 
-**The Mac disk image is not checked against the public key at stage or at publish**
+**kit-css.mjs lists each plugin's prefix by hand, though each manifest holds it**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | SEC-045 |
-| Note | 2026-12-13: stage and publish verify the .dmg against its .sig; publish.yml downloads both; tests cover a swapped disk image. |
-| Found | 2026-12-13 |
-| Evidence | stage counts the .dmg with downloadProblems but only installers() goes through verifyFile; publish.yml downloads no *.dmg or *.dmg.sig, so publish.mjs only checks a *.dmg name exists. Sign signs every staged file, so a .dmg.sig is uploaded and nothing reads it. |
-| Why it matters | The .dmg is the file a new Mac user downloads (D-APP-179), and the one installer whose bytes the release tools never check; a swapped or empty .dmg in the draft would pass publish. |
-| Suggestion | Verify the .dmg against its .sig in stage and in publish, and download both in publish.yml. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Rule | CS-LIST |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | AREAS lists uplink gm, downlink dr, crosslink pw; plugins/*/manifest.toml hold story_prefix. |
+| Why it matters | Each new plugin edits a design tool as well as its own folder (CS-ADD). |
+| Suggestion | Build the plugin rows from each manifest's story_prefix, lowercased. |
+| Decision | Accept, fix now, 2026-12-16. |
 
-### CMT-125
+### CMT-127
 
-**useFrame's comment sits on the Frame type**
+**Crosslink's architecture Shape names files the code does not have**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
+| Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | The JSDoc documents type Frame; export function useFrame has none, though Setup imports it. |
-| Why it matters | No hover text says it is two reads, or what a failed read falls back to. |
-| Suggestion | A one-line comment on useFrame. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Shape lists shell.rs, choice.rs, shipped.rs, overview.rs; the code has choice/, shipped/, overview/ folders and no shell.rs. |
+| Why it matters | The next chunk follows either the doc or the code. |
+| Suggestion | Update the Shape block to the folders and drop shell.rs. |
+| Decision | Accept, fix now, 2026-12-16. |
 
-### TEST-090
+### TEST-091
 
-**Four default_ticks tests share one shape**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | RS-TEST |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | first_ticks_pass_over_other_services and three others each build rows, call default_ticks, and assert the ticks. |
-| Why it matters | Cases of one shape are meant to be one table; D-GM-237 added a fourth copy. |
-| Suggestion | One table of (rows, cap, expected ticks). |
-| Decision | Accept, fix now, 2026-12-13. |
-
-### UI-061
-
-**The Guides for N line subtracts a UI count from a backend count**
+**The typed manager name's limit has no test, and it repeats clean_name**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | choice/mod.rs trims, refuses empty and over OWN_NAME_MAX, as sources clean_name does with NAME_MAX; only the source limit is tested. |
+| Why it matters | A limit with no test; two copies can drift. |
+| Suggestion | One clean_name(name, max, message) with one test over both. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### MOD-440
+
+**The crosslink crate makes items pub that no other crate uses**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | RS-PUB |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | OWN, MANAGER_CODES, OWN_NAME_MAX, NAME_MAX, shipped::manager, guide, guides, and sources::find_product are pub with no outside user. |
+| Why it matters | Hides the plugin's real surface (RS-PUB counts it as dead). |
+| Suggestion | Make them pub(crate), unless MOD on the UI's retyped rules exports them. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### MOD-439
+
+**Two Crosslink pieces nothing calls**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | lines.ts managerName has no importer; crosslink_choice is registered and in the bindings but no UI calls it. |
+| Why it matters | Dead code that repeats a backend rule, and a command that widens the bindings. |
+| Suggestion | Delete managerName; delete crosslink_choice or name the chunk that uses it. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### UI-063
+
+**The overview's Strengthen figures and Move notes are placeholders with no chunk named**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
 | Rule | CS-STATUS |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | keyServices - toFind: keyServices from the backend (list.rs:340), toFind from the UI's filter of Find new. A key service whose missing tasks Ask for leaves out is NotPicked: not in Find new, so counted as covered. The rule is retyped in the test data (guides_tab.rs:795). |
-| Why it matters | With Other emails unticked, a Finance service with no Other emails guide reads as covered; the figure is worked out in two layers and two languages. |
-| Suggestion | The backend sends the key count to find beside key_services; the tab, the line, and the test read it. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | overview() returns strengthen_state NotStarted and zero counts with no comment; Overview.tsx says 'Each source's steps come in the next version.' |
+| Why it matters | Nothing ties the fixed values to the chunk that fills them. |
+| Suggestion | A comment at each naming its chunk (CH-98, CH-102). |
+| Decision | Accept, fix now, 2026-12-16. |
 
-### UI-060
+### ERR-111
 
-**The unsubscribe guide mark rereads links without merged parts**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATUS |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | mark_rows marks Unsubscribe from store::with_unsubscribe (store/own.rs:109), keyed on each organization with no fold of merged parts and no archive filter, while load_visible already holds each merged Org's unsubscribe and drops it. A second full pass over service_scan on each checklist and Guides read (PERF-BOUND). |
-| Why it matters | A merged Shopping row whose link came from a part shows No guide yet while its Unsubscribe tab offers the link, so it counts as a gap; and the read is done twice. |
-| Suggestion | Carry org.unsubscribe.is_some() from load_visible into mark_rows, drop with_unsubscribe, and add a merged-row case to the test. |
-| Decision | Accept, fix now, 2026-12-13. |
-
-### DEP-034
-
-**p521 0.14.0 is yanked and carries RUSTSEC-2026-0662**
+**Prepare picks its opening step by copying state in an effect**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | SEC-DEP |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | p521 0.14.0 <- hpke 0.15.2 <- age 0.13.0 <- freeorbit-core; nonce reuse in prehash ECDSA signing, fixed in 0.14.1. No ecdsa package in the lock: age uses the curve for key agreement only. |
-| Why it matters | The backup encryption does not reach the signing path, but the version is yanked and advised against. |
-| Suggestion | cargo update -p p521 to 0.14.1. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Confidence | medium |
+| Rule | REACT-EFFECT |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | useEffect sets step from view.overview.prepare.next once, behind a ref; the same shape as Uplink's Prepare.tsx:44-48. |
+| Why it matters | The first render with data draws Sources for one frame, then switches. |
+| Suggestion | Hold only the user's pick; work out shown = picked ?? next ?? sources while rendering. |
+| Decision | Accept, fix now, 2026-12-16. |
 
-### DEP-033
+### MOD-437
 
-**lettre 0.11.24 carries five advisories, the body one reached**
+**Facts and snapshotLine are shared with Codes but live in Manager.tsx, and snapshotLine is untested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Codes.tsx imports Facts and snapshotLine from Manager.tsx; snapshotLine picks the earliest checked day with no test. |
+| Why it matters | A shared piece inside one step's file; untested UI logic. |
+| Suggestion | Move snapshotLine to text/lines.ts with a test, Facts to parts/. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### MOD-436
+
+**Prepare's step lines and state tags are worked out twice in the UI, untested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Overview.tsx prepareSteps and Prepare.tsx steps decide the same done and waiting states; tag() and headerStatus() map the same states to labels; lines.test.ts tests neither. |
+| Why it matters | A change to when a step reads done must be made twice (CS-TEST gap). |
+| Suggestion | Put the rules and the label map in text/lines.ts with a table test. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### MOD-435
+
+**The Prepare UI retypes rules the backend owns**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Codes.tsx works out manager_holds_codes again; "own" and "manager" are literals in Codes.tsx and Manager.tsx; maxLength 80 and 60 retype NAME_MAX and OWN_NAME_MAX. |
+| Why it matters | A rule change must be made in two languages, and nothing fails if one is missed. |
+| Suggestion | Add manager_holds_codes to Prepare; export the ids and limits as specta constants. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### DATA-012
+
+**source_step.status is free text and the data model does not say why**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | DATA-SET |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | status TEXT NOT NULL CHECK (status <> ''); data-model.md:86 lists a small fixed set per step. |
+| Why it matters | A known set is not held in the database (DATA-CHECK). |
+| Suggestion | A named check over (step, status), or a data-model line saying why it stays free; 0001 may still change before release. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### DATA-011
+
+**source.kind is stored but never read; the read works it out from product**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | DATA-NORM |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | INSERT writes kind (sources/mod.rs:132); read_all selects id, product, name, added_on and derives kind from find_product with a Browser fallback. |
+| Why it matters | One fact held twice; a dropped product id reads as a Browser. |
+| Suggestion | Read kind from the column and refuse an unknown value, or drop the column and say kind comes from product. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### MOD-434
+
+**A source's step names are typed as strings in four places**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
-| Confidence | High |
-| Rule | SEC-DEP |
-| Note | Fixed in CH-80, 2026-12-13. |
-| Found | 2026-12-13 |
-| Evidence | RUSTSEC-2026-0665 to 0669 on lettre 0.11.24 (Cargo.lock and fuzz/Cargo.lock), fixed in 0.11.26. Tell's send passes a String body (tell/send.rs:130), the quadratic line-ending path; the other four are not reached (no file transport, no custom headers or SMTP arguments, not wasm32). |
-| Why it matters | The body is the user's text or a capped model draft on a job thread, so no listed attacker controls it, but the advisory is reached. |
-| Suggestion | cargo update -p lettre to 0.11.26 in both lockfiles. |
-| Decision | Accept, fix now, 2026-12-13. |
+| Confidence | medium |
+| Rule | RS-TYPES |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | The eight step names are literal lists in 0001-schema.sql:46, STEP_ORDER (sources/mod.rs:42), and steps_for (overview/mod.rs:115-129); StepRow.step and SourceLine.waits_on are String. |
+| Why it matters | CH-98 on writes steps; a misspelled step compiles and sorts or counts wrongly, caught only by the SQL check at write time. |
+| Suggestion | A Step enum with as_str and kebab-case serde; derive STEP_ORDER and steps_for from it. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### STD-026
+
+**The hot-paths doc's Crosslink overview row names files that do not exist**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | STD |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Row names plugins/crosslink/backend/src/overview.rs and ui/src/pages/sites/**; the code is overview/mod.rs, sources/mod.rs, choice/mod.rs, pages/overview, pages/prepare. No data row gives the number of sources. |
+| Why it matters | The scan's hot-paths list missed the Crosslink overview path. |
+| Suggestion | Fix the Files cell to the folders; add a sources-per-user data row. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### PERF-111
+
+**Unticking a product removes each of its sources with its own call and transaction**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Sources.tsx loops crosslinkRemoveSource per source, each one with_tx and one commit. |
+| Why it matters | One round trip and change event per profile; a failure partway leaves some removed. |
+| Suggestion | A command that removes a list of ids in one transaction. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### PERF-110
+
+**Reading the sources runs one steps query per source, twice per Prepare read**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | read_all runs SELECT ... FROM source_step WHERE source_id = ?1 once per source; Prepare calls it through both crosslinkOverview and crosslinkSources; `one` reads every source to return one. |
+| Why it matters | Queries grow with sources and are doubled on each Prepare read. |
+| Suggestion | One steps query grouped in memory; one command for Prepare's sources; read one source by id. |
+| Decision | Accept, fix now, 2026-12-16. |
+
+### PERF-109
+
+**Crosslink Prepare re-reads itself about twice a second while idle**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-LIFECYCLE |
+| Note | Fixed in CH-97, 2026-12-16. |
+| Found | 2026-12-16 |
+| Evidence | Prepare's useLiveLoad runs crosslinkStartJourney (an INSERT ... ON CONFLICT DO NOTHING, which commits) inside the live read; core records the no-op commit as table "*" (changes.rs:132), which matches pluginData, so live.ts asks for another read every ~650 ms. |
+| Why it matters | Breaks hot-paths' 'An idle page reads nothing' (D-APP-081): 4 IPC calls and a write transaction every round while Prepare is open. |
+| Suggestion | Start the journey once outside the live read (useJourneyLive's split); make journey::start skip a no-op INSERT; add a changes.rs test that a no-op write sends no batch. |
+| Decision | Accept, fix now, 2026-12-16. |
 
 ### UI-044
 

@@ -1,0 +1,23 @@
+[package]
+name = "freeorbit-crosslink"
+description = "Crosslink plugin backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+freeorbit-plugin-api.workspace = true
+serde.workspace = true
+specta.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+freeorbit-core.workspace = true
+tempfile.workspace = true
+
+[build-dependencies]
+freeorbit-build-lists.workspace = true
+
+[lints]
+workspace = true

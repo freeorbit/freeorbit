@@ -6,6 +6,7 @@ members = [
   "crates/builtin-plugins",
   "crates/core",
   "crates/plugin-api",
+  "plugins/crosslink/backend",
   "plugins/downlink/backend",
   "plugins/uplink/backend",
   "plugins/downlink/tools/companies",
@@ -16,6 +17,7 @@ members = [
   "plugins/uplink/testdata/scenario-tests",
   "plugins/downlink/testdata/generator",
   "plugins/downlink/testdata/scenario-tests",
+  "plugins/crosslink/testdata/generator",
 ]
 
 [workspace.package]
@@ -40,10 +42,12 @@ freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
 freeorbit-uplink = { path = "plugins/uplink/backend" }
 freeorbit-downlink = { path = "plugins/downlink/backend" }
+freeorbit-crosslink = { path = "plugins/crosslink/backend" }
 freeorbit-testdata-base = { path = "testdata/base" }
 freeorbit-testdata-app = { path = "testdata/app" }
 freeorbit-testdata-uplink = { path = "plugins/uplink/testdata/generator" }
 freeorbit-testdata-downlink = { path = "plugins/downlink/testdata/generator" }
+freeorbit-testdata-crosslink = { path = "plugins/crosslink/testdata/generator" }
 
 tauri = "2.12"
 tauri-build = "2.7"

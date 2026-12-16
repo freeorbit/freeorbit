@@ -212,6 +212,28 @@ export const commands = {
 	pausedJourneys: () => typedError<PausedJourney[], CommandError>(__TAURI_INVOKE("paused_journeys")),
 	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
 	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
+	/**  Record the Crosslink journey as in progress (APP-09). */
+	crosslinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("crosslink_start_journey")),
+	/**  What the overview shows (PW-01). */
+	crosslinkOverview: () => typedError<CrosslinkOverview_Serialize, CommandError>(__TAURI_INVOKE("crosslink_overview")),
+	/**  The products to tick, the managers, and the authenticators (PW-02, PW-03, PW-11). */
+	crosslinkOffer: () => typedError<CrosslinkOffer_Serialize, CommandError>(__TAURI_INVOKE("crosslink_offer")),
+	/**  Every source, in the order they were added (PW-02). */
+	crosslinkSources: () => typedError<CrosslinkSource[], CommandError>(__TAURI_INVOKE("crosslink_sources")),
+	/**  Tick a product, as a new source, named or by the product (PW-02.1, PW-02.2). */
+	crosslinkAddSource: (product: string, name: string | null, day: string) => typedError<CrosslinkSource, CommandError>(__TAURI_INVOKE("crosslink_add_source", { product, name, day })),
+	/**  Give a source the user's own name (PW-02.2). */
+	crosslinkRenameSource: (id: number, name: string) => typedError<CrosslinkSource, CommandError>(__TAURI_INVOKE("crosslink_rename_source", { id, name })),
+	/**  Remove sources and what Crosslink kept for them, in one transaction (PW-02.5). */
+	crosslinkRemoveSources: (ids: number[]) => typedError<null, CommandError>(__TAURI_INVOKE("crosslink_remove_sources", { ids })),
+	/**  Pick a manager, or one the user already uses with its name (PW-03). */
+	crosslinkPickManager: (managerId: string, ownName: string | null) => typedError<CrosslinkChoice_Serialize, CommandError>(__TAURI_INVOKE("crosslink_pick_manager", { managerId, ownName })),
+	/**  Mark the manager set up on a day, or None to take the mark back (PW-04.4). */
+	crosslinkMarkSetUp: (day: string | null) => typedError<CrosslinkChoice_Serialize, CommandError>(__TAURI_INVOKE("crosslink_mark_set_up", { day })),
+	/**  Choose where codes go: an authenticator's id, or "manager" (PW-11). */
+	crosslinkPickCodes: (codesTo: string) => typedError<CrosslinkChoice_Serialize, CommandError>(__TAURI_INVOKE("crosslink_pick_codes", { codesTo })),
+	/**  The set-up guide for a manager id, or the general one for "own" (PW-04). */
+	crosslinkSetupGuide: (managerId: string) => typedError<CrosslinkGuide_Serialize | null, CommandError>(__TAURI_INVOKE("crosslink_setup_guide", { managerId })),
 	/**  Record the Downlink journey as in progress (APP-09). */
 	downlinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("downlink_start_journey")),
 	/**  What the overview blocks show (DR-01). */
@@ -539,6 +561,16 @@ export const commands = {
 };
 
 /* Constants */
+export const CROSSLINK_ID = "crosslink" as const;
+
+export const CROSSLINK_MANAGER_CODES = "manager" as const;
+
+export const CROSSLINK_OWN = "own" as const;
+
+export const CROSSLINK_OWN_NAME_MAX = 60 as const;
+
+export const CROSSLINK_SOURCE_NAME_MAX = 80 as const;
+
 export const DOWNLINK_ID = "downlink" as const;
 
 export const DRAFT_ACTION = "draft-notification" as const;
@@ -1160,6 +1192,341 @@ export type CountryChoice_Serialize = {
 	/**  None for a country not covered, or one that has states. */
 	regulator: RegulatorView_Serialize | null,
 	states: StateView_Serialize[],
+};
+
+/**  One authenticator app, as Where codes go shows it (PW-11.3). */
+export type CrosslinkAuthenticator = {
+	id: string,
+	name: string,
+	runsOn: string,
+	openSource: string,
+	backup: string,
+	takesFrom: string,
+	checked: string,
+	sources: CrosslinkSourceLink[],
+};
+
+/**  The four blocks, in the overview's order. */
+export type CrosslinkBlock = "prepare" | "move" | "clean-up" | "strengthen";
+
+/**  What the user picked. Each part is None until picked. */
+export type CrosslinkChoice = CrosslinkChoice_Serialize | CrosslinkChoice_Deserialize;
+
+/**  What the user picked. Each part is None until picked. */
+export type CrosslinkChoice_Deserialize = {
+	/**  A shipped manager's id, or "own". */
+	managerId?: string | null,
+	/**  The name typed for "own". */
+	ownManagerName?: string | null,
+	/**  The day the user marked the manager set up (PW-04.4). */
+	setUpOn?: string | null,
+	/**  An authenticator's id, or "manager". */
+	codesTo?: string | null,
+};
+
+/**  What the user picked. Each part is None until picked. */
+export type CrosslinkChoice_Serialize = {
+	/**  A shipped manager's id, or "own". */
+	managerId: string | null,
+	/**  The name typed for "own". */
+	ownManagerName: string | null,
+	/**  The day the user marked the manager set up (PW-04.4). */
+	setUpOn: string | null,
+	/**  An authenticator's id, or "manager". */
+	codesTo: string | null,
+};
+
+/**
+ *  A guide, such as setting up a manager (PW-04). Drafts until a person
+ *  follows each one on its system (Q-171).
+ */
+export type CrosslinkGuide = CrosslinkGuide_Serialize | CrosslinkGuide_Deserialize;
+
+/**
+ *  One guide section: a paragraph or numbered steps, and its link buttons.
+ *  Its field names are one word, so the file and the page read alike.
+ */
+export type CrosslinkGuideSection = CrosslinkGuideSection_Serialize | CrosslinkGuideSection_Deserialize;
+
+/**
+ *  One guide section: a paragraph or numbered steps, and its link buttons.
+ *  Its field names are one word, so the file and the page read alike.
+ */
+export type CrosslinkGuideSection_Deserialize = {
+	heading: string,
+	text?: string | null,
+	steps?: string[],
+	links?: CrosslinkSourceLink[],
+};
+
+/**
+ *  One guide section: a paragraph or numbered steps, and its link buttons.
+ *  Its field names are one word, so the file and the page read alike.
+ */
+export type CrosslinkGuideSection_Serialize = {
+	heading: string,
+	text: string | null,
+	steps: string[],
+	links: CrosslinkSourceLink[],
+};
+
+/**
+ *  A guide, such as setting up a manager (PW-04). Drafts until a person
+ *  follows each one on its system (Q-171).
+ */
+export type CrosslinkGuide_Deserialize = {
+	id: string,
+	title: string,
+	checked: string,
+	sources: CrosslinkSourceLink[],
+	sections: CrosslinkGuideSection_Deserialize[],
+};
+
+/**
+ *  A guide, such as setting up a manager (PW-04). Drafts until a person
+ *  follows each one on its system (Q-171).
+ */
+export type CrosslinkGuide_Serialize = {
+	id: string,
+	title: string,
+	checked: string,
+	sources: CrosslinkSourceLink[],
+	sections: CrosslinkGuideSection_Serialize[],
+};
+
+/**  One password manager, as the comparison shows it (PW-03.2). */
+export type CrosslinkManager = CrosslinkManager_Serialize | CrosslinkManager_Deserialize;
+
+/**  One password manager, as the comparison shows it (PW-03.2). */
+export type CrosslinkManager_Deserialize = {
+	id: string,
+	name: string,
+	/**  The card's line under its name, such as "A file you keep". */
+	detail: string,
+	plans: string,
+	/**  Where the passwords are kept, such as "A file on your computer". */
+	kept: string,
+	openSource: string,
+	runsOn: string,
+	syncs: string,
+	/**  What the card says about two-factor codes, such as "Premium only". */
+	codes: string,
+	/**  It can hold the user's two-factor codes (PW-11.1). */
+	holdsCodes: boolean,
+	/**
+	 *  The paid plan codes need, with its price, such as "Premium, $19.80 a
+	 *  year". None: on every plan.
+	 */
+	codesPlan?: string | null,
+	passkeys: string,
+	checked: string,
+	sources: CrosslinkSourceLink[],
+};
+
+/**  One password manager, as the comparison shows it (PW-03.2). */
+export type CrosslinkManager_Serialize = {
+	id: string,
+	name: string,
+	/**  The card's line under its name, such as "A file you keep". */
+	detail: string,
+	plans: string,
+	/**  Where the passwords are kept, such as "A file on your computer". */
+	kept: string,
+	openSource: string,
+	runsOn: string,
+	syncs: string,
+	/**  What the card says about two-factor codes, such as "Premium only". */
+	codes: string,
+	/**  It can hold the user's two-factor codes (PW-11.1). */
+	holdsCodes: boolean,
+	/**
+	 *  The paid plan codes need, with its price, such as "Premium, $19.80 a
+	 *  year". None: on every plan.
+	 */
+	codesPlan: string | null,
+	passkeys: string,
+	checked: string,
+	sources: CrosslinkSourceLink[],
+};
+
+/**  The suggested next step (PW-01.3). */
+export type CrosslinkNext = CrosslinkNext_Serialize | CrosslinkNext_Deserialize;
+
+/**  The suggested next step (PW-01.3). */
+export type CrosslinkNext_Deserialize = {
+	block: CrosslinkBlock,
+	prepareStep?: CrosslinkPrepareStep | null,
+	sourceId?: number | null,
+};
+
+/**  The suggested next step (PW-01.3). */
+export type CrosslinkNext_Serialize = {
+	block: CrosslinkBlock,
+	prepareStep: CrosslinkPrepareStep | null,
+	sourceId: number | null,
+};
+
+/**  What Prepare offers, from the shipped data. */
+export type CrosslinkOffer = CrosslinkOffer_Serialize | CrosslinkOffer_Deserialize;
+
+/**  What Prepare offers, from the shipped data. */
+export type CrosslinkOffer_Deserialize = {
+	products: CrosslinkProduct[],
+	managers: CrosslinkManager_Deserialize[],
+	authenticators: CrosslinkAuthenticator[],
+};
+
+/**  What Prepare offers, from the shipped data. */
+export type CrosslinkOffer_Serialize = {
+	products: CrosslinkProduct[],
+	managers: CrosslinkManager_Serialize[],
+	authenticators: CrosslinkAuthenticator[],
+};
+
+/**  What the overview shows. */
+export type CrosslinkOverview = CrosslinkOverview_Serialize | CrosslinkOverview_Deserialize;
+
+/**  What the overview shows. */
+export type CrosslinkOverview_Deserialize = {
+	prepare: CrosslinkPrepare_Deserialize,
+	moveState: CrosslinkState,
+	cleanUpState: CrosslinkState,
+	strengthenState: CrosslinkState,
+	sources: CrosslinkSourceLine_Deserialize[],
+	/**  Sites still to do in Strengthen, and how many are important or starred (PW-01.5). */
+	sitesToDo: number,
+	sitesImportant: number,
+	next: CrosslinkNext_Deserialize,
+};
+
+/**  What the overview shows. */
+export type CrosslinkOverview_Serialize = {
+	prepare: CrosslinkPrepare_Serialize,
+	moveState: CrosslinkState,
+	cleanUpState: CrosslinkState,
+	strengthenState: CrosslinkState,
+	sources: CrosslinkSourceLine_Serialize[],
+	/**  Sites still to do in Strengthen, and how many are important or starred (PW-01.5). */
+	sitesToDo: number,
+	sitesImportant: number,
+	next: CrosslinkNext_Serialize,
+};
+
+/**  Which part of the journey a source is in, and the step it waits on. */
+export type CrosslinkPhase = "move" | "clean-up" | "done";
+
+/**  Where Prepare stands, step by step. */
+export type CrosslinkPrepare = CrosslinkPrepare_Serialize | CrosslinkPrepare_Deserialize;
+
+/**
+ *  Prepare's steps, in order. Codes is shown only when a source holds codes
+ *  (D-PW-009).
+ */
+export type CrosslinkPrepareStep = "sources" | "manager" | "setup" | "codes";
+
+/**  Where Prepare stands, step by step. */
+export type CrosslinkPrepare_Deserialize = {
+	state: CrosslinkState,
+	choice: CrosslinkChoice_Deserialize,
+	/**  The picked manager's name, shipped or typed. */
+	managerName?: string | null,
+	/**  A ticked source holds two-factor codes, so Where codes go shows. */
+	needsCodes: boolean,
+	/**  The codes' authenticator's name, or the manager's when codes go there. */
+	codesName?: string | null,
+	/**  The manager can hold codes, so Where codes go offers its own (PW-11.1). */
+	managerHoldsCodes: boolean,
+	/**  The first step not done, or None when Prepare is done. */
+	next?: CrosslinkPrepareStep | null,
+};
+
+/**  Where Prepare stands, step by step. */
+export type CrosslinkPrepare_Serialize = {
+	state: CrosslinkState,
+	choice: CrosslinkChoice_Serialize,
+	/**  The picked manager's name, shipped or typed. */
+	managerName: string | null,
+	/**  A ticked source holds two-factor codes, so Where codes go shows. */
+	needsCodes: boolean,
+	/**  The codes' authenticator's name, or the manager's when codes go there. */
+	codesName: string | null,
+	/**  The manager can hold codes, so Where codes go offers its own (PW-11.1). */
+	managerHoldsCodes: boolean,
+	/**  The first step not done, or None when Prepare is done. */
+	next: CrosslinkPrepareStep | null,
+};
+
+/**  One product the Sources step offers, in the order the step shows them. */
+export type CrosslinkProduct = {
+	id: string,
+	name: string,
+	kind: CrosslinkSourceKind,
+	/**  It holds two-factor codes, so a source of it needs Where codes go. */
+	holdsCodes: boolean,
+	/**  Safari and Apple Passwords export and import only on a Mac (PW-02.3). */
+	macOnly: boolean,
+};
+
+/**  One source the user ticked, with the steps it has reached. */
+export type CrosslinkSource = {
+	id: number,
+	kind: CrosslinkSourceKind,
+	product: string,
+	name: string,
+	addedOn: string,
+	/**  Each step reached, in the order the journey takes them. */
+	steps: CrosslinkStepRow[],
+};
+
+/**  What a source is: one browser profile, one phone, or one authenticator app. */
+export type CrosslinkSourceKind = "browser" | "phone" | "authenticator";
+
+/**  A source as the overview lists it (PW-01.2). */
+export type CrosslinkSourceLine = CrosslinkSourceLine_Serialize | CrosslinkSourceLine_Deserialize;
+
+/**  A source as the overview lists it (PW-01.2). */
+export type CrosslinkSourceLine_Deserialize = {
+	id: number,
+	kind: CrosslinkSourceKind,
+	product: string,
+	name: string,
+	phase: CrosslinkPhase,
+	/**  The step it waits on, or None when done. */
+	waitsOn?: CrosslinkStep | null,
+	/**  Move steps reached, to find the source furthest along (PW-01.3). */
+	moveStepsDone: number,
+};
+
+/**  A source as the overview lists it (PW-01.2). */
+export type CrosslinkSourceLine_Serialize = {
+	id: number,
+	kind: CrosslinkSourceKind,
+	product: string,
+	name: string,
+	phase: CrosslinkPhase,
+	/**  The step it waits on, or None when done. */
+	waitsOn: CrosslinkStep | null,
+	/**  Move steps reached, to find the source furthest along (PW-01.3). */
+	moveStepsDone: number,
+};
+
+/**  A page a fact or a guide was checked against. */
+export type CrosslinkSourceLink = {
+	label: string,
+	address: string,
+};
+
+/**  A block's or a step's state. */
+export type CrosslinkState = "not-started" | "in-progress" | "done";
+
+/**  One step of a source's journey, in the order the journey takes them. */
+export type CrosslinkStep = "exported" | "imported" | "checked" | "passkeys" | "export-deleted" | "codes" | "removed" | "ended";
+
+/**  A step a source has reached, with its status and day. */
+export type CrosslinkStepRow = {
+	step: CrosslinkStep,
+	status: string,
+	onDay: string,
 };
 
 /**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */

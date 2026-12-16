@@ -1580,6 +1580,7 @@ version = "0.3.1"
 name = "freeorbit-builtin-plugins"
 version = "0.3.1"
 dependencies = [
+ "freeorbit-crosslink",
  "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-uplink",
@@ -1626,11 +1627,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-crosslink"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-build-lists",
+ "freeorbit-core",
+ "freeorbit-plugin-api",
+ "serde",
+ "specta",
+ "tempfile",
+ "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
 name = "freeorbit-desktop"
 version = "0.3.1"
 dependencies = [
  "freeorbit-builtin-plugins",
  "freeorbit-core",
+ "freeorbit-crosslink",
  "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-uplink",
@@ -1713,6 +1728,7 @@ dependencies = [
  "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-testdata-base",
+ "freeorbit-testdata-crosslink",
  "freeorbit-testdata-downlink",
  "freeorbit-testdata-uplink",
  "freeorbit-uplink",
@@ -1732,6 +1748,17 @@ dependencies = [
  "tar",
  "tempfile",
  "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
+name = "freeorbit-testdata-crosslink"
+version = "0.3.1"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-crosslink",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "tempfile",
 ]
 
 [[package]]

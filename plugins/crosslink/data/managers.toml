@@ -1,0 +1,68 @@
+# The managers Crosslink compares (PW-03, D-PW-001), in a fixed order that is
+# not a ranking. Each fact was read from the pages in its sources on the day
+# in `checked`. Prices are the vendor's, billed yearly, for one person.
+
+[[manager]]
+id = "bitwarden"
+name = "Bitwarden"
+detail = "Open source, cloud sync"
+plans = "Free. Premium $19.80 a year"
+kept = "Bitwarden's cloud, encrypted"
+open_source = "Yes"
+runs_on = "Windows, Mac, Linux, phones, browsers"
+syncs = "Yes, through its cloud"
+codes = "Premium only"
+holds_codes = true
+codes_plan = "Premium, $19.80 a year"
+passkeys = "Yes, on a phone with iOS 26 or Android 14 and later"
+checked = "2026-12-16"
+[[manager.source]]
+label = "Bitwarden pricing"
+address = "https://bitwarden.com/pricing/"
+[[manager.source]]
+label = "Bitwarden downloads"
+address = "https://bitwarden.com/download/"
+[[manager.source]]
+label = "Moving passkeys to Bitwarden"
+address = "https://bitwarden.com/resources/july-2026-spotlight-your-passkeys-can-now-move-freely-heres-how/"
+
+[[manager]]
+id = "keepassxc"
+name = "KeePassXC"
+detail = "A file you keep"
+plans = "Free"
+kept = "A file on your computer"
+open_source = "Yes"
+runs_on = "Windows, Mac, Linux, with a browser extension"
+syncs = "No. You copy the file, or keep it in a synced folder"
+codes = "Yes, free"
+holds_codes = true
+passkeys = "Only from a Bitwarden export"
+checked = "2026-12-16"
+[[manager.source]]
+label = "KeePassXC documentation"
+address = "https://keepassxc.org/docs/"
+[[manager.source]]
+label = "KeePassXC passkey import"
+address = "https://github.com/keepassxreboot/keepassxc/issues/11363"
+
+[[manager]]
+id = "proton-pass"
+name = "Proton Pass"
+detail = "Open source, cloud sync"
+plans = "Free. Plus $35.88 a year"
+kept = "Proton's cloud, encrypted"
+open_source = "Yes"
+runs_on = "Windows, Mac, Linux, phones, browsers"
+syncs = "Yes, through its cloud"
+codes = "Plus only"
+holds_codes = true
+codes_plan = "Plus, $35.88 a year"
+passkeys = "Not yet"
+checked = "2026-12-16"
+[[manager.source]]
+label = "Proton Pass pricing"
+address = "https://proton.me/pass/pricing"
+[[manager.source]]
+label = "Passkeys in Proton Pass"
+address = "https://proton.me/support/pass-use-passkeys"

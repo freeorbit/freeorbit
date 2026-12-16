@@ -60,6 +60,9 @@ freeorbit/
     downlink/
       testdata/           Downlink's test data, in the same three parts
       tools/companies/    Imports datarequests.org's records into the company list. Not shipped
+    crosslink/            In debug builds only until CH-103 (D-PW-037)
+      data/               The managers, the authenticators, and one file per guide
+      testdata/           Crosslink's test data: its generator and scenarios
   testdata/               Test data shared by the app and every plugin, never shipped (D-APP-187)
     base/                 Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
     app/                  Rust crate: the app's own states, the shell scenarios, and the list of every plugin's test data
@@ -362,6 +365,8 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | Task | One thing to do at a service, a tab of its guide, such as Change email or one the user added | A job, or a web task |
 | Web task | One fixed request to Claude with its web tools, such as one service's search in a Guides run; code names it `web_task` | A task, which is a guide's tab |
 | Downlink | The built-in data requests plugin, id `downlink`, and its `downlink_*` commands | A download |
+| Crosslink | The built-in passwords and two-factor codes plugin, id `crosslink`, and its `crosslink_*` commands | A link between two things |
+| Source | In Crosslink, one browser profile, phone, or authenticator app that holds sign-ins | A guide's source page |
 | Company | One organization a Downlink user asks, from the shipped list, their own entry, or Uplink | A service, which is Uplink's word |
 | Request | One letter to a company asking for access, erasure, an end to marketing, or a correction | A model request |
 | Residence | Where the user lives, which picks the law, the deadline rule, and the regulator | A journey place, which is where the user is in a journey |

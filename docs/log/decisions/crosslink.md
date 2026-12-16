@@ -4,6 +4,11 @@ Decisions in crosslink that are in force, newest on top. Cite one by its ID, and
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-PW-041 | 2026-12-16 | Until CH-103, debug-build catalog screens show a Crosslink card the catalog frames lack, and Coming later scrolls; the frames stay as released. | Ken, 2026-12-16, CH-97 screen review, as recommended: follows D-PW-037; the catalog frames gain Crosslink when it ships. | active |
+| D-PW-040 | 2026-12-16 | Crosslink's page styles may hold 3 raw sizes: the 440px list, the 480px step pane, and the 220px name field, as Uplink's. | Ken, 2026-12-16, CH-97 chunk end, as recommended: Uplink's values, and the frames stay pixel-identical. | active |
+| D-PW-039 | 2026-12-16 | pw-prepare-manager and pw-prepare-codes are reached in CH-97, and pw-prepare-sources-remove waits on CH-99. | Ken, 2026-12-16, CH-97 chunk start, as recommended: CH-97 builds PW-03 and PW-11; the remove frame needs a brought-in export. | active |
+| D-PW-038 | 2026-12-16 | Coming later names Crosslink, passwords, passkeys, and two-factor codes, until Crosslink ships; then the line goes. | Ken, 2026-12-16, CH-97 chunk start, as recommended: it replaces the Chrome passwords idea, and closes Q-070. | active |
+| D-PW-037 | 2026-12-16 | Crosslink is registered in debug builds only until CH-103, so no release between its chunks ships a half-built plugin. | Ken, 2026-12-16, CH-97 chunk start, as recommended: tests and screen runs use debug builds; releases use tauri build. | active |
 | D-PW-036 | 2026-12-15 | PW-06 gains a line: reading the file leaves it exactly as it was. | Ken, 2026-12-15, crosslink-step-3-gaps page, as recommended: a changed export would lose sign-ins at import; test data checks bytes, size, time, and id. | active |
 | D-PW-035 | 2026-12-15 | The export limit is 33,554,432 bytes, for the file and for a Safari ZIP's CSV unpacked (PW-06.8). | Ken, 2026-12-15, crosslink-step-3-gaps page, as recommended: checking both stops a small ZIP that unpacks huge (G-PW-05). | active |
 | D-PW-034 | 2026-12-15 | A bring-in is saved in one transaction at its end; if the app stops, nothing of it is kept. | Ken, 2026-12-15, crosslink-step-3-gaps page, as recommended: groups across files are never half found (G-PW-04, D-PW-023). | active |

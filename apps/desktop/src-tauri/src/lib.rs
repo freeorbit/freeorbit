@@ -25,6 +25,20 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .constant("GUIDE_ACTION", freeorbit_uplink::GUIDE_ACTION)
         .constant("UPLINK_ID", freeorbit_uplink::ID)
         .constant("DOWNLINK_ID", freeorbit_downlink::ID)
+        .constant("CROSSLINK_ID", freeorbit_crosslink::ID)
+        .constant("CROSSLINK_OWN", freeorbit_crosslink::OWN)
+        .constant(
+            "CROSSLINK_MANAGER_CODES",
+            freeorbit_crosslink::MANAGER_CODES,
+        )
+        .constant(
+            "CROSSLINK_SOURCE_NAME_MAX",
+            freeorbit_crosslink::SOURCE_NAME_MAX as u32,
+        )
+        .constant(
+            "CROSSLINK_OWN_NAME_MAX",
+            freeorbit_crosslink::OWN_NAME_MAX as u32,
+        )
         .constant("REPLY_ACTION", freeorbit_downlink::REPLY_ACTION)
         .constant("RIGHTS_ACTION", freeorbit_downlink::RIGHTS_ACTION)
         .constant("REWORD_ACTION", freeorbit_downlink::REWORD_ACTION);
@@ -112,6 +126,17 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::journey_place,
         commands::app::paused_journeys,
         commands::app::set_journey_place,
+        commands::crosslink::crosslink_start_journey,
+        commands::crosslink::crosslink_overview,
+        commands::crosslink::prepare::crosslink_offer,
+        commands::crosslink::prepare::crosslink_sources,
+        commands::crosslink::prepare::crosslink_add_source,
+        commands::crosslink::prepare::crosslink_rename_source,
+        commands::crosslink::prepare::crosslink_remove_sources,
+        commands::crosslink::prepare::crosslink_pick_manager,
+        commands::crosslink::prepare::crosslink_mark_set_up,
+        commands::crosslink::prepare::crosslink_pick_codes,
+        commands::crosslink::prepare::crosslink_setup_guide,
         commands::downlink::downlink_start_journey,
         commands::downlink::downlink_overview,
         commands::downlink::prepare::downlink_countries,

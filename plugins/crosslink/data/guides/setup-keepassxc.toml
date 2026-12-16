@@ -1,0 +1,39 @@
+id = "setup-keepassxc"
+title = "Set up KeePassXC"
+checked = "2026-12-16"
+
+[[sources]]
+label = "KeePassXC Getting Started Guide"
+address = "https://keepassxc.org/docs/KeePassXC_GettingStarted.html"
+
+[[sections]]
+heading = "Create your database file"
+steps = [
+  "Install KeePassXC and open it.",
+  "Choose Create new database, name it, and save the file where you will find it, such as your Documents folder. Your passwords live in that one file.",
+  "Choose a main password: long, only for this file, and one you can remember. A phrase of four or five words works. Crosslink never sees or keeps it.",
+]
+
+[[sections.links]]
+label = "Download KeePassXC"
+address = "https://keepassxc.org/download/"
+
+[[sections]]
+heading = "Back up the file"
+text = "Backing up the file is yours to do: KeePassXC keeps no copy anywhere else. Copy it to a USB stick or a drive you trust, and again after big changes. Without the file and its main password, nobody can open it."
+
+[[sections.links]]
+label = "Backup options"
+address = "https://keepassxc.org/docs/KeePassXC_UserGuide.html#_database_backup_options"
+
+[[sections]]
+heading = "Add the browser extension to each browser you keep"
+steps = [
+  "In KeePassXC, open Settings, then Browser Integration, and turn it on for each browser you will keep using.",
+  "Install KeePassXC-Browser in those browsers and connect it to your database.",
+  "Leave the browser's own password saving as it is for now. Clean up turns it off once your passwords have moved.",
+]
+
+[[sections.links]]
+label = "Browser integration"
+address = "https://keepassxc.org/docs/KeePassXC_GettingStarted.html#_install_the_browser_extension"

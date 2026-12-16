@@ -7,12 +7,18 @@ use std::sync::Arc;
 
 use freeorbit_plugin_api::Plugin;
 
-/// Every built-in plugin, in the order the shell registers them.
+/// Every built-in plugin, in the order the shell registers them. Crosslink is
+/// in debug builds only until its last chunk, CH-103, so no release between
+/// its chunks ships it half built (D-PW-037).
 pub fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![
+    #[allow(unused_mut)]
+    let mut list: Vec<Arc<dyn Plugin>> = vec![
         Arc::new(freeorbit_uplink::Uplink::new()),
         Arc::new(freeorbit_downlink::Downlink::new()),
-    ]
+    ];
+    #[cfg(debug_assertions)]
+    list.push(Arc::new(freeorbit_crosslink::Crosslink::new()));
+    list
 }
 
 #[cfg(test)]
@@ -28,5 +34,9 @@ mod tests {
         assert_eq!(ids.len(), unique.len(), "{ids:?}");
         assert!(ids.iter().any(|id| id == freeorbit_uplink::ID));
         assert!(ids.iter().any(|id| id == freeorbit_downlink::ID));
+        assert_eq!(
+            ids.iter().any(|id| id == freeorbit_crosslink::ID),
+            cfg!(debug_assertions)
+        );
     }
 }
