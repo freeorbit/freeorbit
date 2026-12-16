@@ -73,6 +73,7 @@ fn cells(line: &str) -> Option<Vec<String>> {
     )
 }
 
+/// A flow area file's journey states, datasets, and fixtures, read from its tables.
 pub fn parse(spec: &str) -> Spec {
     let mut out = Spec::default();
     let mut section = "";
@@ -172,6 +173,7 @@ fn read_reach(cell: &str) -> Reach {
 /// Every scenario that holds each state.
 pub type Scenarios = BTreeMap<String, Vec<String>>;
 
+/// Each journey state, with the scenarios that hold it.
 pub fn scenarios_by_state(scenarios: &[(&str, &[&str])]) -> Scenarios {
     let mut out = Scenarios::new();
     for (name, states) in scenarios {

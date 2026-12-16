@@ -1,0 +1,42 @@
+id = "setup-own"
+title = "Set up your manager"
+checked = "2026-12-16"
+
+# General steps, drawn from what the three compared managers' own set-up
+# pages share.
+[[sources]]
+label = "Bitwarden: creating an account"
+address = "https://bitwarden.com/help/create-bitwarden-account/"
+
+[[sources]]
+label = "KeePassXC: getting started"
+address = "https://keepassxc.org/docs/KeePassXC_GettingStarted.html"
+
+[[sources]]
+label = "Proton Pass: setting up"
+address = "https://proton.me/support/pass-setup"
+
+[[sections]]
+heading = "These steps are general"
+text = "Crosslink has no guide written for the manager you use, so these steps fit most managers. Look up its own help pages for each one."
+
+[[sections]]
+heading = "Your account or file"
+steps = [
+  "Make sure you can open your manager on this computer.",
+  "Check you know its main password. It is the one you must not lose, and Crosslink never sees or keeps it.",
+]
+
+[[sections]]
+heading = "Keep your recovery details"
+steps = [
+  "Turn on your manager's two-step sign-in, if it has one.",
+  "Save its recovery code or emergency kit on paper, somewhere safe at home.",
+]
+
+[[sections]]
+heading = "Add the extension to each browser you keep"
+steps = [
+  "Install your manager's extension in each browser you will keep using, and sign in.",
+  "Leave the browser's own password saving as it is for now. Clean up turns it off once your passwords have moved.",
+]

@@ -44,6 +44,7 @@ The manager and where codes go. One row, written at the first pick.
 | id | integer | no | primary key, check (id = 1) | |
 | manager_id | text | yes | | The shipped manager's id, or 'own'. Null: not picked |
 | own_manager_name | text | yes | | Typed for 'own'. Check: present only for 'own' |
+| set_up_on | text | yes | day check | The day the user marked the manager set up (PW-04.4). Null: not yet; a new manager clears it. Check: only with a manager |
 | codes_to | text | yes | | An authenticator's id, or 'manager'. Null: not picked |
 | updated_at | text | no | instant check | |
 
@@ -82,7 +83,7 @@ A step a source has reached, with its status and day. The step's current status 
 | --- | --- | --- | --- | --- |
 | source_id | integer | no | foreign key to source, on delete cascade | |
 | step | text | no | check in ('exported', 'imported', 'checked', 'passkeys', 'export-deleted', 'codes', 'removed', 'ended') | |
-| status | text | no | check (status <> '') | 'done'; passkeys: 'moved', 'none', 'later'; checked: 'match', 'differs' |
+| status | text | no | check_source_step_status | 'done'; passkeys: 'moved', 'none', 'later'; checked: 'match', 'differs'. The check holds each step's set |
 | on_day | text | no | day check | |
 | manager_id | text | yes | | Imported only: the manager it went into (PW-03) |
 
@@ -236,4 +237,4 @@ The keys of `source_step`, `behind_item`, `site_login`, `reuse_member`, and `sit
 
 ## Migrations
 
-One starting migration, `0001-schema.sql`, in CH-97, with the tables its stories need. Each later chunk before the first release adds its tables in the next numbered migration. After the first release, DATA-MIGRATE holds in full.
+One starting migration, `0001-schema.sql`, in CH-97, with the tables its stories need: journey, choice, source, and source_step. Each later chunk before the first release adds its tables in the next numbered migration. After the first release, DATA-MIGRATE holds in full.

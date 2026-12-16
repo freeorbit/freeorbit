@@ -41,6 +41,7 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
 | Downlink company list | 300 | 5,000 (`large`) |
 | Crosslink entries in one export | 300 (guess) | 100,000 rows or 32 MB, the reader's cap (D-PW-023) |
+| Crosslink sources | 6 (guess) | 50: every browser profile, phone, and authenticator one person holds (guess) |
 | Crosslink sites and usernames | 300 sites (guess) | 5,000 sites, 10,000 usernames (guess) |
 | A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
 | The shipping list, a developer build's | 20 services (guess) | 600, every checked found guide with Show them on (PERF-080) |
@@ -63,7 +64,7 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 | Downlink requests and overview | `plugins/downlink/backend/src/requests/**`, `plugins/downlink/backend/src/dates.rs`, `plugins/downlink/ui/src/pages/**` | Every open; late is worked out on each read | Up to 1,200 requests and 10,000 events | Opening a page | PERF-LOOP, PERF-IPC, PERF-RENDER |
 | Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |
 | Crosslink export read | `plugins/crosslink/backend/src/export/**` | Once per bring-in, while the person waits | Every row of each picked file, in memory | Reading a password export | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
-| Crosslink overview and Strengthen list | `plugins/crosslink/backend/src/sites/**`, `plugins/crosslink/backend/src/overview.rs`, `plugins/crosslink/ui/src/pages/sites/**` | Every open; order and gates worked out on each read | Up to 5,000 sites with their logins, groups, and tasks | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
+| Crosslink overview and Strengthen list | `plugins/crosslink/backend/src/overview/**`, `plugins/crosslink/backend/src/sources/**`, `plugins/crosslink/backend/src/sites/**`, `plugins/crosslink/ui/src/pages/overview/**`, `plugins/crosslink/ui/src/pages/prepare/**`, `plugins/crosslink/ui/src/pages/sites/**` | Every open; order and gates worked out on each read | Up to 5,000 sites with their logins, groups, and tasks | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
 | Startup | `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src/main.tsx`, `apps/desktop/src/shell/**`, `crates/core/src/plugin_host/**` | Every launch | Migrations, the catalog, the journey place | Launch to the first screen | PERF-START, PERF-BLOCK |
 | Assistant chat stream | `crates/core/src/ai/chat.rs`, `crates/core/src/ai/stream.rs`, `apps/desktop/src/shell/assistant/**` | Each question | The reply as it streams | An assistant reply | PERF-BLOCK, PERF-RENDER |
 | Update check and install | `apps/desktop/src-tauri/src/commands/update.rs` | At launch when allowed, and on Check now; the install on Install | One small feed, from freeorbit.org then GitHub; then the app's installer, every job paused | An update check; installing an update | PERF-BOUND |

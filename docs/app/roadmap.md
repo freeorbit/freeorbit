@@ -41,7 +41,7 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 - **Leave Google Drive.** Your files, moved to storage you choose.
 - **Leave Google Photos.** Every photo and album, with their dates kept.
 - **Leave Outlook or Yahoo mail.** Uplink's move, for another mailbox.
-- **Move your passwords out of Chrome.** Into a password manager you choose, then out of Google.
+- **Crosslink.** Your passwords, passkeys, and two-factor codes, moved to apps you choose.
 
 ## Sources
 
@@ -58,6 +58,6 @@ Where Freeorbit is going, with no dates. freeorbit.org's roadmap page shows the 
 | Downlink's later lines | docs/plugins/downlink/overview.md, research/data-requests.md |
 | Several mailboxes | docs/plugins/uplink/overview.md |
 | Community plugins and guides | APP-28, Q-075 to Q-077 |
-| Ideas | Q-070, research/next-plugin.md, research/roadmap.md |
+| Ideas | Q-070, research/next-plugin.md, research/roadmap.md; Crosslink, D-PW-038 |
 
 Left out on purpose (research/roadmap.md): Windows code signing (D-ST-079), logging in to a service for you, any telemetry, a model in the installer, and data broker opt-outs. Real-provider checks and a run on real Windows are work before they are promises, so they stay in the open questions. The legal reading's fixes shipped in CH-89 (D-DR-084).

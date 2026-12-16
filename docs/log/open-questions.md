@@ -42,7 +42,6 @@ None.
 | Q-060 | Does the assistant work on a graphics card? | developer | developer | none | 2026-10-31 |
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
 | Q-065 | Do real models and tools give proposals reliably? | developer | developer | none | 2026-11-01 |
-| Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
 | Q-075 | How are community plugins reviewed, signed, revoked, and sandboxed? | owner | developer | APP-28 | 2026-10-30 |
 | Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
 | Q-077 | Where can a user send a found link for review? | owner | developer | GM-31 | 2026-10-30 |
@@ -55,6 +54,7 @@ None.
 | Q-168 | On Windows and macOS, should Solid panels follow the system's reduce-transparency setting, as Reduce motion follows its own? | designer | developer | APP-26 | 2026-12-06 |
 | Q-170 | Which of the 12 screens CH-93's deep run held are faults to fix, and which frames to redraw? | designer | developer | none | 2026-12-09 |
 | Q-171 | Is each Crosslink guide right when a person follows it on that system, Firefox's menu labels included? | owner | developer | PW-05, PW-07, PW-16, PW-17 | 2026-12-15 |
+| Q-172 | Which faults and drifts from CH-97's deep screen run need fixing in about 24 Uplink and app screens, and 3 stale Reach lines? | designer | developer | none | 2026-12-16 |
 
 - **Q-047.** The checks only Ken can run, with a real account at each provider and his own Takeout (D-WF-011). Everything passes on synthetic data and GreenMail today, so these stay unverified for real use until done. Merged from 19 questions on 2026-11-27; each keeps its old ID here.
   - Q-047: Are the providers' privacy and encryption lines right? The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
@@ -84,10 +84,6 @@ None.
 - **Q-065.** Run with `llama3.2` on Ollama 0.40.11 on 2026-11-02 and 2026-11-03. Ollama takes `response_format`, and with both tools 2 of 3 runs gave a proposal. The model cited no source, and one reply could not be read.
   - The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
   - Revisit when: a chunk tests against a real model, or changes the assistant's prompts, or the llama.cpp runner is first run for real.
-- **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
-  - Downlink's table is done. Ken kept it open on 2026-12-06 (next-plugin-dec) to come back to later.
-  - 2026-12-13: Ken picked passwords and two-factor codes as the next plugin, working name Crosslink (D-APP-188, D-APP-189, [passwords-plugin.md](../research/passwords-plugin.md)). Its Step 1 started 2026-12-13; close this when Coming later is updated in its first chunk.
-  - Revisit when: Ken comes back to it, or a new plugin's Step 1 starts.
 - **Q-075.** Narrowed 2026-12-06 (Ken, open-questions-dec): the repo is public (D-APP-160) under the licence in D-APP-099, so only community plugin trust is open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces), and whether it can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/). Ken's idea, 2026-11-28: community plugins are installed from a marketplace.
   - Revisit when: a chunk starts APP-28 or the plugin marketplace.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
@@ -111,3 +107,8 @@ None.
   - Scroll or frame drifts: `gm-accounts-added` (list scrolled to the add row), `gm-accounts-tell-guided` (help strip hidden), `app-catalog-tools` (tools scrolled), `gmail-move-label-dropped` (no failing folder in view), `gm-overview-running` (the frame shows nothing running; the app is right).
   - Added by CH-80's deep run, 2026-12-13: `gm-accounts-flag` and `gm-accounts-flagged` (their state has no key service to find, so no progress line; the frames draw one); `gm-guides-confirm` (Stop at is wider than the frame); `gm-accounts-other-emails` (the frame's help strip has no legend); `gm-accounts-own-guide` (the updated-guide note wraps); `gm-guides-check` (the foot says services ticked, the frame guides); `gm-accounts-ai` (the panel is scrolled).
 - **Q-171.** Revisit when: before Crosslink's first release
+- **Q-172.** Left out of CH-97's accept on 2026-12-16, each flagged by a screen reader and not read in full: they follow from earlier chunks, chiefly CH-80's key-only Guides.
+  - App: app-support-card, app-confirm-uninstall, app-catalog-tools, app-restore-done, app-gallery-select-open.
+  - Uplink: gm-prepare-files-replace, gm-accounts-other-emails, gm-accounts-own-guide, gm-guides-check, gm-accounts-flag, gm-accounts-flagged, gm-accounts-ai, gmail-gtab-update-ready, gmail-gtab-refused, gmail-ask-guides, gmail-ask-notify, gmail-notify-ready, gmail-notify-copy-skipped, gmail-notify-told-none, gmail-notify-all-sent, gmail-copy-running-live.
+  - Reach lines that fail a step: gm-guides-run and app-confirm-update ("Guides" is now "Guides9 to find", and Find guides fetches 18), gmail-discover-added.
+  - Revisit when: a screen-fix chunk starts

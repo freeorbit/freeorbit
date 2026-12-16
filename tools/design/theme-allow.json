@@ -16,7 +16,8 @@
     "app": 17,
     "downlink": 21,
     "uplink": 39,
-    "frames": 10
+    "frames": 10,
+    "crosslink": 3
   },
   "tokens": {}
 }

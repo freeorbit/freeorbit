@@ -1,0 +1,69 @@
+/* The part fills the window, so its step panel reaches the foot as the frames draw it. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A comparison step: Choose a manager, Where codes go (D-PW-008). */
+.choose {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.detailTitle {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-strong);
+}
+
+/* Option cards stacked; the list scrolls instead of the page. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+/* One I already use: its name, and that its guides are general. */
+.own {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ownNote {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.snapshot {
+  margin: var(--space-3) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.useRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+}

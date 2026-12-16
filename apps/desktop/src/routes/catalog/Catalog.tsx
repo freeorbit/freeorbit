@@ -76,7 +76,7 @@ export function Catalog() {
             )}
             <div className={styles.group}>
               <SectionLabel>Coming later</SectionLabel>
-              {LATER.map((item) => (
+              {LATER.filter((item) => ![...installed, ...available].some((plugin) => plugin.manifest.name === item.name)).map((item) => (
                 <div key={item.name} className={styles.later}>
                   <div className={styles.laterTitle}>{item.name}</div>
                   <div className={styles.laterDetail}>{item.detail}</div>

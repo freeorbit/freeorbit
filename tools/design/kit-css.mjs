@@ -41,20 +41,35 @@ const header = (from, name) => `/*
 const KIT_HEADER = header("the ui-kit's and the app shell's", "fo-<File>-<class>");
 const PAGES_HEADER = header("the app's and the plugins' page", "<area>-<File>-<class>");
 
+/**
+ * Each plugin's frame prefix: its manifest's story prefix, lowercased, so a
+ * new plugin needs no line here (MOD-442).
+ */
+function pluginAreas() {
+  const dir = join(ROOT, "plugins");
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => {
+      let manifest;
+      try {
+        manifest = readFileSync(join(dir, entry.name, "manifest.toml"), "utf8");
+      } catch {
+        return [];
+      }
+      const prefix = manifest.match(/^story_prefix\s*=\s*"([A-Z]+)"/m)?.[1];
+      return prefix ? [[`/plugins/${entry.name}/`, prefix.toLowerCase()]] : [];
+    });
+}
+
 /** Each place page styles live, with the prefix its frames carry (D-DS-097). */
-const AREAS = [
-  ["/plugins/uplink/", "gm"],
-  ["/plugins/downlink/", "dr"],
-  ["/apps/desktop/src/shell/", "fo"],
-  ["/apps/desktop/src/", "app"],
-];
+const AREAS = [...pluginAreas(), ["/apps/desktop/src/shell/", "fo"], ["/apps/desktop/src/", "app"]];
 
 /** The prefix of a style file's classes: its area's, or fo for a ui-kit piece and the shell. */
 export function prefixOf(file) {
   const path = `/${file}`.replaceAll("\\", "/");
   const plugin = path.match(/\/plugins\/([^/]+)\//);
   const area = AREAS.find(([part]) => path.includes(part));
-  if (!area && plugin) throw new Error(`No frame prefix for the plugin "${plugin[1]}". Add it to AREAS in tools/design/kit-css.mjs.`);
+  if (!area && plugin) throw new Error(`No frame prefix for the plugin "${plugin[1]}". Give its manifest.toml a story_prefix.`);
   return area ? area[1] : "fo";
 }
 

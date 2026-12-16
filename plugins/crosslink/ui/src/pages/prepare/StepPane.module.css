@@ -1,0 +1,65 @@
+/* An open Prepare step that is not a comparison: Where your sign-ins are, Set it up. */
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-strong);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Where SectionLabel sits above a group of tick boxes (MOD-322). */
+.label {
+  --section-label-margin: var(--space-3) 0 var(--space-2);
+}
+
+/* A product group's tick boxes, wrapping. */
+.ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.sources {
+  flex: none;
+  margin-top: var(--space-2);
+}
+
+.sourceLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.name {
+  width: 220px;
+}
+
+.rowNote {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}

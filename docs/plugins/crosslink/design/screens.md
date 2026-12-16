@@ -15,19 +15,19 @@ The plugin opens on an overview of four blocks (Prepare, Move, Clean up, Strengt
 
 | Frame | Stories | Reach | Shows |
 | --- | --- | --- | --- |
-| `pw-overview-start` | PW-01, PW-02 | `none, CH-97: no Crosslink code yet` | Nothing ticked yet.<br>• About this plugin: what it does; it never holds a password or signs in<br>• What it keeps stays on this computer<br>• Prepare is Suggested next, with Say where your sign-ins are<br>• Move, Clean up, and Strengthen say what fills them |
+| `pw-overview-start` | PW-01, PW-02 | `pw-fresh › go #/plugins/crosslink` | Nothing ticked yet.<br>• About this plugin: what it does; it never holds a password or signs in<br>• What it keeps stays on this computer<br>• Prepare is Suggested next, with Say where your sign-ins are<br>• Move, Clean up, and Strengthen say what fills them |
 | `pw-overview` | PW-01 | `none, CH-99: no Crosslink code yet` | Mid-move, for Rhea Marlow's five sources.<br>• Exports to delete: Chrome Passwords.csv still in ~/Private, with Delete it (D-PW-010)<br>• Move is Suggested next, each source with the step it waits on<br>• Clean up lists Chrome, personal; Strengthen counts 214 to do, 11 important or starred |
 
 ## Prepare
 
 | Frame | Stories | Reach | Shows |
 | --- | --- | --- | --- |
-| `pw-prepare-sources` | PW-02 | `none, CH-97: no Crosslink code yet` | Where your sign-ins are.<br>• Help: Crosslink does not look in browsers, and why<br>• Tick boxes for browsers, phones, and authenticator apps<br>• Your sources, each named: Chrome twice, for two profiles<br>• The phone says how its sign-ins move<br>• Add another Chrome profile |
-| `pw-prepare-sources-remove` | PW-02 | `none, CH-97: no Crosslink code yet` | Remove a source whose export is still on disk.<br>• What is deleted, and which sites stay in Strengthen<br>• A "!" line names the file and its folder<br>• Keep it, Delete the file first, or Remove |
-| `pw-prepare-manager` | PW-03 | `none, CH-98: no Crosslink code yet` | Choose a manager, nothing picked (D-PW-008).<br>• Help: a fixed order, not a ranking; not paid by any of them<br>• Bitwarden, KeePassXC, and Proton Pass as option cards with the same facts<br>• One I already use<br>• The checked date and sources; the use button waits for a pick |
-| `pw-prepare-manager-own` | PW-03 | `none, CH-97: no Crosslink code yet` | One I already use picked, 1Password typed.<br>• Its guides are general, and it says so<br>• Use 1Password |
-| `pw-prepare-setup` | PW-04 | `none, CH-97: no Crosslink code yet` | Set up Bitwarden, waiting on you.<br>• Help: Crosslink cannot check it, and does not keep the main password<br>• A guide: create the account, keep its recovery details<br>• Then add the extension to each browser kept<br>• Mark set up |
-| `pw-prepare-codes` | PW-11 | `none, CH-99: no Crosslink code yet` | Where codes go, the fourth Prepare step (D-PW-009).<br>• Help: the trade-off, apart or together, in plain words<br>• Ente Auth, 2FAS, Aegis, and Proton Authenticator as option cards<br>• Then Bitwarden's own codes, on Premium<br>• Shown because Authy is a source |
+| `pw-prepare-sources` | PW-02 | `pw-prepared › go #/plugins/crosslink/prepare › click "Where your sign-ins are"` | Where your sign-ins are.<br>• Help: Crosslink does not look in browsers, and why<br>• Tick boxes for browsers, phones, and authenticator apps<br>• Your sources, each named: Chrome twice, for two profiles<br>• The phone says how its sign-ins move<br>• Add another Chrome profile |
+| `pw-prepare-sources-remove` | PW-02 | `none, CH-99: an export brought in and not deleted (D-PW-039)` | Remove a source whose export is still on disk.<br>• What is deleted, and which sites stay in Strengthen<br>• A "!" line names the file and its folder<br>• Keep it, Delete the file first, or Remove |
+| `pw-prepare-manager` | PW-03 | `pw-ticked › go #/plugins/crosslink/prepare › click "Choose a manager"` | Choose a manager, nothing picked (D-PW-008).<br>• Help: a fixed order, not a ranking; not paid by any of them<br>• Bitwarden, KeePassXC, and Proton Pass as option cards with the same facts<br>• One I already use<br>• The checked date and sources; the use button waits for a pick |
+| `pw-prepare-manager-own` | PW-03 | `pw-ticked › go #/plugins/crosslink/prepare › click "Choose a manager" › click "One I already use" › type "Name of your manager" 1Password` | One I already use picked, 1Password typed.<br>• Its guides are general, and it says so<br>• Use 1Password |
+| `pw-prepare-setup` | PW-04 | `pw-manager-picked › go #/plugins/crosslink/prepare` | Set up Bitwarden, waiting on you.<br>• Help: Crosslink cannot check it, and does not keep the main password<br>• A guide: create the account, keep its recovery details<br>• Then add the extension to each browser kept<br>• Mark set up |
+| `pw-prepare-codes` | PW-11 | `pw-manager-set-up › go #/plugins/crosslink/prepare › click "Ente Auth"` | Where codes go, the fourth Prepare step (D-PW-009).<br>• Help: the trade-off, apart or together, in plain words<br>• Ente Auth, 2FAS, Aegis, and Proton Authenticator as option cards<br>• Then Bitwarden's own codes, on Premium<br>• Shown because Authy is a source |
 
 ## Move
 
@@ -81,3 +81,12 @@ The plugin opens on an overview of four blocks (Prepare, Move, Clean up, Strengt
 | Frame | Stories | Reach | Shows |
 | --- | --- | --- | --- |
 | `pw-source-export-ai` | PW-24 | `none, CH-103: no Crosslink code yet` | The export step with the assistant open.<br>• An answer about synced folders, from the step's help and guide<br>• Sent: the step's name, help, and guide<br>• Never a source, file, site, or count |
+
+## Screens with no frame
+
+Test states that no frame draws, checked for faults: anything cut off, squeezed, or out of view. Each is compared with its last accepted pictures, since there is no frame to compare with.
+
+| Screen | Reach | What it shows |
+| --- | --- | --- |
+| `pw-mac-manager-set-up` | `pw-mac-manager-set-up › go #/plugins/crosslink/prepare` | Oren Lisk's sources on Where codes go, KeePassXC set up: its own codes, free, offered after the four authenticators (PW-11). |
+| `pw-prepared` | `pw-prepared › go #/plugins/crosslink` | Prepare done, with Ente Auth for codes; Move is suggested next, its source pages still to come (PW-01). |

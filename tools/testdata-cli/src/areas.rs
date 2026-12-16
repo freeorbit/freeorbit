@@ -37,7 +37,6 @@ pub fn docs(root: &Path, area: &str) -> Option<PathBuf> {
         .map(|(_, docs)| root.join(docs))
 }
 
-/// The ids of the config's areas that have a test-data folder, by id.
 /// A dataset heading's ID: `DS-GM-27`, the area-qualified form, or an
 /// old `D27`.
 pub fn is_dataset_id(id: &str) -> bool {
@@ -50,6 +49,7 @@ pub fn is_dataset_id(id: &str) -> bool {
     id.strip_prefix('D').is_some_and(digits)
 }
 
+/// The ids of the config's areas that have a test-data folder, by id.
 pub fn spec_areas(root: &Path) -> Vec<String> {
     let mut ids: Vec<String> = config_areas(root)
         .into_iter()
@@ -614,6 +614,11 @@ mod tests {
             let mut seen = BTreeSet::new();
             for file in &files {
                 seen.extend(covered(file));
+                // Just in time: a later chunk's stories wait on a `Waits:` line
+                // until their chunk starts and a refresh covers them.
+                for line in file.text.lines().filter(|line| line.starts_with("Waits:")) {
+                    seen.extend(ids_in(line));
+                }
             }
             let stories = std::fs::read_to_string(stories_path(&plugin)).unwrap();
             let missing: Vec<String> = acceptance(&stories)

@@ -7,6 +7,7 @@ pub mod app;
 pub mod app_menu;
 pub mod assistant;
 pub mod claude;
+pub mod crosslink;
 pub mod data;
 pub mod downlink;
 pub mod update;

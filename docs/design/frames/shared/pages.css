@@ -702,6 +702,161 @@
 .app-Settings-oneScheme {
   color: var(--color-text-secondary);
 }
+/* The overview fills the window, so its blocks share the height, as pw-overview-start draws them. */
+.pw-Overview-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+/* The part fills the window, so its step panel reaches the foot as the frames draw it. */
+.pw-Prepare-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A comparison step: Choose a manager, Where codes go (D-PW-008). */
+.pw-Prepare-choose {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pw-Prepare-titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.pw-Prepare-detailTitle {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-strong);
+}
+
+/* Option cards stacked; the list scrolls instead of the page. */
+.pw-Prepare-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+/* One I already use: its name, and that its guides are general. */
+.pw-Prepare-own {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pw-Prepare-ownNote {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pw-Prepare-snapshot {
+  margin: var(--space-3) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.pw-Prepare-useRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.pw-Prepare-error {
+  margin: var(--space-3) 0 0;
+}
+/* An open Prepare step that is not a comparison: Where your sign-ins are, Set it up. */
+.pw-StepPane-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+.pw-StepPane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.pw-StepPane-title {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-strong);
+}
+
+.pw-StepPane-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Where SectionLabel sits above a group of tick boxes (MOD-322). */
+.pw-StepPane-label {
+  --section-label-margin: var(--space-3) 0 var(--space-2);
+}
+
+/* A product group's tick boxes, wrapping. */
+.pw-StepPane-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.pw-StepPane-sources {
+  flex: none;
+  margin-top: var(--space-2);
+}
+
+.pw-StepPane-sourceLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pw-StepPane-name {
+  width: 220px;
+}
+
+.pw-StepPane-rowNote {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.pw-StepPane-muted {
+  color: var(--color-text-secondary);
+}
+/* A card's facts, three to a row, as the provider list draws them (D-DS-049). */
+.pw-Facts-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.pw-Facts-facts dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-tight);
+}
 /* The overview fills the window, so its blocks share the height, as dr-overview draws them. */
 .dr-Overview-page {
   display: flex;

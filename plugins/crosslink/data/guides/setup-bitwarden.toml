@@ -1,0 +1,40 @@
+id = "setup-bitwarden"
+title = "Set up Bitwarden"
+checked = "2026-12-16"
+
+[[sources]]
+label = "Bitwarden Help Center"
+address = "https://bitwarden.com/help/"
+
+[[sections]]
+heading = "Create your account"
+steps = [
+  "Open Bitwarden's sign-up page and create an account with your email.",
+  "Choose a main password: long, only for Bitwarden, and one you can remember. A phrase of four or five words works. Crosslink never sees or keeps it.",
+]
+
+[[sections.links]]
+label = "Creating an account"
+address = "https://bitwarden.com/help/create-bitwarden-account/"
+
+[[sections]]
+heading = "Keep your recovery details"
+steps = [
+  "Turn on two-step login for Bitwarden itself.",
+  "Save its two-step recovery code on paper, somewhere safe at home. Without it and the main password, nobody can open your vault, Bitwarden included.",
+]
+
+[[sections.links]]
+label = "Your recovery code"
+address = "https://bitwarden.com/help/two-step-recovery-code/"
+
+[[sections]]
+heading = "Add the extension to each browser you keep"
+steps = [
+  "Install Bitwarden's extension in each browser you will keep using, and sign in.",
+  "Leave the browser's own password saving as it is for now. Clean up turns it off once your passwords have moved.",
+]
+
+[[sections.links]]
+label = "Browser extensions"
+address = "https://bitwarden.com/help/getting-started-browserext/"
