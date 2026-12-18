@@ -18,10 +18,10 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [buildOrder](#buildorder): The build order log and its status words.
 - [logs](#logs): The append-only logs, by kind.
 - [efficiency](#efficiency): The efficiency check.
-- [testdata](#testdata): The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
+- [testdata](#testdata): The synthetic test data: its tool, its doc, and the steps the testdata feature runs.
 - [review](#review): The code review: its rubric, threat model, hot paths, scans, and models.
 - [ask](#ask): Ask pages: what every page leaves out by default, and how the person is told an agent waits on one.
-- [teamServer](#teamserver): A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit).
+- [teamServer](#teamserver): A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/features/team-server.md in the kit).
 - [design](#design): The design frames: where they live, how they are made, and the sizes they are checked at.
 - [app](#app): How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
 - [release](#release): Versions, tags, and the release workflows.
@@ -38,6 +38,7 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [hooks](#hooks): The kit's hooks: the Claude Code guard, and the git hooks' chained runner.
 - [growth](#growth): How doc:facts measures the instructions and docs an agent loads.
 - [board](#board): The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows.
+- [features](#features): Each feature's switch: "auto", "on", or "off". `npx wf features` prints each, on or off, and why; the guard, the docs system, the tracks, and setup have no switch.
 
 ## The project and its team
 
@@ -112,8 +113,8 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
   { "id": "workflow", "prefix": "WF" }
 ],
 
-// The project's own modules that add doc:check checks and doc:facts lines: each exports
-// checks(context) and status(context).
+// The project's own modules that add doc:check checks and doc:facts lines, each a path from the
+// project root, inside it: each exports checks(context) and status(context).
 "extensions": []
 ```
 
@@ -322,7 +323,7 @@ The efficiency check.
 
 ## testdata
 
-The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
+The synthetic test data: its tool, its doc, and the steps the testdata feature runs.
 
 ```jsonc
 "testdata": {
@@ -476,9 +477,9 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   // conventions from the kit into the data rubric, so a kit fix reaches the project.
   "dataEngines": [],
 
-  // Each language the code is in, such as rust, typescript, react, or bicep, with the globs of its
-  // files. wf docs sync writes each one's rubric; a review's passes read those its scope touches.
-  // wf docs languages suggests them.
+  // Each language the code is in, such as rust, typescript, react, bicep, or terraform, with the
+  // globs of its files. wf docs sync writes each one's rubric; a review's passes read those its
+  // scope touches. wf docs languages suggests them.
   "languages": {},
 
   // The threat model a security review starts from; drafted at the first area's Step 3.
@@ -505,8 +506,8 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   // databases; empty gives it no Web line, and the guard holds its hosts to review.webDomains.
   "web": "advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages",
 
-  // The hosts the reviewer's web fetches and searches may reach; the core plugin's guard holds it,
-  // and a search names them in allowed_domains. Empty means the guard's own list.
+  // The hosts the reviewer's web fetches and searches may reach; the guard holds it, and a search
+  // names them in allowed_domains. Empty means the guard's own list.
   "webDomains": [],
 
   // A change to one of these, by file name, runs the dependency scans.
@@ -585,14 +586,17 @@ Ask pages: what every page leaves out by default, and how the person is told an 
   "off": [],
 
   // Whether wf ask wait shows a desktop notification when an agent starts waiting on an ask page,
-  // through the ask-pages server; on by default where the machine has a notifier.
+  // through the ask-pages server; on by default where the machine has a notifier. A person may set
+  // it for themself in ~/.config/freeorbit-workflow/config.json, where the project leaves it out.
   // Why: The person often keeps the browser on another screen, or the pane tucked in the sidebar,
   //      and missed that the chat was waiting on a page until they read the whole reply
   //      (2026-11-17); a page's own notifications only worked once turned on, and only while a page
   //      was open.
   "notify": true,
 
-  // Minutes after which a page an agent still waits on is told once more; 0 for never.
+  // Minutes after which a page an agent still waits on is told once more; 0 for never. A person may
+  // set it for themself in ~/.config/freeorbit-workflow/config.json, where the project leaves it
+  // out.
   // Why: Ten minutes is long enough that a person answering is not interrupted, and short enough
   //      that a page missed the first time does not hold a chunk for an hour.
   "remind": 10,
@@ -607,7 +611,8 @@ Ask pages: what every page leaves out by default, and how the person is told an 
 
   // Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's
   // desktop pane, or the system's browser), or one of them always, or print to open nothing, not
-  // even Claude's browser pane, and give the person the address.
+  // even Claude's browser pane, and give the person the address. A person may set it for themself
+  // in ~/.config/freeorbit-workflow/config.json, where the project leaves it out.
   //   "auto": Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the
   //           system's browser
   //   "pane": the agent opens it in Claude's desktop app's browser pane
@@ -623,7 +628,7 @@ Ask pages: what every page leaves out by default, and how the person is told an 
 
 ## teamServer
 
-A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit).
+A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/features/team-server.md in the kit).
 
 ```jsonc
 "teamServer": {
@@ -669,6 +674,37 @@ The design frames: where they live, how they are made, and the sizes they are ch
   // --accept copies them while the board shows screenshots, and they are committed so CI's board
   // sync uploads them.
   "built": "docs/design/built",
+
+  // How far a picture drawn again may be from the kept one and still keep its file, in 4x4 blocks:
+  // frames for wf design render, built for the app's pictures wf screens --accept copies.
+  // Why: Chromium draws letters a little differently on each machine, so a picture drawn on another
+  //      computer differs in every line of text; compared in 4x4 blocks, 133 frames redrawn from
+  //      unchanged sources stayed at or under 73 hard blocks and 834 soft ones (2026-12-17), and a
+  //      60x50 button is about 190. A project whose pictures still churn raises its limits.
+  "samePicture": {
+    // A frame redrawn from sources git says are unchanged keeps its PNG within these.
+    "frames": {
+      // The most blocks with a channel's mean off by more than 32, or a row or column of the block
+      // by more than 96, a moved or added thing or a line, a frame may have and keep its PNG.
+      "hardMax": 100,
+
+      // The most blocks with a channel's mean off by more than 12, a quiet recolour, a frame may
+      // have and keep its PNG.
+      "softMax": 1500
+    },
+
+    // An app's picture shot again keeps the one in design.built within these; nothing tells whether
+    // the app changed, so they alone decide.
+    "built": {
+      // The most blocks with a channel's mean off by more than 32, or a row or column of the block
+      // by more than 96, an app's picture may have and keep the built one.
+      "hardMax": 100,
+
+      // The most blocks with a channel's mean off by more than 12 an app's picture may have and
+      // keep the built one.
+      "softMax": 1500
+    }
+  },
 
   // The folder under the frames that holds shared styles, not an area.
   "shared": "shared",
@@ -1117,10 +1153,16 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
   // Whether the repository is public, which also lets a free plan hold rulesets.
   "public": false,
 
+  // The repository as owner/name, such as "freeorbit/freeorbit", which the issue forms' links to
+  // Discussions and private security reports point at, and wf github labels changes.
+  "repo": "",
+
   // Write the pull request template, with its sign-off lines.
   "prTemplate": false,
 
-  // Write the issue templates.
+  // Write the issue forms, a story and a bug, each with the areas to pick from, and the issue
+  // chooser's config.yml unless the project wrote its own; on a public repository, turn on private
+  // vulnerability reporting, which its security link opens.
   "issueTemplates": false,
 
   // Write CODEOWNERS from the people and their roles.
@@ -1133,6 +1175,20 @@ What GitHub holds: the plan, the files wf github sync writes, and the ruleset it
 
   // Write the Dependabot config.
   "dependabot": false,
+
+  // Let someone open a blank issue beside the forms.
+  // Why: Off: a form asks for what someone needs to act on an issue, such as the steps and the
+  //      story it breaks, which a blank issue skips.
+  "blankIssues": false,
+
+  // Link the repository's Discussions from the issue chooser, for questions; turn Discussions on in
+  // the repository's settings first.
+  "discussions": false,
+
+  // Labels wf github labels makes besides the issue forms' bug and story: { name, color,
+  // description? }, such as { "name": "data", "color": "0e8a16", "description": "Wrong or missing
+  // data" }; a name here wins over the forms'.
+  "labels": [],
 
   // The check workflow's command and the shell steps before it.
   "check": {
@@ -1311,7 +1367,7 @@ The kit's hooks: the Claude Code guard, and the git hooks' chained runner.
 
 ```jsonc
 "hooks": {
-  // The core plugin's guard keeps the blind agents to what their prompts allow.
+  // The guard keeps the blind agents to what their prompts allow.
   // Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds
   //      each to its prompt's reads (audit W-08); off is for mending the guard itself.
   "blindness": true,
@@ -1609,5 +1665,102 @@ The client's board, which shows each story, its status, and its acceptance lines
     // Open questions the client answers, as updates on their stories.
     "clientQuestions": true
   }
+}
+```
+
+## features
+
+Each feature's switch: "auto", "on", or "off". `npx wf features` prints each, on or off, and why; the guard, the docs system, the tracks, and setup have no switch.
+
+```jsonc
+// Why: A project turns off what it does not use, and nothing left on still asks for it; auto keeps
+//      what the plugins already chose, so an upgrade changes nothing until a switch is set.
+"features": {
+  // The code review: wf scan and wf ledger, the code-review-ledger skill, the blind code-reviewer,
+  // the standards and language rubrics, and the reviewed gate.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "review": "auto",
+
+  // Synthetic test data: wf testdata, the design-test-data skill, the blind test-data-designer, its
+  // docs, and the checksProven gate.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "testdata": "auto",
+
+  // Design frames: wf design and the design-frames skill.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "design": "auto",
+
+  // The screen check: wf screens, the screen-review skill, the blind screen-reader, and the
+  // screenGate gate. auto: on when screens.scope is set. Needs design, app.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "screens": "auto",
+
+  // The app driver: wf app, wf try, wf disk, and the app-testing, web-app-testing, and disk-check
+  // skills.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "app": "auto",
+
+  // End-to-end tests: the e2e-test skill and the blind e2e-tester. Needs testdata, app, review.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "e2e": "auto",
+
+  // Releases: wf release, the release skill, and releasing.md.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "release": "auto",
+
+  // The team server: wf team, and ask pages and questions shared through it. auto: on when
+  // teamServer.url is set. Off sends nothing to the team server.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "team": "auto",
+
+  // The client's board: wf board, its sync workflow, board-feedback, and feedback-reader. auto: on
+  // when board.boardId is set. Off sends nothing to the board.
+  //   "auto": on while the wf plugin is enabled, or for the board, the team server, and the screen
+  //           check, while their setting is set
+  //   "on": on, whatever is installed or set
+  //   "off": off: its commands refuse, its gates and checks skip, its skills stop at their first
+  //          step and are denied in Claude Code, its docs and lines are left out, and nothing goes
+  //          to the team server or the board
+  "board": "auto"
 }
 ```

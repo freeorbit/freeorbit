@@ -8,10 +8,10 @@ Claude Code and OpenCode use the same project instructions, skills, and agent pr
 | What | Canonical source | Compatibility layer |
 | --- | --- | --- |
 | Project instructions | `AGENTS.md` | `CLAUDE.md` imports it with `@AGENTS.md`. OpenCode discovers it directly. |
-| Skills and supporting scripts | The kit's plugins, and `.claude/skills/` for the project's own | Claude Code loads the kit as plugins and `.claude/skills/` directly. OpenCode reads both through the `skills` paths in `opencode.json`. Do not copy skills to `.opencode/skills/`. |
-| Subagents | The kit's plugins, and `.claude/agents/` for the project's own | `npx wf ai:sync` generates native OpenCode agents in `.opencode/agents/` from both. |
+| Skills and supporting scripts | The kit's `wf` plugin, and `.claude/skills/` for the project's own | Claude Code loads the kit as one plugin, `wf`, and `.claude/skills/` directly. OpenCode reads both through the `skills` paths in `opencode.json`. Do not copy skills to `.opencode/skills/`. |
+| Subagents | The kit's `wf` plugin, and `.claude/agents/` for the project's own | `npx wf ai:sync` generates native OpenCode agents in `.opencode/agents/` from both. |
 | Slash commands | A skill with `disable-model-invocation: true` | `npx wf ai:sync` generates a wrapper in `.opencode/commands/` that loads it. |
-| Codex skills | The kit's plugins | With `codex` in `ai.tools`, `npx wf ai:sync` writes a stub per kit skill in `.agents/skills/`, naming the kit's own file. The project's own skills there stay. |
+| Codex skills | The kit's `wf` plugin | With `codex` in `ai.tools`, `npx wf ai:sync` writes a stub per kit skill in `.agents/skills/`, naming the kit's own file. The project's own skills there stay. |
 | Settings, permissions, hooks, and model providers | Tool-specific configuration | Keep these native; their schemas and behavior are not interchangeable. |
 | Current task handoff | Written from the current conversation | `.cache/agent-handoff.md` is local and gitignored. |
 
@@ -26,11 +26,11 @@ Codex's stubs are committed the same way, and only for a team with `codex` in `a
 
 `ai:sync` is the kit's `wf ai:sync`. It also removes a generated file whose source is gone, and stops on a hand-written file it would replace. It refuses an agent defined both in `.claude/agents/` and in the kit, because Claude Code would quietly prefer the project copy. `ai:check` fails on any of these without writing.
 
-OpenCode runs no hooks, so the core plugin's guard does not run there. In Claude Code it holds each blind agent to the files, folders, and commands it may use; in OpenCode an agent's prompt and its tool list are its limits, with the secret deny rules. SECURITY.md says so.
+OpenCode runs no hooks, so the kit's guard does not run there. In Claude Code it holds each blind agent to the files, folders, and commands it may use; in OpenCode an agent's prompt and its tool list are its limits, with the secret deny rules. SECURITY.md says so.
 
 Generated agents deny every action they do not list, and OpenCode applies the last matching rule. So the adapter repeats OpenCode's `.env` read rules after the read allow, and an agent cannot read outside the repo. A workflow that hands an agent files writes them inside the repo, such as `.cache/review-scan/` for the review scanners.
 
-Canonical agents use `name`, `description`, `model: inherit`, and a comma-separated `tools` list. The generator requires the filename and `name` to match. It rejects unknown frontmatter fields, fixed models, and unmapped tools rather than silently dropping behavior. A new field or tool needs an explicit mapping in the kit's `lib/setup/ai.mjs`.
+Canonical agents use `name`, `description`, `model: inherit`, and a comma-separated `tools` list. The generator requires the filename and `name` to match. It rejects unknown frontmatter fields, fixed models, and unmapped tools rather than silently dropping behavior. A new field or tool needs an explicit mapping in the kit's `features/setup/lib/ai.mjs`.
 
 ## The workflow kit
 
@@ -39,7 +39,7 @@ The workflow comes from the `freeorbit-workflow` kit, a public MIT repo installe
 | Who | Gets the kit from |
 | --- | --- |
 | `pnpm` scripts, git hooks, CI | `node_modules/freeorbit-workflow`, through the `wf` command |
-| Claude Code | The kit's plugins, from the marketplace in the committed `.claude/settings.json`, at the same tag |
+| Claude Code | The kit's `wf` plugin, from the marketplace in the committed `.claude/settings.json`, at the same tag |
 | OpenCode | The `skills` path in the committed `opencode.json` |
 
 - **Settings.** `.workflow/config.json` holds the project's paths, areas, scopes, loose docs, scans, and extensions. `npx wf config` prints every setting over the kit's defaults, and [config.md](config.md) says what each does and why.
@@ -49,8 +49,8 @@ The workflow comes from the `freeorbit-workflow` kit, a public MIT repo installe
 - **CI.** The repo is public, so `pnpm install` fetches the kit with no key. No CI job runs a kit command yet.
 <!-- /wf:local ci -->
 - **A new version** is a new tag in the kit. Change the tag in `package.json` and `.claude/settings.json` together, then run `pnpm install`.
-  - Claude Code keeps the old plugins until the marketplace is added again at the new tag: `claude plugin marketplace add "freeorbit/freeorbit-workflow#<tag>" --scope project`, then `claude plugin update <plugin>@freeorbit-workflow --scope project` for each installed plugin, and `claude plugin install` for each one turned on but missing. Changing the `ref` alone does not update them.
-  - Then run `npx wf doctor`. It reads the plugins Claude Code installed for this project, and names each one missing or at another version, with the command that fixes it.
+  - Claude Code keeps the old version until the marketplace is added again at the new tag: `claude plugin marketplace add "freeorbit/freeorbit-workflow#<tag>" --scope project`, then `claude plugin update wf@freeorbit-workflow --scope project`.
+  - Then run `npx wf doctor`. It reads the plugin Claude Code installed for this project, and names it when it is missing or at another version, with the command that fixes it.
 
 ## Skills and commands
 
@@ -69,6 +69,7 @@ Other skills do not need command wrappers.
 Claude Code runs the same plugins, skills, and hooks wherever it runs: in a terminal, in Claude's desktop app, or in an agent IDE such as Orca, which runs the `claude` CLI in its own terminals and worktrees.
 
 - **Ask pages** open with `npx wf ask open <id>`, where the person looks: the desktop app's browser pane, a tab of Orca's browser for the worktree, or the system's browser. `ask.open` forces one, or `print` opens none, not even the pane: the agent gives the person the address.
+  - A person sets `ask.open`, `ask.notify`, and `ask.remind` for themself, where the project leaves them out, in `~/.config/freeorbit-workflow/config.json`.
 - **Waiting.** In Orca, an agent waiting on an ask page also puts the unread dot on its workspace.
 - **Branches.** A branch the harness named, such as `claude/…` or an Orca workspace's, is renamed to `<scope>/<slug>` before its first push; the push hook says so.
 

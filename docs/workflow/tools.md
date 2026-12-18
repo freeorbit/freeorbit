@@ -17,7 +17,7 @@ Need is `required` for building and checking, `review` for the code review, or `
 
 ### The kit's
 
-What the workflow kit's own commands call. A plugin the project does not use needs none of its tools.
+What the workflow kit's own commands call. A feature the project has off needs none of its tools.
 
 | Tool | What it is for | Need | Runs on | Without it |
 | --- | --- | --- | --- | --- |
@@ -25,8 +25,8 @@ What the workflow kit's own commands call. A plugin the project does not use nee
 | `git` | The repo. `wf doc:check` reads its file list, and the hooks and reviews read its history. On Windows, Git for Windows, whose `sh` runs the project's commands and the hooks. | required | all | The docs check stops. |
 | `python3` | Python 3.10 or later: the review ledger and its scans, and their tests. On Windows it is the `py` launcher. | required | all | `wf ledger` and `wf scan` stop. |
 | `gh` | Pull requests, squash merges, `wf github`, and `wf signoffs` reading a pull request and confirming an admin's bypass. | optional | all | Open and merge pull requests on the website. |
-| `chromium` | The design plugin and the web driver: draws frames to PNG, checks them, and runs the web app. Chrome counts, in macOS's Applications too, and on Windows Chrome or Edge. | required | all | No frame renders; set `design.browser` to a browser's program. |
-| `magick` | ImageMagick 7: the design plugin's question sheets, and the screen review's contact sheets and crops. On Windows its `magick.exe`, on the PATH or under Program Files. | optional | all | No sheet is made; read the pictures one at a time. |
+| `chromium` | Design frames and the web driver: draws frames to PNG, checks them, and runs the web app. Chrome counts, in macOS's Applications too, and on Windows Chrome or Edge. | required | all | No frame renders; set `design.browser` to a browser's program. |
+| `magick` | ImageMagick 7: design's question sheets, and the screen review's contact sheets and crops. On Windows its `magick.exe`, on the PATH or under Program Files. | optional | all | No sheet is made; read the pictures one at a time. |
 | `systemd-run` | `wf app`: starts the servers and the app as user units, under a memory cap. | optional | linux | `wf app` runs them as process groups instead, or on Windows process trees, with the time limit and no memory cap, as on macOS. |
 | `kwin_wayland` | A screen run set to `virtual` (`screens.runs`): each app on its own virtual display. | optional | linux | One app at a time, on the user's screen. A web app's run is headless and needs none. |
 | `sqlite3` | `wf app db` on a SQLite database in the throwaway data. | optional | all | Read the database with another tool. |
@@ -97,11 +97,11 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 
 ## Linux only
 
-The kit's commands below work with more on Linux, and what they do elsewhere. CI runs the tests and `scripts/smoke.mjs` on Linux, macOS, and Windows.
+The kit's commands below work with more on Linux, and what they do elsewhere. CI runs the tests and `dev/smoke.mjs` on Linux, macOS, and Windows.
 
 - **Agent app testing.** `npx wf app` uses `systemd-run` for its memory cap where it can. On macOS, or without a user systemd, it runs each server and the browser as a process group, and on Windows as a process tree, with the time limit and no memory cap.
 - **The screen review.** `npx wf screens` drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames. Virtual displays, for an app with a window, are KWin's, on Linux.
-- **A tauri app** runs on Linux and macOS. On Windows `wf app`, `screens`, and `try` run a web app, as `docs/design/windows.md` in the kit says.
+- **A tauri app** runs on Linux and macOS. On Windows `wf app`, `screens`, and `try` run a web app, as `docs/platforms/windows.md` in the kit says.
 - **The disk check.** `npx wf disk` uses `pgrep` and `systemctl` to see a running build and test app, and on Windows `tasklist`.
 
 <!-- wf:local linux -->

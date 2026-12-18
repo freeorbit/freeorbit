@@ -80,7 +80,6 @@ Acceptance:
 - Acceptance is testable. "Given / when / then" or a plain checklist both work.
 - Each acceptance line is a check with an ID by its place: the story's ID, a dot, and the line's number in the list. A test cites the line it proves.
   - Add a new line last, and leave one taken out as `- Removed (<date>).`, so no other line's ID moves.
-  - The client reads the lines on the board, so a line holds no date and no decision ID. When a line is added or changed, the note goes in the area's `story-changes.md`.
 - `Risk: high (<why>)` at the end of a line marks one about money, privacy, irreversible steps, outside input, evidence, or workspaces, so its test data gets edge cases.
   - A story whose every line is high takes the tag once, on a line of its own before Acceptance. No tag is low.
 <!-- wf:local story-rules -->
@@ -94,11 +93,10 @@ Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes i
 
 ## Plan docs
 
-An area may have a plan doc for the work that is not a story: research, rounds of questions with a domain expert, a trial, the architecture. It may have several, one for each piece of such work, such as a move to another host. Start one from the kit's `templates/plan.md`.
+An area may have a plan doc for the work that is not a story: research, rounds of questions with a domain expert, a trial, the architecture. It may have several, one for each piece of such work, such as a move to another host. Start one from the kit's `features/docs/templates/plan.md`.
 
 - **Only work that is not a story.** A step leaves behind knowledge, a decision, or a tool. What a person can check by using the product is a story, built in the order the build order gives, and never repeated as a step.
 - **It ends where the build order takes over.** A phase that would be "build these stories" is left out; a step that unblocks a story names it under Unblocks.
-- **Shown to the client.** With `board.workItems.plans` listing it, each phase and step is a work item on the client's board, apart from the stories. `npx wf doc:check` checks its shape. An area with several lists them by key, and each shows as its own group, named by its `# <Title>: plan` heading.
 
 ```markdown
 ## Phase 1. Understand the documents
@@ -166,12 +164,14 @@ Where each note goes is the table in [AGENTS.md](../../AGENTS.md).
 ```
 
 - **ID.** `Q-NNN`, one counter across the open and resolved logs, never reused.
-- **Needs.** The role that answers it, from `roles`, or `client`, which the client's board asks on its story's item. A row under a chunk's heading is an open sign-off for `npx wf signoffs` until it moves out, except a `client` one, which never holds a merge.
+- **Needs.** The role that answers it, from `roles`, or `client`, which the client's board asks on its story's item. A row under a chunk's heading is an open sign-off for that chunk's branch in `npx wf signoffs` until it moves out, except a `client` one, which never holds a merge.
 - **From.** Who raised it: a role, `client (<channel>)`, or `team (<channel>)` for a teammate's comment on a board.
 - **Story.** The story IDs it touches, work items' IDs such as `W-APP-07`, or `none`. **Raised** is the date.
-- **Detail.** The Question cell is one short sentence. More goes in one bullet per ID under the table, `- **Q-012.** ...`, with sub-bullets if needed.
+- **Detail.** The Question cell is one short sentence. More goes in one bullet per ID under the table, `- **Q-012.** ...`, with sub-bullets if needed. A question left for later on an ask page says where: `Asked on the ask page <page>, question <id>.`, which `npx wf ask record` writes and reads, so it records none twice.
 - **Revisit.** An untied question blocks nothing, so its detail says when to ask it again: a `Revisit when: ...` line on its bullet or a sub-bullet, or `--revisit "<when>"` on `npx wf question add`. `npx wf doc:facts status` lists each trigger for chunk start and the code review, and names the untied questions with none.
-- **Answered.** In the same pass, the answer goes in the decisions log, and `npx wf question resolve <ID> "<D-IDs or none: why>"` moves the row to the resolved log with the date. Nothing ticked stays in the open log, and `npx wf doc:check` fails one.
+  - A trigger that is a day, `Revisit when: on <YYYY-MM-DD>`, as an ask page's "Ask again" writes it for a question no chunk holds, is noted by `npx wf doc:check` once the day has come.
+  - `npx wf question ask <Q-ID> ...` asks open questions again on an ask page, each as it was asked.
+- **Answered.** In the same pass, the answer goes in the decisions log, and `npx wf question resolve <ID> "<D-IDs or none: why>"` moves the row to the resolved log with the date, and any answers brought in from a team server with it, under the row. Nothing ticked stays in the open log, and `npx wf doc:check` fails one.
 - Do not record a tech stack, a library, or an architecture boundary as a decision before Step 3 of that area.
 
 ## Architecture

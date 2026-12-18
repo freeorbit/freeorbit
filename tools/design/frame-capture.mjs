@@ -15,7 +15,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { designPaths, frameFiles } from "freeorbit-workflow/lib/design/frames.mjs";
+import { designPaths, frameFiles } from "freeorbit-workflow/features/design/lib/frames.mjs";
 
 import { scopedName } from "./kit-css.mjs";
 

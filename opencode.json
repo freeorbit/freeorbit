@@ -1,12 +1,29 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "skills": [
-    "node_modules/freeorbit-workflow/plugins/core/skills",
-    "node_modules/freeorbit-workflow/plugins/review/skills",
-    "node_modules/freeorbit-workflow/plugins/testdata/skills",
-    "node_modules/freeorbit-workflow/plugins/design/skills",
-    "node_modules/freeorbit-workflow/plugins/stack-tauri-rust/skills",
-    "node_modules/freeorbit-workflow/plugins/e2e/skills",
-    "node_modules/freeorbit-workflow/plugins/release/skills"
+    "node_modules/freeorbit-workflow/features/app/skills",
+    "node_modules/freeorbit-workflow/features/ask/skills",
+    "node_modules/freeorbit-workflow/features/board/skills",
+    "node_modules/freeorbit-workflow/features/design/skills",
+    "node_modules/freeorbit-workflow/features/docs/skills",
+    "node_modules/freeorbit-workflow/features/e2e/skills",
+    "node_modules/freeorbit-workflow/features/git/skills",
+    "node_modules/freeorbit-workflow/features/release/skills",
+    "node_modules/freeorbit-workflow/features/review/skills",
+    "node_modules/freeorbit-workflow/features/screens/skills",
+    "node_modules/freeorbit-workflow/features/setup/skills",
+    "node_modules/freeorbit-workflow/features/testdata/skills"
+  ],
+  "permissions": [
+    {
+      "action": "skill",
+      "resource": "web-app-testing",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "board-feedback",
+      "effect": "deny"
+    }
   ]
 }

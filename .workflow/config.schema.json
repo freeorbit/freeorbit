@@ -445,7 +445,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"chunkScope\":\"high\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata feature runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"chunkScope\":\"high\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -704,7 +704,7 @@
         },
         "languages": {
           "type": "object",
-          "description": "Each language the code is in, such as rust, typescript, react, or bicep, with the globs of its files. wf docs sync writes each one's rubric; a review's passes read those its scope touches. wf docs languages suggests them. Default: {}.",
+          "description": "Each language the code is in, such as rust, typescript, react, bicep, or terraform, with the globs of its files. wf docs sync writes each one's rubric; a review's passes read those its scope touches. wf docs languages suggests them. Default: {}.",
           "default": {},
           "additionalProperties": true
         },
@@ -740,7 +740,7 @@
         },
         "webDomains": {
           "type": "array",
-          "description": "The hosts the reviewer's web fetches and searches may reach; the core plugin's guard holds it, and a search names them in allowed_domains. Empty means the guard's own list. Default: [].",
+          "description": "The hosts the reviewer's web fetches and searches may reach; the guard holds it, and a search names them in allowed_domains. Empty means the guard's own list. Default: [].",
           "default": []
         },
         "depFiles": {
@@ -887,12 +887,12 @@
         },
         "notify": {
           "type": "boolean",
-          "description": "Whether wf ask wait shows a desktop notification when an agent starts waiting on an ask page, through the ask-pages server; on by default where the machine has a notifier. Default: true. Why: The person often keeps the browser on another screen, or the pane tucked in the sidebar, and missed that the chat was waiting on a page until they read the whole reply (2026-11-17); a page's own notifications only worked once turned on, and only while a page was open.",
+          "description": "Whether wf ask wait shows a desktop notification when an agent starts waiting on an ask page, through the ask-pages server; on by default where the machine has a notifier. A person may set it for themself in ~/.config/freeorbit-workflow/config.json, where the project leaves it out. Default: true. Why: The person often keeps the browser on another screen, or the pane tucked in the sidebar, and missed that the chat was waiting on a page until they read the whole reply (2026-11-17); a page's own notifications only worked once turned on, and only while a page was open.",
           "default": true
         },
         "remind": {
           "type": "number",
-          "description": "Minutes after which a page an agent still waits on is told once more; 0 for never. Default: 10. Why: Ten minutes is long enough that a person answering is not interrupted, and short enough that a page missed the first time does not hold a chunk for an hour.",
+          "description": "Minutes after which a page an agent still waits on is told once more; 0 for never. A person may set it for themself in ~/.config/freeorbit-workflow/config.json, where the project leaves it out. Default: 10. Why: Ten minutes is long enough that a person answering is not interrupted, and short enough that a page missed the first time does not hold a chunk for an hour.",
           "default": 10
         },
         "keep": {
@@ -902,7 +902,7 @@
         },
         "open": {
           "type": "string",
-          "description": "Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's desktop pane, or the system's browser), or one of them always, or print to open nothing, not even Claude's browser pane, and give the person the address. One of: \"auto\" Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the system's browser; \"pane\" the agent opens it in Claude's desktop app's browser pane; \"orca\" a tab in Orca's built-in browser, for this worktree; \"system\" the system's default browser; \"print\" nothing opens, not even the browser pane; the address is printed for the person. Default: \"auto\". Why: A developer using Orca runs Claude Code in Orca's terminals, with no desktop browser pane, and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one skill step opens the page wherever the person is.",
+          "description": "Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's desktop pane, or the system's browser), or one of them always, or print to open nothing, not even Claude's browser pane, and give the person the address. A person may set it for themself in ~/.config/freeorbit-workflow/config.json, where the project leaves it out. One of: \"auto\" Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the system's browser; \"pane\" the agent opens it in Claude's desktop app's browser pane; \"orca\" a tab in Orca's built-in browser, for this worktree; \"system\" the system's default browser; \"print\" nothing opens, not even the browser pane; the address is printed for the person. Default: \"auto\". Why: A developer using Orca runs Claude Code in Orca's terminals, with no desktop browser pane, and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one skill step opens the page wherever the person is.",
           "default": "auto",
           "enum": [
             "auto",
@@ -917,7 +917,7 @@
     },
     "teamServer": {
       "type": "object",
-      "description": "A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit). Default: {\"url\":\"\",\"project\":\"\",\"tokenEnv\":\"WF_TEAM_TOKEN\"}.",
+      "description": "A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/features/team-server.md in the kit). Default: {\"url\":\"\",\"project\":\"\",\"tokenEnv\":\"WF_TEAM_TOKEN\"}.",
       "default": {
         "url": "",
         "project": "",
@@ -944,13 +944,23 @@
     },
     "design": {
       "type": "object",
-      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"built\":\"docs/design/built\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
+      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"built\":\"docs/design/built\",\"samePicture\":{\"frames\":{\"hardMax\":100,\"softMax\":1500},\"built\":{\"hardMax\":100,\"softMax\":1500}},\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
       "default": {
         "source": "html",
         "doc": "docs/design/frames.md",
         "frames": "docs/design/frames",
         "review": "docs/design/review",
         "built": "docs/design/built",
+        "samePicture": {
+          "frames": {
+            "hardMax": 100,
+            "softMax": 1500
+          },
+          "built": {
+            "hardMax": 100,
+            "softMax": 1500
+          }
+        },
         "shared": "shared",
         "screens": "design/screens.md",
         "size": [
@@ -1006,6 +1016,65 @@
           "type": "string",
           "description": "The built app's Default picture of each screen, as <built>/<area>/<screen>.png. wf screens --accept copies them while the board shows screenshots, and they are committed so CI's board sync uploads them. Default: \"docs/design/built\".",
           "default": "docs/design/built"
+        },
+        "samePicture": {
+          "type": "object",
+          "description": "How far a picture drawn again may be from the kept one and still keep its file, in 4x4 blocks: frames for wf design render, built for the app's pictures wf screens --accept copies. Default: {\"frames\":{\"hardMax\":100,\"softMax\":1500},\"built\":{\"hardMax\":100,\"softMax\":1500}}. Why: Chromium draws letters a little differently on each machine, so a picture drawn on another computer differs in every line of text; compared in 4x4 blocks, 133 frames redrawn from unchanged sources stayed at or under 73 hard blocks and 834 soft ones (2026-12-17), and a 60x50 button is about 190. A project whose pictures still churn raises its limits.",
+          "default": {
+            "frames": {
+              "hardMax": 100,
+              "softMax": 1500
+            },
+            "built": {
+              "hardMax": 100,
+              "softMax": 1500
+            }
+          },
+          "properties": {
+            "frames": {
+              "type": "object",
+              "description": "A frame redrawn from sources git says are unchanged keeps its PNG within these. Default: {\"hardMax\":100,\"softMax\":1500}.",
+              "default": {
+                "hardMax": 100,
+                "softMax": 1500
+              },
+              "properties": {
+                "hardMax": {
+                  "type": "number",
+                  "description": "The most blocks with a channel's mean off by more than 32, or a row or column of the block by more than 96, a moved or added thing or a line, a frame may have and keep its PNG. Default: 100.",
+                  "default": 100
+                },
+                "softMax": {
+                  "type": "number",
+                  "description": "The most blocks with a channel's mean off by more than 12, a quiet recolour, a frame may have and keep its PNG. Default: 1500.",
+                  "default": 1500
+                }
+              },
+              "additionalProperties": false
+            },
+            "built": {
+              "type": "object",
+              "description": "An app's picture shot again keeps the one in design.built within these; nothing tells whether the app changed, so they alone decide. Default: {\"hardMax\":100,\"softMax\":1500}.",
+              "default": {
+                "hardMax": 100,
+                "softMax": 1500
+              },
+              "properties": {
+                "hardMax": {
+                  "type": "number",
+                  "description": "The most blocks with a channel's mean off by more than 32, or a row or column of the block by more than 96, an app's picture may have and keep the built one. Default: 100.",
+                  "default": 100
+                },
+                "softMax": {
+                  "type": "number",
+                  "description": "The most blocks with a channel's mean off by more than 12 an app's picture may have and keep the built one. Default: 1500.",
+                  "default": 1500
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         },
         "shared": {
           "type": "string",
@@ -1827,15 +1896,19 @@
     },
     "github": {
       "type": "object",
-      "description": "What GitHub holds: the plan, the files wf github sync writes, and the ruleset it prints. Default: {\"plan\":\"free\",\"public\":false,\"prTemplate\":false,\"issueTemplates\":false,\"codeowners\":false,\"checkWorkflow\":false,\"dependabot\":false,\"check\":{\"command\":\"\",\"setup\":[],\"timeout\":20,\"groups\":{}},\"adminBypass\":false}.",
+      "description": "What GitHub holds: the plan, the files wf github sync writes, and the ruleset it prints. Default: {\"plan\":\"free\",\"public\":false,\"repo\":\"\",\"prTemplate\":false,\"issueTemplates\":false,\"codeowners\":false,\"checkWorkflow\":false,\"dependabot\":false,\"blankIssues\":false,\"discussions\":false,\"labels\":[],\"check\":{\"command\":\"\",\"setup\":[],\"timeout\":20,\"groups\":{}},\"adminBypass\":false}.",
       "default": {
         "plan": "free",
         "public": false,
+        "repo": "",
         "prTemplate": false,
         "issueTemplates": false,
         "codeowners": false,
         "checkWorkflow": false,
         "dependabot": false,
+        "blankIssues": false,
+        "discussions": false,
+        "labels": [],
         "check": {
           "command": "",
           "setup": [],
@@ -1855,6 +1928,11 @@
           "description": "Whether the repository is public, which also lets a free plan hold rulesets. Default: false.",
           "default": false
         },
+        "repo": {
+          "type": "string",
+          "description": "The repository as owner/name, such as \"freeorbit/freeorbit\", which the issue forms' links to Discussions and private security reports point at, and wf github labels changes. Default: \"\".",
+          "default": ""
+        },
         "prTemplate": {
           "type": "boolean",
           "description": "Write the pull request template, with its sign-off lines. Default: false.",
@@ -1862,7 +1940,7 @@
         },
         "issueTemplates": {
           "type": "boolean",
-          "description": "Write the issue templates. Default: false.",
+          "description": "Write the issue forms, a story and a bug, each with the areas to pick from, and the issue chooser's config.yml unless the project wrote its own; on a public repository, turn on private vulnerability reporting, which its security link opens. Default: false.",
           "default": false
         },
         "codeowners": {
@@ -1879,6 +1957,21 @@
           "type": "boolean",
           "description": "Write the Dependabot config. Default: false.",
           "default": false
+        },
+        "blankIssues": {
+          "type": "boolean",
+          "description": "Let someone open a blank issue beside the forms. Default: false. Why: Off: a form asks for what someone needs to act on an issue, such as the steps and the story it breaks, which a blank issue skips.",
+          "default": false
+        },
+        "discussions": {
+          "type": "boolean",
+          "description": "Link the repository's Discussions from the issue chooser, for questions; turn Discussions on in the repository's settings first. Default: false.",
+          "default": false
+        },
+        "labels": {
+          "type": "array",
+          "description": "Labels wf github labels makes besides the issue forms' bug and story: { name, color, description? }, such as { \"name\": \"data\", \"color\": \"0e8a16\", \"description\": \"Wrong or missing data\" }; a name here wins over the forms'. Default: [].",
+          "default": []
         },
         "check": {
           "type": "object",
@@ -2139,7 +2232,7 @@
       "properties": {
         "blindness": {
           "type": "boolean",
-          "description": "The core plugin's guard keeps the blind agents to what their prompts allow. Default: true. Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds each to its prompt's reads (audit W-08); off is for mending the guard itself.",
+          "description": "The guard keeps the blind agents to what their prompts allow. Default: true. Why: A blind agent's finding counts only if it did not see what it judges, so the guard holds each to its prompt's reads (audit W-08); off is for mending the guard itself.",
           "default": true
         },
         "chain": {
@@ -2215,7 +2308,7 @@
     },
     "extensions": {
       "type": "array",
-      "description": "The project's own modules that add doc:check checks and doc:facts lines: each exports checks(context) and status(context). Default: [].",
+      "description": "The project's own modules that add doc:check checks and doc:facts lines, each a path from the project root, inside it: each exports checks(context) and status(context). Default: [].",
       "default": []
     },
     "board": {
@@ -2737,6 +2830,114 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "features": {
+      "type": "object",
+      "description": "Each feature's switch: \"auto\", \"on\", or \"off\". `npx wf features` prints each, on or off, and why; the guard, the docs system, the tracks, and setup have no switch. Default: {\"review\":\"auto\",\"testdata\":\"auto\",\"design\":\"auto\",\"screens\":\"auto\",\"app\":\"auto\",\"e2e\":\"auto\",\"release\":\"auto\",\"team\":\"auto\",\"board\":\"auto\"}. Why: A project turns off what it does not use, and nothing left on still asks for it; auto keeps what the plugins already chose, so an upgrade changes nothing until a switch is set.",
+      "default": {
+        "review": "auto",
+        "testdata": "auto",
+        "design": "auto",
+        "screens": "auto",
+        "app": "auto",
+        "e2e": "auto",
+        "release": "auto",
+        "team": "auto",
+        "board": "auto"
+      },
+      "properties": {
+        "review": {
+          "type": "string",
+          "description": "The code review: wf scan and wf ledger, the code-review-ledger skill, the blind code-reviewer, the standards and language rubrics, and the reviewed gate. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "testdata": {
+          "type": "string",
+          "description": "Synthetic test data: wf testdata, the design-test-data skill, the blind test-data-designer, its docs, and the checksProven gate. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "design": {
+          "type": "string",
+          "description": "Design frames: wf design and the design-frames skill. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "screens": {
+          "type": "string",
+          "description": "The screen check: wf screens, the screen-review skill, the blind screen-reader, and the screenGate gate. auto: on when screens.scope is set. Needs design, app. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "app": {
+          "type": "string",
+          "description": "The app driver: wf app, wf try, wf disk, and the app-testing, web-app-testing, and disk-check skills. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "e2e": {
+          "type": "string",
+          "description": "End-to-end tests: the e2e-test skill and the blind e2e-tester. Needs testdata, app, review. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "release": {
+          "type": "string",
+          "description": "Releases: wf release, the release skill, and releasing.md. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "team": {
+          "type": "string",
+          "description": "The team server: wf team, and ask pages and questions shared through it. auto: on when teamServer.url is set. Off sends nothing to the team server. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        },
+        "board": {
+          "type": "string",
+          "description": "The client's board: wf board, its sync workflow, board-feedback, and feedback-reader. auto: on when board.boardId is set. Off sends nothing to the board. One of: \"auto\" on while the wf plugin is enabled, or for the board, the team server, and the screen check, while their setting is set; \"on\" on, whatever is installed or set; \"off\" off: its commands refuse, its gates and checks skip, its skills stop at their first step and are denied in Claude Code, its docs and lines are left out, and nothing goes to the team server or the board. Default: \"auto\".",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
         }
       },
       "additionalProperties": false

@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { allScreens, parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
+import { allScreens, parseReach } from "freeorbit-workflow/features/docs/lib/screens.mjs";
 
 import { placeOf } from "../design/screen-scope.mjs";
 import { groupScenarios } from "./picker.mjs";

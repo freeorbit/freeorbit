@@ -21,7 +21,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { designPaths, frameFiles } from "freeorbit-workflow/lib/design/frames.mjs";
+import { designPaths, frameFiles } from "freeorbit-workflow/features/design/lib/frames.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const ALLOW = JSON.parse(readFileSync(join(import.meta.dirname, "controls-allow.json"), "utf8"));

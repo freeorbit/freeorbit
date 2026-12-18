@@ -7,7 +7,7 @@ How the pieces of the workflow kit fit together, for a person or an agent new to
 
 The kit has three parts that work on one project repo:
 
-- **The plugins.** Skills, blind agents, and a guard hook for Claude Code, also shared with OpenCode. They hold the judgement: when to ask, how to review, how to draw a frame.
+- **The plugin.** One, `wf`: skills, blind agents, and a guard hook for Claude Code, also shared with OpenCode. They hold the judgement: when to ask, how to review, how to draw a frame.
 - **The `wf` command.** `npx wf ...`, installed as the `freeorbit-workflow` package and pinned to a tag. It holds the facts and the mechanics: checks, logs, the next ID, the app driver, GitHub files, and the client board.
 - **The docs.** `wf docs sync` writes the workflow docs, this one included, into `docs/workflow/`, and `AGENTS.md` and `CLAUDE.md` into the root. The project's own parts sit between `wf:local` markers and survive each sync.
 
@@ -49,17 +49,20 @@ flowchart LR
 - The skills call `wf` for anything that can be counted or checked, so a model judges facts instead of re-deriving them.
 - A blind agent sees only what its prompt allows, so its finding is not shaped by the code or the frame it checks. In Claude Code the guard hook enforces that; OpenCode runs no hooks, so there its prompt is the limit.
 
-## The plugins
+## The plugin and its features
 
-| Plugin | What it adds | Detail |
+One Claude Code plugin, `wf`, holds every skill, blind agent, and the guard; each skill is `/wf:<skill>`. A project turns off what it does not use with `features` in `.workflow/config.json`, as `npx wf features` shows.
+
+| Feature | What it adds | Detail |
 | --- | --- | --- |
-| core | The guard, the ask-page, commit, pull-request, doc-find, handoff, handoff-resume, workflow-init, workflow-doctor, and board-feedback skills, and the `feedback-reader` agent | [ai-tools.md](ai-tools.md), [branches.md](branches.md) |
+| Always on | The guard, ask pages, and the commit, pull-request, doc-find, handoff, handoff-resume, workflow-init, workflow-doctor, and ask-page skills | [ai-tools.md](ai-tools.md), [branches.md](branches.md) |
 | review | The `code-review-ledger` skill and the read-only `code-reviewer` agent, with the findings ledger | [code-standards.md](code-standards.md), [performance-standards.md](performance-standards.md), [data-standards.md](data-standards.md) |
-| design | Frames as HTML or exported PNG, their review pictures, and the screen review with the `screen-reader` agent | [four-steps.md](four-steps.md#step-2-design-frames) |
+| design, screens | Frames as HTML or exported PNG, their review pictures, and the screen review with the `screen-reader` agent | [four-steps.md](four-steps.md#step-2-design-frames) |
 | testdata | The `test-data-designer` agent and a seeded generator, so development never uses real personal data | [test-data-process.md](test-data-process.md) |
 | e2e | The `e2e-tester` agent, which follows the stories through the running app | [test-data-process.md](test-data-process.md) |
-| stack-web, stack-tauri-rust | How `wf app` drives a web app, with the `web-app-testing` skill, or a Tauri and Rust app, with `app-testing` and `disk-check` for Rust build leftovers | [tools.md](tools.md) |
+| app | How `wf app` drives a web app, with the `web-app-testing` skill, or a Tauri and Rust app, with `app-testing` and `disk-check` for Rust build leftovers | [tools.md](tools.md) |
 | release | The release skill and the project's release commands | [releasing.md](releasing.md) |
+| team, board | The team server, and the client's board with the `board-feedback` skill and `feedback-reader` agent | [asking.md](asking.md) |
 
 ## An area's four steps
 
@@ -100,24 +103,6 @@ flowchart TD
 - `wf signoffs` keeps a merge waiting while a question under the chunk's heading has no answer from its role.
 - The chunk's row moves to the done list with a "For the client" sentence, which the board posts once its stories are built.
 
-## The client board
-
-The board shows the stories one way, from the repo to monday.com. The repo stays the source of truth, and the client's say comes back as open questions.
-
-```mermaid
-flowchart LR
-  repoDocs["Stories, done list, screens.md, built pictures"] --> boardSync["wf board sync, from CI"]
-  boardSync --> item["One item per story"]
-  item --> comment["The client comments"]
-  comment --> feedback["wf board feedback"]
-  feedback --> triage["board-feedback skill: a Q-ID in open-questions.md"]
-  triage --> reply["wf board reply: Orbit says it was logged"]
-  triage --> repoDocs
-```
-
-- Build status is the repo's, and the last label is Built. Client review belongs to the people and is never synced.
-- The token is a person's own. CI reads it from the `board` GitHub Environment, limited to `main`, and a local run reads it from the environment or a gitignored `.env`.
-- `board.show` switches each extra on or off: delivery notes, frames, built screens, and client questions.
 
 ## Where things are kept
 
@@ -138,10 +123,9 @@ flowchart LR
 
 | Moment | Commands |
 | --- | --- |
-| Setting up | `wf init`, `wf doctor`, `wf tools`, `wf hooks install`, `wf docs sync`, `wf ai:sync`, `wf github sync` |
+| Setting up | `wf init`, `wf doctor`, `wf tools`, `wf hooks install`, `wf docs sync`, `wf ai:sync`, `wf github sync`, `wf features` |
 | Finding things | `wf doc:find`, `wf doc:facts`, `wf config`, `wf roles`, `wf choose` |
 | Starting work | `wf ready <track>`, `wf screens --gate`, `wf question add`, `wf decision add` |
 | Building | `wf app`, `wf try`, `wf testdata`, `wf design render`, `wf check` |
 | Ending a chunk | `wf scan`, `wf ledger`, `wf screens`, `wf done <track>`, `wf signoffs` |
 | Releasing | `wf release` |
-| The client board | `wf board setup`, `wf board plan`, `wf board sync`, `wf board feedback`, `wf board reply` |
