@@ -264,7 +264,7 @@
     },
     "buildOrder": {
       "type": "object",
-      "description": "The build order log and its status words. Default: {\"file\":\"docs/log/build-order.md\",\"done\":\"docs/log/chunks-done.md\",\"groups\":[\"In progress\",\"Waiting\",\"Not started\"],\"stepWords\":[\"Done\",\"Waiting on the owner\",\"In progress\",\"Not started\"],\"ref\":\"\"}.",
+      "description": "The build order log and its status words. Default: {\"file\":\"docs/log/build-order.md\",\"done\":\"docs/log/chunks-done.md\",\"groups\":[\"In progress\",\"Waiting\",\"Not started\"],\"stepWords\":[\"Done\",\"Waiting on the owner\",\"In progress\",\"Not started\"]}.",
       "default": {
         "file": "docs/log/build-order.md",
         "done": "docs/log/chunks-done.md",
@@ -278,8 +278,7 @@
           "Waiting on the owner",
           "In progress",
           "Not started"
-        ],
-        "ref": ""
+        ]
       },
       "properties": {
         "file": {
@@ -310,11 +309,6 @@
             "In progress",
             "Not started"
           ]
-        },
-        "ref": {
-          "type": "string",
-          "description": "A tracker's ref, as a pattern matched whole, such as \"[0-9]{9,12}\". When set, a chunk row carries its ref in a Ref column, and wf ready, wf done, and wf id take the ref as well as the chunk's ID. Default: \"\". Why: A project that tracks work on an outside tracker keeps each item's ref beside the chunk, so its own tools, which read the ref, keep working; empty, no chunk carries one.",
-          "default": ""
         }
       },
       "additionalProperties": false
@@ -2195,7 +2189,7 @@
       "properties": {
         "subject": {
           "type": "string",
-          "description": "The subject's lead, before what changed: \"{scope}: \" or \"{ref}: \", where the ref is the chunk's Ref cell or the branch's ref. Default: \"{scope}: \". Why: A subject that starts with the part of the project it changes reads at a glance in the log; a project whose tools find a tracker's ref in the subject leads with the ref instead.",
+          "description": "The subject's lead, before what changed, around {scope}, such as \"{scope}: \". Default: \"{scope}: \". Why: A subject that starts with the part of the project it changes reads at a glance in the log.",
           "default": "{scope}: "
         }
       },

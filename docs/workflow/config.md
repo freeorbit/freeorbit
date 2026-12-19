@@ -241,14 +241,7 @@ The build order log and its status words.
   // The word an Areas cell starts with, so a script can read where each step stands.
   // Why: A step cell starts with one status word so status can be read by a script, not by reading
   //      the log.
-  "stepWords": ["Done", "Waiting on the owner", "In progress", "Not started"],
-
-  // A tracker's ref, as a pattern matched whole, such as "[0-9]{9,12}". When set, a chunk row
-  // carries its ref in a Ref column, and wf ready, wf done, and wf id take the ref as well as the
-  // chunk's ID.
-  // Why: A project that tracks work on an outside tracker keeps each item's ref beside the chunk,
-  //      so its own tools, which read the ref, keep working; empty, no chunk carries one.
-  "ref": ""
+  "stepWords": ["Done", "Waiting on the owner", "In progress", "Not started"]
 }
 ```
 
@@ -1339,10 +1332,9 @@ How the commit and pull-request skills write a subject.
 
 ```jsonc
 "commits": {
-  // The subject's lead, before what changed: "{scope}: " or "{ref}: ", where the ref is the chunk's
-  // Ref cell or the branch's ref.
+  // The subject's lead, before what changed, around {scope}, such as "{scope}: ".
   // Why: A subject that starts with the part of the project it changes reads at a glance in the
-  //      log; a project whose tools find a tracker's ref in the subject leads with the ref instead.
+  //      log.
   "subject": "{scope}: "
 }
 ```
