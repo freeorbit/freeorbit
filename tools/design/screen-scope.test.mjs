@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { changedLists as lists, entriesOf, importGraph, importers, importUses, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
-import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
+import { parseReach } from "freeorbit-workflow/features/docs/lib/screens.mjs";
 
 // A small repo: a shell, two Uplink parts, an app route, and ui-kit behind a barrel.
 const files = new Map([

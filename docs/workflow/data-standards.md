@@ -3,7 +3,7 @@
 
 The rules a project's schemas, migrations, and area data models follow, in any database, and that the `code-reviewer` agent's structure pass checks. Each rule has an ID that a finding cites. The severity table is in [code-standards.md](code-standards.md), and this file grows the same way: by an accepted `STD-` finding or an owner decision.
 
-The rules below hold for any database. The conventions of the one a project uses, such as Postgres or SQLite, are under The database's own at the end. `review.dataEngines` names it when Step 3 picks the store, and `wf docs sync` writes its conventions there from the kit's `docs/data-engines/`, so a fix in the kit reaches the project.
+The rules below hold for any database. The conventions of the one a project uses, such as Postgres or SQLite, are under The database's own at the end. `review.dataEngines` names it when Step 3 picks the store, and `wf docs sync` writes its conventions there from the kit's `sync/data-engines/`, so a fix in the kit reaches the project.
 
 - **The engine's part wins.** An engine rule that names a `DATA-` rule, such as SQLITE-TIME for DATA-TYPE's instants, replaces it for that database.
 - **Consistency over taste.** Where good sources differ, such as singular or plural table names, a project picks one in its part and holds to it.
@@ -63,7 +63,7 @@ The rules below hold for any database. The conventions of the one a project uses
   - A migration can be undone, or says it cannot.
   - Seed and sample data are not in migrations; a lookup table's rows are not seed data.
   - A schema dump the project keeps, such as `structure.sql`, changes in the same commit.
-- **The model.** CS-DATA, in [code-standards.md](code-standards.md), holds the schema to the area's `data-model.md`, and the model reads at a glance, as the kit's `templates/data-model.md` shows.
+- **The model.** CS-DATA, in [code-standards.md](code-standards.md), holds the schema to the area's `data-model.md`, and the model reads at a glance, as the kit's `features/docs/templates/data-model.md` shows.
 
 ## The database's own
 
@@ -71,7 +71,7 @@ The conventions of each database in `review.dataEngines`, from the kit, under th
 
 ### SQLite
 
-The project's database is SQLite. These hold beside the general data rules (from the kit's docs/data-engines/sqlite.md).
+The project's database is SQLite. These hold beside the general data rules (from the kit's sync/data-engines/sqlite.md).
 
 - **SQLITE-FK.** Every connection runs `PRAGMA foreign_keys = ON` before its first query, since SQLite leaves foreign keys off by default on each connection.
 - **SQLITE-STRICT.** A guideline, not a hard rule. A new table is `STRICT`, so a column holds only its type.

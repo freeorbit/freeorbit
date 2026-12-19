@@ -4,9 +4,9 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { openChromium } from "freeorbit-workflow/lib/browser/headless.mjs";
-import { loadConfig } from "freeorbit-workflow/lib/config/config.mjs";
-import { browserFor } from "freeorbit-workflow/lib/config/platform.mjs";
+import { openChromium } from "freeorbit-workflow/shared/browser/headless.mjs";
+import { loadConfig } from "freeorbit-workflow/features/config/lib/config.mjs";
+import { browserFor } from "freeorbit-workflow/shared/platform.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 

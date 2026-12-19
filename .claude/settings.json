@@ -16,24 +16,23 @@
       "Read(**/.netrc)",
       "Read(**/.git-credentials)",
       "Read(**/.pgpass)",
-      "Read(**/credentials.json)"
+      "Read(**/credentials.json)",
+      "Read(**/*.tfstate)",
+      "Read(**/*.tfstate.*)",
+      "Read(**/*.tfplan)",
+      "Skill(wf:web-app-testing)",
+      "Skill(wf:board-feedback)"
     ]
   },
   "enabledPlugins": {
-    "core@freeorbit-workflow": true,
-    "review@freeorbit-workflow": true,
-    "testdata@freeorbit-workflow": true,
-    "design@freeorbit-workflow": true,
-    "stack-tauri-rust@freeorbit-workflow": true,
-    "e2e@freeorbit-workflow": true,
-    "release@freeorbit-workflow": true
+    "wf@freeorbit-workflow": true
   },
   "extraKnownMarketplaces": {
     "freeorbit-workflow": {
       "source": {
         "source": "github",
         "repo": "freeorbit/freeorbit-workflow",
-        "ref": "v1.53.0"
+        "ref": "v2.6.0"
       }
     }
   },

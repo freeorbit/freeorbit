@@ -65,6 +65,15 @@ permissions:
   - action: read
     resource: "*credentials.json"
     effect: deny
+  - action: read
+    resource: "*.tfstate"
+    effect: deny
+  - action: read
+    resource: "*.tfstate.*"
+    effect: deny
+  - action: read
+    resource: "*.tfplan"
+    effect: deny
   - action: grep
     resource: "*"
     effect: allow
@@ -116,6 +125,15 @@ permissions:
   - action: grep
     resource: "*credentials.json"
     effect: deny
+  - action: grep
+    resource: "*.tfstate"
+    effect: deny
+  - action: grep
+    resource: "*.tfstate.*"
+    effect: deny
+  - action: grep
+    resource: "*.tfplan"
+    effect: deny
   - action: glob
     resource: "*"
     effect: allow
@@ -166,6 +184,15 @@ permissions:
     effect: deny
   - action: glob
     resource: "*credentials.json"
+    effect: deny
+  - action: glob
+    resource: "*.tfstate"
+    effect: deny
+  - action: glob
+    resource: "*.tfstate.*"
+    effect: deny
+  - action: glob
+    resource: "*.tfplan"
     effect: deny
   - action: webfetch
     resource: "*"

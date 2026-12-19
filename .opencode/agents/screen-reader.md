@@ -62,6 +62,15 @@ permissions:
   - action: read
     resource: "*credentials.json"
     effect: deny
+  - action: read
+    resource: "*.tfstate"
+    effect: deny
+  - action: read
+    resource: "*.tfstate.*"
+    effect: deny
+  - action: read
+    resource: "*.tfplan"
+    effect: deny
 ---
 
 # Screen reader

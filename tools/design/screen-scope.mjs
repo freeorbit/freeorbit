@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 
-import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
+import { parseReach } from "freeorbit-workflow/features/docs/lib/screens.mjs";
 
 import { ALL, changeOf, cssParts, IMPORT_BARE, IMPORT_FROM, scriptStatements, traceLists } from "./screen-trace.mjs";
 

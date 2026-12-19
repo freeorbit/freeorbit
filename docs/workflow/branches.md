@@ -52,7 +52,12 @@ What GitHub itself holds depends on the plan, set by `github` in `.workflow/conf
   - A new area or scope goes in the config before its first branch. Tags push as usual.
   - **A runner the project already uses**, such as `pre-commit`, would stop running once `core.hooksPath` points at the kit. `hooks.chain` names it, `"pre-commit"`, `"lefthook"`, or a folder of hook scripts such as `".husky"`, and the kit's hooks run it after their own check passes, with git's arguments and input. Only the two hooks the kit writes chain.
 - **Public, or a paid plan.** GitHub can hold them too: `npx wf github ruleset` prints the ruleset to apply.
-- **Files.** `npx wf github sync` writes the pull request and issue templates, CODEOWNERS from the people and their roles, the check workflow, and Dependabot, each when its switch is on. `npx wf github check` fails when one drifts.
+- **Files.** `npx wf github sync` writes the pull request template, the issue forms, CODEOWNERS from the people and their roles, the check workflow, and Dependabot, each when its switch is on. `npx wf github check` fails when one drifts.
+- **Issue forms.** With `github.issueTemplates` on, a story form and a bug form, each with the areas to pick from, and the chooser's `config.yml`, unless the project wrote its own.
+  - The chooser offers no blank issue unless `github.blankIssues` is on.
+  - It links Discussions while `github.discussions` is on, and a private security report when `github.public` is. Both need `github.repo`, such as `"owner/name"`.
+  - Turn each on in the repository's settings first: Discussions, and Private vulnerability reporting under Security. With reporting off, the security link is a dead page, and a reporter may fall back to a public issue.
+- **Labels.** `npx wf github labels` says which labels the repository lacks or holds with another colour or description: the forms' `bug` and `story`, and each of `github.labels`. With `--write` it makes them so, through `gh`, in `github.repo` when it is set. A label the config does not name is left alone.
 
 ## The check on a pull request
 
@@ -77,16 +82,22 @@ A check that grows splits into groups, which run as parallel jobs:
 - **A database for a step.** A step can start PostgreSQL with `docker compose` on GitHub's runners. Inside a job `container:`, its paths and network differ from the runner's, so the kit runs no job in a container.
 - **A stuck test.** Give each test runner its own limit, so one stuck test fails by name inside its step: `node --test --test-timeout=<ms>`, Vitest's or Jest's `testTimeout`, pytest-timeout's `--timeout`, nextest's `slow-timeout` with `terminate-after`, and Playwright's `timeout`. `cargo test` has none.
 
-`npx wf doctor` warns when a project wrote its own `check.yml` while `github.checkWorkflow` is off, and fails when the kit's has drifted from the config. Why it works this way, and what was weighed, is in the kit's `docs/design/check-groups.md`.
+`npx wf doctor` warns when a project wrote its own `check.yml` while `github.checkWorkflow` is off, and fails when the kit's has drifted from the config. Why it works this way, and what was weighed, is in the kit's `docs/features/check-groups.md`.
 
 The append-only logs carry `merge=union` in `.gitattributes`, from `docs.union`, so rows added on two branches both land. GitHub's own merge ignores it, so a pull request behind `main` shows a conflict there; the `pull-request` skill rebases it locally, which resolves the rows, before it merges.
 
 A question that waits on someone who holds a role is one of these:
 
-- a row under its chunk's heading in the open questions log, with the role in Needs, until it is resolved and moved out;
-- a `- [ ] needs <role>: <question>` line in the pull request body, ticked once answered.
+- a row under its chunk's heading in the open questions log, with the role in Needs, until it is resolved and moved out; a row under another chunk waits on that chunk's merge, not this one's;
+- a `- [ ] needs <role>: <question>` line under Needs an answer in the pull request body, ticked once answered, as for an answer given in their place while they were away.
+
+A chunk's pull request body also lists the questions its branch logged, under Questions asked in this chunk: `npx wf question table` prints them, each with its answer and decision IDs: those it logged, answered, or brought back under its chunk, read from the questions logs.
 
 `npx wf signoffs` lists the open ones, and no merge is proposed while any are.
+
+- **The branch's chunk** is the one named with `--chunk <id>`, which `wf done chunk` passes, or the one whose Ref the pull request's title or the branch carries (`buildOrder.ref`).
+- **Another chunk's questions** are listed, and hold no merge here.
+- **With no chunk found**, every chunk's questions count, and it says why.
 
 A repository admin may merge past open chunk questions, with the owner's yes and a reason: `npx wf signoffs --bypass "<reason>"` adds `- [x] bypassed by @handle on <date>: <reason> (Q-012)` to the pull request's body, which the squash keeps on `main`.
 

@@ -3,7 +3,7 @@
 
 Every ID the workflow makes, its pattern, and where it is defined. An ID is unique across the whole app, never reused, and never renumbered.
 
-The patterns are in one table in the kit's code (`lib/ids.mjs`), which `wf id`, `wf doc:check`, and `wf testdata` read; the decisions and questions logs keep their own, and a kit test holds every pattern open-ended in its digits.
+The patterns are in one table in the kit's code (`features/docs/lib/ids/ids.mjs`), which `wf id`, `wf doc:check`, and `wf testdata` read; the decisions and questions logs keep their own, and a kit test holds every pattern open-ended in its digits.
 
 <!-- wf:local intro -->
 - **Freeorbit's chunks.** A new chunk takes the next plain `CH-<n>`, with its name in the Title column, such as `CH-40` Importance score. A split takes new numbers, never a letter (D-WF-104).
@@ -45,7 +45,8 @@ A kind with an area in it carries the area's prefix from `areas` in `.workflow/c
 - **Counting on.** `<nn>` is two digits or more and `<nnn>` three or more, so a story's hundredth number follows its ninety-ninth, and `Q-1000` follows `Q-999`.
 - **Names.** A fixture, a journey state, or an input is a kebab-case name, such as `gmail-move-file-saved`, unique across the app. Code may write it with underscores; `wf id` finds both.
 - **Telling them apart.** `D-GM-101` is a decision and `DS-GM-27` a dataset; `GM-07` is a story, `R-GM-07` a rule, and `W-GM-07` a work item. A finding's prefix is never an area's.
-- **Citing.** A test names what it proves, such as `// GM-07.3` or `// R-GM-119`, so `npx wf testdata trace` can tell what nothing proves.
+- **Citing.** A test names what it proves, such as `// GM-07.3` or `// R-GM-119`, so what nothing proves can be found.
+  - `npx wf testdata trace` finds it.
 - **Acceptance lines.** A line's ID is its story and its place in the Acceptance list. A new line goes last, and a line taken out stays as `- Removed (<date>).`, so no other line's ID moves.
   - The decision behind a line is named in the area's `story-changes.md`, not in the line, so `wf id` on the decision still finds the line.
 - **Work items.** A step's ID is its own, kept when the step is renumbered, so its item on the board keeps the client's replies. A phase's comes from its number, so a new phase goes last. The plan doc's shape is in [writing-docs.md](writing-docs.md#plan-docs).

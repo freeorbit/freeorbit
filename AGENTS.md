@@ -13,7 +13,7 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
   - Build the page with the kit's `ask-page` skill: `npx wf ask page <spec>`, then `npx wf ask open <id>`, which opens it or prints its address to give the person, then `npx wf ask wait <id>` in the background. Ask nothing more in the chat while it waits.
   - Group them: one page for what blocks the same piece of work, related questions together under what they decide, and questions of the same shape as one. The skill says how.
 - **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture, with numbered boxes around what to look at. So does a picture sent for review, such as a new or redrawn frame. Never send a bare screenshot or a crop made by hand.
-  - **Make every picture with `npx wf design annotate <spec>`**, with the design plugin; its spec is in the kit's `design-frames` skill.
+  - **Make every picture with `npx wf design annotate <spec>`**; its spec is in the kit's `design-frames` skill.
     - Each picture gets its letter and frame name, and boxes: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
     - When nothing fits, add a kind under `design.kinds` in [.workflow/config.json](.workflow/config.json), never changing an existing one.
   - **With a browser pane, ask on an ask page.** `npx wf design annotate <spec> --ask` gives each picture with its boxes as data, and a frame and the app as one compare pair, never the joined sheet. Then follow the `ask-page` skill's steps, which open the page or give its address.
@@ -53,7 +53,8 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 ## Rules
 
 - **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for each area on its own. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
-- **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask once at the start, each question to the role that owns it, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
+- **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask once at the start, each question to the role that owns it, and do not build the part that depends on an answer.
+  - Chunk end runs the `code-review-ledger` skill before the commit proposal.
 <!-- wf:local data -->
 - **No real personal data.** Development and tests use only the synthetic data in `testdata/` and each plugin's `testdata/`, following [test-data-process.md](docs/workflow/test-data-process.md).
 <!-- /wf:local data -->
