@@ -297,7 +297,11 @@ The append-only logs, by kind.
   "decisionsClosed": "docs/log/decisions-closed",
 
   // One row per end-to-end test run, to judge whether the tester earns its cost.
-  "e2eRuns": "docs/log/e2e-runs.md"
+  "e2eRuns": "docs/log/e2e-runs.md",
+
+  // The folder of the chunks' proof files, one per chunk: how each acceptance line was proven,
+  // written by wf done chunk, and the walks signed off, kept by wf ask record.
+  "proof": "docs/log/proof"
 }
 ```
 
@@ -1655,8 +1659,22 @@ The client's board, which shows each story, its status, and its acceptance lines
     "screenshots": true,
 
     // Open questions the client answers, as updates on their stories.
-    "clientQuestions": true
-  }
+    "clientQuestions": true,
+
+    // Every pull request of a story's chunks, in its pinned comment, read from each squash commit's
+    // Track: line, and through gh by branch name for those merged before it.
+    "pullRequests": false
+  },
+
+  // How each acceptance line of a story was checked, in its pinned comment, from the proof files
+  // `wf done chunk` commits: "off"; "summary", each line marked checked by a test, walked and by
+  // whom, coming later, disputed, or not checked, with the count, which the delivery note gives
+  // too; or "steps", with a test's name and a walk's note as well. Only words that pass the work
+  // item check go, and a walker's name only when `people` lists them.
+  // Why: A client reads how the work was checked only when the owner wants them to, so it starts
+  //      off; and a test's name is the team's words, so the client sees it only with steps
+  //      (story-proof.md, 2026-12-20).
+  "proof": "off"
 }
 ```
 

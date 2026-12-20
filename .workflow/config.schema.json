@@ -315,7 +315,7 @@
     },
     "logs": {
       "type": "object",
-      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"looseQuestions\":[],\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review/findings.md\",\"ledgerClosed\":\"docs/log/review/closed.md\",\"ledgerClosedDetails\":\"docs/log/review/closed\",\"ledgerClosedPeriod\":\"week\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\"}.",
+      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"looseQuestions\":[],\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review/findings.md\",\"ledgerClosed\":\"docs/log/review/closed.md\",\"ledgerClosedDetails\":\"docs/log/review/closed\",\"ledgerClosedPeriod\":\"week\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\",\"proof\":\"docs/log/proof\"}.",
       "default": {
         "openQuestions": "docs/log/open-questions.md",
         "questionsResolved": "docs/log/questions-resolved.md",
@@ -329,7 +329,8 @@
         "efficiency": "docs/workflow/efficiency.md",
         "decisions": "docs/log/decisions",
         "decisionsClosed": "docs/log/decisions-closed",
-        "e2eRuns": "docs/log/e2e-runs.md"
+        "e2eRuns": "docs/log/e2e-runs.md",
+        "proof": "docs/log/proof"
       },
       "properties": {
         "openQuestions": {
@@ -400,6 +401,11 @@
           "type": "string",
           "description": "One row per end-to-end test run, to judge whether the tester earns its cost. Default: \"docs/log/e2e-runs.md\".",
           "default": "docs/log/e2e-runs.md"
+        },
+        "proof": {
+          "type": "string",
+          "description": "The folder of the chunks' proof files, one per chunk: how each acceptance line was proven, written by wf done chunk, and the walks signed off, kept by wf ask record. Default: \"docs/log/proof\".",
+          "default": "docs/log/proof"
         }
       },
       "additionalProperties": false
@@ -2307,7 +2313,7 @@
     },
     "board": {
       "type": "object",
-      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"workStatuses\":{\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"},\"workItems\":{\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true}}.",
+      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"workStatuses\":{\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"},\"workItems\":{\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"pullRequests\":false},\"proof\":\"off\"}.",
       "default": {
         "provider": "monday",
         "boardId": "",
@@ -2388,8 +2394,10 @@
           "deliveryNotes": true,
           "frames": true,
           "screenshots": true,
-          "clientQuestions": true
-        }
+          "clientQuestions": true,
+          "pullRequests": false
+        },
+        "proof": "off"
       },
       "properties": {
         "provider": {
@@ -2790,12 +2798,13 @@
         },
         "show": {
           "type": "object",
-          "description": "The extras the client sees, each on its own switch. Default: {\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true}.",
+          "description": "The extras the client sees, each on its own switch. Default: {\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"pullRequests\":false}.",
           "default": {
             "deliveryNotes": true,
             "frames": true,
             "screenshots": true,
-            "clientQuestions": true
+            "clientQuestions": true,
+            "pullRequests": false
           },
           "properties": {
             "deliveryNotes": {
@@ -2818,12 +2827,22 @@
               "description": "Open questions the client answers, as updates on their stories. Default: true.",
               "default": true
             },
+            "pullRequests": {
+              "type": "boolean",
+              "description": "Every pull request of a story's chunks, in its pinned comment, read from each squash commit's Track: line, and through gh by branch name for those merged before it. Default: false.",
+              "default": false
+            },
             "analysisSamples": {
               "deprecated": true,
               "description": "Retired: the kit no longer reads it, so it does nothing; take it out when convenient."
             }
           },
           "additionalProperties": false
+        },
+        "proof": {
+          "type": "string",
+          "description": "How each acceptance line of a story was checked, in its pinned comment, from the proof files `wf done chunk` commits: \"off\"; \"summary\", each line marked checked by a test, walked and by whom, coming later, disputed, or not checked, with the count, which the delivery note gives too; or \"steps\", with a test's name and a walk's note as well. Only words that pass the work item check go, and a walker's name only when `people` lists them. Default: \"off\". Why: A client reads how the work was checked only when the owner wants them to, so it starts off; and a test's name is the team's words, so the client sees it only with steps (story-proof.md, 2026-12-20).",
+          "default": "off"
         }
       },
       "additionalProperties": false
