@@ -42,6 +42,7 @@ What the workflow kit's own commands call. A feature the project has off needs n
 | --- | --- | --- | --- | --- |
 | `cargo` | Rust 1.99 or later: builds and tests the app. | required | all | Nothing builds. |
 | `pnpm` | The JavaScript packages, and every `pnpm` command here. | required | all | Nothing builds. |
+| `shellcheck` | `pnpm check`: reads every shell script for mistakes. | required | all | The check stops at its shell scripts step. |
 | `podman` | Runs GreenMail, the fake mail server for app runs and the live screens. | optional | all | The live mail-server scenarios cannot be built. The tests use the in-process mailbox stand-in and need no Podman. |
 | `sqlite3` | `pnpm app db`. | optional | all | It stops. |
 | `Xvfb` | `pnpm media:capture`: the hidden display the app is shot on. | optional | linux | The capture script stops and names it. |
@@ -88,11 +89,11 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 
 | System | The rest |
 | --- | --- |
-| Arch Linux, as used here | `sudo pacman -S rust nodejs pnpm git python chromium podman sqlite github-cli cargo-audit cargo-deny cargo-machete cargo-fuzz osv-scanner gitleaks webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg openssl libsoup3` |
-| Debian or Ubuntu | `sudo apt install git python3 chromium podman sqlite3 gh`, then the libraries in [Tauri's prerequisites](https://tauri.app/start/prerequisites/). |
-| Fedora | `sudo dnf install git python3 chromium podman sqlite gh`, then the libraries in Tauri's prerequisites. |
-| macOS | `brew install git python chromium podman sqlite gh pnpm osv-scanner gitleaks`, and Xcode's command line tools. |
-| Windows | `winget install Git.Git Python.Python.3 Chromium Podman GitHub.cli pnpm.pnpm`, and the WebView2 and Visual Studio parts in Tauri's prerequisites. Get `osv-scanner` and `gitleaks` from their release pages. |
+| Arch Linux, as used here | `sudo pacman -S rust nodejs pnpm git python chromium podman sqlite github-cli cargo-audit cargo-deny cargo-machete cargo-fuzz osv-scanner gitleaks shellcheck webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg openssl libsoup3` |
+| Debian or Ubuntu | `sudo apt install git python3 chromium podman sqlite3 gh shellcheck`, then the libraries in [Tauri's prerequisites](https://tauri.app/start/prerequisites/). |
+| Fedora | `sudo dnf install git python3 chromium podman sqlite gh ShellCheck`, then the libraries in Tauri's prerequisites. |
+| macOS | `brew install git python chromium podman sqlite gh pnpm osv-scanner gitleaks shellcheck`, and Xcode's command line tools. |
+| Windows | `winget install Git.Git Python.Python.3 Chromium Podman GitHub.cli pnpm.pnpm koalaman.shellcheck`, and the WebView2 and Visual Studio parts in Tauri's prerequisites. Get `osv-scanner` and `gitleaks` from their release pages. |
 <!-- /wf:local installing -->
 
 ## Linux only

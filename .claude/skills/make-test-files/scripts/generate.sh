@@ -117,6 +117,7 @@ if [[ -z "$profile" || "$profile" == "all" ]]; then
 elif [[ "$profile" == "none" ]]; then
   skip_profiles=1
 else
+  profile_parts=()
   split_csv "$profile" profile_parts
   add_profiles "${profile_parts[@]}"
 fi
