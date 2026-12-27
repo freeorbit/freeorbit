@@ -135,6 +135,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # wf doc:check finds the chunks the pull request finishes from its merge commit and its base.
+          fetch-depth: 2
           # No later step pushes, so the token is not kept in .git/config for them.
           persist-credentials: false
       - run: "curl -fsSLo \"$RUNNER_TEMP/node.tar.xz\" https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.xz && echo \"fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6  $RUNNER_TEMP/node.tar.xz\" | sha256sum -c - && mkdir -p \"$RUNNER_TEMP/node\" && tar -xJf \"$RUNNER_TEMP/node.tar.xz\" -C \"$RUNNER_TEMP/node\" --strip-components=1 && echo \"$RUNNER_TEMP/node/bin\" >> \"$GITHUB_PATH\""

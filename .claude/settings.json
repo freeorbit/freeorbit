@@ -21,7 +21,10 @@
       "Read(**/*.tfstate.*)",
       "Read(**/*.tfplan)",
       "Skill(wf:web-app-testing)",
-      "Skill(wf:board-feedback)"
+      "Skill(wf:board-feedback)",
+      "Read(**/.envrc)",
+      "Read(**/.pypirc)",
+      "Read(**/.vault-token)"
     ]
   },
   "enabledPlugins": {
@@ -32,7 +35,7 @@
       "source": {
         "source": "github",
         "repo": "freeorbit/freeorbit-workflow",
-        "ref": "v2.11.0"
+        "ref": "v2.35.1"
       }
     }
   },

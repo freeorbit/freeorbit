@@ -12,7 +12,8 @@
     "node_modules/freeorbit-workflow/features/review/skills",
     "node_modules/freeorbit-workflow/features/screens/skills",
     "node_modules/freeorbit-workflow/features/setup/skills",
-    "node_modules/freeorbit-workflow/features/testdata/skills"
+    "node_modules/freeorbit-workflow/features/testdata/skills",
+    "node_modules/freeorbit-workflow/features/config/skills"
   ],
   "permissions": [
     {

@@ -21,6 +21,9 @@ permissions:
     resource: "*.env.*"
     effect: deny
   - action: read
+    resource: "*.envrc"
+    effect: deny
+  - action: read
     resource: "*.pem"
     effect: deny
   - action: read
@@ -58,6 +61,12 @@ permissions:
     effect: deny
   - action: read
     resource: "*.pgpass"
+    effect: deny
+  - action: read
+    resource: "*.pypirc"
+    effect: deny
+  - action: read
+    resource: "*.vault-token"
     effect: deny
   - action: read
     resource: "*credentials.json"
