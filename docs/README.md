@@ -50,6 +50,7 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/languages/rust.md](workflow/languages/rust.md) | Rust standards: the rules that sharpen the generic ones, for the files review.languages names. |
 | [workflow/languages/typescript.md](workflow/languages/typescript.md) | TypeScript standards: the rules that sharpen the generic ones, for the files review.languages names. |
 | [workflow/languages/react.md](workflow/languages/react.md) | React standards: the rules that sharpen the generic ones, for the files review.languages names. |
+| [workflow/languages/shell.md](workflow/languages/shell.md) | Shell standards: the rules that sharpen the generic ones, for the files review.languages names. |
 <!-- /wf:index workflow -->
 
 This project's own:

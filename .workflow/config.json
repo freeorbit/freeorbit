@@ -73,7 +73,8 @@
         "apps/desktop/src/**/*.tsx",
         "packages/**/*.tsx",
         "plugins/*/ui/**/*.tsx"
-      ]
+      ],
+      "shell": ["tools/**/*.sh", ".claude/skills/**/*.sh"]
     },
     "threatModel": "docs/app/threat-model.md",
     "hotPaths": "docs/app/hot-paths.md",
