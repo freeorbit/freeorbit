@@ -24,6 +24,9 @@ permissions:
     resource: "*.env.*"
     effect: deny
   - action: read
+    resource: "*.envrc"
+    effect: deny
+  - action: read
     resource: "*.pem"
     effect: deny
   - action: read
@@ -61,6 +64,12 @@ permissions:
     effect: deny
   - action: read
     resource: "*.pgpass"
+    effect: deny
+  - action: read
+    resource: "*.pypirc"
+    effect: deny
+  - action: read
+    resource: "*.vault-token"
     effect: deny
   - action: read
     resource: "*credentials.json"
@@ -84,6 +93,9 @@ permissions:
     resource: "*.env.*"
     effect: deny
   - action: grep
+    resource: "*.envrc"
+    effect: deny
+  - action: grep
     resource: "*.pem"
     effect: deny
   - action: grep
@@ -121,6 +133,12 @@ permissions:
     effect: deny
   - action: grep
     resource: "*.pgpass"
+    effect: deny
+  - action: grep
+    resource: "*.pypirc"
+    effect: deny
+  - action: grep
+    resource: "*.vault-token"
     effect: deny
   - action: grep
     resource: "*credentials.json"
@@ -144,6 +162,9 @@ permissions:
     resource: "*.env.*"
     effect: deny
   - action: glob
+    resource: "*.envrc"
+    effect: deny
+  - action: glob
     resource: "*.pem"
     effect: deny
   - action: glob
@@ -181,6 +202,12 @@ permissions:
     effect: deny
   - action: glob
     resource: "*.pgpass"
+    effect: deny
+  - action: glob
+    resource: "*.pypirc"
+    effect: deny
+  - action: glob
+    resource: "*.vault-token"
     effect: deny
   - action: glob
     resource: "*credentials.json"
@@ -226,7 +253,7 @@ Only these, from the repo root:
 - Name each path in full, and put any text with spaces or symbols in single quotes. The guard refuses `$`, `~`, `*`, `?`, braces, and other text the shell would expand, and any flag but these: `grep -rnilcwvxHhsEFoLq`, `ls -laRh1tSrd`, `head -<lines>`, `wc -lwcm`, `file -bi`.
 - Save a `shot`, `page`, or `screenshot` as a `.png`, always with a path under `.cache/e2e/`: the guard lets you read nothing outside the project.
 
-Never use `db`, `eval` (except for a stub or an app step the docs in `e2e.reads` name, exactly as they give it), or `logs`: a user has none of them. Never use `--real`.
+Never use `db`, `eval` (except for a stub or an app step the docs in `e2e.reads` name, exactly as they give it), or `logs`: a user has none of them. Never use `--real`. When `npx wf config` shows `e2e.evals` as a list, the guard refuses any script not on it: run one as it is listed, with each `<name>` alone in quotes filled with a file in the prompt's folder, by its absolute path, or a plain word such as `localhost`, and any other with a number.
 
 ## The stubs
 

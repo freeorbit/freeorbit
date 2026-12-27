@@ -100,7 +100,7 @@ The frames live in [docs/design/frames](../design/frames), and how a redraw is j
 
 Each change takes one of three tracks, so the ceremony fits its size.
 
-- `npx wf ready <track> [chunk]` runs the scripted checks before work starts, and `npx wf done <track> [chunk]` before the pull request. Each check prints OK, FAIL, or SKIP.
+- `npx wf ready <track> [chunk]` runs the scripted checks before work starts, and `npx wf done <track> [chunk]` before the pull request. Each check prints OK, FAIL, or SKIP, and a bypassed full check BYPASS.
 - Each ASK line is a judgement the agent answers itself, and raises with the owner when the answer is no.
 
 | Track | For | Steps |
@@ -150,11 +150,14 @@ Before the commit proposal, in this order. The parts below say how.
 
 1. When UI files or frames changed: `npx wf screens --gate <chunk>` passes.
 2. Run the project's full check, `tracks.fullCheck`.
-3. Run the `code-review-ledger` skill in diff mode, and fix the findings the reviewer accepts.
+3. Run the `code-review-ledger` skill in diff mode, and fix the findings the reviewer accepts. With `review.gates.commit` on, commit the chunk's code with the `commit` skill instead: its review is this one.
 4. When UI files or frames changed: run the `screen-review` skill, after any accepted review findings are fixed and never beside the review.
 5. `npx wf testdata trace --chunk <chunk>` lists no held line or rule proven by nothing.
 6. Move the chunk's row, and give the owner each `walk` line to sign off, as below.
 7. Run `npx wf done chunk <chunk>`. Fix each FAIL and answer each ASK. It runs the full check again as the gate, but not a step with `paths` that passed above with the same inputs. It also checks that the migrations build each data model the chunk's datamodel pages approved (`npx wf ask model-check --chunk <chunk>`).
+   - When the full check fails only for tests that can run nowhere but CI, and they passed there, a repository admin may bypass it: `npx wf done chunk <chunk> --bypass-full-check "<reason>"`. In a solo project, the one person may.
+   - The reason names the tests and the CI run they passed in. Every other check still holds, and the chunk's proof file keeps who, when, and why.
+   - Never bypass on your own: only when the owner asks, or says yes to it and gives the reason in chat.
 8. Commit with the `commit` skill, then propose the pull request with the `pull-request` skill.
 
 ### The code review
@@ -164,6 +167,9 @@ The `code-review-ledger` skill runs in diff mode.
 - The reviewer picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it.
 - It runs the scans and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review/findings.md), and asks the reviewer once to accept, defer, or reject each new one.
 - The rubrics are [code-standards.md](code-standards.md), [data-standards.md](data-standards.md), and [performance-standards.md](performance-standards.md). The reviewer can also ask for a full review at any time.
+- `review.gates.chunk` `"light"` or `"deep"` asks the chunk end for that run or a deeper one, with no deferral. With `review.gates.commit` on, the `commit` skill reviews each code commit too.
+- With `review.gates.pr` on, every pull request's head needs a run, a deep one for `"deep"`, on any track; CI's review job checks it with `npx wf review check`.
+  - Commit the code before the run, so the run names it. After it, only the ledger and what the review leaves out, such as the done list, may change before the push; a lockfile or other file `review.depFiles` names needs a new run.
 
 ### Acceptance lines proven
 
@@ -207,6 +213,7 @@ Move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiti
   - A low-risk line with a `walk` row is on it too. The low-risk lines with no test and no row get one line of text with their count, and no check each.
   - Give the page the chunk, as `chunk`, and each check the line's ID, as `id`. `npx wf ask record` then keeps each walk in the chunk's proof file, under `npx wf config logs.proof`: the verdict, who walked it, when, and the note. The line's By still becomes `walked <chunk>` by hand.
 - Once every check of `npx wf done chunk` passes, it writes the chunk's part of that proof file: how each acceptance line and rule was proven, a test by its name, a walk as it was signed off. Commit it with the chunk; a rerun writes the same file.
+  - `npx wf doc:check` fails a chunk the branch moves to the done list while that file leaves out an acceptance line.
 
 After the commit, propose the chunk's pull request with the `pull-request` skill. Its body lists the questions asked in the chunk, from `npx wf question table`, so each question asked in chat along the way is logged with `npx wf question add` when it is asked. It is squash-merged on the owner's yes, as in [branches.md](branches.md).
 
