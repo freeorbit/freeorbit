@@ -475,29 +475,15 @@
           "tools/check/rust-binaries.mjs"
         ]
       },
+      { "name": "build", "command": "pnpm -r build" },
+      { "name": "ui tests", "command": "pnpm ui:test" },
+      { "name": "agents", "command": "pnpm ai:check" },
+      { "name": "docs", "command": "pnpm doc:check" },
+      { "name": "version", "command": "pnpm release:version check" },
+      { "name": "tools", "command": "pnpm tools:test" },
       {
-        "name": "build",
-        "command": "pnpm -r build"
-      },
-      {
-        "name": "ui tests",
-        "command": "pnpm ui:test"
-      },
-      {
-        "name": "agents",
-        "command": "pnpm ai:check"
-      },
-      {
-        "name": "docs",
-        "command": "pnpm doc:check"
-      },
-      {
-        "name": "version",
-        "command": "pnpm release:version check"
-      },
-      {
-        "name": "tools",
-        "command": "pnpm tools:test"
+        "name": "shell scripts",
+        "command": "git ls-files -z \"*.sh\" .workflow/hooks | xargs -0 shellcheck -x"
       },
       {
         "name": "screen list",
@@ -517,10 +503,7 @@
           "testdata/**"
         ]
       },
-      {
-        "name": "github files",
-        "command": "npx --no wf github check"
-      },
+      { "name": "github files", "command": "npx --no wf github check" },
       {
         "name": "controls",
         "group": "design",
