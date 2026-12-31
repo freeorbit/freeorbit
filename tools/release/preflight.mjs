@@ -61,9 +61,9 @@ export function nextVersions(latest) {
   };
 }
 
-/** Open review findings of severity Critical or High, as table rows, from the ledger's Open table. */
-export function blockingFindings(ledger) {
-  const open = ledger.split("\n### Open\n")[1]?.split("\n### ")[0] ?? "";
+/** Open review findings of severity Critical or High, from the Open table of the ledger's summary page, which has none when nothing is open. */
+export function blockingFindings(summary) {
+  const open = summary.split(/^## Open \(\d+\)$/m)[1]?.split("\n## ")[0] ?? "";
   return open
     .split("\n")
     .filter((row) => /^\| \[[A-Z0-9]+-\d+\]/.test(row))
@@ -72,8 +72,8 @@ export function blockingFindings(ledger) {
     .map((cells) => `${cells[1].match(/\[([^\]]+)\]/)[1]} (${cells[2]}, ${cells[3]}): ${cells[4]}`);
 }
 
-/** The commit a ledger was last reviewed at, or null. */
-export const lastReviewed = (ledger) => ledger.match(/^Last reviewed: ([0-9a-f]{7,40})\b/m)?.[1] ?? null;
+/** The commit the ledger's summary page says was last reviewed, or null. */
+export const lastReviewed = (summary) => summary.match(/^- \*\*Last reviewed:\*\* ([0-9a-f]{7,40})\b/m)?.[1] ?? null;
 
 /** The packages in a Cargo.lock that come from outside the workspace, one line each. */
 export function externalPackages(lock) {
@@ -183,11 +183,14 @@ function secretFacts(report) {
 
 /** The facts about the review ledger: no open Critical or High finding, and how far the last review is behind. */
 function ledgerFacts(report) {
-  const ledger = read("docs/log/review/findings.md");
-  const blocking = blockingFindings(ledger);
+  // The findings are in a file for each pull request, so the kit's page of them all is read, built new here.
+  const built = tryRun(join(ROOT, "node_modules/.bin/wf"), ["ledger", "summary"]);
+  if (built === null) return report("FAIL", "npx wf ledger summary could not build the page of review findings.");
+  const summary = read(".cache/review-summary.md");
+  const blocking = blockingFindings(summary);
   for (const finding of blocking) report("FAIL", `Open finding ${finding}.`);
   if (blocking.length === 0) report("OK", "No open Critical or High review finding.");
-  const reviewed = lastReviewed(ledger);
+  const reviewed = lastReviewed(summary);
   const since = reviewed === null ? null : tryRun("git", ["rev-list", "--count", `${reviewed}..HEAD`]);
   if (since === null) report("WARN", "The ledger's last reviewed commit is unknown here.");
   else report(since === "0" ? "OK" : "WARN", since === "0" ? "The review covers HEAD." : `${since} commits since the last review at ${reviewed}.`);

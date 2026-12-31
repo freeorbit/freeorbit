@@ -23,6 +23,6 @@ jobs:
         with:
           node-version: 24
       - name: Install the kit alone, at the lockfile's commit
-        run: npm install --prefix "$RUNNER_TEMP/kit" --no-save --ignore-scripts --no-audit --no-fund "github:freeorbit/freeorbit-workflow#045dfbb4d6571a74930e2cc9dfd88ae18585d427"
+        run: npm install --prefix "$RUNNER_TEMP/kit" --no-save --ignore-scripts --no-audit --no-fund "github:freeorbit/freeorbit-workflow#b17f142a9f508076324478387d2407b8a2deb0b1"
       - name: The pull request names its track
         run: node "$RUNNER_TEMP/kit/node_modules/freeorbit-workflow/bin/wf.mjs" github track
